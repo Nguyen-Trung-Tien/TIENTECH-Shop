@@ -23,8 +23,11 @@ export const createHandoffApi = (payload: {
   initialHistory?: Array<{ role: string; content: string }>;
 }) => axiosClient.post("/live-chat/handoff", payload);
 
-export const listLiveChatSessionsApi = (status = "all") =>
-  axiosClient.get("/live-chat/admin/sessions", { params: { status } });
+export const listLiveChatSessionsApi = (status = "all", page = 1, limit = 10) =>
+  axiosClient.get("/live-chat/admin/sessions", { params: { status, page, limit } });
+
+export const deleteLiveChatSessionApi = (sessionId: string) =>
+  axiosClient.delete(`/live-chat/${sessionId}`);
 
 export const assignLiveChatSessionApi = (sessionId: string) =>
   axiosClient.post(`/live-chat/${sessionId}/assign`);

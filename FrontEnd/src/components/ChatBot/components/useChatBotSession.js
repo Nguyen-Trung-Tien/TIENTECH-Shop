@@ -292,6 +292,7 @@ export const useChatBotSession = () => {
     handleScroll,
     handleImageUpload,
     sendText,
+    addMessage,
     handleSend,
     handleCopy,
     confirmClearHistory,

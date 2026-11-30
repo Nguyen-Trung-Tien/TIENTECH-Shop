@@ -37,5 +37,6 @@ router.post("/:sessionId/assign", authenticateToken, authorizeRole(["admin"]), v
 router.get("/:sessionId/messages", optionalAuthenticateToken, validate(sessionIdParamSchema), LiveChatController.handleGetMessages);
 router.post("/:sessionId/messages", optionalAuthenticateToken, validate(sendMessageSchema), LiveChatController.handleSendMessage);
 router.post("/:sessionId/close", optionalAuthenticateToken, validate(sessionIdParamSchema), LiveChatController.handleCloseSession);
+router.delete("/:sessionId", authenticateToken, authorizeRole(["admin"]), validate(sessionIdParamSchema), LiveChatController.handleDeleteSession);
 
 module.exports = router;

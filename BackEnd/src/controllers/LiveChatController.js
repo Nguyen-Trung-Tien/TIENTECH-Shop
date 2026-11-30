@@ -24,6 +24,8 @@ const handleListSessions = async (req, res) => {
     const result = await LiveChatService.listSessions({
       status: req.query.status,
       adminId: req.query.mine === "true" ? req.user.id : null,
+      page: req.query.page,
+      limit: req.query.limit,
     });
     return handleResponse(res, result);
   } catch (e) {
@@ -95,6 +97,16 @@ const handleCloseSession = async (req, res) => {
   }
 };
 
+const handleDeleteSession = async (req, res) => {
+  try {
+    const io = req.app.get("io");
+    const result = await LiveChatService.deleteSession(req.params.sessionId, io);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleDeleteSession");
+  }
+};
+
 module.exports = {
   handleCreateHandoff,
   handleListSessions,
@@ -102,4 +114,5 @@ module.exports = {
   handleGetMessages,
   handleSendMessage,
   handleCloseSession,
+  handleDeleteSession,
 };

@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const db = require("../../models");
 const { stripHtmlServer } = require("../../utils/htmlSanitizer");
+const { getPagination, getPagingData } = require("../../utils/paginationHelper");
 
 class LiveChatService {
   async createHandoffSession({ userId = null, customerName = "Khách hàng", aiContextSummary = "", initialHistory = [] }, io = null) {
@@ -63,7 +64,7 @@ class LiveChatService {
     }
   }
 
-  async listSessions({ status = "all", adminId = null } = {}) {
+  async listSessions({ status = "all", adminId = null, page = 1, limit = 10 } = {}) {
     const where = {};
     if (status && status !== "all") {
       where.status = status;
@@ -71,16 +72,31 @@ class LiveChatService {
     if (adminId) {
       where.assignedAdminId = adminId;
     }
-    const sessions = await db.ChatSession.findAll({
+    const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50);
+    const safePage = Math.max(parseInt(page, 10) || 1, 1);
+    const { offset, limit: queryLimit } = getPagination(safePage, safeLimit);
+
+    const result = await db.ChatSession.findAndCountAll({
       where,
       order: [["lastMessageAt", "DESC"]],
-      limit: 50,
+      offset,
+      limit: queryLimit,
       include: [
         { model: db.User, as: "user", attributes: ["id", "username", "email", "avatar"] },
         { model: db.User, as: "assignedAdmin", attributes: ["id", "username"] },
       ],
     });
-    return { errCode: 0, data: sessions };
+    const paging = getPagingData(result, safePage, queryLimit);
+    return {
+      errCode: 0,
+      data: paging.rows,
+      pagination: {
+        totalItems: paging.totalItems,
+        totalPages: Math.max(paging.totalPages, 1),
+        currentPage: paging.currentPage,
+        limit: queryLimit,
+      },
+    };
   }
 
   async assignSession(sessionId, adminId, io = null) {
@@ -243,6 +259,37 @@ class LiveChatService {
     }
 
     return { errCode: 0, errMessage: "Đã đóng phiên chat.", data: session };
+  }
+
+  async deleteSession(sessionId, io = null) {
+    const t = await db.sequelize.transaction();
+    try {
+      const session = await db.ChatSession.findByPk(sessionId, {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+      if (!session) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 404, errMessage: "Không tìm thấy phiên chat." };
+      }
+
+      await db.ChatMessage.destroy({ where: { sessionId }, transaction: t });
+      await session.destroy({ transaction: t });
+      await t.commit();
+
+      if (io) {
+        io.to(`chat_session_${sessionId}`).emit("chat:closed", {
+          sessionId,
+          deleted: true,
+        });
+        io.to("admin_room").emit("chat:session_deleted", { sessionId });
+      }
+
+      return { errCode: 0, errMessage: "Đã xóa phiên chat thành công." };
+    } catch (error) {
+      await t.rollback();
+      throw error;
+    }
   }
 }
 

@@ -51,6 +51,7 @@ const ChatBot = () => {
     handleScroll,
     handleImageUpload,
     sendText,
+    addMessage,
     handleSend,
     handleCopy,
     confirmClearHistory,
@@ -58,6 +59,43 @@ const ChatBot = () => {
 
   const [liveSession, setLiveSession] = React.useState(null);
   const [handoffLoading, setHandoffLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!liveSession?.id) return;
+    const socket = getSocket();
+    if (!socket) return;
+
+    socket.emit("chat:join", {
+      sessionId: liveSession.id,
+      guestToken: liveSession.guestToken,
+    });
+
+    const onChatMessage = (msg) => {
+      if (!msg || msg.sessionId !== liveSession.id) return;
+      if (msg.senderRole === "agent") {
+        addMessage("assistant", `**[Nhân viên CSKH]:** ${msg.content}`);
+      } else if (msg.senderRole === "system") {
+        addMessage("assistant", `_${msg.content}_`);
+      }
+    };
+
+    const onChatClosed = (payload) => {
+      if (payload?.sessionId !== liveSession.id) return;
+      if (payload?.systemMessage?.content) {
+        addMessage("assistant", `_${payload.systemMessage.content}_`);
+      } else if (payload?.deleted) {
+        addMessage("assistant", "_Phiên hỗ trợ trực tuyến đã kết thúc._");
+      }
+      setLiveSession(null);
+    };
+
+    socket.on("chat:message", onChatMessage);
+    socket.on("chat:closed", onChatClosed);
+    return () => {
+      socket.off("chat:message", onChatMessage);
+      socket.off("chat:closed", onChatClosed);
+    };
+  }, [liveSession, addMessage]);
 
   if (!isAiEnabled) {
     return null;
@@ -81,8 +119,7 @@ const ChatBot = () => {
       if (res?.errCode === 0 && res.data?.session) {
         const s = res.data.session;
         setLiveSession({ id: s.id, guestToken: res.data.guestToken || null });
-        const socket = getSocket();
-        socket?.emit("chat:join", { sessionId: s.id, guestToken: res.data.guestToken });
+        addMessage("assistant", "Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi bạn ngay tại đây.");
         showSuccessToast("Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi ngay.");
       }
     } catch (err) {
@@ -95,9 +132,11 @@ const ChatBot = () => {
   const handleUnifiedSend = async (e) => {
     if (liveSession && input.trim()) {
       e?.preventDefault?.();
+      const text = input.trim();
+      setInput("");
+      addMessage("user", text);
       try {
-        await sendLiveChatMessageApi(liveSession.id, input.trim(), liveSession.guestToken);
-        setInput("");
+        await sendLiveChatMessageApi(liveSession.id, text, liveSession.guestToken);
       } catch (err) {
         showErrorToast(err, "Gửi tin nhắn CSKH thất bại.");
       }
