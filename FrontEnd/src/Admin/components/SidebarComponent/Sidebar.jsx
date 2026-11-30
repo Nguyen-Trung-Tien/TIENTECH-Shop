@@ -1,4 +1,4 @@
-import { Home as FiHome, ShoppingCart as FiShoppingCart, Box as FiBox, Users as FiUsers, Layers as FiLayers, LogOut as FiLogOut, BarChart as FiBarChart, DollarSign as FiDollarSign, MessageSquare as FiMessageSquare, Tag as FiTag, ChevronDown as FiChevronDown, X as FiX, Settings as FiSettings, Mail as FiMail } from "lucide-react";
+import { Home as FiHome, ShoppingCart as FiShoppingCart, Box as FiBox, Users as FiUsers, Layers as FiLayers, LogOut as FiLogOut, BarChart as FiBarChart, DollarSign as FiDollarSign, MessageSquare as FiMessageSquare, MessageCircle as FiMessageCircle, Tag as FiTag, ChevronDown as FiChevronDown, X as FiX, Settings as FiSettings, Mail as FiMail } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -63,6 +63,7 @@ const MENU_SECTIONS = [
       { to: "/admin/vouchers", icon: <FiTag />, label: "Mã giảm giá" },
       { to: "/admin/reviews", icon: <FiMessageSquare />, label: "Đánh giá" },
       { to: "/admin/contacts", icon: <FiMail />, label: "Liên hệ & Hỗ trợ" },
+      { to: "/admin/live-chat", icon: <FiMessageCircle />, label: "Live Chat CSKH" },
     ],
   },
   {
