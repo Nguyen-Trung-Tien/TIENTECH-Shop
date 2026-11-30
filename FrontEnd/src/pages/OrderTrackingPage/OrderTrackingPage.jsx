@@ -1,13 +1,6 @@
+import { Search as FiSearch, Package as FiPackage, Clock as FiClock, CheckCircle2 as FiCheckCircle, CreditCard as FiCreditCard, ShoppingBag as FiShoppingBag } from "lucide-react";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FiSearch,
-  FiPackage,
-  FiClock,
-  FiCheckCircle,
-  FiCreditCard,
-  FiShoppingBag,
-} from "react-icons/fi";
 import {
   PageShell,
   Card,

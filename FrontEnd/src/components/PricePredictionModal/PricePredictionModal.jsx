@@ -1,15 +1,5 @@
+import { X as FiX, TrendingDown as FiTrendingDown, Shield as FiShield, AlertTriangle as FiAlertTriangle, ShoppingBag as FiShoppingBag, Clock as FiClock, CheckCircle2 as FiCheckCircle, Info as FiInfo, Activity as FiActivity } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
-import {
-  FiX,
-  FiTrendingDown,
-  FiShield,
-  FiAlertTriangle,
-  FiShoppingBag,
-  FiClock,
-  FiCheckCircle,
-  FiInfo,
-  FiActivity,
-} from "react-icons/fi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { Button, Loader } from "../UI";
 
@@ -169,10 +159,10 @@ const AnalysisDetail = ({ icon: Icon, title, content, colorClass }) => (
   <div className="space-y-4">
     <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
       {Icon &&
-        (typeof Icon === "function" ? (
-          <Icon className={colorClass} />
-        ) : (
+        (React.isValidElement(Icon) ? (
           Icon
+        ) : (
+          <Icon className={colorClass} />
         ))}{" "}
       {title}
     </h4>

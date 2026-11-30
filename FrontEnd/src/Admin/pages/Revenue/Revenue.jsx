@@ -1,14 +1,5 @@
+import { DollarSign as FiDollarSign, TrendingUp as FiTrendingUp, ShoppingBag as FiShoppingBag, Users as FiUsers, Download as FiDownload, ArrowUpRight as FiArrowUpRight, ArrowDownRight as FiArrowDownRight, BarChart2 as FiBarChart2 } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import {
-  FiDollarSign,
-  FiTrendingUp,
-  FiShoppingBag,
-  FiUsers,
-  FiDownload,
-  FiArrowUpRight,
-  FiArrowDownRight,
-  FiBarChart2,
-} from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 import { getRevenueStats, exportRevenue } from "../../../api/adminApi";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";

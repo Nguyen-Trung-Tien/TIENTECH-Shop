@@ -1,9 +1,9 @@
+import { LayoutGrid as FiGrid } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { m as Motion } from "framer-motion";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";
 import { getAllCategoryApi } from "../../api/categoryApi";
-import { FiGrid } from "react-icons/fi";
 
 const CategorySection = React.memo(
   ({

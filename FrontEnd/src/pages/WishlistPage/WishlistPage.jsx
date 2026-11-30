@@ -1,6 +1,6 @@
+import { Heart as FiHeart, ShoppingBag as FiShoppingBag } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiHeart, FiShoppingBag } from "react-icons/fi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { ErrorBanner, PageShell } from "../../components/UI";
 import { getWishlistApi } from "../../api/wishlistApi";

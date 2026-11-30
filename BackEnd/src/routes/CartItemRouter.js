@@ -7,7 +7,7 @@ const {
 } = require("../middleware/authMiddleware");
 
 const { validate } = require("../middleware/zodMiddleware");
-const { cartItemSchema, updateCartItemSchema } = require("../utils/zodSchemas");
+const { cartItemSchema, updateCartItemSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get(
   "/get-all-cartItem",
@@ -39,6 +39,7 @@ router.delete(
   "/delete-cartItem/:id",
   authenticateToken,
   authorizeRole(["admin", "customer"]),
+  validate(idParamSchema),
   CartItemController.deleteCartItem
 );
 

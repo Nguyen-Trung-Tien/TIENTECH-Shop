@@ -1,25 +1,8 @@
+import { ArrowRight as FiArrowRight, Star as FiStar, LayoutGrid as FiGrid, RotateCcw as FiRotateCcw, SlidersHorizontal as FiSliders, Search as FiSearch, X as FiX, ChevronDown as FiChevronDown, Smartphone as FiSmartphone, Monitor as FiMonitor, Tablet as FiTablet, Headphones as FiHeadphones, Watch as FiWatch, Package as FiPackage, Layers as FiLayers, TrendingUp as FiTrendingUp } from "lucide-react";
 import React, { useEffect, useState, useMemo } from "react";
 import { showErrorToast } from "../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import {
-  FiArrowRight,
-  FiStar,
-  FiGrid,
-  FiRotateCcw,
-  FiSliders,
-  FiSearch,
-  FiX,
-  FiChevronDown,
-  FiSmartphone,
-  FiMonitor,
-  FiTablet,
-  FiHeadphones,
-  FiWatch,
-  FiPackage,
-  FiLayers,
-  FiTrendingUp,
-} from "react-icons/fi";
 import { getAllProductApi } from "../../api/productApi";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";

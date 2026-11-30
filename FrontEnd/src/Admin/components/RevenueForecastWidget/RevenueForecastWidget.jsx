@@ -1,11 +1,5 @@
+import { Activity as FiActivity, TrendingUp as FiTrendingUp, PieChart as FiPieChart, Zap as FiZap, ChevronUp as FiChevronUp } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import {
-  FiActivity,
-  FiTrendingUp,
-  FiPieChart,
-  FiZap,
-  FiChevronUp,
-} from "react-icons/fi";
 import { getRevenueForecastApi } from "../../../api/adminApi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";

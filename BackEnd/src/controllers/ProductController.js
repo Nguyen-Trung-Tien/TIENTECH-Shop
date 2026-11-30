@@ -1,16 +1,17 @@
 const ProductService = require("../services/product/ProductService");
 const CompareService = require("../services/compare/CompareService");
-const { uploadToCloudinary } = require("../config/cloudinaryConfig");
+const MediaService = require("../services/common/MediaService");
 const { handleError, handleResponse } = require("../utils/controllerHelper");
 const { sanitizeProductInput } = require("../utils/productInputParser");
-const { validateImageBuffer } = require("../utils/imageValidator");
 
 const handleCreateProduct = async (req, res) => {
   try {
     const data = sanitizeProductInput(req.body);
 
     if (!data.name || String(data.name).trim() === "") {
-      return res.status(400).json({ errCode: 1, errMessage: "Tên sản phẩm không được để trống" });
+      return res
+        .status(400)
+        .json({ errCode: 1, errMessage: "Tên sản phẩm không được để trống" });
     }
 
     const files = req.files || {};
@@ -20,23 +21,40 @@ const handleCreateProduct = async (req, res) => {
     const imageRecords = [];
 
     if (primaryFile) {
-      if (!validateImageBuffer(primaryFile.buffer)) {
-        return res.status(400).json({ errCode: 2, errMessage: "Ảnh sản phẩm không hợp lệ (magic bytes mismatch)." });
+      const upPrimary = await MediaService.uploadValidatedImage(
+        primaryFile,
+        "products",
+      );
+      if (upPrimary.errCode !== 0) {
+        return res
+          .status(400)
+          .json({ errCode: 2, errMessage: upPrimary.errMessage });
       }
-      const uploaded = await uploadToCloudinary(primaryFile.buffer, "products");
-      imageRecords.push({ imageUrl: uploaded.secure_url, publicId: uploaded.public_id, isPrimary: true });
-    } else if (data.image && typeof data.image === "string" && data.image.trim()) {
-      imageRecords.push({ imageUrl: data.image.trim(), publicId: null, isPrimary: true });
+      imageRecords.push({ ...upPrimary.data, isPrimary: true });
+    } else if (
+      data.image &&
+      typeof data.image === "string" &&
+      data.image.trim()
+    ) {
+      imageRecords.push({
+        imageUrl: data.image.trim(),
+        publicId: null,
+        isPrimary: true,
+      });
     }
 
     if (galleryFiles.length > 0) {
-      for (const file of galleryFiles) {
-        if (!validateImageBuffer(file.buffer)) {
-          return res.status(400).json({ errCode: 2, errMessage: "Ảnh chi tiết sản phẩm không hợp lệ (magic bytes mismatch)." });
-        }
-        const uploaded = await uploadToCloudinary(file.buffer, "products/gallery");
-        imageRecords.push({ imageUrl: uploaded.secure_url, publicId: uploaded.public_id, isPrimary: false });
+      const upGallery = await MediaService.uploadValidatedImageBatch(
+        galleryFiles,
+        "products/gallery",
+        false,
+      );
+      if (upGallery.errCode !== 0) {
+        return res
+          .status(400)
+          .json({ errCode: 2, errMessage: upGallery.errMessage });
       }
+      imageRecords.push(...upGallery.data);
     }
 
     const result = await ProductService.createProduct(data, imageRecords);
@@ -53,14 +71,16 @@ const handleGetAllProducts = async (req, res) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
     const isFlashSale =
       req.query.isFlashSale === "true" || req.query.isFlashSale === "1";
-    const isAdmin = Boolean(req.user && ["admin", "root"].includes(req.user.role));
+    const isAdmin = Boolean(
+      req.user && ["admin", "root"].includes(req.user.role),
+    );
 
     const result = await ProductService.getAllProducts(
       categoryId,
       page,
       limit,
       isFlashSale,
-      isAdmin
+      isAdmin,
     );
     return handleResponse(res, result);
   } catch (e) {
@@ -90,30 +110,31 @@ const handleUpdateProduct = async (req, res) => {
     const imageRecords = [];
 
     if (primaryFile) {
-      if (!validateImageBuffer(primaryFile.buffer)) {
-        return res.status(400).json({ errCode: 2, errMessage: "Ảnh sản phẩm không hợp lệ (magic bytes mismatch)." });
+      const upPrimary = await MediaService.uploadValidatedImage(
+        primaryFile,
+        "products",
+      );
+      if (upPrimary.errCode !== 0) {
+        return res
+          .status(400)
+          .json({ errCode: 2, errMessage: upPrimary.errMessage });
       }
-      const uploaded = await uploadToCloudinary(primaryFile.buffer);
-      data.image = uploaded.secure_url;
-      imageRecords.push({
-        imageUrl: uploaded.secure_url,
-        publicId: uploaded.public_id,
-        isPrimary: true,
-      });
+      data.image = upPrimary.data.imageUrl;
+      imageRecords.push({ ...upPrimary.data, isPrimary: true });
     }
 
     if (galleryFiles.length > 0) {
-      for (const file of galleryFiles) {
-        if (!validateImageBuffer(file.buffer)) {
-          return res.status(400).json({ errCode: 2, errMessage: "Ảnh chi tiết sản phẩm không hợp lệ (magic bytes mismatch)." });
-        }
-        const uploaded = await uploadToCloudinary(file.buffer, "products/gallery");
-        imageRecords.push({
-          imageUrl: uploaded.secure_url,
-          publicId: uploaded.public_id,
-          isPrimary: false,
-        });
+      const upGallery = await MediaService.uploadValidatedImageBatch(
+        galleryFiles,
+        "products/gallery",
+        false,
+      );
+      if (upGallery.errCode !== 0) {
+        return res
+          .status(400)
+          .json({ errCode: 2, errMessage: upGallery.errMessage });
       }
+      imageRecords.push(...upGallery.data);
     }
 
     const result = await ProductService.updateProduct(id, data, imageRecords);
@@ -226,7 +247,9 @@ const handleFilterProducts = async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 12));
 
-    const isElevated = Boolean(req.user && ["admin", "root"].includes(req.user.role));
+    const isElevated = Boolean(
+      req.user && ["admin", "root"].includes(req.user.role),
+    );
     const effectiveIsAdmin =
       isElevated && (isAdmin === "true" || isAdmin === "1" || isAdmin === true);
 
@@ -367,7 +390,10 @@ const handleGetPersonalizedRecommendations = async (req, res) => {
   try {
     const userId = req.user?.id; // Assuming authenticateToken middleware is used
     const limit = parseInt(req.query.limit) || 6;
-    const result = await ProductService.getPersonalizedRecommendations(userId, limit);
+    const result = await ProductService.getPersonalizedRecommendations(
+      userId,
+      limit,
+    );
     return res.status(200).json(result);
   } catch (e) {
     console.error("Error in handleGetPersonalizedRecommendations:", e);
@@ -403,7 +429,10 @@ const handleCompareProducts = async (req, res) => {
 const handleCompareAiVerdict = async (req, res) => {
   try {
     const { productIds, useCase } = req.body;
-    const result = await CompareService.getCompareAiVerdict(productIds, useCase);
+    const result = await CompareService.getCompareAiVerdict(
+      productIds,
+      useCase,
+    );
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "handleCompareAiVerdict");

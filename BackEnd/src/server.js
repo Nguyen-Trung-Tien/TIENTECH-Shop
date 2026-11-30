@@ -8,6 +8,7 @@ const ProductService = require("./services/product/ProductService");
 const SystemSettingService = require("./services/system/SystemSettingService");
 const { initOrderCron } = require("./cron/orderCron");
 const { initInventoryCron } = require("./cron/inventoryCron");
+const { initAlertCron } = require("./cron/alertCron");
 const { verifyAccessToken } = require("./utils/jwtHelper");
 const {
   redisClient,
@@ -39,6 +40,7 @@ app.set("io", io);
 
 let orderCronTask = null;
 let inventoryCronTask = null;
+let alertCronTask = null;
 let flashSaleInterval = null;
 let redisPubClient = null;
 let redisSubClient = null;
@@ -89,6 +91,7 @@ if (process.env.NODE_ENV !== "test") {
 
   orderCronTask = initOrderCron();
   inventoryCronTask = initInventoryCron();
+  alertCronTask = initAlertCron(() => io);
 
   const flashSaleJob = async () => {
     const lockToken = await acquireCronLock("flash_sale_expiry", 55);
@@ -187,6 +190,38 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("chat:join", async ({ sessionId, guestToken } = {}) => {
+    if (!sessionId || typeof sessionId !== "string") return;
+    const isAdmin = Boolean(socket.user && ["admin", "root"].includes(socket.user.role));
+    if (isAdmin) {
+      socket.join(`chat_session_${sessionId}`);
+      return;
+    }
+    try {
+      const session = await db.ChatSession.findByPk(sessionId, {
+        attributes: ["id", "userId", "guestToken"],
+      });
+      if (!session) return;
+      const isOwner =
+        (socket.user?.id && session.userId && String(session.userId) === String(socket.user.id)) ||
+        (guestToken && session.guestToken && session.guestToken === guestToken);
+      if (isOwner) {
+        socket.join(`chat_session_${sessionId}`);
+      }
+    } catch {
+      // Ignore socket join lookup error
+    }
+  });
+
+  socket.on("chat:typing", ({ sessionId, isTyping } = {}) => {
+    if (!sessionId || typeof sessionId !== "string") return;
+    socket.to(`chat_session_${sessionId}`).emit("chat:typing", {
+      sessionId,
+      isTyping: Boolean(isTyping),
+      senderRole: socket.user && ["admin", "root"].includes(socket.user.role) ? "agent" : "user",
+    });
+  });
+
   socket.on("disconnect", () => {
     // Socket disconnected
   });
@@ -209,6 +244,7 @@ const shutdown = async (signal = "SIGTERM") => {
   try {
     if (orderCronTask && typeof orderCronTask.stop === "function") orderCronTask.stop();
     if (inventoryCronTask && typeof inventoryCronTask.stop === "function") inventoryCronTask.stop();
+    if (alertCronTask && typeof alertCronTask.stop === "function") alertCronTask.stop();
     if (flashSaleInterval) clearInterval(flashSaleInterval);
 
     await new Promise((resolve) => io.close(() => resolve()));

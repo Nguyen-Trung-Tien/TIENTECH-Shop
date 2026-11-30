@@ -12,6 +12,7 @@ const {
   createProductSchema,
   updateProductSchema,
   compareAiVerdictSchema,
+  idParamSchema,
 } = require("../utils/zodSchemas");
 const { aiApiLimiter } = require("../middleware/rateLimiter");
 
@@ -48,6 +49,7 @@ router.delete(
   "/delete-product/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   ProductController.handleDeleteProduct,
 );
 

@@ -1,5 +1,5 @@
+import { Zap as FiZap, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
-import { FiZap, FiAlertCircle } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 
 const TabFlashSale = ({ formData, handleChange, errors }) => {

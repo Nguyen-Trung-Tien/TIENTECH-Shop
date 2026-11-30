@@ -1,11 +1,6 @@
+import { Info as FiInfo, CheckCircle2 as FiCheckCircle, AlertTriangle as FiAlertTriangle, AlertCircle as FiAlertCircle } from "lucide-react";
 import React, { useEffect } from "react";
 import { m as Motion } from "framer-motion";
-import {
-  FiInfo,
-  FiCheckCircle,
-  FiAlertTriangle,
-  FiAlertCircle,
-} from "react-icons/fi";
 import Modal from "./Modal";
 import { Button } from "./Button";
 

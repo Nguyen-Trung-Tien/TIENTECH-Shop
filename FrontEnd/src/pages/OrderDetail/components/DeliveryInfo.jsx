@@ -1,5 +1,5 @@
+import { MapPin as FiMapPin, User as FiUser, Truck as FiTruck, Info as FiInfo } from "lucide-react";
 import React from "react";
-import { FiMapPin, FiUser, FiTruck, FiInfo } from "react-icons/fi";
 
 const InfoRow = ({ label, value, icon: Icon }) => (
   <div className="flex items-start justify-between py-3 border-b border-surface-100 dark:border-dark-border last:border-0 gap-4 min-w-0">

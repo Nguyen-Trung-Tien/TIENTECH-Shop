@@ -1,5 +1,5 @@
+import { Layers as FiLayers } from "lucide-react";
 import React, { useMemo } from "react";
-import { FiLayers } from "react-icons/fi";
 import { categoryApi } from "../../../api/categoryApi";
 import { useAdminCrud } from "../../../hooks/useAdminCrud";
 import GenericAdminTable from "../../components/GenericAdminTable";

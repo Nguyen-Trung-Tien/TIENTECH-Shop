@@ -1,15 +1,7 @@
+import { Eye as FiEye, EyeOff as FiEyeOff, User as FiUser, Mail as FiMail, Phone as FiPhone, Lock as FiLock, UserPlus as FiUserPlus } from "lucide-react";
+import { FcGoogle } from "../../components/UI/BrandIcons";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  FiEye,
-  FiEyeOff,
-  FiUser,
-  FiMail,
-  FiPhone,
-  FiLock,
-  FiUserPlus,
-} from "react-icons/fi";
-import { FcGoogle } from "react-icons/fc";
 
 import { registerUser } from "../../api/userApi";
 import Loading from "../../components/Loading/Loading";

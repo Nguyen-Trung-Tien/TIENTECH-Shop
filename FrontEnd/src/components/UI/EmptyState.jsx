@@ -1,5 +1,5 @@
+import { Inbox as FiInbox, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
-import { FiInbox, FiAlertCircle } from "react-icons/fi";
 import { Button } from "./Button";
 
 export const EmptyState = ({

@@ -1,5 +1,5 @@
+import { Search as FiSearch, X as FiX } from "lucide-react";
 import React from "react";
-import { FiSearch, FiX } from "react-icons/fi";
 import Input from "./Input";
 import { Button } from "./Button";
 

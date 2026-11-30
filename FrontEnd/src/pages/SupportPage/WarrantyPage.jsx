@@ -1,13 +1,6 @@
+import { Shield as FiShield, CheckCircle2 as FiCheckCircle, Award as FiAward, Wrench as FiTool, RotateCcw as FiRotateCcw, HelpCircle as FiHelpCircle } from "lucide-react";
 import React from "react";
 import { m } from "framer-motion";
-import {
-  FiShield,
-  FiCheckCircle,
-  FiAward,
-  FiTool,
-  FiRotateCcw,
-  FiHelpCircle,
-} from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 const WarrantyPage = () => {

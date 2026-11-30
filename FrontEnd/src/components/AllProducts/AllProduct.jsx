@@ -1,3 +1,4 @@
+import { AlertCircle as FiAlertCircle, Search as FiSearch, X as FiX, LayoutDashboard as FiLayout, PanelLeft as FiSidebar, RotateCcw as FiRotateCcw } from "lucide-react";
 import React from "react";
 import { useProductList } from "../../hooks/useProductList";
 import ProductCard from "../../components/ProductCard/ProductCard";
@@ -6,14 +7,6 @@ import LoadMoreButton from "../LoadMoreButton/LoadMoreButton";
 import ProductFilter from "./ProductFilter";
 import { getAllCategoryApi } from "../../api/categoryApi";
 import { getAllBrandApi } from "../../api/brandApi";
-import {
-  FiAlertCircle,
-  FiSearch,
-  FiX,
-  FiLayout,
-  FiSidebar,
-  FiRotateCcw,
-} from "react-icons/fi";
 
 const AllProducts = React.memo(() => {
   const limit = 12;

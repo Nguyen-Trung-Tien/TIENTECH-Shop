@@ -1,5 +1,5 @@
+import { X as FiX, Info as FiInfo, Layers as FiLayers, Package as FiPackage, Zap as FiZap, Check as FiCheck, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
-import { FiX, FiInfo, FiLayers, FiPackage, FiZap, FiCheck, FiAlertCircle } from "react-icons/fi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import TabBasicInfo from "./tabs/TabBasicInfo";
 import TabSpecifications from "./tabs/TabSpecifications";

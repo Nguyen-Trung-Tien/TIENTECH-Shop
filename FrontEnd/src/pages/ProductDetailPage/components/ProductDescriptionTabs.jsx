@@ -1,18 +1,6 @@
+import { BookOpen as FiBookOpen, Cpu as FiCpu, Compass as FiCompass, Shield as FiShield, CheckCircle2 as FiCheckCircle, Star as FiStar, Award as FiAward, Layers as FiLayers, HelpCircle as FiHelpCircle, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp } from "lucide-react";
 import React, { useState, useEffect, useCallback } from "react";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
-import {
-  FiBookOpen,
-  FiCpu,
-  FiCompass,
-  FiShield,
-  FiCheckCircle,
-  FiStar,
-  FiAward,
-  FiLayers,
-  FiHelpCircle,
-  FiChevronDown,
-  FiChevronUp,
-} from "react-icons/fi";
 import { Palette, Sparkles, Lightbulb, Monitor, Leaf } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { getFengShuiDetailApi } from "../../../api/chatApi";

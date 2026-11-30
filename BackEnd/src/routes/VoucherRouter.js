@@ -8,7 +8,7 @@ const {
 } = require("../middleware/authMiddleware");
 
 const { validate } = require("../middleware/zodMiddleware");
-const { voucherSchema, updateVoucherSchema, checkVoucherSchema } = require("../utils/zodSchemas");
+const { voucherSchema, updateVoucherSchema, checkVoucherSchema, idParamSchema } = require("../utils/zodSchemas");
 const { voucherCheckLimiter } = require("../middleware/rateLimiter");
 
 // PUBLIC
@@ -49,6 +49,7 @@ router.delete(
   "/delete/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   VoucherController.handleDeleteVoucher
 );
 

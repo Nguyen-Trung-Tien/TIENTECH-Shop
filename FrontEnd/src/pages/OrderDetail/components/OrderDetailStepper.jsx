@@ -1,5 +1,5 @@
+import { Clock as FiClock, CheckCircle2 as FiCheckCircle, Package as FiPackage, Truck as FiTruck } from "lucide-react";
 import React from "react";
-import { FiClock, FiCheckCircle, FiPackage, FiTruck } from "react-icons/fi";
 
 const steps = [
   { key: "pending", label: "Chờ xử lý", icon: FiClock },

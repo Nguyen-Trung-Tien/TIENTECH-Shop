@@ -1,6 +1,6 @@
+import { X as FiX, Send as FiSend, Zap as FiZap, Star as FiStar, RefreshCw as FiRefreshCw } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { FiX, FiSend, FiZap, FiStar, FiRefreshCw } from "react-icons/fi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { fengShuiChatApi } from "../../api/chatApi";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";

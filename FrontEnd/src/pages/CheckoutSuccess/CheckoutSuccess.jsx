@@ -1,16 +1,5 @@
+import { CheckCircle2 as FiCheckCircle, Home as FiHome, ShoppingBag as FiShoppingBag, ArrowRight as FiArrowRight, Copy as FiCopy, Check as FiCheck, Truck as FiTruck, Package as FiPackage, CreditCard as FiCreditCard, Pause as FiPause } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import {
-  FiCheckCircle,
-  FiHome,
-  FiShoppingBag,
-  FiArrowRight,
-  FiCopy,
-  FiCheck,
-  FiTruck,
-  FiPackage,
-  FiCreditCard,
-  FiPause,
-} from "react-icons/fi";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { m as Motion } from "framer-motion";
 import { getOrderById } from "../../api/orderApi";

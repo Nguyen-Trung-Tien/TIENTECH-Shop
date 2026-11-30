@@ -1,12 +1,5 @@
+import { Truck as FiTruck, Clock as FiClock, Box as FiBox, RefreshCcw as FiRefreshCcw, CheckCircle2 as FiCheckCircle, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
-import {
-  FiTruck,
-  FiClock,
-  FiBox,
-  FiRefreshCcw,
-  FiCheckCircle,
-  FiAlertCircle,
-} from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 const ShippingPage = () => {

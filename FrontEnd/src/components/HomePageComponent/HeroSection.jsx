@@ -1,18 +1,6 @@
+import { ArrowRight as FiArrowRight, ShoppingBag as FiShoppingBag, Shield as FiShield, Truck as FiTruck, RefreshCw as FiRefreshCw, Headphones as FiHeadphones, Check as FiCheck, Zap as FiZap, Cpu as FiCpu, Smartphone as FiSmartphone, SlidersHorizontal as FiSliders } from "lucide-react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FiArrowRight,
-  FiShoppingBag,
-  FiShield,
-  FiTruck,
-  FiRefreshCw,
-  FiHeadphones,
-  FiCheck,
-  FiZap,
-  FiCpu,
-  FiSmartphone,
-  FiSliders,
-} from "react-icons/fi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 
 const SHOWCASE_ITEMS = [

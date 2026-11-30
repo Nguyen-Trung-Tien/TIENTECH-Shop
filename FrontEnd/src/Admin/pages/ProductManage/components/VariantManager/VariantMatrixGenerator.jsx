@@ -1,5 +1,5 @@
+import { Plus as FiPlus, Trash2 as FiTrash2, Layers as FiLayers, Zap as FiZap, Info as FiInfo, RotateCcw as FiRotateCcw } from "lucide-react";
 import React, { useState } from "react";
-import { FiPlus, FiTrash2, FiLayers, FiZap, FiInfo, FiRotateCcw } from "react-icons/fi";
 import { showInfoToast, showWarningToast, showSuccessToast } from "../../../../../utils/toastHelper";
 
 // Quick Preset Options for common products

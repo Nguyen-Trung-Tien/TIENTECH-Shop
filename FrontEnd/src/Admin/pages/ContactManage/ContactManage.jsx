@@ -1,16 +1,5 @@
+import { Mail as FiMail, Phone as FiPhone, Clock as FiClock, Search as FiSearch, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Send as FiSend, User as FiUser, CheckCircle2 as FiCheckCircle, Trash2 as FiTrash2 } from "lucide-react";
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  FiMail,
-  FiPhone,
-  FiClock,
-  FiSearch,
-  FiRefreshCw,
-  FiMessageSquare,
-  FiSend,
-  FiUser,
-  FiCheckCircle,
-  FiTrash2,
-} from "react-icons/fi";
 import {
   Button,
   Badge,

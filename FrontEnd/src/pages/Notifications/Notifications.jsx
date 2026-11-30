@@ -1,17 +1,5 @@
+import { Bell as FiBell, Package as FiPackage, Info as FiInfo, Check as FiCheck, ArrowLeft as FiArrowLeft, Clock as FiClock, Trash2 as FiTrash2, Tag as FiTag, Shield as FiShield, ExternalLink as FiExternalLink, Copy as FiCopy } from "lucide-react";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-  FiBell,
-  FiPackage,
-  FiInfo,
-  FiCheck,
-  FiArrowLeft,
-  FiClock,
-  FiTrash2,
-  FiTag,
-  FiShield,
-  FiExternalLink,
-  FiCopy,
-} from "react-icons/fi";
 import {
   getNotificationsApi,
   markAsReadApi,

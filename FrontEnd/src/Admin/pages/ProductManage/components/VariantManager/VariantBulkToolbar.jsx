@@ -1,5 +1,5 @@
+import { DollarSign as FiDollarSign, Box as FiBox, Percent as FiPercent, CheckCircle2 as FiCheckCircle, Zap as FiZap } from "lucide-react";
 import React, { useState } from "react";
-import { FiDollarSign, FiBox, FiPercent, FiCheckCircle, FiZap } from "react-icons/fi";
 import { showWarningToast, showSuccessToast } from "../../../../../utils/toastHelper";
 
 const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {

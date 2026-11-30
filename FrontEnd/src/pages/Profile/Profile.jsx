@@ -285,6 +285,10 @@ const Profile = () => {
             emailToggleLoading={emailToggleLoading}
             onToggleEmailNotification={handleToggleEmailNotification}
             onOpenPasswordModal={() => setShowPasswordModal(true)}
+            twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
+            onTwoFactorChanged={(enabled) => {
+              dispatch(updateUser({ twoFactorEnabled: enabled }));
+            }}
           />
         )}
       </AnimatePresence>

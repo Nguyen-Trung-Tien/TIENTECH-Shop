@@ -6,7 +6,7 @@ const {
   authorizeRole,
 } = require("../middleware/authMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
-const { variantCreateSchema, variantUpdateSchema } = require("../utils/zodSchemas");
+const { variantCreateSchema, variantUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get(
   "/product/:productId",
@@ -32,6 +32,7 @@ router.delete(
   "/delete/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   ProductVariantController.handleDelete
 );
 

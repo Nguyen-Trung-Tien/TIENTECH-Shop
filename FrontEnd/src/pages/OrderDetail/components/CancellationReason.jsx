@@ -1,5 +1,5 @@
+import { AlertTriangle as FiAlertTriangle } from "lucide-react";
 import React from "react";
-import { FiAlertTriangle } from "react-icons/fi";
 
 const CancellationReason = ({ isCancelled, cancelReason }) => {
   if (!isCancelled || !cancelReason) return null;

@@ -81,6 +81,27 @@ export const resetPasswordApi = (emailOrData, token, newPassword) => {
   return axiosClient.post(`/user/reset-password`, data);
 };
 
+export const verify2faLoginApi = (tempToken, code) =>
+  axiosClient.post(`/user/2fa/verify-login`, { tempToken, code });
+
+export const setup2faApi = () =>
+  axiosClient.post(`/user/2fa/setup`);
+
+export const enable2faApi = (code) =>
+  axiosClient.post(`/user/2fa/enable`, { code });
+
+export const disable2faApi = (data) =>
+  axiosClient.post(`/user/2fa/disable`, data);
+
+export const getSessionsApi = () =>
+  axiosClient.get(`/user/sessions`);
+
+export const revokeSessionApi = (sessionId) =>
+  axiosClient.delete(`/user/sessions/${sessionId}`);
+
+export const revokeOtherSessionsApi = () =>
+  axiosClient.delete(`/user/sessions/others`);
+
 export const userApi = {
   getAll: getAllUsersApi,
   getById: getUserApi,

@@ -1,5 +1,5 @@
+import { SlidersHorizontal as FiSliders, X as FiX, Zap as FiZap, Tag as FiTag, Check as FiCheck, Layers as FiLayers, DollarSign as FiDollarSign } from "lucide-react";
 import React, { useEffect } from "react";
-import { FiSliders, FiX, FiZap, FiTag, FiCheck, FiLayers, FiDollarSign } from "react-icons/fi";
 import PriceFilterPanel from "./PriceFilterPanel";
 
 const FilterSlideDrawer = ({

@@ -1,6 +1,6 @@
+import { Eye as FiEye, EyeOff as FiEyeOff, AlertCircle as FiAlertCircle } from "lucide-react";
 import React, { useState } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { FiEye, FiEyeOff, FiAlertCircle } from "react-icons/fi";
 import { cn } from "../../utils/cn";
 
 const Input = ({ className, containerClassName, type, error, label, required, icon: Icon, ref, ...props }) => {
@@ -12,7 +12,7 @@ const Input = ({ className, containerClassName, type, error, label, required, ic
     <div className="relative w-full">
       {Icon && (
         <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
-          {typeof Icon === "function" ? <Icon size={16} aria-hidden="true" /> : Icon}
+          {React.isValidElement(Icon) ? Icon : <Icon size={16} aria-hidden="true" />}
         </span>
       )}
       <input

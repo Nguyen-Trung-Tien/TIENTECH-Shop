@@ -1,5 +1,5 @@
+import { ArrowLeft as FiArrowLeft } from "lucide-react";
 import React from "react";
-import { FiArrowLeft } from "react-icons/fi";
 import { StatusBadge } from "../../../utils/StatusBadge";
 import { orderStatusMap, paymentStatusMap } from "../../../utils/constants";
 import { formatDate } from "../../../utils/format";

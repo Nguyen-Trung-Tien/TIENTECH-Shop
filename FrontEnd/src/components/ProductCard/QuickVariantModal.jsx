@@ -1,11 +1,5 @@
+import { Check as FiCheck, ShoppingCart as FiShoppingCart, CreditCard as FiCreditCard, AlertCircle as FiAlertCircle, Zap as FiZap } from "lucide-react";
 import React from "react";
-import {
-  FiCheck,
-  FiShoppingCart,
-  FiCreditCard,
-  FiAlertCircle,
-  FiZap,
-} from "react-icons/fi";
 import { useProductVariants } from "../../hooks/useProductVariants";
 import { Modal, Button } from "../UI";
 import {

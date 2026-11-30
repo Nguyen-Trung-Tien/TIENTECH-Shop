@@ -1,6 +1,6 @@
+import { Star as FiStar, MessageSquare as FiMessageSquare, Image as FiImage, Filter as FiFilter, SquarePen as FiEdit3, Lock as FiLock } from "lucide-react";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiStar, FiMessageSquare, FiImage, FiFilter, FiEdit3, FiLock } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 import ReviewItem from "./ReviewItem";
 import ReviewForm from "./ReviewForm";

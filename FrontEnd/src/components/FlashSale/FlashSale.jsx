@@ -1,10 +1,10 @@
+import { Zap as FiZap, Clock as FiClock } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { m as Motion } from "framer-motion";
 import { getFlashSaleProductsApi } from "../../api/productApi";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";
 import LoadMoreButton from "../LoadMoreButton/LoadMoreButton";
-import { FiZap, FiClock } from "react-icons/fi";
 import { Flame } from "lucide-react";
 
 const FlashSale = ({ products: propProducts, parentLoading = false }) => {

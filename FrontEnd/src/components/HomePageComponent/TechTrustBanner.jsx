@@ -1,5 +1,5 @@
+import { Shield as FiShield, Truck as FiTruck, RefreshCw as FiRefreshCw, Headphones as FiHeadphones, Lock as FiLock, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React from "react";
-import { FiShield, FiTruck, FiRefreshCw, FiHeadphones, FiLock, FiCheckCircle } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 
 const TRUST_PILLARS = [

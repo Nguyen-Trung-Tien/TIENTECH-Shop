@@ -1,11 +1,5 @@
+import { Info as FiInfo, CheckCircle2 as FiCheckCircle, AlertTriangle as FiAlertTriangle, AlertCircle as FiAlertCircle, X as FiX } from "lucide-react";
 import React from "react";
-import {
-  FiInfo,
-  FiCheckCircle,
-  FiAlertTriangle,
-  FiAlertCircle,
-  FiX,
-} from "react-icons/fi";
 import { Button } from "./Button";
 import { AlertPopup } from "./AlertPopup";
 

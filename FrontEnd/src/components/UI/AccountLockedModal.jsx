@@ -1,6 +1,6 @@
+import { Lock as FiLock, AlertTriangle as FiAlertTriangle, LogOut as FiLogOut } from "lucide-react";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { FiLock, FiAlertTriangle, FiLogOut } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { removeUser } from "../../redux/userSlice";

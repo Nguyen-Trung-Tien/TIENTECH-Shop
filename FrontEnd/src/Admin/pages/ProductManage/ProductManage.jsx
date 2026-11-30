@@ -1,16 +1,5 @@
+import { Box as FiBox, Plus as FiPlus, Cpu as FiCpu, Layers as FiLayers, Zap as FiZap, Monitor as FiMonitor, Battery as FiBattery, Settings as FiSettings, Tag as FiTag, Trash2 as FiTrash2 } from "lucide-react";
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  FiBox,
-  FiPlus,
-  FiCpu,
-  FiLayers,
-  FiZap,
-  FiMonitor,
-  FiBattery,
-  FiSettings,
-  FiTag,
-  FiTrash2,
-} from "react-icons/fi";
 import { useParams, useNavigate } from "react-router-dom";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 

@@ -1,6 +1,5 @@
+import { Star as FaStar, CheckCircle2 as FaCheckCircle, ThumbsUp as FaThumbsUp, ThumbsUp as FiThumbsUp, MessageSquare as FiMessageSquare, X as FiX, Send as FiSend, Search as FiSearch } from "lucide-react";
 import React, { memo, useState } from "react";
-import { FaStar, FaCheckCircle, FaThumbsUp } from "react-icons/fa";
-import { FiThumbsUp, FiMessageSquare, FiX, FiSend, FiSearch } from "react-icons/fi";
 import ReplyItem from "./ReplyItem";
 import { toggleLikeReviewApi } from "../../api/reviewApi";
 import { createReplyApi } from "../../api/reviewReplyApi";

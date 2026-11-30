@@ -1,14 +1,7 @@
+import { X as FiX, AlertTriangle as FiAlertTriangle, CheckCircle2 as FiCheckCircle, Info as FiInfo, Trash2 as FiTrash2, AlertCircle as FiAlertCircle } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import {
-  FiX,
-  FiAlertTriangle,
-  FiCheckCircle,
-  FiInfo,
-  FiTrash2,
-  FiAlertCircle,
-} from "react-icons/fi";
 import { Button } from "./Button";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import AlertPopup from "./AlertPopup";

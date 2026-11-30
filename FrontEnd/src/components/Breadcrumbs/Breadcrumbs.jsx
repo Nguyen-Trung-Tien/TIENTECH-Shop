@@ -1,6 +1,6 @@
+import { ChevronRight as FiChevronRight, Home as FiHome } from "lucide-react";
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FiChevronRight, FiHome } from "react-icons/fi";
 
 const Breadcrumbs = ({ customPaths = [] }) => {
   const location = useLocation();

@@ -1,23 +1,7 @@
+import { Search as FiSearch, X as FiX, Camera as FiCamera, Mic as FiMic, MicOff as FiMicOff, TrendingUp as FiTrendingUp, Clock as FiClock, ArrowRight as FiArrowRight, Tag as FiTag, Zap as FiZap, CornerDownLeft as FiCornerDownLeft, Smartphone as FiSmartphone, Monitor as FiMonitor, Headphones as FiHeadphones, Cpu as FiCpu } from "lucide-react";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import {
-  FiSearch,
-  FiX,
-  FiCamera,
-  FiMic,
-  FiMicOff,
-  FiTrendingUp,
-  FiClock,
-  FiArrowRight,
-  FiTag,
-  FiZap,
-  FiCornerDownLeft,
-  FiSmartphone,
-  FiMonitor,
-  FiHeadphones,
-  FiCpu,
-} from "react-icons/fi";
 import { searchSuggestionsApi } from "../../api/productApi";
 import debounce from "../../utils/debounce";
 import { showWarningToast, showErrorToast, showSuccessToast } from "../../utils/toastHelper";

@@ -14,9 +14,7 @@ const buildSslDialectOptions = () => {
   if (!sslEnabled) return {};
 
   const rejectUnauthorized =
-    process.env.DB_SSL_REJECT_UNAUTHORIZED === "false"
-      ? false
-      : !isTiDb || Boolean(process.env.DB_SSL_CA);
+    process.env.DB_SSL_REJECT_UNAUTHORIZED === "false" ? false : true;
 
   const sslConfig = {
     minVersion: "TLSv1.2",

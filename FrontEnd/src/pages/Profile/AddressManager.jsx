@@ -1,3 +1,4 @@
+import { Plus as FiPlus, MapPin as FiMapPin, Phone as FiPhone, Pencil as FiEdit2, Trash2 as FiTrash2, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
   getAddressesApi,
@@ -7,7 +8,6 @@ import {
   setDefaultAddressApi,
 } from "../../api/addressApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
-import { FiPlus, FiMapPin, FiPhone, FiEdit2, FiTrash2, FiCheckCircle } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 import { Button, Modal } from "../../components/UI";
 import Badge from "../../components/UI/Badge";

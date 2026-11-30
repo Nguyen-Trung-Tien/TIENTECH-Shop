@@ -1,0 +1,44 @@
+const express = require("express");
+const { z } = require("zod");
+const router = express.Router();
+const TradeInController = require("../controllers/TradeInController");
+const { authenticateToken, optionalAuthenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { validate } = require("../middleware/zodMiddleware");
+const { aiApiLimiter } = require("../middleware/rateLimiter");
+
+const estimateSchema = z.object({
+  body: z.object({
+    deviceCategory: z.string().trim().min(2).max(60),
+    deviceModel: z.string().trim().min(2, "Vui lòng nhập tên dòng máy.").max(160),
+    storageCapacity: z.string().trim().max(60).optional().nullable(),
+    conditionGrade: z.enum(["like_new", "good", "fair", "damaged"]),
+    conditionNotes: z.string().trim().max(1000).optional().nullable(),
+  }),
+});
+
+const createTradeInSchema = z.object({
+  body: estimateSchema.shape.body.extend({
+    customerName: z.string().trim().min(2, "Vui lòng nhập họ tên.").max(120),
+    customerPhone: z.string().trim().min(8, "Số điện thoại không hợp lệ.").max(20),
+    images: z.array(z.string().url()).max(5).optional(),
+    targetProductId: z.coerce.number().int().positive().optional().nullable(),
+  }),
+});
+
+const updateQuoteSchema = z.object({
+  params: z.object({
+    id: z.coerce.number().int().positive(),
+  }),
+  body: z.object({
+    status: z.enum(["pending", "quoted", "accepted", "completed", "rejected"]).optional(),
+    finalOfferPrice: z.coerce.number().nonnegative().optional().nullable(),
+  }),
+});
+
+router.post("/estimate", aiApiLimiter, validate(estimateSchema), TradeInController.handleEstimateTradeIn);
+router.post("/request", optionalAuthenticateToken, aiApiLimiter, validate(createTradeInSchema), TradeInController.handleCreateTradeInRequest);
+router.get("/my-requests", authenticateToken, TradeInController.handleGetMyTradeInRequests);
+router.get("/admin/all", authenticateToken, authorizeRole(["admin"]), TradeInController.handleGetAllTradeInRequests);
+router.put("/admin/:id", authenticateToken, authorizeRole(["admin"]), validate(updateQuoteSchema), TradeInController.handleUpdateTradeInQuote);
+
+module.exports = router;

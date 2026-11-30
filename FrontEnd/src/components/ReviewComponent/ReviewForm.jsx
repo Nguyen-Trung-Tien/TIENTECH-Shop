@@ -1,5 +1,5 @@
+import { Star as FaStar, Camera as FaCamera, X as FaTimes } from "lucide-react";
 import React, { memo, useState } from "react";
-import { FaStar, FaCamera, FaTimes } from "react-icons/fa";
 import Button from "../UI/Button";
 import { showWarningToast } from "../../utils/toastHelper";
 

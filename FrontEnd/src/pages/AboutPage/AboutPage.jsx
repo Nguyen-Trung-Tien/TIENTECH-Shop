@@ -1,5 +1,5 @@
+import { Users as FiUsers, Target as FiTarget, Eye as FiEye, Award as FiAward, TrendingUp as FiTrendingUp, Shield as FiShield } from "lucide-react";
 import React from "react";
-import { FiUsers, FiTarget, FiEye, FiAward, FiTrendingUp, FiShield } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import imgPro1 from "../../assets/about-pro1.webp";

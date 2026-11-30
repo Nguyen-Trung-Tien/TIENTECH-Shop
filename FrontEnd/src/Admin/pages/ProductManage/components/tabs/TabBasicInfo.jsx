@@ -1,5 +1,5 @@
+import { UploadCloud as FiUploadCloud, Trash2 as FiTrash2, Plus as FiPlus, Box as FiBox, DollarSign as FiDollarSign, Percent as FiPercent, Layers as FiLayers, AlertCircle as FiAlertCircle, RefreshCw as FiRefreshCw, Zap as FiZap } from "lucide-react";
 import React from "react";
-import { FiUploadCloud, FiTrash2, FiPlus, FiBox, FiDollarSign, FiPercent, FiLayers, FiAlertCircle, FiRefreshCw, FiZap } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 
 const TabBasicInfo = ({

@@ -1,3 +1,4 @@
+import { Wrench as FiTool, RefreshCw as FiRefreshCw, PhoneCall as FiPhoneCall, Mail as FiMail } from "lucide-react";
 import React, { lazy, Suspense } from "react";
 import { m as Motion } from "framer-motion";
 import Header from "../HeaderComponent/Header";
@@ -7,7 +8,6 @@ import FloatingCompareBar from "../../features/compare/components/FloatingCompar
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useSystemSettings } from "../../context/useSystemSettings";
-import { FiTool, FiRefreshCw, FiPhoneCall, FiMail } from "react-icons/fi";
 
 const ChatBot = lazy(() => import("../ChatBot/ChatBot"));
 

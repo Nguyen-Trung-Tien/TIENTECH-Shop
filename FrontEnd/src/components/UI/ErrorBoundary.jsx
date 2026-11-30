@@ -1,5 +1,5 @@
+import { AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, Home as FiHome } from "lucide-react";
 import React from "react";
-import { FiAlertTriangle, FiRefreshCw, FiHome } from "react-icons/fi";
 
 class ErrorBoundary extends React.Component {
   constructor(props) {

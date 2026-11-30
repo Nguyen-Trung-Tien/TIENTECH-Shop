@@ -1,6 +1,6 @@
+import { ArrowLeft as FiArrowLeft } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
-import { FiArrowLeft } from "react-icons/fi";
 
 /**
  * Unified page shell providing consistent background tokens, container width,

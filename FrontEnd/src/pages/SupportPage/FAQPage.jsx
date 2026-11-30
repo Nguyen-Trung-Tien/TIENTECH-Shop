@@ -1,15 +1,6 @@
+import { HelpCircle as FiHelpCircle, ChevronDown as FiChevronDown, Search as FiSearch, Package as FiPackage, Shield as FiShield, CreditCard as FiCreditCard, RefreshCw as FiRefreshCw, PhoneCall as FiPhoneCall } from "lucide-react";
 import React, { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import {
-  FiHelpCircle,
-  FiChevronDown,
-  FiSearch,
-  FiPackage,
-  FiShield,
-  FiCreditCard,
-  FiRefreshCw,
-  FiPhoneCall,
-} from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 const FAQPage = () => {

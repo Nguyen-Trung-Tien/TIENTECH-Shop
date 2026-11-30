@@ -1,5 +1,5 @@
+import { ChevronDown as FiChevronDown, Cpu as FiCpu, Monitor as FiMonitor, Battery as FiBattery, Zap as FiZap, Settings as FiSettings, Layers as FiLayers, Box as FiBox, Tag as FiTag } from "lucide-react";
 import React from "react";
-import { FiChevronDown, FiCpu, FiMonitor, FiBattery, FiZap, FiSettings, FiLayers, FiBox, FiTag } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 
 const TabSpecifications = ({

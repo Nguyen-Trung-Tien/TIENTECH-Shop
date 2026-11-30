@@ -1,5 +1,5 @@
+import { X as FiX, Image as FiImage, SquarePen as FiEdit3, PlusCircle as FiPlusCircle } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
-import { FiX, FiImage, FiEdit3, FiPlusCircle } from "react-icons/fi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { Button } from "../../components/UI";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";

@@ -1,5 +1,5 @@
+import { Layers as FiLayers, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
-import { FiLayers, FiAlertCircle } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 import VariantManager from "../../VariantManager";
 

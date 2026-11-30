@@ -10,9 +10,13 @@ import {
   Cpu,
   ArrowDown,
   Search,
+  Headset,
 } from "lucide-react";
 import { ConfirmModal } from "../UI/Modal";
 import { useChatBotSession } from "./components/useChatBotSession";
+import { createHandoffApi, sendLiveChatMessageApi } from "../../features/live-chat/liveChatApi";
+import { getSocket } from "../../utils/socket";
+import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 import ChatMessageBubble from "./components/ChatMessageBubble";
 import ChatInputBar from "./components/ChatInputBar";
 import FormattedText from "./components/FormattedText";
@@ -52,9 +56,55 @@ const ChatBot = () => {
     confirmClearHistory,
   } = useChatBotSession();
 
+  const [liveSession, setLiveSession] = React.useState(null);
+  const [handoffLoading, setHandoffLoading] = React.useState(false);
+
   if (!isAiEnabled) {
     return null;
   }
+
+  const handleRequestAgent = async () => {
+    if (handoffLoading || liveSession) return;
+    setHandoffLoading(true);
+    try {
+      const summary = messages
+        .slice(-4)
+        .map((m) => `${m.role === "user" ? "Khách" : "AI"}: ${m.content}`)
+        .join(" | ");
+      const res = await createHandoffApi({
+        aiContextSummary: summary,
+        initialHistory: messages.slice(-6).map((m) => ({
+          role: m.role || "user",
+          content: String(m.content || ""),
+        })),
+      });
+      if (res?.errCode === 0 && res.data?.session) {
+        const s = res.data.session;
+        setLiveSession({ id: s.id, guestToken: res.data.guestToken || null });
+        const socket = getSocket();
+        socket?.emit("chat:join", { sessionId: s.id, guestToken: res.data.guestToken });
+        showSuccessToast("Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi ngay.");
+      }
+    } catch (err) {
+      showErrorToast(err, "Không thể kết nối nhân viên lúc này.");
+    } finally {
+      setHandoffLoading(false);
+    }
+  };
+
+  const handleUnifiedSend = async (e) => {
+    if (liveSession && input.trim()) {
+      e?.preventDefault?.();
+      try {
+        await sendLiveChatMessageApi(liveSession.id, input.trim(), liveSession.guestToken);
+        setInput("");
+      } catch (err) {
+        showErrorToast(err, "Gửi tin nhắn CSKH thất bại.");
+      }
+      return;
+    }
+    return handleSend(e);
+  };
 
   return (
     <>
@@ -124,6 +174,21 @@ const ChatBot = () => {
               </div>
 
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleRequestAgent}
+                  disabled={handoffLoading || Boolean(liveSession)}
+                  title={liveSession ? "Đã kết nối CSKH" : "Gặp nhân viên CSKH"}
+                  aria-label="Gặp nhân viên CSKH"
+                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                    liveSession
+                      ? "bg-emerald-500/30 text-white"
+                      : "bg-white/15 hover:bg-white/25 text-white"
+                  }`}
+                >
+                  <Headset className="size-3.5" />
+                  <span className="hidden sm:inline">{liveSession ? "Đang chờ CSKH" : "CSKH"}</span>
+                </button>
                 {messages.length > 0 && (
                   <button
                     type="button"
@@ -239,7 +304,7 @@ const ChatBot = () => {
               onQuickAction={sendText}
               onImageUpload={handleImageUpload}
               onToggleListening={toggleListening}
-              onSubmit={handleSend}
+              onSubmit={handleUnifiedSend}
             />
           </Motion.div>
         )}

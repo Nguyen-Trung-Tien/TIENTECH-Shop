@@ -1,0 +1,154 @@
+const crypto = require("crypto");
+const db = require("../../models");
+const { generateContentWithFallback } = require("../../config/gemini");
+const { stripHtmlServer } = require("../../utils/htmlSanitizer");
+
+const BASE_ESTIMATE_BY_CATEGORY = {
+  smartphone: 8_000_000,
+  laptop: 12_000_000,
+  tablet: 6_500_000,
+  smartwatch: 3_000_000,
+  audio: 2_000_000,
+  other: 2_500_000,
+};
+
+const CONDITION_MULTIPLIER = {
+  like_new: { min: 0.78, max: 0.88, label: "Như mới (99%)" },
+  good: { min: 0.62, max: 0.74, label: "Tốt (Trầy xước nhẹ)" },
+  fair: { min: 0.42, max: 0.56, label: "Khá (Cần bảo dưỡng/pin yếu)" },
+  damaged: { min: 0.18, max: 0.32, label: "Hư hỏng / Màn hình lỗi" },
+};
+
+const computeHeuristicEstimate = ({ deviceCategory, conditionGrade }) => {
+  const base = BASE_ESTIMATE_BY_CATEGORY[String(deviceCategory || "other").toLowerCase()] || 2_500_000;
+  const mult = CONDITION_MULTIPLIER[conditionGrade] || CONDITION_MULTIPLIER.good;
+  const minPrice = Math.round((base * mult.min) / 100_000) * 100_000;
+  const maxPrice = Math.round((base * mult.max) / 100_000) * 100_000;
+  return {
+    estimatedMinPrice: minPrice,
+    estimatedMaxPrice: maxPrice,
+    reasoning: `Ước tính tham khảo theo phân khúc ${deviceCategory} ở tình trạng ${mult.label}.`,
+    source: "heuristic",
+  };
+};
+
+class TradeInService {
+  async estimateWithAI(input) {
+    const heuristic = computeHeuristicEstimate(input);
+    const prompt = `
+Bạn là chuyên gia thẩm định thu cũ đổi mới (Trade-in) tại Việt Nam cho cửa hàng công nghệ TIENTECH Shop.
+Định giá thiết bị sau theo giá thị trường Việt Nam (VND):
+- Danh mục: ${input.deviceCategory}
+- Dòng máy: ${input.deviceModel}
+- Dung lượng/Cấu hình: ${input.storageCapacity || "Không rõ"}
+- Tình trạng: ${input.conditionGrade}
+- Ghi chú chi tiết: ${input.conditionNotes || "Không có"}
+
+Trả về JSON thuần theo cấu trúc:
+{
+  "estimatedMinPrice": số nguyên VND,
+  "estimatedMaxPrice": số nguyên VND,
+  "reasoning": "nhận xét ngắn gọn 1-2 câu bằng tiếng Việt"
+}
+`;
+    try {
+      const res = await generateContentWithFallback(prompt, {
+        config: {
+          responseMimeType: "application/json",
+        },
+      });
+      const text = res?.response?.text?.() || "";
+      const match = String(text).match(/\{[\s\S]*\}/);
+      const parsed = JSON.parse(match ? match[0] : text);
+      const min = Number(parsed?.estimatedMinPrice);
+      const max = Number(parsed?.estimatedMaxPrice);
+      if (Number.isFinite(min) && Number.isFinite(max) && min > 0 && max >= min) {
+        return {
+          estimatedMinPrice: Math.round(min / 50_000) * 50_000,
+          estimatedMaxPrice: Math.round(max / 50_000) * 50_000,
+          reasoning: String(parsed.reasoning || heuristic.reasoning).slice(0, 400),
+          source: "ai",
+        };
+      }
+      return heuristic;
+    } catch {
+      return heuristic;
+    }
+  }
+
+  async createRequest(userId, payload) {
+    const cleanNotes = stripHtmlServer(payload.conditionNotes || "");
+    const assessment = await this.estimateWithAI({
+      ...payload,
+      conditionNotes: cleanNotes,
+    });
+
+    const requestCode = `TI-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+
+    const record = await db.TradeInRequest.create({
+      requestCode,
+      userId: userId || null,
+      customerName: stripHtmlServer(payload.customerName),
+      customerPhone: String(payload.customerPhone).trim(),
+      deviceCategory: payload.deviceCategory,
+      deviceModel: stripHtmlServer(payload.deviceModel),
+      storageCapacity: payload.storageCapacity ? stripHtmlServer(payload.storageCapacity) : null,
+      conditionGrade: payload.conditionGrade || "good",
+      conditionNotes: cleanNotes || null,
+      images: Array.isArray(payload.images) ? payload.images.slice(0, 5) : [],
+      estimatedMinPrice: assessment.estimatedMinPrice,
+      estimatedMaxPrice: assessment.estimatedMaxPrice,
+      aiAssessment: assessment,
+      targetProductId: payload.targetProductId || null,
+      status: "pending",
+    });
+
+    return {
+      errCode: 0,
+      errMessage: "Đã gửi yêu cầu thu cũ đổi mới & nhận định giá ước tính.",
+      data: record,
+    };
+  }
+
+  async getMyRequests(userId) {
+    const rows = await db.TradeInRequest.findAll({
+      where: { userId },
+      order: [["createdAt", "DESC"]],
+      include: [{ model: db.Product, as: "targetProduct", attributes: ["id", "name", "slug", "basePrice"] }],
+    });
+    return { errCode: 0, data: rows };
+  }
+
+  async getAllRequests({ page = 1, limit = 20, status } = {}) {
+    const where = {};
+    if (status && status !== "all") where.status = status;
+    const offset = (Math.max(1, Number(page)) - 1) * Math.min(100, Number(limit));
+    const { rows, count } = await db.TradeInRequest.findAndCountAll({
+      where,
+      limit: Math.min(100, Number(limit)),
+      offset,
+      order: [["createdAt", "DESC"]],
+      include: [{ model: db.Product, as: "targetProduct", attributes: ["id", "name", "slug"] }],
+    });
+    return {
+      errCode: 0,
+      data: rows,
+      meta: { totalItems: count, currentPage: Number(page), totalPages: Math.ceil(count / Number(limit)) },
+    };
+  }
+
+  async updateRequestQuote(id, { status, finalOfferPrice }) {
+    const record = await db.TradeInRequest.findByPk(id);
+    if (!record) {
+      return { errCode: 1, statusCode: 404, errMessage: "Không tìm thấy yêu cầu thu cũ." };
+    }
+    await record.update({
+      status: status || record.status,
+      finalOfferPrice: finalOfferPrice !== undefined ? finalOfferPrice : record.finalOfferPrice,
+    });
+    return { errCode: 0, errMessage: "Đã cập nhật thẩm định thu cũ.", data: record };
+  }
+}
+
+module.exports = new TradeInService();
+module.exports.computeHeuristicEstimate = computeHeuristicEstimate;

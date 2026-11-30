@@ -1,5 +1,5 @@
+import { RotateCcw as FiRotateCcw } from "lucide-react";
 import React from "react";
-import { FiRotateCcw } from "react-icons/fi";
 import { ConfirmModal } from "../../../components/UI";
 import { formatCurrency } from "../../../utils/format";
 

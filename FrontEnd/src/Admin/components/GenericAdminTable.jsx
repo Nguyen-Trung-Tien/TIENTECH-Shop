@@ -1,11 +1,5 @@
+import { Search as FiSearch, Plus as FiPlus, Pencil as FiEdit2, Trash2 as FiTrash2, X as FiX } from "lucide-react";
 import React from "react";
-import {
-  FiSearch,
-  FiPlus,
-  FiEdit2,
-  FiTrash2,
-  FiX,
-} from "react-icons/fi";
 import AppPagination from "../../components/Pagination/Pagination";
 import { Button } from "../../components/UI";
 import AdminPageShell from "./AdminPageShell";

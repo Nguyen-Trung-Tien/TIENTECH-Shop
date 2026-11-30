@@ -1,5 +1,5 @@
+import { Search as FiSearch, Trash2 as FiTrash2, RefreshCw as FiRefreshCw, Zap as FiZap, Tag as FiTag, Box as FiBox } from "lucide-react";
 import React from "react";
-import { FiSearch, FiTrash2, FiRefreshCw, FiZap, FiTag, FiBox } from "react-icons/fi";
 import MultiSelectDropdown from "./MultiSelectDropdown";
 
 const ProductFilterBar = ({

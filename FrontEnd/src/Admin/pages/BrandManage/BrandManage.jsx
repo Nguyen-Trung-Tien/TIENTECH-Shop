@@ -1,5 +1,5 @@
+import { Tag as FiTag } from "lucide-react";
 import React from "react";
-import { FiTag } from "react-icons/fi";
 import { brandApi } from "../../../api/brandApi";
 import { useAdminCrud } from "../../../hooks/useAdminCrud";
 import GenericAdminTable from "../../components/GenericAdminTable";

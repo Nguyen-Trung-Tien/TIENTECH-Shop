@@ -13,7 +13,7 @@ module.exports = (sequelize, DataTypes) => {
     {
       adminId: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
       },
       targetUserId: {
         type: DataTypes.INTEGER,

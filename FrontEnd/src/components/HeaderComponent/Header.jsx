@@ -1,26 +1,6 @@
+import { Search as FiSearch, ShoppingCart as FiShoppingCart, User as FiUser, LogOut as FiLogOut, ChevronDown as FiChevronDown, X as FiX, Menu as FiMenu, Box as FiBox, Package as FiPackage, ShoppingBag as FiShoppingBag, Compass as FiCompass, Sun as FiSun, Moon as FiMoon, Heart as FiHeart, CheckCircle2 as FiCheckCircle, Camera as FiCamera, HelpCircle as FiHelpCircle, PhoneCall as FiPhoneCall, SlidersHorizontal as FiSliders } from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import {
-  FiSearch,
-  FiShoppingCart,
-  FiUser,
-  FiLogOut,
-  FiChevronDown,
-  FiX,
-  FiMenu,
-  FiBox,
-  FiPackage,
-  FiShoppingBag,
-  FiCompass,
-  FiSun,
-  FiMoon,
-  FiHeart,
-  FiCheckCircle,
-  FiCamera,
-  FiHelpCircle,
-  FiPhoneCall,
-  FiSliders,
-} from "react-icons/fi";
 
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useSelector, useDispatch } from "react-redux";

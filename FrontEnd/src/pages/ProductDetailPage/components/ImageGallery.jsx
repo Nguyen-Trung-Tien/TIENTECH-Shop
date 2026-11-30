@@ -1,14 +1,5 @@
+import { Maximize2 as FiMaximize2, X as FiX, ChevronLeft as FiChevronLeft, ChevronRight as FiChevronRight, Shield as FiShield, Package as FiPackage, CheckCircle2 as FiCheckCircle, Zap as FiZap } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import {
-  FiMaximize2,
-  FiX,
-  FiChevronLeft,
-  FiChevronRight,
-  FiShield,
-  FiPackage,
-  FiCheckCircle,
-  FiZap,
-} from "react-icons/fi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 
 const ImageGallery = ({

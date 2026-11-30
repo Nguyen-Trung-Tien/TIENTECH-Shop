@@ -1,12 +1,6 @@
+import { Cpu as FiCpu, TrendingUp as FiTrendingUp, AlertCircle as FiAlertCircle, ShoppingBag as FiShoppingBag, ChevronUp as FiChevronUp } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import {
-  FiCpu,
-  FiTrendingUp,
-  FiAlertCircle,
-  FiShoppingBag,
-  FiChevronUp,
-} from "react-icons/fi";
 import { getAIInsights } from "../../../api/adminApi";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { showSuccessToast } from "../../../utils/toastHelper";

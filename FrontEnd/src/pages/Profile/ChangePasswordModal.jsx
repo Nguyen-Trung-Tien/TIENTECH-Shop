@@ -1,5 +1,5 @@
+import { Eye as FiEye, EyeOff as FiEyeOff, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState } from "react";
-import { FiEye, FiEyeOff, FiCheckCircle } from "react-icons/fi";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
 import Button from "../../components/UI/Button";
 import Modal from "../../components/UI/Modal";

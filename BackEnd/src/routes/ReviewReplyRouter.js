@@ -6,7 +6,7 @@ const {
   authorizeRole,
 } = require("../middleware/authMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
-const { reviewReplySchema } = require("../utils/zodSchemas");
+const { reviewReplySchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get("/review/:reviewId", ReviewReplyController.handleGetRepliesByReview);
 
@@ -22,6 +22,7 @@ router.delete(
   "/:id",
   authenticateToken,
   authorizeRole(["admin", "customer"]),
+  validate(idParamSchema),
   ReviewReplyController.handleDeleteReply
 );
 

@@ -1,6 +1,6 @@
+import { Search as FiSearch, Package as FiPackage, ShoppingBag as FiShoppingBag, Users as FiUsers, Pencil as FiEdit2, Eye as FiEye, X as FiX } from "lucide-react";
 import React, { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { FiSearch, FiPackage, FiShoppingBag, FiUsers, FiEdit2, FiEye, FiX } from "react-icons/fi";
 import { globalSearchApi } from "../../../api/adminApi";
 import { getProductImage, handleImageError } from "../../../utils/imageHelper";
 import { AdminTableSkeleton } from "../../components/AdminLoading";

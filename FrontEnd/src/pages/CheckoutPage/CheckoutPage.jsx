@@ -1,12 +1,6 @@
+import { ArrowLeft as FiArrowLeft, ChevronRight as FiChevronRight, CheckCircle2 as FiCheckCircle, ShoppingBag as FiShoppingBag, Award as FiAward } from "lucide-react";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  FiArrowLeft,
-  FiChevronRight,
-  FiCheckCircle,
-  FiShoppingBag,
-  FiAward,
-} from "react-icons/fi";
 import { useSelector, useDispatch } from "react-redux";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
 import { createOrder } from "../../api/orderApi";

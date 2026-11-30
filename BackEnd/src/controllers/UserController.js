@@ -1,5 +1,7 @@
 const UserService = require("../services/user/UserService");
 const AuthService = require("../services/user/AuthService");
+const TwoFactorService = require("../services/user/TwoFactorService");
+const SessionService = require("../services/user/SessionService");
 const { handleError, handleResponse, handleFileUpload } = require("../utils/controllerHelper");
 const { verifyRefreshToken } = require("../utils/jwtHelper");
 const { getFrontendUrl } = require("../config/corsConfig");
@@ -46,8 +48,11 @@ const handleLogin = async (req, res) => {
       return handleResponse(res, { errCode: 3, errMessage: "Email and password are required!" });
     }
 
-    const result = await AuthService.login(email, password);
+    const result = await AuthService.login(email, password, req);
     if (result.errCode === 0) {
+      if (result.data?.requires2FA) {
+        return handleResponse(res, result);
+      }
       setAuthCookies(res, result.data.accessToken, result.data.refreshToken);
       const sanitizedData = { ...result.data };
       delete sanitizedData.accessToken;
@@ -336,6 +341,77 @@ const handleGoogleAuthCallback = async (req, res) => {
   }
 };
 
+const handleVerifyTwoFactorLogin = async (req, res) => {
+  try {
+    const { tempToken, code } = req.body;
+    const result = await AuthService.verifyTwoFactorLogin(tempToken, code, req);
+    if (result.errCode === 0) {
+      setAuthCookies(res, result.data.accessToken, result.data.refreshToken);
+      const sanitizedData = { ...result.data };
+      delete sanitizedData.accessToken;
+      delete sanitizedData.refreshToken;
+      return handleResponse(res, { ...result, data: sanitizedData });
+    }
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleVerifyTwoFactorLogin");
+  }
+};
+
+const handleSetupTwoFactor = async (req, res) => {
+  try {
+    const result = await TwoFactorService.setupTwoFactor(req.user.id);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleSetupTwoFactor");
+  }
+};
+
+const handleEnableTwoFactor = async (req, res) => {
+  try {
+    const result = await TwoFactorService.enableTwoFactor(req.user.id, req.body.code);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleEnableTwoFactor");
+  }
+};
+
+const handleDisableTwoFactor = async (req, res) => {
+  try {
+    const result = await TwoFactorService.disableTwoFactor(req.user.id, req.body);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleDisableTwoFactor");
+  }
+};
+
+const handleGetSessions = async (req, res) => {
+  try {
+    const result = await SessionService.listUserSessions(req.user.id, req.cookies?.refreshToken);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleGetSessions");
+  }
+};
+
+const handleRevokeSession = async (req, res) => {
+  try {
+    const result = await SessionService.revokeSession(req.user.id, req.params.sessionId);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleRevokeSession");
+  }
+};
+
+const handleRevokeOtherSessions = async (req, res) => {
+  try {
+    const result = await SessionService.revokeOtherSessions(req.user.id, req.cookies?.refreshToken);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleRevokeOtherSessions");
+  }
+};
+
 module.exports = {
   handleCreateNewUser,
   handleLogin,
@@ -357,4 +433,11 @@ module.exports = {
   handleBulkUpdateUserStatus,
   handleGetUserMetrics,
   handleGetUserAuditLogs,
+  handleVerifyTwoFactorLogin,
+  handleSetupTwoFactor,
+  handleEnableTwoFactor,
+  handleDisableTwoFactor,
+  handleGetSessions,
+  handleRevokeSession,
+  handleRevokeOtherSessions,
 };

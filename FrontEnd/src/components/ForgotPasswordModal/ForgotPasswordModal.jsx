@@ -1,3 +1,4 @@
+import { Mail as FiMail, Shield as FiShield, KeyRound as FiKey, RefreshCw as FiRefreshCw, Eye as FiEye, EyeOff as FiEyeOff } from "lucide-react";
 import React, { useState } from "react";
 import {
   showErrorToast,
@@ -5,14 +6,6 @@ import {
   showWarningToast,
 } from "../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import {
-  FiMail,
-  FiShield,
-  FiKey,
-  FiRefreshCw,
-  FiEye,
-  FiEyeOff,
-} from "react-icons/fi";
 import { Modal, Button } from "../UI";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import {

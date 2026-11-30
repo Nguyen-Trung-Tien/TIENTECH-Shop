@@ -1,18 +1,7 @@
+import { Mail as FiMail, Phone as FiPhone, MapPin as FiMapPin, Clock as FiClock, Send as FiSend, CheckCircle2 as FiCheckCircle, MessageSquare as FiMessageSquare, Shield as FiShield, Headphones as FiHeadphones, UserCheck as FiUserCheck } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import {
-  FiMail,
-  FiPhone,
-  FiMapPin,
-  FiClock,
-  FiSend,
-  FiCheckCircle,
-  FiMessageSquare,
-  FiShield,
-  FiHeadphones,
-  FiUserCheck,
-} from "react-icons/fi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { submitContactApi } from "../../api/contactApi";
 import { m } from "framer-motion";

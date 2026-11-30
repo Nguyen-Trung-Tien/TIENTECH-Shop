@@ -1,19 +1,7 @@
+import { Truck as FiTruck, CreditCard as FiCreditCard, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, SquarePen as FiEdit3, DollarSign as FiDollarSign, Plus as FiPlus, Home as FiHome, X as FiX, Check as FiCheck } from "lucide-react";
+import { FaPaypal } from "../../components/UI/BrandIcons";
 import React, { useEffect, useState } from "react";
-import {
-  FiTruck,
-  FiCreditCard,
-  FiUser,
-  FiPhone,
-  FiMapPin,
-  FiEdit3,
-  FiDollarSign,
-  FiPlus,
-  FiHome,
-  FiX,
-  FiCheck,
-} from "react-icons/fi";
 import { getAddressesApi, createAddressApi } from "../../api/addressApi";
-import { FaPaypal } from "react-icons/fa";
 import { showErrorToast, showInfoToast, showSuccessToast } from "../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useSystemSettings } from "../../context/useSystemSettings";

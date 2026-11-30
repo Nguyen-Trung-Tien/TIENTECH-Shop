@@ -1,7 +1,7 @@
+import { ArrowLeft as FiArrowLeft, Shield as FiShield, Lock as FiLock } from "lucide-react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { m as Motion } from "framer-motion";
-import { FiArrowLeft, FiShield, FiLock } from "react-icons/fi";
 import Logo from "./Logo";
 
 /**

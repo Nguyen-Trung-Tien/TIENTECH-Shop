@@ -1,5 +1,5 @@
+import { Gift as FiGift, Percent as FiPercent, Calendar as FiCalendar, Users as FiUsers, Copy as FiCopy } from "lucide-react";
 import React from "react";
-import { FiGift, FiPercent, FiCalendar, FiUsers, FiCopy } from "react-icons/fi";
 import { showSuccessToast } from "../../../utils/toastHelper";
 import { voucherApi } from "../../../api/voucherApi";
 import { useAdminCrud } from "../../../hooks/useAdminCrud";

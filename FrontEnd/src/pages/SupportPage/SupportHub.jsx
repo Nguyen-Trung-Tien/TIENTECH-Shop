@@ -1,18 +1,7 @@
+import { HelpCircle as FiHelpCircle, Shield as FiShield, Truck as FiTruck, CreditCard as FiCreditCard, PhoneCall as FiPhoneCall, Search as FiSearch, ArrowRight as FiArrowRight, FileText as FiFileText, MessageCircle as FiMessageCircle, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState } from "react";
 import { m } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  FiHelpCircle,
-  FiShield,
-  FiTruck,
-  FiCreditCard,
-  FiPhoneCall,
-  FiSearch,
-  FiArrowRight,
-  FiFileText,
-  FiMessageCircle,
-  FiCheckCircle,
-} from "react-icons/fi";
 import { PageShell } from "../../components/UI";
 
 const SupportHub = () => {

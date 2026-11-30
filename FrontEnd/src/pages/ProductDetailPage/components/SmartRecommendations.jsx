@@ -1,6 +1,6 @@
+import { Zap as FiZap, ChevronRight as FiChevronRight, Layers as FiLayers } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
-import { FiZap, FiChevronRight, FiLayers } from "react-icons/fi";
 import { Sparkles } from "lucide-react";
 import { calculateFinalPrice } from "../../../utils/priceHelper";
 

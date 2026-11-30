@@ -1,15 +1,5 @@
+import { Search as FiSearch, User as FiUser, LogOut as FiLogOut, Home as FiHome, Menu as FiMenu, Sun as FiSun, Moon as FiMoon, Plus as FiPlus, ChevronDown as FiChevronDown } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
-import {
-  FiSearch,
-  FiUser,
-  FiLogOut,
-  FiHome,
-  FiMenu,
-  FiSun,
-  FiMoon,
-  FiPlus,
-  FiChevronDown,
-} from "react-icons/fi";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { logoutUserApi } from "../../../api/userApi";
 import { removeUser } from "../../../redux/userSlice";

@@ -44,6 +44,7 @@ router.delete(
   "/delete-order-item/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   OrderItemController.handleDeleteOrderItem
 );
 

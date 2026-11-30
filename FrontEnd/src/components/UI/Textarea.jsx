@@ -1,6 +1,6 @@
+import { AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { FiAlertCircle } from "react-icons/fi";
 import { cn } from "../../utils/cn";
 
 /**

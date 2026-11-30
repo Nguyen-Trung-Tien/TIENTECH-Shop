@@ -1,6 +1,6 @@
+import { Home as FiHome, ArrowLeft as FiArrowLeft, Search as FiSearch, Compass as FiCompass, ShoppingBag as FiShoppingBag } from "lucide-react";
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiHome, FiArrowLeft, FiSearch, FiCompass, FiShoppingBag } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 
 const NotFound = () => {

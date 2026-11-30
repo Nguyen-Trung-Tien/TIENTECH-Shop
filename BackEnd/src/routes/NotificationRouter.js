@@ -12,8 +12,8 @@ const {
 router.get("/all", authenticateToken, NotificationController.handleGetNotifications);
 router.put("/mark-read/:id", authenticateToken, validate(idParamSchema), NotificationController.handleMarkAsRead);
 router.put("/mark-all-read", authenticateToken, validate(emptyActionSchema), NotificationController.handleMarkAllAsRead);
-router.delete("/delete/:id", authenticateToken, NotificationController.handleDeleteNotification);
-router.delete("/clear-all", authenticateToken, NotificationController.handleClearAllNotifications);
+router.delete("/delete/:id", authenticateToken, validate(idParamSchema), NotificationController.handleDeleteNotification);
+router.delete("/clear-all", authenticateToken, validate(emptyActionSchema), NotificationController.handleClearAllNotifications);
 router.post(
   "/send-broadcast",
   authenticateToken,

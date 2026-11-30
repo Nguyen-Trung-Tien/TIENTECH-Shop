@@ -1,21 +1,6 @@
+import { Home as FiHome, ShoppingCart as FiShoppingCart, Box as FiBox, Users as FiUsers, Layers as FiLayers, LogOut as FiLogOut, BarChart as FiBarChart, DollarSign as FiDollarSign, MessageSquare as FiMessageSquare, Tag as FiTag, ChevronDown as FiChevronDown, X as FiX, Settings as FiSettings, Mail as FiMail } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  FiHome,
-  FiShoppingCart,
-  FiBox,
-  FiUsers,
-  FiLayers,
-  FiLogOut,
-  FiBarChart,
-  FiDollarSign,
-  FiMessageSquare,
-  FiTag,
-  FiChevronDown,
-  FiX,
-  FiSettings,
-  FiMail,
-} from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { logoutUserApi } from "../../../api/userApi";
 import { getAdminCounters } from "../../../api/adminApi";

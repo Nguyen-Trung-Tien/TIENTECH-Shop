@@ -76,6 +76,13 @@ module.exports = (sequelize, DataTypes) => {
           onDelete: "SET NULL",
         });
       }
+      if (models.UserSession) {
+        User.hasMany(models.UserSession, {
+          foreignKey: "userId",
+          as: "sessions",
+          onDelete: "CASCADE",
+        });
+      }
     }
   }
 
@@ -155,6 +162,19 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         defaultValue: 0,
         allowNull: false,
+      },
+      twoFactorEnabled: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        allowNull: false,
+      },
+      twoFactorSecret: {
+        type: DataTypes.STRING(512),
+        allowNull: true,
+      },
+      twoFactorBackupCodes: {
+        type: DataTypes.JSON,
+        allowNull: true,
       },
     },
     {

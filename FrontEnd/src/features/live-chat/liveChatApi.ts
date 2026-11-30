@@ -1,0 +1,53 @@
+import axiosClient from "../../utils/axiosClient";
+
+export interface LiveChatSessionItem {
+  id: string;
+  customerName?: string;
+  status: "ai" | "waiting_agent" | "active_agent" | "closed";
+  aiContextSummary?: string;
+  lastMessageAt: string;
+  assignedAdminId?: number | null;
+}
+
+export interface LiveChatMessageItem {
+  id: number;
+  sessionId: string;
+  senderRole: "user" | "ai" | "agent" | "system";
+  content: string;
+  createdAt: string;
+}
+
+export const createHandoffApi = (payload: {
+  customerName?: string;
+  aiContextSummary?: string;
+  initialHistory?: Array<{ role: string; content: string }>;
+}) => axiosClient.post("/live-chat/handoff", payload);
+
+export const listLiveChatSessionsApi = (status = "all") =>
+  axiosClient.get("/live-chat/admin/sessions", { params: { status } });
+
+export const assignLiveChatSessionApi = (sessionId: string) =>
+  axiosClient.post(`/live-chat/${sessionId}/assign`);
+
+export const getLiveChatMessagesApi = (sessionId: string, guestToken?: string | null) =>
+  axiosClient.get(`/live-chat/${sessionId}/messages`, {
+    headers: guestToken ? { "X-Chat-Guest-Token": guestToken } : undefined,
+  });
+
+export const sendLiveChatMessageApi = (
+  sessionId: string,
+  content: string,
+  guestToken?: string | null
+) =>
+  axiosClient.post(
+    `/live-chat/${sessionId}/messages`,
+    { content, guestToken },
+    { headers: guestToken ? { "X-Chat-Guest-Token": guestToken } : undefined }
+  );
+
+export const closeLiveChatSessionApi = (sessionId: string, guestToken?: string | null) =>
+  axiosClient.post(
+    `/live-chat/${sessionId}/close`,
+    { guestToken },
+    { headers: guestToken ? { "X-Chat-Guest-Token": guestToken } : undefined }
+  );

@@ -1,21 +1,7 @@
+import { Box as FaBox, ShoppingCart as FaShoppingCart, DollarSign as FaDollarSign, Users as FaUsers, Undo2 as FaUndo, XCircle as FaTimesCircle, Plus as FiPlus, Download as FiDownload, RefreshCw as FiRefreshCw, AlertTriangle as FiAlertTriangle, ArrowRight as FiArrowRight } from "lucide-react";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { m as Motion } from "framer-motion";
-import {
-  FaBox,
-  FaShoppingCart,
-  FaDollarSign,
-  FaUsers,
-  FaUndo,
-  FaTimesCircle,
-} from "react-icons/fa";
-import {
-  FiPlus,
-  FiDownload,
-  FiRefreshCw,
-  FiAlertTriangle,
-  FiArrowRight,
-} from "react-icons/fi";
 import StatsCard from "../../components/StatsCardComponent/StatsCard";
 import ChartCard from "../../components/ChartCardComponent/ChartCard";
 import AIInsightsWidget from "../../components/AIInsightsWidget/AIInsightsWidget";

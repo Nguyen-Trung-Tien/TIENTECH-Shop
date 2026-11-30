@@ -1,13 +1,6 @@
+import { CreditCard as FiCreditCard, Shield as FiShield, Check as FiCheck, Lock as FiLock, Zap as FiZap, DollarSign as FiDollarSign } from "lucide-react";
 import React from "react";
 import { m as Motion } from "framer-motion";
-import {
-  FiCreditCard,
-  FiShield,
-  FiCheck,
-  FiLock,
-  FiZap,
-  FiDollarSign,
-} from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 const PaymentPage = () => {

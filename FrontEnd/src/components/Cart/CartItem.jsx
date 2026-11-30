@@ -1,6 +1,6 @@
+import { Minus as FiMinus, Plus as FiPlus, Trash2 as FiTrash2 } from "lucide-react";
 import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { LazyMotion, domAnimation, m as Motion } from "framer-motion";
 import { formatCurrency } from "../../utils/format";
 import {

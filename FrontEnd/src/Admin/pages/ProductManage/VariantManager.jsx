@@ -1,5 +1,5 @@
+import { Plus as FiPlus, Trash2 as FiTrash2, Check as FiCheck, Layers as FiLayers, AlertTriangle as FiAlertTriangle } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import { FiPlus, FiTrash2, FiCheck, FiLayers, FiAlertTriangle } from "react-icons/fi";
 import {
   showErrorToast,
   showSuccessToast,

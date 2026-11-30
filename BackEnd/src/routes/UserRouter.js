@@ -25,7 +25,14 @@ const {
   adminUpdateUserStatusSchema,
   adminBulkUserStatusSchema,
   emptyActionSchema,
+  idParamSchema,
 } = require("../utils/zodSchemas");
+const {
+  sessionIdParamSchema,
+  twoFactorEnableSchema,
+  twoFactorDisableSchema,
+  twoFactorVerifyLoginSchema,
+} = require("../validators/common.validator");
 const { getFrontendUrl } = require("../config/corsConfig");
 const { loginAuthLimiter, sensitiveActionLimiter, otpVerificationLimiter, refreshTokenLimiter } = require("../middleware/rateLimiter");
 
@@ -154,6 +161,7 @@ router.delete(
   "/delete/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   UserController.handleDeleteUser
 );
 
@@ -171,5 +179,14 @@ router.post("/reset-password", sensitiveActionLimiter, validate(resetPasswordSch
 router.post("/verify-email", otpVerificationLimiter, validate(verifyEmailSchema), UserController.handleVerifyEmail);
 router.post("/resend-verification", sensitiveActionLimiter, validate(resendVerificationSchema), UserController.handleResendVerification);
 
+// 2FA (TOTP) & Active Device Sessions
+router.post("/2fa/verify-login", otpVerificationLimiter, validate(twoFactorVerifyLoginSchema), UserController.handleVerifyTwoFactorLogin);
+router.post("/2fa/setup", authenticateToken, validate(emptyActionSchema), UserController.handleSetupTwoFactor);
+router.post("/2fa/enable", authenticateToken, validate(twoFactorEnableSchema), UserController.handleEnableTwoFactor);
+router.post("/2fa/disable", authenticateToken, validate(twoFactorDisableSchema), UserController.handleDisableTwoFactor);
+
+router.get("/sessions", authenticateToken, UserController.handleGetSessions);
+router.delete("/sessions/others", authenticateToken, validate(emptyActionSchema), UserController.handleRevokeOtherSessions);
+router.delete("/sessions/:sessionId", authenticateToken, validate(sessionIdParamSchema), UserController.handleRevokeSession);
 
 module.exports = router;

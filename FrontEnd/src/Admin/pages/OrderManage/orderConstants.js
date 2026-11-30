@@ -1,10 +1,4 @@
-import {
-  FiClock,
-  FiCheckCircle,
-  FiPackage,
-  FiTruck,
-  FiXCircle,
-} from "react-icons/fi";
+import { Clock as FiClock, CheckCircle2 as FiCheckCircle, Package as FiPackage, Truck as FiTruck, XCircle as FiXCircle } from "lucide-react";
 
 export const TABS = [
   { id: "all", label: "Tất cả" },

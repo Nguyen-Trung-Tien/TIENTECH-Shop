@@ -23,6 +23,8 @@ const {
   getLoginFailKey,
 } = require("./AuthHelper");
 const { resolveUserStatus } = require("../../utils/authTokenValidator");
+const TwoFactorService = require("./TwoFactorService");
+const SessionService = require("./SessionService");
 
 const LOGIN_MAX_ATTEMPTS_SOFT = 5;
 const LOGIN_MAX_ATTEMPTS_HARD = 10;
@@ -93,7 +95,46 @@ const recordFailedLoginAttempt = async (loginFailKey) => {
 };
 
 class AuthService {
-  async login(email, password) {
+  async _issueAuthSession(user, req = null) {
+    const tokenVersion = typeof user.tokenVersion === "number" ? user.tokenVersion : 0;
+    const payload = { id: user.id, email: user.email, role: user.role, ver: tokenVersion };
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    const refreshTokenHash = hashToken(refreshToken);
+    const refreshTokenExpiresAt = getTokenExpiryDate(refreshToken);
+
+    await user.update({
+      refreshTokenHash,
+      refreshTokenExpiresAt,
+    });
+
+    const {
+      password: _pw,
+      refreshTokenHash: _rth,
+      resetToken: _rt,
+      verificationToken: _vt,
+      resetTokenExpiresAt: _rtea,
+      verificationTokenExpiresAt: _vtea,
+      refreshTokenExpiresAt: _rthea,
+      twoFactorSecret: _tfs,
+      twoFactorBackupCodes: _tfbc,
+      ...userData
+    } = user.toJSON();
+
+    await setCache(getUserProfileKey(user.id), userData, 900);
+    await setCache(
+      getRefreshTokenKey(user.id),
+      { hash: refreshTokenHash, expiresAt: refreshTokenExpiresAt, email: user.email, role: user.role, ver: tokenVersion },
+      7 * 24 * 3600
+    );
+
+    await SessionService.createSession({ userId: user.id, refreshToken, req });
+
+    return { user: userData, accessToken, refreshToken };
+  }
+
+  async login(email, password, req = null) {
     try {
       const loginFailKey = getLoginFailKey(email);
       const failState = await getCache(loginFailKey);
@@ -124,41 +165,47 @@ class AuthService {
 
       await deleteCache(loginFailKey);
 
-      const tokenVersion = typeof user.tokenVersion === "number" ? user.tokenVersion : 0;
-      const payload = { id: user.id, email: user.email, role: user.role, ver: tokenVersion };
-      const accessToken = generateAccessToken(payload);
-      const refreshToken = generateRefreshToken(payload);
+      if (user.twoFactorEnabled) {
+        const tempToken = TwoFactorService.generateTempLoginToken(user);
+        return {
+          errCode: 0,
+          data: {
+            requires2FA: true,
+            tempToken,
+            user: { id: user.id, email: user.email, role: user.role },
+          },
+        };
+      }
 
-      const refreshTokenHash = hashToken(refreshToken);
-      const refreshTokenExpiresAt = getTokenExpiryDate(refreshToken);
-
-      await user.update({
-        refreshTokenHash,
-        refreshTokenExpiresAt,
-      });
-
-      const {
-        password: _pw,
-        refreshTokenHash: _rth,
-        resetToken: _rt,
-        verificationToken: _vt,
-        resetTokenExpiresAt: _rtea,
-        verificationTokenExpiresAt: _vtea,
-        refreshTokenExpiresAt: _rthea,
-        ...userData
-      } = user.toJSON();
-
-      // Cache User Profile & Refresh Token State in Redis
-      await setCache(getUserProfileKey(user.id), userData, 900); // 15 mins TTL
-      await setCache(
-        getRefreshTokenKey(user.id),
-        { hash: refreshTokenHash, expiresAt: refreshTokenExpiresAt, email: user.email, role: user.role, ver: tokenVersion },
-        7 * 24 * 3600
-      );
-
-      return { errCode: 0, data: { user: userData, accessToken, refreshToken } };
+      const sessionData = await this._issueAuthSession(user, req);
+      return { errCode: 0, data: sessionData };
     } catch (error) {
       console.error("AuthService.login error:", error);
+      return { errCode: -1, errMessage: error.message };
+    }
+  }
+
+  async verifyTwoFactorLogin(tempToken, code, req = null) {
+    try {
+      const decoded = TwoFactorService.verifyTempLoginToken(tempToken);
+      if (!decoded) {
+        return { errCode: 1, statusCode: 401, errMessage: "Phiên xác thực 2FA đã hết hạn hoặc không hợp lệ." };
+      }
+
+      const user = await db.User.findByPk(decoded.id);
+      if (!user || !user.isActive || !user.twoFactorEnabled) {
+        return { errCode: 2, statusCode: 401, errMessage: "Tài khoản không hợp lệ." };
+      }
+
+      const verified = await TwoFactorService.verifyUserTwoFactorCode(user, code);
+      if (!verified) {
+        return { errCode: 3, statusCode: 401, errMessage: "Mã OTP 2FA hoặc mã dự phòng không chính xác." };
+      }
+
+      const sessionData = await this._issueAuthSession(user, req);
+      return { errCode: 0, data: sessionData };
+    } catch (error) {
+      console.error("AuthService.verifyTwoFactorLogin error:", error);
       return { errCode: -1, errMessage: error.message };
     }
   }
@@ -236,6 +283,7 @@ class AuthService {
         { hash: newHash, expiresAt: newExpiresAt, email: userEmail, role: userRole, ver: tokenVersion },
         7 * 24 * 3600
       );
+      await SessionService.rotateSessionRefreshToken(refreshToken, newRefreshToken);
 
       return { errCode: 0, data: { accessToken: newAccessToken, refreshToken: newRefreshToken } };
     } catch (error) {

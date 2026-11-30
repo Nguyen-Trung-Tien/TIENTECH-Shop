@@ -1,6 +1,6 @@
+import { Tag as FiTag, X as FiX, Check as FiCheck, Info as FiInfo, ChevronRight as FiChevronRight } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { FiTag, FiX, FiCheck, FiInfo, FiChevronRight } from "react-icons/fi";
 import { getActiveVouchersApi } from "../../api/voucherApi";
 import { showErrorToast } from "../../utils/toastHelper";
 import { Modal, Loader } from "../UI";

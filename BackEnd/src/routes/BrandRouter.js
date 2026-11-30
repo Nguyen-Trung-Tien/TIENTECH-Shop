@@ -7,7 +7,7 @@ const {
   authorizeRole,
 } = require("../middleware/authMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
-const { brandCreateSchema, brandUpdateSchema } = require("../utils/zodSchemas");
+const { brandCreateSchema, brandUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get("/get-all", BrandController.handleGetAllBrands);
 router.get("/get-by-id/:id", BrandController.handleGetBrandById);
@@ -35,6 +35,7 @@ router.delete(
   "/delete/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   BrandController.handleDeleteBrand
 );
 

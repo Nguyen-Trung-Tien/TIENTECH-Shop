@@ -1,5 +1,5 @@
+import { Cpu as FiCpu, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState, useMemo } from "react";
-import { FiCpu, FiCheckCircle } from "react-icons/fi";
 import { Sparkles, Zap, Palette, Headphones, Gamepad2 } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import ProductCard from "../ProductCard/ProductCard";

@@ -1,3 +1,4 @@
+import { Zap as FiZap, Info as FiInfo, Cpu as FiCpu, Monitor as FiMonitor, Battery as FiBattery, Smartphone as FiSmartphone, Maximize as FiMaximize, MoreHorizontal as FiMoreHorizontal, Settings as FiSettings, ChevronRight as FiChevronRight, ShoppingCart as FiShoppingCart, Shield as FiShield, Gift as FiGift, PhoneCall as FiPhoneCall, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -12,23 +13,6 @@ import { useProductVariants } from "../../hooks/useProductVariants";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 import { showErrorToast, showSuccessToast, showWarningToast, showInfoToast } from "../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import {
-  FiZap,
-  FiInfo,
-  FiCpu,
-  FiMonitor,
-  FiBattery,
-  FiSmartphone,
-  FiMaximize,
-  FiMoreHorizontal,
-  FiSettings,
-  FiChevronRight,
-  FiShoppingCart,
-  FiShield,
-  FiGift,
-  FiPhoneCall,
-  FiCheckCircle,
-} from "react-icons/fi";
 import {
   addToWishlistApi,
   removeFromWishlistApi,

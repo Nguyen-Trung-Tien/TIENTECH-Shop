@@ -20,6 +20,10 @@ const WishlistRouter = require("./WishlistRouter");
 const AttributeRouter = require("./AttributeRouter");
 const SystemSettingRouter = require("./SystemSettingRouter");
 const ContactRouter = require("./ContactRouter");
+const AlertRouter = require("./AlertRouter");
+const WarrantyRouter = require("./WarrantyRouter");
+const TradeInRouter = require("./TradeInRouter");
+const LiveChatRouter = require("./LiveChatRouter");
 
 const routes = (app) => {
   app.use("/api/v1/user", UserRouter);
@@ -44,6 +48,10 @@ const routes = (app) => {
   app.use("/api/v1/notification", NotificationRouter);
   app.use("/api/v1/system-settings", SystemSettingRouter);
   app.use("/api/v1/contact", ContactRouter);
+  app.use("/api/v1/alerts", AlertRouter);
+  app.use("/api/v1/warranty", WarrantyRouter);
+  app.use("/api/v1/trade-in", TradeInRouter);
+  app.use("/api/v1/live-chat", LiveChatRouter);
 };
 module.exports = routes;
 

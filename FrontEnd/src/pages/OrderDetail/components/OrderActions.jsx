@@ -1,12 +1,5 @@
+import { XCircle as FiXCircle, CheckCircle2 as FiCheckCircle, SquarePen as FiEdit3, RotateCcw as FiRotateCcw, RefreshCcw as FiRefreshCcw, Printer as FiPrinter } from "lucide-react";
 import React from "react";
-import {
-  FiXCircle,
-  FiCheckCircle,
-  FiEdit3,
-  FiRotateCcw,
-  FiRefreshCcw,
-  FiPrinter,
-} from "react-icons/fi";
 import { Button } from "../../../components/UI";
 
 const isWithin12Hours = (dateString) => {

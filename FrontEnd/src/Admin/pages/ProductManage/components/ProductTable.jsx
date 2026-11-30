@@ -1,13 +1,5 @@
+import { Pencil as FiEdit2, Trash2 as FiTrash2, Search as FiSearch, Cpu as FiCpu, Tag as FiTag, Zap as FiZap, Layers as FiLayers } from "lucide-react";
 import React from "react";
-import {
-  FiEdit2,
-  FiTrash2,
-  FiSearch,
-  FiCpu,
-  FiTag,
-  FiZap,
-  FiLayers,
-} from "react-icons/fi";
 import { AdminTableSkeleton } from "../../../components/AdminLoading";
 
 const ProductTable = ({

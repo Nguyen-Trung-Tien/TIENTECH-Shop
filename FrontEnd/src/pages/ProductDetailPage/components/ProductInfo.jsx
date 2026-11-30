@@ -1,23 +1,5 @@
+import { Zap as FiZap, Clock as FiClock, ShoppingCart as FiShoppingCart, CreditCard as FiCreditCard, Heart as FiHeart, TrendingUp as FiTrendingUp, Check as FiCheck, Shield as FiShield, Truck as FiTruck, RefreshCw as FiRefreshCw, Compass as FiCompass, Award as FiAward, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp, Search as FiSearch, MessageSquare as FiMessageSquare, Heart as FaHeart } from "lucide-react";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import {
-  FiZap,
-  FiClock,
-  FiShoppingCart,
-  FiCreditCard,
-  FiHeart,
-  FiTrendingUp,
-  FiCheck,
-  FiShield,
-  FiTruck,
-  FiRefreshCw,
-  FiCompass,
-  FiAward,
-  FiChevronDown,
-  FiChevronUp,
-  FiSearch,
-  FiMessageSquare,
-} from "react-icons/fi";
-import { FaHeart } from "react-icons/fa";
 import { ArrowLeftRight, Sparkles, Palette, Lightbulb, Compass, User } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {

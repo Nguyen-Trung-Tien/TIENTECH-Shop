@@ -34,6 +34,7 @@ router.delete(
   authenticateToken,
   authorizeRole(["admin", "customer"]),
   reviewMutationLimiter,
+  validate(idParamSchema),
   ReviewController.handleDeleteReview
 );
 router.get(

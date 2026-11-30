@@ -1,5 +1,5 @@
+import { AlertTriangle as FiAlertTriangle } from "lucide-react";
 import React from "react";
-import { FiAlertTriangle } from "react-icons/fi";
 import { ConfirmModal } from "../../../components/UI";
 import { m as Motion } from "framer-motion";
 

@@ -1,3 +1,4 @@
+import { ShoppingCart as FiShoppingCart, Heart as FiHeart, Zap as FiZap, Star as FaStar, Heart as FaHeart } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -7,8 +8,6 @@ import { getProductByIdApi } from "../../api/productApi";
 import { addCartItem, addGuestCartItem } from "../../redux/cartSlice";
 import { setBuyNowCheckout } from "../../redux/checkoutSlice";
 import { calculateFinalPrice } from "../../utils/priceHelper";
-import { FiShoppingCart, FiHeart, FiZap } from "react-icons/fi";
-import { FaStar, FaHeart } from "react-icons/fa";
 import { ArrowLeftRight } from "lucide-react";
 import {
   toggleCompareItem,

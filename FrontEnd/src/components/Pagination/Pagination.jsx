@@ -1,9 +1,4 @@
-import {
-  FiChevronLeft,
-  FiChevronRight,
-  FiChevronsLeft,
-  FiChevronsRight,
-} from "react-icons/fi";
+import { ChevronLeft as FiChevronLeft, ChevronRight as FiChevronRight, ChevronsLeft as FiChevronsLeft, ChevronsRight as FiChevronsRight } from "lucide-react";
 
 const AppPagination = ({
   page = 1,

@@ -1,3 +1,4 @@
+import { RefreshCw as FiRefreshCw } from "lucide-react";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   LineChart,
@@ -8,7 +9,6 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import { FiRefreshCw } from "react-icons/fi";
 import { m as Motion } from "framer-motion";
 import { getDashboard } from "../../../api/adminApi";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";

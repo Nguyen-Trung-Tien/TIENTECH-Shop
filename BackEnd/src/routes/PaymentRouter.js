@@ -15,6 +15,7 @@ const {
   refundPaymentSchema,
   orderSchema,
   paypalCaptureSchema,
+  idParamSchema,
 } = require("../utils/zodSchemas");
 
 router.get(
@@ -48,6 +49,7 @@ router.delete(
   "/delete-payment/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   PaymentController.handleDeletePayment
 );
 router.put(

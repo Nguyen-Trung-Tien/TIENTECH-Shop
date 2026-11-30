@@ -1,7 +1,7 @@
+import { ArrowLeft as FiArrowLeft, ShoppingBag as FiShoppingBag, ChevronRight as FiChevronRight } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { FiArrowLeft, FiShoppingBag, FiChevronRight } from "react-icons/fi";
 import { useCart } from "../../hooks/useCart";
 import CartItem from "../../components/Cart/CartItem";
 import OrderSummary from "../../components/Cart/OrderSummary";

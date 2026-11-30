@@ -7,7 +7,7 @@ const {
   authorizeRole,
 } = require("../middleware/authMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
-const { categoryCreateSchema, categoryUpdateSchema } = require("../utils/zodSchemas");
+const { categoryCreateSchema, categoryUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get("/get-all", CategoryController.handleGetAllCategories);
 router.get("/get-by-id/:id", CategoryController.handleGetCategoryById);
@@ -33,6 +33,7 @@ router.delete(
   "/delete/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   CategoryController.handleDeleteCategory
 );
 

@@ -1,5 +1,5 @@
+import { ChevronDown as FiChevronDown } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
-import { FiChevronDown } from "react-icons/fi";
 
 const getItemValue = (opt) => {
   if (typeof opt === "object" && opt !== null) {

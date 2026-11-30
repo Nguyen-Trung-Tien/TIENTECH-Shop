@@ -1,4 +1,4 @@
-import { FiTrendingUp, FiTrendingDown } from "react-icons/fi";
+import { TrendingUp as FiTrendingUp, TrendingDown as FiTrendingDown } from "lucide-react";
 import { m as Motion } from "framer-motion";
 
 const StatsCard = ({ title, value, icon, change, isIncrease }) => {

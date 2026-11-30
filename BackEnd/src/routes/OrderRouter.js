@@ -17,6 +17,7 @@ const {
   updateOrderPaymentStatusSchema,
   returnRequestSchema,
   returnActionSchema,
+  idParamSchema,
 } = require("../utils/zodSchemas");
 
 router.get(
@@ -57,6 +58,7 @@ router.delete(
   "/delete-order/:id",
   authenticateToken,
   authorizeRole(["admin"]),
+  validate(idParamSchema),
   OrderController.handleDeleteOrder
 );
 router.put(

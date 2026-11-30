@@ -1,18 +1,23 @@
+const dotenv = require("dotenv");
+dotenv.config();
+
 const express = require("express");
 const crypto = require("crypto");
-const dotenv = require("dotenv");
+const helmet = require("helmet");
+const compression = require("compression");
+const pinoHttp = require("pino-http");
 const routes = require("./routes");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const passport = require("passport");
+const logger = require("./utils/logger");
 const { generalLimiter } = require("./middleware/rateLimiter");
 const { getAllowedOrigins } = require("./config/corsConfig");
-
-dotenv.config();
 
 const isProduction = process.env.NODE_ENV === "production";
 
 const app = express();
+app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 // Request ID Middleware for error tracing
@@ -23,26 +28,54 @@ app.use((req, res, next) => {
   next();
 });
 
-// Security Headers Middleware
-app.use((req, res, next) => {
-  res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-XSS-Protection", "0");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader(
-    "Content-Security-Policy",
-    "default-src 'self'; img-src 'self' data: https:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+// Structured HTTP Request Logging
+if (process.env.NODE_ENV !== "test") {
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId: (req) => req.requestId,
+      autoLogging: {
+        ignore: (req) => req.url === "/healthz" || req.url === "/readyz",
+      },
+    }),
   );
+}
+
+// Compression
+app.use(compression());
+
+// Security Headers Middleware via Helmet + Permissions-Policy
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", "data:", "https:"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        fontSrc: ["'self'", "data:"],
+        connectSrc: ["'self'", "https:"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    frameguard: { action: "deny" },
+    xssFilter: false,
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    hsts: isProduction
+      ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+      : false,
+  }),
+);
+
+app.use((req, res, next) => {
+  res.setHeader("X-XSS-Protection", "0");
   res.setHeader(
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=()",
   );
-  if (isProduction) {
-    res.setHeader(
-      "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains; preload",
-    );
-  }
   next();
 });
 
@@ -83,8 +116,8 @@ app.use(
 /*
 BODY PARSER & COOKIE PARSER
 */
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ limit: "10mb", extended: true }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ limit: "1mb", extended: true }));
 app.use(cookieParser());
 
 /*
@@ -258,9 +291,10 @@ routes(app);
 GLOBAL ERROR HANDLER
 */
 app.use((err, req, res, _next) => {
-  err.statusCode = err.statusCode || 500;
-  err.status = err.status || "error";
+  err.statusCode = err.statusCode || (typeof err.status === "number" ? err.status : 500);
+  err.status = typeof err.status === "string" ? err.status : (err.statusCode >= 500 ? "error" : "fail");
   err.errCode = err.errCode || -1;
+  const isClientOrOperational = Boolean(err.isOperational) || (err.statusCode >= 400 && err.statusCode < 500);
 
   if (process.env.NODE_ENV === "development") {
     res.status(err.statusCode).json({
@@ -272,7 +306,7 @@ app.use((err, req, res, _next) => {
       error: err,
     });
   } else {
-    if (err.isOperational) {
+    if (isClientOrOperational) {
       res.status(err.statusCode).json({
         status: err.status,
         errCode: err.errCode,

@@ -1,11 +1,5 @@
+import { Percent as FiPercent, Shield as FiShield, RefreshCw as FiRefreshCw, ArrowRight as FiArrowRight, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React from "react";
-import {
-  FiPercent,
-  FiShield,
-  FiRefreshCw,
-  FiArrowRight,
-  FiCheckCircle,
-} from "react-icons/fi";
 import { PayPalButtons } from "@paypal/react-paypal-js";
 import { Button } from "../../components/UI/Button";
 import { useSystemSettings } from "../../context/useSystemSettings";

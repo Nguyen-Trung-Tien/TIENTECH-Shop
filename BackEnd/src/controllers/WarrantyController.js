@@ -1,0 +1,45 @@
+const WarrantyService = require("../services/order/WarrantyService");
+const { handleResponse, handleError } = require("../utils/controllerHelper");
+
+const handleLookupWarranty = async (req, res) => {
+  try {
+    const result = await WarrantyService.lookupBySerial(req.params.serial);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleLookupWarranty");
+  }
+};
+
+const handleGetMyWarranties = async (req, res) => {
+  try {
+    const result = await WarrantyService.getMyWarranties(req.user.id);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleGetMyWarranties");
+  }
+};
+
+const handleRegisterWarranty = async (req, res) => {
+  try {
+    const result = await WarrantyService.registerWarranty(req.body);
+    return handleResponse(res, result, result.errCode === 0 ? 201 : 400);
+  } catch (e) {
+    return handleError(res, e, "handleRegisterWarranty");
+  }
+};
+
+const handleUpdateWarrantyClaim = async (req, res) => {
+  try {
+    const result = await WarrantyService.addWarrantyClaim(req.params.id, req.body, req.user.id);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleUpdateWarrantyClaim");
+  }
+};
+
+module.exports = {
+  handleLookupWarranty,
+  handleGetMyWarranties,
+  handleRegisterWarranty,
+  handleUpdateWarrantyClaim,
+};

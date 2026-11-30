@@ -1,14 +1,10 @@
+import { Lock as FiLock, Mail as FiMail, CheckCircle2 as FiCheckCircle } from "lucide-react";
+import { FcGoogle } from "../../../components/UI/BrandIcons";
 import React, { useState, useEffect } from "react";
-import {
-  FiLock,
-  FiMail,
-  FiCheckCircle,
-} from "react-icons/fi";
-import { FcGoogle } from "react-icons/fc";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
-import { loginUser } from "../../../api/userApi";
+import { loginUser, verify2faLoginApi } from "../../../api/userApi";
 import { setUser } from "../../../redux/userSlice";
 import { AuthShell, Button, Input } from "../../../components/UI";
 import ForgotPasswordModal from "../../../components/ForgotPasswordModal/ForgotPasswordModal";
@@ -24,6 +20,8 @@ const AdminLogin = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
+  const [twoFactorState, setTwoFactorState] = useState({ required: false, tempToken: "" });
+  const [twoFactorCode, setTwoFactorCode] = useState("");
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -56,10 +54,21 @@ const AdminLogin = () => {
     if (loading) return;
     setLoading(true);
     try {
-      const res = await loginUser(email, password);
+      const res = twoFactorState.required
+        ? await verify2faLoginApi(twoFactorState.tempToken, twoFactorCode.trim())
+        : await loginUser(email, password);
+      if (res.errCode === 0 && res.data?.requires2FA) {
+        if (!["admin", "root"].includes(res.data.user?.role)) {
+          showErrorToast("Bạn không có quyền quản trị viên!");
+          return;
+        }
+        setTwoFactorState({ required: true, tempToken: res.data.tempToken });
+        showSuccessToast("Vui lòng nhập mã xác thực 2FA 6 số.");
+        return;
+      }
       if (res.errCode === 0 && res.data) {
         const { user } = res.data;
-        if (user.role !== "admin") {
+        if (!["admin", "root"].includes(user.role)) {
           showErrorToast("Bạn không có quyền quản trị viên!");
           setLoading(false);
           return;
@@ -113,6 +122,31 @@ const AdminLogin = () => {
         backLabel="Về Cổng Mua Sắm"
       >
         <form onSubmit={handleSubmit} className="space-y-5">
+              {twoFactorState.required ? (
+                <div className="space-y-3">
+                  <Input
+                    id="twoFactorCode"
+                    name="twoFactorCode"
+                    type="text"
+                    label="Mã xác thực 2FA Admin"
+                    value={twoFactorCode}
+                    onChange={(e) => setTwoFactorCode(e.target.value)}
+                    placeholder="Nhập mã OTP 6 số hoặc mã dự phòng"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTwoFactorState({ required: false, tempToken: "" });
+                      setTwoFactorCode("");
+                    }}
+                    className="text-xs font-semibold text-primary hover:underline"
+                  >
+                    Quay lại đăng nhập bằng mật khẩu
+                  </button>
+                </div>
+              ) : (
+              <>
               <Input
                 id="email"
                 name="email"
@@ -138,6 +172,8 @@ const AdminLogin = () => {
                 icon={FiLock}
                 required
               />
+              </>
+              )}
 
               <div className="flex items-center justify-between py-1">
                 <label className="flex items-center gap-2.5 cursor-pointer group select-none">
