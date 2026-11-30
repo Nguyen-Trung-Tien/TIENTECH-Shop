@@ -47,12 +47,14 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
       id: adminUser.id,
       email: adminUser.email,
       role: "admin",
+      ver: adminUser.tokenVersion ?? 0,
     });
 
     customerToken = generateAccessToken({
       id: normalUser.id,
       email: normalUser.email,
       role: "customer",
+      ver: normalUser.tokenVersion ?? 0,
     });
   });
 
