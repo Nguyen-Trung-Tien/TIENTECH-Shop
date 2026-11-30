@@ -36,7 +36,6 @@ const FloatingInput = ({
 }) => (
   <div className="relative group">
     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-600 dark:group-focus-within:text-blue-400 transition-colors duration-200 z-10 pointer-events-none">
-      {Icon && (typeof Icon === "function" ? <Icon size={18} /> : Icon)}
       {Icon &&
         (React.isValidElement(Icon) ? (
           Icon
