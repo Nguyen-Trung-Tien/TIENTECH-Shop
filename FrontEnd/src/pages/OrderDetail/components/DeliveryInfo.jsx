@@ -4,7 +4,7 @@ import React from "react";
 const InfoRow = ({ label, value, icon: Icon }) => (
   <div className="flex items-start justify-between py-3 border-b border-surface-100 dark:border-dark-border last:border-0 gap-4 min-w-0">
     <div className="flex items-center gap-2 text-surface-400 dark:text-dark-text-secondary shrink-0 pt-0.5">
-      {Icon && (typeof Icon === "function" ? <Icon size={14} /> : Icon)}
+      {Icon && (React.isValidElement(Icon) ? Icon : (typeof Icon === "function" || Icon?.$$typeof) ? <Icon size={14} /> : null)}
       <span className="text-[13px] font-medium uppercase tracking-wider">
         {label}
       </span>

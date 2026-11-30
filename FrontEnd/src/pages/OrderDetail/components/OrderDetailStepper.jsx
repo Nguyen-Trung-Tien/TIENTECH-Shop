@@ -31,7 +31,7 @@ const OrderDetailStepper = ({ orderStatus }) => {
               const currentStep = steps[currentStepIndex] || steps[0];
               const Icon = currentStep.icon;
               return (
-                Icon && (typeof Icon === "function" ? <Icon size={18} /> : Icon)
+                Icon && (React.isValidElement(Icon) ? Icon : (typeof Icon === "function" || Icon?.$$typeof) ? <Icon size={18} /> : null)
               );
             })()}
           </div>
@@ -81,7 +81,7 @@ const OrderDetailStepper = ({ orderStatus }) => {
                   }`}
                 >
                   {Icon &&
-                    (typeof Icon === "function" ? <Icon size={20} /> : Icon)}
+                    (React.isValidElement(Icon) ? Icon : (typeof Icon === "function" || Icon?.$$typeof) ? <Icon size={20} /> : null)}
                 </div>
                 <span
                   className={`absolute top-16 text-[10px] font-black uppercase tracking-widest whitespace-nowrap ${

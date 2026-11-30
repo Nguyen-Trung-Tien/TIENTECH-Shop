@@ -1,4 +1,12 @@
-import { Eye as FiEye, EyeOff as FiEyeOff, User as FiUser, Mail as FiMail, Phone as FiPhone, Lock as FiLock, UserPlus as FiUserPlus } from "lucide-react";
+import {
+  Eye as FiEye,
+  EyeOff as FiEyeOff,
+  User as FiUser,
+  Mail as FiMail,
+  Phone as FiPhone,
+  Lock as FiLock,
+  UserPlus as FiUserPlus,
+} from "lucide-react";
 import { FcGoogle } from "../../components/UI/BrandIcons";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -8,7 +16,11 @@ import Loading from "../../components/Loading/Loading";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { AuthShell } from "../../components/UI";
 import { appConfig } from "../../config/runtimeConfig";
-import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
+import {
+  showErrorToast,
+  showSuccessToast,
+  showWarningToast,
+} from "../../utils/toastHelper";
 
 const FloatingInput = ({
   id,
@@ -25,6 +37,12 @@ const FloatingInput = ({
   <div className="relative group">
     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-600 dark:group-focus-within:text-blue-400 transition-colors duration-200 z-10 pointer-events-none">
       {Icon && (typeof Icon === "function" ? <Icon size={18} /> : Icon)}
+      {Icon &&
+        (React.isValidElement(Icon) ? (
+          Icon
+        ) : typeof Icon === "function" || Icon?.$$typeof ? (
+          <Icon size={18} />
+        ) : null)}
     </div>
     <input
       id={id}
@@ -99,7 +117,9 @@ const RegisterPage = () => {
       return;
     }
     if (!/[!@#$%^&*(),.?":{}|<>]/.test(formData.password)) {
-      showWarningToast("Mật khẩu phải có ít nhất 1 ký tự đặc biệt (!@#$%^&*...)!");
+      showWarningToast(
+        "Mật khẩu phải có ít nhất 1 ký tự đặc biệt (!@#$%^&*...)!",
+      );
       return;
     }
 
@@ -115,7 +135,8 @@ const RegisterPage = () => {
       if (data.errCode === 0) {
         if (data.requireOtp === false) {
           showSuccessToast(
-            data.errMessage || "Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.",
+            data.errMessage ||
+              "Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.",
           );
           navigate("/login");
         } else {
@@ -129,7 +150,10 @@ const RegisterPage = () => {
       }
     } catch (err) {
       console.error("Registration error:", err);
-      showErrorToast(err, "Đăng ký không thành công. Vui lòng kiểm tra lại thông tin!");
+      showErrorToast(
+        err,
+        "Đăng ký không thành công. Vui lòng kiểm tra lại thông tin!",
+      );
     } finally {
       setLoading(false);
     }
@@ -148,117 +172,117 @@ const RegisterPage = () => {
         formMaxWidth="max-w-[440px]"
       >
         <form onSubmit={handleRegister} className="space-y-3">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <FloatingInput
-                  id="username"
-                  name="username"
-                  type="text"
-                  label="Họ và tên"
-                  icon={FiUser}
-                  required
-                  value={formData.username}
-                  onChange={handleInputChange}
-                />
-                <FloatingInput
-                  id="email"
-                  name="email"
-                  type="email"
-                  label="Địa chỉ Email"
-                  icon={FiMail}
-                  required
-                  value={formData.email}
-                  onChange={handleInputChange}
-                />
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <FloatingInput
+              id="username"
+              name="username"
+              type="text"
+              label="Họ và tên"
+              icon={FiUser}
+              required
+              value={formData.username}
+              onChange={handleInputChange}
+            />
+            <FloatingInput
+              id="email"
+              name="email"
+              type="email"
+              label="Địa chỉ Email"
+              icon={FiMail}
+              required
+              value={formData.email}
+              onChange={handleInputChange}
+            />
+          </div>
 
-              <FloatingInput
-                id="phone"
-                name="phone"
-                type="text"
-                label="Số điện thoại"
-                icon={FiPhone}
-                required
-                value={formData.phone}
-                onChange={handleInputChange}
-              />
+          <FloatingInput
+            id="phone"
+            name="phone"
+            type="text"
+            label="Số điện thoại"
+            icon={FiPhone}
+            required
+            value={formData.phone}
+            onChange={handleInputChange}
+          />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <FloatingInput
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  label="Mật khẩu"
-                  icon={FiLock}
-                  required
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  toggleIcon={showPassword ? FiEyeOff : FiEye}
-                  onToggle={() => setShowPassword(!showPassword)}
-                />
-                <FloatingInput
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type={showConfirm ? "text" : "password"}
-                  label="Xác nhận mật khẩu"
-                  icon={FiLock}
-                  required
-                  value={formData.confirmPassword}
-                  onChange={handleInputChange}
-                  toggleIcon={showConfirm ? FiEyeOff : FiEye}
-                  onToggle={() => setShowConfirm(!showConfirm)}
-                />
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <FloatingInput
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              label="Mật khẩu"
+              icon={FiLock}
+              required
+              value={formData.password}
+              onChange={handleInputChange}
+              toggleIcon={showPassword ? FiEyeOff : FiEye}
+              onToggle={() => setShowPassword(!showPassword)}
+            />
+            <FloatingInput
+              id="confirmPassword"
+              name="confirmPassword"
+              type={showConfirm ? "text" : "password"}
+              label="Xác nhận mật khẩu"
+              icon={FiLock}
+              required
+              value={formData.confirmPassword}
+              onChange={handleInputChange}
+              toggleIcon={showConfirm ? FiEyeOff : FiEye}
+              onToggle={() => setShowConfirm(!showConfirm)}
+            />
+          </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-blue-500/25 transition-all active:scale-[0.98] disabled:opacity-70 mt-2 cursor-pointer flex items-center justify-center gap-2"
-              >
-                {loading ? (
-                  <>
-                    <UnifiedSpinner size="xs" variant="white" />
-                    <span>ĐANG KHỞI TẠO TÀI KHOẢN...</span>
-                  </>
-                ) : (
-                  <>
-                    <FiUserPlus className="text-base" />
-                    <span>ĐĂNG KÝ NGAY</span>
-                  </>
-                )}
-              </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-blue-500/25 transition-all active:scale-[0.98] disabled:opacity-70 mt-2 cursor-pointer flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <>
+                <UnifiedSpinner size="xs" variant="white" />
+                <span>ĐANG KHỞI TẠO TÀI KHOẢN...</span>
+              </>
+            ) : (
+              <>
+                <FiUserPlus className="text-base" />
+                <span>ĐĂNG KÝ NGAY</span>
+              </>
+            )}
+          </button>
 
-              <div className="relative my-4">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200 dark:border-slate-800"></div>
-                </div>
-                <div className="relative flex justify-center text-[10px]">
-                  <span className="px-3 bg-white dark:bg-slate-900 text-slate-400 font-extrabold uppercase tracking-wider">
-                    Hoặc tiếp tục với
-                  </span>
-                </div>
-              </div>
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200 dark:border-slate-800"></div>
+            </div>
+            <div className="relative flex justify-center text-[10px]">
+              <span className="px-3 bg-white dark:bg-slate-900 text-slate-400 font-extrabold uppercase tracking-wider">
+                Hoặc tiếp tục với
+              </span>
+            </div>
+          </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.href = `${appConfig.apiUrl}/user/auth/google`;
-                }}
-                className="w-full h-12 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold rounded-2xl flex items-center justify-center gap-2 text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] cursor-pointer"
-              >
-                <FcGoogle size={18} />
-                <span>Đăng ký với Google</span>
-              </button>
-            </form>
+          <button
+            type="button"
+            onClick={() => {
+              window.location.href = `${appConfig.apiUrl}/user/auth/google`;
+            }}
+            className="w-full h-12 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold rounded-2xl flex items-center justify-center gap-2 text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] cursor-pointer"
+          >
+            <FcGoogle size={18} />
+            <span>Đăng ký với Google</span>
+          </button>
+        </form>
 
-            <p className="text-center mt-6 text-slate-500 dark:text-slate-400 text-xs font-medium">
-              Đã có tài khoản?{" "}
-              <Link
-                to="/login"
-                className="text-blue-600 dark:text-blue-400 font-bold hover:underline underline-offset-4"
-              >
-                Đăng nhập
-              </Link>
-            </p>
+        <p className="text-center mt-6 text-slate-500 dark:text-slate-400 text-xs font-medium">
+          Đã có tài khoản?{" "}
+          <Link
+            to="/login"
+            className="text-blue-600 dark:text-blue-400 font-bold hover:underline underline-offset-4"
+          >
+            Đăng nhập
+          </Link>
+        </p>
       </AuthShell>
     </>
   );
