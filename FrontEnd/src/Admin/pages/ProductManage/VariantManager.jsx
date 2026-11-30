@@ -269,7 +269,7 @@ const VariantManager = ({
                         isPriceInvalid ? "border-rose-400 focus:ring-rose-500" : ""
                       }`}
                       value={v.price || 0}
-                      onChange={(e) => handleUpdateVariantField(idx, "price", Number(e.target.value))}
+                      onChange={(e) => handleUpdateVariantField(idx, "price", Math.max(0, Number.parseFloat(e.target.value) || 0))}
                     />
                   </div>
 
@@ -282,7 +282,7 @@ const VariantManager = ({
                       className="input-modern h-9 font-bold text-xs px-2.5 bg-slate-50 dark:bg-dark-bg border-indigo-200 focus:ring-indigo-500"
                       placeholder="0"
                       value={v.discount ?? 0}
-                      onChange={(e) => handleUpdateVariantField(idx, "discount", Number(e.target.value))}
+                      onChange={(e) => handleUpdateVariantField(idx, "discount", Math.min(100, Math.max(0, Number.parseFloat(e.target.value) || 0)))}
                     />
                   </div>
 
@@ -293,7 +293,7 @@ const VariantManager = ({
                       min="0"
                       className="input-modern h-9 font-bold text-xs px-2.5 bg-slate-50 dark:bg-dark-bg"
                       value={v.stock || 0}
-                      onChange={(e) => handleUpdateVariantField(idx, "stock", Number(e.target.value))}
+                      onChange={(e) => handleUpdateVariantField(idx, "stock", Math.max(0, Number.parseInt(e.target.value, 10) || 0))}
                     />
                   </div>
                 </div>

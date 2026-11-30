@@ -37,6 +37,7 @@ const Dashboard = () => {
       document.body.appendChild(link);
       link.click();
       link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
       showSuccessToast("Xuất báo cáo thành công!");
     } catch (e) {
       showErrorToast(e, "Lỗi khi xuất báo cáo.");

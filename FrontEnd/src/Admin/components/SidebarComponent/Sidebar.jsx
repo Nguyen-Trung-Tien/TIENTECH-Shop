@@ -285,9 +285,8 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
                       )}
 
                       {/* Sub-items dropdown */}
-                      {(!collapsed || mobileOpen) && (
                         <AnimatePresence>
-                          {isExpanded && (
+                          {(!collapsed || mobileOpen) && isExpanded && (
                             <Motion.div
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
@@ -327,7 +326,6 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
                             </Motion.div>
                           )}
                         </AnimatePresence>
-                      )}
                     </div>
                   );
                 }

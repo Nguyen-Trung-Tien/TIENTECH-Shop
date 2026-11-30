@@ -62,6 +62,14 @@ const Profile = () => {
   );
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  // Release blob URLs created for avatar previews
+  useEffect(() => {
+    return () => {
+      if (typeof preview === "string" && preview.startsWith("blob:")) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
   const [avatarLoading, setAvatarLoading] = useState(false);
 
   useEffect(() => {

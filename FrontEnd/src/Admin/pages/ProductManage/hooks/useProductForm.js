@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   showErrorToast,
   showSuccessToast,
@@ -148,6 +148,14 @@ export const extractOptionsFromVariants = (variantsList = []) => {
 export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
   const [formData, setFormData] = useState(initialFormState);
   const [imagePreview, setImagePreview] = useState(null);
+  // Release blob URL when the primary image preview changes or unmounts
+  useEffect(() => {
+    return () => {
+      if (typeof imagePreview === "string" && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [galleryPreviews, setGalleryPreviews] = useState([]);
   const [deletedImages, setDeletedImages] = useState([]);
@@ -344,6 +352,9 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
       }
     }
 
+    if (typeof urlToRemove === "string" && urlToRemove.startsWith("blob:")) {
+      URL.revokeObjectURL(urlToRemove);
+    }
     setGalleryPreviews((prev) => prev.filter((_, i) => i !== idx));
   };
 

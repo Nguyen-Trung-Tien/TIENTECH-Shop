@@ -1,5 +1,5 @@
 import { RefreshCw as FiRefreshCw } from "lucide-react";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   LineChart,
   Line,
@@ -40,10 +40,15 @@ const ChartCard = ({ token, embedded = false }) => {
     revenueByYear: [],
   });
 
+  // Tracks the latest request so stale responses never overwrite newer state
+  const requestIdRef = useRef(0);
+
   const fetchDashboard = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     try {
       setLoading(true);
       const res = await getDashboard(token);
+      if (requestId !== requestIdRef.current) return;
       if (res?.errCode === 0 && res.data) {
         setDashboardData({
           totalRevenue: parseFloat(res.data.totalRevenue) || 0,
@@ -67,12 +72,16 @@ const ChartCard = ({ token, embedded = false }) => {
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
   }, [token]);
 
   useEffect(() => {
     fetchDashboard();
+    return () => {
+      // Invalidate in-flight request on token change / unmount
+      requestIdRef.current += 1;
+    };
   }, [fetchDashboard]);
 
   const selectedData = useMemo(() => {

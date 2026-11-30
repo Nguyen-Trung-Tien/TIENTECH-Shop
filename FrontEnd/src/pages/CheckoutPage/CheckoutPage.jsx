@@ -1,5 +1,5 @@
 import { ArrowLeft as FiArrowLeft, ChevronRight as FiChevronRight, CheckCircle2 as FiCheckCircle, ShoppingBag as FiShoppingBag, Award as FiAward } from "lucide-react";
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
@@ -248,14 +248,17 @@ const CheckoutPage = () => {
   };
 
   const latestCheckoutContextRef = useRef(null);
-  latestCheckoutContextRef.current = {
-    user,
-    formData,
-    appliedVoucher,
-    effectivePointsUsed,
-    checkoutMode,
-    buildOrderItemsPayload,
-  };
+  // Sync latest checkout context after commit (not during render) for PayPal callbacks.
+  useLayoutEffect(() => {
+    latestCheckoutContextRef.current = {
+      user,
+      formData,
+      appliedVoucher,
+      effectivePointsUsed,
+      checkoutMode,
+      buildOrderItemsPayload,
+    };
+  });
 
   const handlePayPalCreateOrder = async () => {
     const ctx = latestCheckoutContextRef.current;

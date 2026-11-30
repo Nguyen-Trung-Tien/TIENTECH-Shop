@@ -65,6 +65,10 @@ const GenericAdminModal = ({
     const file = e.target.files[0];
     if (file) {
       setFormData((prev) => ({ ...prev, [`${fieldName}File`]: file }));
+      const prevUrl = previews?.[fieldName];
+      if (typeof prevUrl === "string" && prevUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(prevUrl);
+      }
       setPreviews((prev) => ({
         ...prev,
         [fieldName]: URL.createObjectURL(file),

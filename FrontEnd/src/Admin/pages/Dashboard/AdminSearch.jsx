@@ -41,12 +41,14 @@ const AdminSearch = () => {
 
   useEffect(() => {
     let timerId;
-    if (!query.trim()) return;
+    let cancelled = false;
+    if (!query.trim()) return undefined;
     
     setLoading(true);
     const doSearch = async () => {
       try {
         const res = await globalSearchApi(query);
+        if (cancelled) return;
         if (res && res.errCode === 0) {
           setResults({
             products: res.data?.products || [],
@@ -57,12 +59,15 @@ const AdminSearch = () => {
       } catch (err) {
         console.error("Search error:", err);
       } finally {
-        timerId = setTimeout(() => setLoading(false), 500);
+        if (!cancelled) {
+          timerId = setTimeout(() => setLoading(false), 500);
+        }
       }
     };
     doSearch();
 
     return () => {
+      cancelled = true;
       if (timerId) clearTimeout(timerId);
     };
   }, [query]);

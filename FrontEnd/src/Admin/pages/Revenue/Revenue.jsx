@@ -41,6 +41,7 @@ const Revenue = () => {
       document.body.appendChild(link);
       link.click();
       link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
       showSuccessToast("Đã xuất báo cáo!");
     } catch (e) {
       showErrorToast(e, "Lỗi khi xuất file");

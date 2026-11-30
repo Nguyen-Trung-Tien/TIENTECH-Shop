@@ -90,17 +90,14 @@ const ContactManage = () => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    const next = searchInput.trim();
+    if (next === debouncedSearch) return undefined;
     const timer = setTimeout(() => {
-      const next = searchInput.trim();
-      setDebouncedSearch((prev) => {
-        if (prev !== next) {
-          setPage(1);
-        }
-        return next;
-      });
+      setDebouncedSearch(next);
+      setPage(1);
     }, 350);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, debouncedSearch]);
 
   const fetchTickets = useCallback(async () => {
     setLoading(true);

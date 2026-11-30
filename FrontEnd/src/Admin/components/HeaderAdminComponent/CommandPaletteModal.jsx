@@ -170,6 +170,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       document.body.appendChild(link);
       link.click();
       link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
       showSuccessToast("Xuất file báo cáo thành công!");
       onClose();
     } catch (err) {
