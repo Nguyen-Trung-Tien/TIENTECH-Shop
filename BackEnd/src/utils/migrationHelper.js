@@ -68,8 +68,9 @@ const addIndexIfNotExists = async (queryInterface, tableName, fields, options = 
   if (!(await tableExists(queryInterface, tableName))) {
     return false;
   }
+  const normalizedOptions = typeof options === "string" ? { name: options } : options || {};
   const indexes = await queryInterface.showIndex(tableName);
-  const indexName = options?.name ? String(options.name).toLowerCase() : null;
+  const indexName = normalizedOptions?.name ? String(normalizedOptions.name).toLowerCase() : null;
   const normalizedTargetFields = (fields || []).map((f) => String(f).toLowerCase());
 
   const alreadyExists = indexes.some((idx) => {
@@ -87,7 +88,7 @@ const addIndexIfNotExists = async (queryInterface, tableName, fields, options = 
     return false;
   }
 
-  await queryInterface.addIndex(tableName, fields, options);
+  await queryInterface.addIndex(tableName, fields, normalizedOptions);
   return true;
 };
 

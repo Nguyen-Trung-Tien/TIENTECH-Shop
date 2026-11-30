@@ -92,5 +92,12 @@ describe("Database Migrations Ordering & Idempotency", () => {
       await addIndexIfNotExists(mockQI, "Products", ["createdAt"], { name: "idx_new" })
     ).toBe(true);
     expect(mockQI.addIndex).toHaveBeenCalledTimes(1);
+
+    expect(
+      await addIndexIfNotExists(mockQI, "Products", ["updatedAt"], "idx_string_opt")
+    ).toBe(true);
+    expect(mockQI.addIndex).toHaveBeenLastCalledWith("Products", ["updatedAt"], {
+      name: "idx_string_opt",
+    });
   });
 });

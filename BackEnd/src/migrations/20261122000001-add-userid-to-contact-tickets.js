@@ -22,7 +22,7 @@ module.exports = {
       queryInterface,
       "ContactTickets",
       ["userId"],
-      "idx_contact_tickets_user_id",
+      { name: "idx_contact_tickets_user_id" },
     );
   },
 
