@@ -267,6 +267,8 @@ export const LiveChatConsole: React.FC = () => {
     }
   };
 
+  const selectedSession = sessions.find((s) => s.id === selectedId) || null;
+
   return (
     <div className="p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -421,15 +423,17 @@ export const LiveChatConsole: React.FC = () => {
                   Phiên: {selectedId.slice(0, 8)}...
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    size="xs"
-                    variant="warning"
-                    icon={XCircle}
-                    loading={closing}
-                    onClick={handleClose}
-                  >
-                    Đóng phiên
-                  </Button>
+                  {selectedSession?.status !== "closed" && (
+                    <Button
+                      size="xs"
+                      variant="warning"
+                      icon={XCircle}
+                      loading={closing}
+                      onClick={handleClose}
+                    >
+                      Đóng phiên
+                    </Button>
+                  )}
                   <Button
                     size="xs"
                     variant="danger"
