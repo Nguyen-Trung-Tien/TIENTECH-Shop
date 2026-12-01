@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2 } from "lucide-react";
+import { m as Motion, AnimatePresence } from "framer-motion";
+import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2 } from "lucide-react";
 import {
   listLiveChatSessionsApi,
   assignLiveChatSessionApi,
@@ -38,6 +39,11 @@ export const LiveChatConsole: React.FC = () => {
   const [messages, setMessages] = useState<LiveChatMessageItem[]>([]);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
+  const [assigningId, setAssigningId] = useState<string>("");
+  const [closing, setClosing] = useState(false);
+  const [deletingId, setDeletingId] = useState<string>("");
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const loadSessions = useCallback(async (targetPage = page, targetStatus = statusFilter) => {
     setLoading(true);
@@ -112,6 +118,7 @@ export const LiveChatConsole: React.FC = () => {
   }, [selectedId, loadMessages]);
 
   const handleAssign = async (sessionId: string) => {
+    setAssigningId(sessionId);
     try {
       const res = (await assignLiveChatSessionApi(sessionId)) as unknown as {
         errCode?: number;
@@ -120,19 +127,22 @@ export const LiveChatConsole: React.FC = () => {
       if (res?.errCode === 0) {
         showSuccessToast("Đã tiếp nhận phiên chat!");
         setSelectedId(sessionId);
-        loadSessions();
+        loadSessions(page, statusFilter);
         loadMessages(sessionId);
       } else {
         showErrorToast(res?.errMessage || "Không thể tiếp nhận phiên.");
       }
     } catch (err) {
       showErrorToast(err, "Lỗi tiếp nhận phiên.");
+    } finally {
+      setAssigningId("");
     }
   };
 
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedId || !reply.trim()) return;
+    if (!selectedId || !reply.trim() || sending) return;
+    setSending(true);
     try {
       const res = (await sendLiveChatMessageApi(selectedId, reply.trim())) as unknown as {
         errCode?: number;
@@ -146,87 +156,101 @@ export const LiveChatConsole: React.FC = () => {
       }
     } catch (err) {
       showErrorToast(err, "Gửi tin nhắn thất bại.");
+    } finally {
+      setSending(false);
     }
   };
 
   const handleClose = async () => {
-    if (!selectedId) return;
+    if (!selectedId || closing) return;
+    setClosing(true);
     try {
       await closeLiveChatSessionApi(selectedId);
       showSuccessToast("Đã đóng phiên hỗ trợ.");
-      loadSessions(page);
+      loadSessions(page, statusFilter);
       loadMessages(selectedId);
     } catch (err) {
       showErrorToast(err, "Không thể đóng phiên.");
+    } finally {
+      setClosing(false);
     }
   };
 
   const handleDelete = async (sessionId: string) => {
-    const confirmed = await confirm({
+    if (!sessionId || deletingId) return;
+    await confirm({
       title: "Xóa phiên hỗ trợ?",
       message: "Toàn bộ tin nhắn trong phiên chat này sẽ bị xóa vĩnh viễn.",
       confirmText: "Xóa phiên",
       variant: "danger",
+      onConfirm: async () => {
+        setDeletingId(sessionId);
+        try {
+          const res = (await deleteLiveChatSessionApi(sessionId)) as unknown as {
+            errCode?: number;
+            errMessage?: string;
+          };
+          if (res?.errCode === 0) {
+            showSuccessToast("Đã xóa phiên hỗ trợ.");
+            if (selectedId === sessionId) {
+              setSelectedId("");
+              setMessages([]);
+            }
+            const nextPage = sessions.length === 1 && page > 1 ? page - 1 : page;
+            if (nextPage !== page) {
+              setPage(nextPage);
+            } else {
+              loadSessions(page, statusFilter);
+            }
+          } else {
+            showErrorToast(res?.errMessage || "Không thể xóa phiên.");
+          }
+        } catch (err) {
+          showErrorToast(err, "Lỗi khi xóa phiên hỗ trợ.");
+        } finally {
+          setDeletingId("");
+        }
+      },
     });
-    if (!confirmed) return;
-    try {
-      const res = (await deleteLiveChatSessionApi(sessionId)) as unknown as {
-        errCode?: number;
-        errMessage?: string;
-      };
-      if (res?.errCode === 0) {
-        showSuccessToast("Đã xóa phiên hỗ trợ.");
-        if (selectedId === sessionId) {
-          setSelectedId("");
-          setMessages([]);
-        }
-        const nextPage = sessions.length === 1 && page > 1 ? page - 1 : page;
-        if (nextPage !== page) {
-          setPage(nextPage);
-        } else {
-          loadSessions(page);
-        }
-      } else {
-        showErrorToast(res?.errMessage || "Không thể xóa phiên.");
-      }
-    } catch (err) {
-      showErrorToast(err, "Lỗi khi xóa phiên hỗ trợ.");
-    }
   };
 
   const handleBulkDelete = async () => {
-    if (selectedIds.length === 0) return;
-    const confirmed = await confirm({
+    if (selectedIds.length === 0 || bulkDeleting) return;
+    await confirm({
       title: `Xóa ${selectedIds.length} phiên hỗ trợ?`,
       message: "Toàn bộ tin nhắn trong các phiên chat đã chọn sẽ bị xóa vĩnh viễn.",
       confirmText: `Xóa ${selectedIds.length} phiên`,
       variant: "danger",
+      onConfirm: async () => {
+        setBulkDeleting(true);
+        try {
+          const res = (await bulkDeleteLiveChatSessionsApi(selectedIds)) as unknown as {
+            errCode?: number;
+            errMessage?: string;
+          };
+          if (res?.errCode === 0) {
+            showSuccessToast(res.errMessage || `Đã xóa ${selectedIds.length} phiên hỗ trợ.`);
+            if (selectedIds.includes(selectedId)) {
+              setSelectedId("");
+              setMessages([]);
+            }
+            const remaining = sessions.length - selectedIds.length;
+            const nextPage = remaining <= 0 && page > 1 ? page - 1 : page;
+            if (nextPage !== page) {
+              setPage(nextPage);
+            } else {
+              loadSessions(page, statusFilter);
+            }
+          } else {
+            showErrorToast(res?.errMessage || "Không thể xóa các phiên đã chọn.");
+          }
+        } catch (err) {
+          showErrorToast(err, "Lỗi khi xóa hàng loạt phiên hỗ trợ.");
+        } finally {
+          setBulkDeleting(false);
+        }
+      },
     });
-    if (!confirmed) return;
-    try {
-      const res = (await bulkDeleteLiveChatSessionsApi(selectedIds)) as unknown as {
-        errCode?: number;
-        errMessage?: string;
-      };
-      if (res?.errCode === 0) {
-        showSuccessToast(res.errMessage || `Đã xóa ${selectedIds.length} phiên hỗ trợ.`);
-        if (selectedIds.includes(selectedId)) {
-          setSelectedId("");
-          setMessages([]);
-        }
-        const remaining = sessions.length - selectedIds.length;
-        const nextPage = remaining <= 0 && page > 1 ? page - 1 : page;
-        if (nextPage !== page) {
-          setPage(nextPage);
-        } else {
-          loadSessions(page, statusFilter);
-        }
-      } else {
-        showErrorToast(res?.errMessage || "Không thể xóa các phiên đã chọn.");
-      }
-    } catch (err) {
-      showErrorToast(err, "Lỗi khi xóa hàng loạt phiên hỗ trợ.");
-    }
   };
 
   const toggleSelectId = (id: string) => {
@@ -287,7 +311,13 @@ export const LiveChatConsole: React.FC = () => {
               {selectedIds.length === sessions.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}
             </button>
             {selectedIds.length > 0 && (
-              <Button size="xs" variant="danger" icon={Trash2} onClick={handleBulkDelete}>
+              <Button
+                size="xs"
+                variant="danger"
+                icon={Trash2}
+                loading={bulkDeleting}
+                onClick={handleBulkDelete}
+              >
                 Xóa đã chọn ({selectedIds.length})
               </Button>
             )}
@@ -301,13 +331,19 @@ export const LiveChatConsole: React.FC = () => {
             {sessions.length === 0 ? (
               <p className="text-xs text-slate-400 text-center py-8">Chưa có phiên hỗ trợ nào.</p>
             ) : (
-              sessions.map((s) => (
-                <div
+            <AnimatePresence initial={false}>
+              {sessions.map((s) => (
+                <Motion.div
                   key={s.id}
+                  layout
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.18 }}
                   onClick={() => setSelectedId(s.id)}
                   className={`p-3 rounded-xl border cursor-pointer transition-all ${
                     selectedId === s.id
-                      ? "border-primary bg-primary/5"
+                      ? "border-primary bg-primary/5 shadow-sm"
                       : "border-slate-100 dark:border-dark-border hover:bg-slate-50 dark:hover:bg-dark-bg"
                   }`}
                 >
@@ -329,17 +365,23 @@ export const LiveChatConsole: React.FC = () => {
                       <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">
                         {s.status}
                       </span>
-                      <button
+                      <Motion.button
                         type="button"
+                        whileTap={{ scale: 0.9 }}
                         title="Xóa phiên chat"
+                        disabled={deletingId === s.id}
                         onClick={(e: React.MouseEvent) => {
                           e.stopPropagation();
                           handleDelete(s.id);
                         }}
-                        className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                       >
-                        <Trash2 className="size-3.5" />
-                      </button>
+                        {deletingId === s.id ? (
+                          <Loader2 className="size-3.5 animate-spin text-rose-500" />
+                        ) : (
+                          <Trash2 className="size-3.5" />
+                        )}
+                      </Motion.button>
                     </div>
                   </div>
                   {s.status === "waiting_agent" && (
@@ -347,6 +389,7 @@ export const LiveChatConsole: React.FC = () => {
                       size="xs"
                       variant="primary"
                       icon={UserCheck}
+                      loading={assigningId === s.id}
                       className="mt-2 w-full justify-center"
                       onClick={(e: React.MouseEvent) => {
                         e.stopPropagation();
@@ -356,8 +399,9 @@ export const LiveChatConsole: React.FC = () => {
                       Tiếp nhận ngay
                     </Button>
                   )}
-                </div>
-              ))
+                </Motion.div>
+              ))}
+            </AnimatePresence>
             )}
           </div>
           <AppPagination
@@ -377,10 +421,22 @@ export const LiveChatConsole: React.FC = () => {
                   Phiên: {selectedId.slice(0, 8)}...
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button size="xs" variant="danger" icon={XCircle} onClick={handleClose}>
+                  <Button
+                    size="xs"
+                    variant="warning"
+                    icon={XCircle}
+                    loading={closing}
+                    onClick={handleClose}
+                  >
                     Đóng phiên
                   </Button>
-                  <Button size="xs" variant="secondary" icon={Trash2} onClick={() => handleDelete(selectedId)}>
+                  <Button
+                    size="xs"
+                    variant="danger"
+                    icon={Trash2}
+                    loading={deletingId === selectedId}
+                    onClick={() => handleDelete(selectedId)}
+                  >
                     Xóa
                   </Button>
                 </div>
@@ -413,7 +469,7 @@ export const LiveChatConsole: React.FC = () => {
                     placeholder="Nhập tin nhắn trả lời khách hàng..."
                   />
                 </div>
-                <Button type="submit" variant="primary" icon={Send}>
+                <Button type="submit" variant="primary" icon={Send} loading={sending}>
                   Gửi
                 </Button>
               </form>

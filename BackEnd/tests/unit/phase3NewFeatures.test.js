@@ -28,8 +28,8 @@ jest.mock("../../src/models", () => ({
   },
   OrderItem: { findByPk: jest.fn() },
   TradeInRequest: { create: jest.fn(), findAll: jest.fn(), findByPk: jest.fn() },
-  ChatSession: { create: jest.fn(), findByPk: jest.fn(), findAll: jest.fn() },
-  ChatMessage: { bulkCreate: jest.fn(), create: jest.fn(), findAll: jest.fn() },
+  ChatSession: { create: jest.fn(), findByPk: jest.fn(), findAll: jest.fn(), destroy: jest.fn() },
+  ChatMessage: { bulkCreate: jest.fn(), create: jest.fn(), findAll: jest.fn(), destroy: jest.fn() },
   sequelize: {
     transaction: jest.fn(async () => ({
       LOCK: { UPDATE: "UPDATE" },
@@ -112,5 +112,35 @@ describe("Phase 3 New Features (Alerts, Warranty, Trade-In, LiveChat)", () => {
     expect(res.errCode).toBe(0);
     expect(mockIo.to).toHaveBeenCalledWith("admin_room");
     expect(mockEmit).toHaveBeenCalledWith("chat:new_handoff", expect.any(Object));
+  });
+
+  test("LiveChatService deletes single session and bulk deletes sessions in transaction", async () => {
+    const mockEmit = jest.fn();
+    const mockIo = { to: jest.fn(() => ({ emit: mockEmit })) };
+    const mockDestroyInstance = jest.fn(async () => {});
+    db.ChatSession.findByPk.mockResolvedValue({
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      destroy: mockDestroyInstance,
+    });
+    db.ChatMessage.destroy.mockResolvedValue(3);
+
+    const delRes = await LiveChatService.deleteSession(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      mockIo
+    );
+    expect(delRes.errCode).toBe(0);
+    expect(db.ChatMessage.destroy).toHaveBeenCalled();
+    expect(mockDestroyInstance).toHaveBeenCalled();
+    expect(mockEmit).toHaveBeenCalledWith("chat:session_deleted", {
+      sessionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    });
+
+    db.ChatSession.destroy.mockResolvedValue(2);
+    const bulkRes = await LiveChatService.bulkDeleteSessions(
+      ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"],
+      mockIo
+    );
+    expect(bulkRes.errCode).toBe(0);
+    expect(bulkRes.data.deletedCount).toBe(2);
   });
 });
