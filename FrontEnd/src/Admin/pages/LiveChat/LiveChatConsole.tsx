@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2 } from "lucide-react";
+import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2, Bot, Sparkles } from "lucide-react";
 import {
   listLiveChatSessionsApi,
   assignLiveChatSessionApi,
@@ -27,6 +27,39 @@ const STATUS_TABS = [
   { id: "closed", label: "Đã đóng" },
 ];
 
+const STATUS_META: Record<string, { label: string; badge: string; avatar: string }> = {
+  waiting_agent: {
+    label: "Đang chờ",
+    badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+    avatar: "bg-amber-500 text-white",
+  },
+  active_agent: {
+    label: "Đang hỗ trợ",
+    badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+    avatar: "bg-emerald-600 text-white",
+  },
+  closed: {
+    label: "Đã đóng",
+    badge: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
+    avatar: "bg-slate-400 text-white",
+  },
+  ai: {
+    label: "AI",
+    badge: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300",
+    avatar: "bg-blue-600 text-white",
+  },
+};
+
+const formatShortTime = (iso?: string) => {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "";
+  }
+};
+
 export const LiveChatConsole: React.FC = () => {
   const { confirm } = useDialog();
   const [sessions, setSessions] = useState<LiveChatSessionItem[]>([]);
@@ -44,6 +77,11 @@ export const LiveChatConsole: React.FC = () => {
   const [deletingId, setDeletingId] = useState<string>("");
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [sending, setSending] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
+  }, [messages]);
 
   const loadSessions = useCallback(async (targetPage = page, targetStatus = statusFilter) => {
     setLoading(true);
@@ -166,9 +204,11 @@ export const LiveChatConsole: React.FC = () => {
     setClosing(true);
     try {
       await closeLiveChatSessionApi(selectedId);
+      setSessions((prev) =>
+        prev.map((s) => (s.id === selectedId ? { ...s, status: "closed" } : s))
+      );
       showSuccessToast("Đã đóng phiên hỗ trợ.");
-      loadSessions(page, statusFilter);
-      loadMessages(selectedId);
+      await Promise.all([loadSessions(page, statusFilter), loadMessages(selectedId)]);
     } catch (err) {
       showErrorToast(err, "Không thể đóng phiên.");
     } finally {
@@ -327,14 +367,20 @@ export const LiveChatConsole: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-[520px]">
-        <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex flex-col justify-between gap-3">
-          <div className="space-y-2 overflow-y-auto max-h-[520px]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[620px]">
+        <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex flex-col justify-between gap-3 overflow-hidden shadow-sm">
+          <div className="space-y-2 overflow-y-auto flex-1 pr-1">
             {sessions.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">Chưa có phiên hỗ trợ nào.</p>
+              <div className="flex flex-col items-center justify-center py-14 text-center text-slate-400">
+                <MessageSquare className="size-8 mb-2 opacity-30" />
+                <p className="text-xs font-medium">Chưa có phiên hỗ trợ nào.</p>
+              </div>
             ) : (
             <AnimatePresence initial={false}>
-              {sessions.map((s) => (
+              {sessions.map((s) => {
+                const meta = STATUS_META[s.status] || STATUS_META.closed;
+                const initial = (s.customerName || "K").trim().charAt(0).toUpperCase();
+                return (
                 <Motion.div
                   key={s.id}
                   layout
@@ -349,8 +395,8 @@ export const LiveChatConsole: React.FC = () => {
                       : "border-slate-100 dark:border-dark-border hover:bg-slate-50 dark:hover:bg-dark-bg"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <input
                         type="checkbox"
                         checked={selectedIds.includes(s.id)}
@@ -359,13 +405,28 @@ export const LiveChatConsole: React.FC = () => {
                         aria-label={`Chọn phiên ${s.customerName || "Khách hàng"}`}
                         className="size-3.5 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer shrink-0"
                       />
-                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate min-w-0">
-                        {s.customerName || "Khách hàng"}
-                      </span>
+                      <div className={`size-8 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${meta.avatar}`}>
+                        {initial}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate min-w-0">
+                            {s.customerName || "Khách hàng"}
+                          </span>
+                          <span className="text-[10px] text-slate-400 shrink-0">
+                            {formatShortTime(s.lastMessageAt)}
+                          </span>
+                        </div>
+                        {s.aiContextSummary && (
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                            {s.aiContextSummary}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">
-                        {s.status}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badge}`}>
+                        {meta.label}
                       </span>
                       <Motion.button
                         type="button"
@@ -392,7 +453,7 @@ export const LiveChatConsole: React.FC = () => {
                       variant="primary"
                       icon={UserCheck}
                       loading={assigningId === s.id}
-                      className="mt-2 w-full justify-center"
+                      className="mt-2.5 w-full justify-center"
                       onClick={(e: React.MouseEvent) => {
                         e.stopPropagation();
                         handleAssign(s.id);
@@ -402,7 +463,8 @@ export const LiveChatConsole: React.FC = () => {
                     </Button>
                   )}
                 </Motion.div>
-              ))}
+                );
+              })}
             </AnimatePresence>
             )}
           </div>
@@ -411,17 +473,34 @@ export const LiveChatConsole: React.FC = () => {
             totalPages={totalPages}
             onPageChange={(next: number) => setPage(next)}
             loading={loading}
-            className="flex items-center justify-center gap-1 pt-2 border-t border-slate-100 dark:border-dark-border"
+            className="flex items-center justify-center gap-1 pt-2 border-t border-slate-100 dark:border-dark-border shrink-0"
           />
         </div>
 
-        <div className="lg:col-span-2 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border flex flex-col">
+        <div className="lg:col-span-2 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border flex flex-col overflow-hidden shadow-sm">
           {selectedId ? (
             <>
-              <div className="p-3 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-white truncate">
-                  Phiên: {selectedId.slice(0, 8)}...
-                </span>
+              <div className="p-3.5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-dark-bg/40 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className={`size-9 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${(STATUS_META[selectedSession?.status || "closed"] || STATUS_META.closed).avatar}`}>
+                    {(selectedSession?.customerName || "K").trim().charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        {selectedSession?.customerName || "Khách hàng"}
+                      </span>
+                      {selectedSession && (
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${(STATUS_META[selectedSession.status] || STATUS_META.closed).badge}`}>
+                          {(STATUS_META[selectedSession.status] || STATUS_META.closed).label}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-400 truncate">
+                      Phiên: {selectedId.slice(0, 8)}...
+                    </p>
+                  </div>
+                </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {selectedSession?.status !== "closed" && (
                     <Button
@@ -445,38 +524,78 @@ export const LiveChatConsole: React.FC = () => {
                   </Button>
                 </div>
               </div>
-              <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[420px]">
+              {selectedSession?.aiContextSummary && (
+                <div className="px-4 py-2 bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-100 dark:border-indigo-900/40 flex items-start gap-2 shrink-0">
+                  <Sparkles className="size-3.5 text-indigo-500 shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-indigo-800 dark:text-indigo-200 break-words [overflow-wrap:anywhere] line-clamp-2">
+                    <span className="font-bold">Tóm tắt AI:</span> {selectedSession.aiContextSummary}
+                  </p>
+                </div>
+              )}
+              <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/40 dark:bg-dark-bg/20">
                 {messages.map((m) => (
                   <div
                     key={m.id}
-                    className={`flex ${m.senderRole === "agent" ? "justify-end" : "justify-start"}`}
+                    className={`flex flex-col ${
+                      m.senderRole === "agent"
+                        ? "items-end"
+                        : m.senderRole === "system"
+                          ? "items-center"
+                          : "items-start"
+                    }`}
                   >
-                    <div
-                      className={`max-w-[75%] px-3.5 py-2.5 rounded-2xl text-xs break-words [overflow-wrap:anywhere] ${
-                        m.senderRole === "agent"
-                          ? "bg-primary text-white"
-                          : m.senderRole === "system"
-                            ? "bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300"
-                            : "bg-slate-100 dark:bg-dark-bg text-slate-800 dark:text-white"
-                      }`}
-                    >
-                      {m.content}
-                    </div>
+                    {m.senderRole === "system" ? (
+                      <div className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 text-[11px] font-medium border border-amber-200/60 dark:border-amber-900/40 text-center max-w-[90%] break-words [overflow-wrap:anywhere]">
+                        {m.content}
+                      </div>
+                    ) : (
+                      <div className={`max-w-[78%] space-y-1 min-w-0`}>
+                        <div className={`flex items-center gap-1.5 text-[10px] font-semibold text-slate-400 px-1 ${m.senderRole === "agent" ? "justify-end" : "justify-start"}`}>
+                          {m.senderRole === "ai" && <Bot className="size-3 text-indigo-500" />}
+                          <span>
+                            {m.senderRole === "agent"
+                              ? "Bạn (CSKH)"
+                              : m.senderRole === "ai"
+                                ? "TienTech AI"
+                                : selectedSession?.customerName || "Khách hàng"}
+                          </span>
+                          {m.createdAt && <span>• {formatShortTime(m.createdAt)}</span>}
+                        </div>
+                        <div
+                          className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-xs break-words [overflow-wrap:anywhere] ${
+                            m.senderRole === "agent"
+                              ? "bg-primary text-white rounded-br-sm"
+                              : m.senderRole === "ai"
+                                ? "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-100 border border-indigo-100 dark:border-indigo-900/40 rounded-bl-sm"
+                                : "bg-white dark:bg-dark-surface text-slate-800 dark:text-white border border-slate-200/70 dark:border-dark-border rounded-bl-sm"
+                          }`}
+                        >
+                          {m.content}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
+                <div ref={messagesEndRef} />
               </div>
-              <form onSubmit={handleSendReply} className="p-3 border-t border-slate-100 dark:border-dark-border flex gap-2">
-                <div className="flex-1 min-w-0">
-                  <Input
-                    value={reply}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReply(e.target.value)}
-                    placeholder="Nhập tin nhắn trả lời khách hàng..."
-                  />
+              {selectedSession?.status === "closed" ? (
+                <div className="p-3 border-t border-slate-100 dark:border-dark-border text-center text-xs font-semibold text-slate-400">
+                  Phiên hỗ trợ này đã đóng.
                 </div>
-                <Button type="submit" variant="primary" icon={Send} loading={sending}>
-                  Gửi
-                </Button>
-              </form>
+              ) : (
+                <form onSubmit={handleSendReply} className="p-3 border-t border-slate-100 dark:border-dark-border flex gap-2">
+                  <div className="flex-1 min-w-0">
+                    <Input
+                      value={reply}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReply(e.target.value)}
+                      placeholder="Nhập tin nhắn trả lời khách hàng..."
+                    />
+                  </div>
+                  <Button type="submit" variant="primary" icon={Send} loading={sending}>
+                    Gửi
+                  </Button>
+                </form>
+              )}
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center text-xs text-slate-400">

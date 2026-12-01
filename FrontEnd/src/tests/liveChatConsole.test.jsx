@@ -54,6 +54,10 @@ describe("LiveChatConsole", () => {
       errCode: 0,
       errMessage: "Đã xóa phiên chat thành công.",
     });
+    liveChatApi.closeLiveChatSessionApi.mockResolvedValue({
+      errCode: 0,
+      errMessage: "Đã đóng phiên chat.",
+    });
   });
 
   it("hides close button when selected session is already closed", async () => {
@@ -101,6 +105,47 @@ describe("LiveChatConsole", () => {
       expect(liveChatApi.deleteLiveChatSessionApi).toHaveBeenCalledWith(
         "11111111-1111-4111-8111-111111111111"
       );
+    });
+  });
+
+  it("hides close button immediately after admin closes an open session", async () => {
+    render(
+      <MotionConfig reducedMotion="user">
+        <DialogProvider>
+          <LiveChatConsole />
+        </DialogProvider>
+      </MotionConfig>
+    );
+
+    const openCard = await screen.findByText("Trần Thị B");
+    fireEvent.click(openCard);
+
+    const closeBtn = await screen.findByRole("button", { name: /Đóng phiên/i });
+    liveChatApi.listLiveChatSessionsApi.mockResolvedValueOnce({
+      errCode: 0,
+      data: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          customerName: "Nguyễn Văn A",
+          status: "closed",
+          lastMessageAt: new Date().toISOString(),
+        },
+        {
+          id: "22222222-2222-4222-8222-222222222222",
+          customerName: "Trần Thị B",
+          status: "closed",
+          lastMessageAt: new Date().toISOString(),
+        },
+      ],
+      pagination: { totalItems: 2, totalPages: 1, currentPage: 1 },
+    });
+    fireEvent.click(closeBtn);
+
+    await waitFor(() => {
+      expect(liveChatApi.closeLiveChatSessionApi).toHaveBeenCalledWith(
+        "22222222-2222-4222-8222-222222222222"
+      );
+      expect(screen.queryByRole("button", { name: /Đóng phiên/i })).not.toBeInTheDocument();
     });
   });
 });

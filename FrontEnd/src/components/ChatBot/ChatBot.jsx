@@ -17,6 +17,7 @@ import { ConfirmModal } from "../UI/Modal";
 import { useChatBotSession } from "./components/useChatBotSession";
 import {
   createHandoffApi,
+  getLiveChatMessagesApi,
   sendLiveChatMessageApi,
   closeLiveChatSessionApi,
 } from "../../features/live-chat/liveChatApi";
@@ -26,6 +27,38 @@ import ChatMessageBubble from "./components/ChatMessageBubble";
 import ChatInputBar from "./components/ChatInputBar";
 import FormattedText from "./components/FormattedText";
 
+const LIVE_SESSION_STORAGE_KEY = "tientech_live_chat_session";
+
+const readStoredLiveSession = () => {
+  try {
+    const raw = localStorage.getItem(LIVE_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.id ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const mapServerMessageToBubble = (m) => {
+  const time = m.createdAt ? new Date(m.createdAt) : new Date();
+  if (m.senderRole === "user") {
+    return { role: "user", content: m.content, time, recommendedProducts: [] };
+  }
+  if (m.senderRole === "agent") {
+    return {
+      role: "assistant",
+      content: `**[Nhân viên CSKH]:** ${m.content}`,
+      time,
+      recommendedProducts: [],
+    };
+  }
+  if (m.senderRole === "system") {
+    return { role: "assistant", content: `_${m.content}_`, time, recommendedProducts: [] };
+  }
+  return { role: "assistant", content: m.content, time, recommendedProducts: [] };
+};
+
 const ChatBot = () => {
   const {
     isAiEnabled,
@@ -34,6 +67,7 @@ const ChatBot = () => {
     fullMode,
     setFullMode,
     messages,
+    setMessages,
     input,
     setInput,
     loading,
@@ -62,19 +96,69 @@ const ChatBot = () => {
     confirmClearHistory,
   } = useChatBotSession();
 
-  const [liveSession, setLiveSession] = React.useState(null);
+  const [liveSession, setLiveSession] = React.useState(readStoredLiveSession);
   const [agentJoined, setAgentJoined] = React.useState(false);
   const [handoffLoading, setHandoffLoading] = React.useState(false);
 
   React.useEffect(() => {
-    if (!liveSession?.id) return;
-    const socket = getSocket();
-    if (!socket) return;
+    try {
+      if (liveSession?.id) {
+        localStorage.setItem(LIVE_SESSION_STORAGE_KEY, JSON.stringify(liveSession));
+      } else {
+        localStorage.removeItem(LIVE_SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [liveSession]);
 
-    socket.emit("chat:join", {
-      sessionId: liveSession.id,
-      guestToken: liveSession.guestToken,
-    });
+  React.useEffect(() => {
+    if (!liveSession?.id) return;
+    let cancelled = false;
+
+    const restoreSession = async () => {
+      try {
+        const res = await getLiveChatMessagesApi(liveSession.id, liveSession.guestToken);
+        if (cancelled) return;
+        if (res?.errCode === 0 && res.data?.session) {
+          if (res.data.session.status === "closed") {
+            setLiveSession(null);
+            setAgentJoined(false);
+            return;
+          }
+          setAgentJoined(res.data.session.status === "active_agent");
+          if (Array.isArray(res.data.messages) && res.data.messages.length > 0) {
+            setMessages(res.data.messages.map(mapServerMessageToBubble));
+          }
+        } else {
+          setLiveSession(null);
+          setAgentJoined(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setLiveSession(null);
+          setAgentJoined(false);
+        }
+      }
+    };
+
+    restoreSession();
+
+    const socket = getSocket();
+    if (!socket) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const joinRoom = () => {
+      socket.emit("chat:join", {
+        sessionId: liveSession.id,
+        guestToken: liveSession.guestToken,
+      });
+    };
+
+    joinRoom();
 
     const onChatMessage = (msg) => {
       if (!msg || msg.sessionId !== liveSession.id) return;
@@ -100,13 +184,16 @@ const ChatBot = () => {
       setAgentJoined(false);
     };
 
+    socket.on("connect", joinRoom);
     socket.on("chat:message", onChatMessage);
     socket.on("chat:closed", onChatClosed);
     return () => {
+      cancelled = true;
+      socket.off("connect", joinRoom);
       socket.off("chat:message", onChatMessage);
       socket.off("chat:closed", onChatClosed);
     };
-  }, [liveSession, addMessage]);
+  }, [liveSession, addMessage, setMessages]);
 
   if (!isAiEnabled) {
     return null;
@@ -439,6 +526,7 @@ const ChatBot = () => {
               onImageUpload={handleImageUpload}
               onToggleListening={toggleListening}
               onSubmit={handleUnifiedSend}
+              isLiveChat={Boolean(liveSession)}
             />
           </Motion.div>
         )}

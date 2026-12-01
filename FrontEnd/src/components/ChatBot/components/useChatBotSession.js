@@ -270,6 +270,7 @@ export const useChatBotSession = () => {
     fullMode,
     setFullMode,
     messages,
+    setMessages,
     input,
     setInput,
     loading,
