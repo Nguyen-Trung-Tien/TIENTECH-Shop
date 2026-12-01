@@ -107,6 +107,16 @@ const handleDeleteSession = async (req, res) => {
   }
 };
 
+const handleBulkDeleteSessions = async (req, res) => {
+  try {
+    const io = req.app.get("io");
+    const result = await LiveChatService.bulkDeleteSessions(req.body.sessionIds, io);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleBulkDeleteSessions");
+  }
+};
+
 module.exports = {
   handleCreateHandoff,
   handleListSessions,
@@ -115,4 +125,5 @@ module.exports = {
   handleSendMessage,
   handleCloseSession,
   handleDeleteSession,
+  handleBulkDeleteSessions,
 };

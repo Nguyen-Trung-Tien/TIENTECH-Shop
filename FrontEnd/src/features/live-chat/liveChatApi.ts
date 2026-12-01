@@ -29,6 +29,9 @@ export const listLiveChatSessionsApi = (status = "all", page = 1, limit = 10) =>
 export const deleteLiveChatSessionApi = (sessionId: string) =>
   axiosClient.delete(`/live-chat/${sessionId}`);
 
+export const bulkDeleteLiveChatSessionsApi = (sessionIds: string[]) =>
+  axiosClient.post("/live-chat/admin/bulk-delete", { sessionIds });
+
 export const assignLiveChatSessionApi = (sessionId: string) =>
   axiosClient.post(`/live-chat/${sessionId}/assign`);
 

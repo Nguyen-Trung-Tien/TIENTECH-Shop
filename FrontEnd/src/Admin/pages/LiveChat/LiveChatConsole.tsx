@@ -7,6 +7,7 @@ import {
   sendLiveChatMessageApi,
   closeLiveChatSessionApi,
   deleteLiveChatSessionApi,
+  bulkDeleteLiveChatSessionsApi,
   LiveChatSessionItem,
   LiveChatMessageItem,
 } from "../../../features/live-chat/liveChatApi";
@@ -18,9 +19,18 @@ import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
 const PAGE_LIMIT = 10;
 
+const STATUS_TABS = [
+  { id: "all", label: "Tất cả" },
+  { id: "waiting_agent", label: "Đang chờ" },
+  { id: "active_agent", label: "Đang hỗ trợ" },
+  { id: "closed", label: "Đã đóng" },
+];
+
 export const LiveChatConsole: React.FC = () => {
   const { confirm } = useDialog();
   const [sessions, setSessions] = useState<LiveChatSessionItem[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -29,16 +39,17 @@ export const LiveChatConsole: React.FC = () => {
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const loadSessions = useCallback(async (targetPage = page) => {
+  const loadSessions = useCallback(async (targetPage = page, targetStatus = statusFilter) => {
     setLoading(true);
     try {
-      const res = (await listLiveChatSessionsApi("all", targetPage, PAGE_LIMIT)) as unknown as {
+      const res = (await listLiveChatSessionsApi(targetStatus, targetPage, PAGE_LIMIT)) as unknown as {
         errCode?: number;
         data?: LiveChatSessionItem[];
         pagination?: { totalItems?: number; totalPages?: number; currentPage?: number };
       };
       if (res?.errCode === 0 && Array.isArray(res.data)) {
         setSessions(res.data);
+        setSelectedIds([]);
         setTotalPages(res.pagination?.totalPages || 1);
         setTotalItems(res.pagination?.totalItems ?? res.data.length);
       }
@@ -47,7 +58,7 @@ export const LiveChatConsole: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page]);
+  }, [page, statusFilter]);
 
   const loadMessages = useCallback(async (sessionId: string) => {
     if (!sessionId) return;
@@ -65,20 +76,22 @@ export const LiveChatConsole: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    loadSessions(page);
-  }, [loadSessions, page]);
+    loadSessions(page, statusFilter);
+  }, [loadSessions, page, statusFilter]);
 
   useEffect(() => {
     const socket = getSocket();
     if (!socket) return;
-    const onRefresh = () => loadSessions(page);
+    const onRefresh = () => loadSessions(page, statusFilter);
     socket.on("chat:new_handoff", onRefresh);
+    socket.on("chat:session_updated", onRefresh);
     socket.on("chat:session_deleted", onRefresh);
     return () => {
       socket.off("chat:new_handoff", onRefresh);
+      socket.off("chat:session_updated", onRefresh);
       socket.off("chat:session_deleted", onRefresh);
     };
-  }, [loadSessions, page]);
+  }, [loadSessions, page, statusFilter]);
 
   useEffect(() => {
     if (!selectedId) return;
@@ -181,6 +194,55 @@ export const LiveChatConsole: React.FC = () => {
     }
   };
 
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    const confirmed = await confirm({
+      title: `Xóa ${selectedIds.length} phiên hỗ trợ?`,
+      message: "Toàn bộ tin nhắn trong các phiên chat đã chọn sẽ bị xóa vĩnh viễn.",
+      confirmText: `Xóa ${selectedIds.length} phiên`,
+      variant: "danger",
+    });
+    if (!confirmed) return;
+    try {
+      const res = (await bulkDeleteLiveChatSessionsApi(selectedIds)) as unknown as {
+        errCode?: number;
+        errMessage?: string;
+      };
+      if (res?.errCode === 0) {
+        showSuccessToast(res.errMessage || `Đã xóa ${selectedIds.length} phiên hỗ trợ.`);
+        if (selectedIds.includes(selectedId)) {
+          setSelectedId("");
+          setMessages([]);
+        }
+        const remaining = sessions.length - selectedIds.length;
+        const nextPage = remaining <= 0 && page > 1 ? page - 1 : page;
+        if (nextPage !== page) {
+          setPage(nextPage);
+        } else {
+          loadSessions(page, statusFilter);
+        }
+      } else {
+        showErrorToast(res?.errMessage || "Không thể xóa các phiên đã chọn.");
+      }
+    } catch (err) {
+      showErrorToast(err, "Lỗi khi xóa hàng loạt phiên hỗ trợ.");
+    }
+  };
+
+  const toggleSelectId = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === sessions.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(sessions.map((s) => s.id));
+    }
+  };
+
   return (
     <div className="p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -193,6 +255,44 @@ export const LiveChatConsole: React.FC = () => {
         <Button size="sm" variant="secondary" icon={RefreshCw} loading={loading} onClick={() => loadSessions(page)}>
           Làm mới ({totalItems})
         </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {STATUS_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setStatusFilter(tab.id);
+                setPage(1);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                statusFilter === tab.id
+                  ? "bg-primary text-white shadow-sm"
+                  : "bg-white dark:bg-dark-surface text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-dark-border hover:bg-slate-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        {sessions.length > 0 && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleSelectAll}
+              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-primary px-2 py-1 rounded-lg cursor-pointer"
+            >
+              {selectedIds.length === sessions.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}
+            </button>
+            {selectedIds.length > 0 && (
+              <Button size="xs" variant="danger" icon={Trash2} onClick={handleBulkDelete}>
+                Xóa đã chọn ({selectedIds.length})
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-[520px]">
@@ -212,9 +312,19 @@ export const LiveChatConsole: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 min-w-0">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white truncate flex-1 min-w-0">
-                      {s.customerName || "Khách hàng"}
-                    </span>
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(s.id)}
+                        onChange={() => toggleSelectId(s.id)}
+                        onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        aria-label={`Chọn phiên ${s.customerName || "Khách hàng"}`}
+                        className="size-3.5 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer shrink-0"
+                      />
+                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate min-w-0">
+                        {s.customerName || "Khách hàng"}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">
                         {s.status}

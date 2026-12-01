@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const db = require("../../models");
 const { stripHtmlServer } = require("../../utils/htmlSanitizer");
 const { getPagination, getPagingData } = require("../../utils/paginationHelper");
+const NotificationService = require("../notification/NotificationService");
 
 class LiveChatService {
   async createHandoffSession({ userId = null, customerName = "Khách hàng", aiContextSummary = "", initialHistory = [] }, io = null) {
@@ -52,6 +53,25 @@ class LiveChatService {
           createdAt: session.createdAt,
         });
       }
+
+      NotificationService.createNotification(
+        {
+          userId: null,
+          title: "Yêu cầu hỗ trợ CSKH mới",
+          message: `${session.customerName || "Khách hàng"} vừa yêu cầu kết nối nhân viên tư vấn.${session.aiContextSummary ? ` (${session.aiContextSummary.slice(0, 120)})` : ""}`,
+          type: "system",
+          link: "/admin/live-chat",
+          metadata: {
+            sessionId: session.id,
+            customerName: session.customerName,
+            event: "live_chat_handoff",
+          },
+        },
+        null,
+        io
+      ).catch((nErr) =>
+        console.warn("[LiveChat] Failed to create admin notification:", nErr?.message)
+      );
 
       return {
         errCode: 0,
@@ -286,6 +306,39 @@ class LiveChatService {
       }
 
       return { errCode: 0, errMessage: "Đã xóa phiên chat thành công." };
+    } catch (error) {
+      await t.rollback();
+      throw error;
+    }
+  }
+
+  async bulkDeleteSessions(sessionIds = [], io = null) {
+    const ids = Array.isArray(sessionIds) ? sessionIds.filter(Boolean) : [];
+    if (ids.length === 0) {
+      return { errCode: 1, statusCode: 400, errMessage: "Vui lòng chọn ít nhất 1 phiên chat để xóa." };
+    }
+
+    const t = await db.sequelize.transaction();
+    try {
+      await db.ChatMessage.destroy({ where: { sessionId: ids }, transaction: t });
+      const deletedCount = await db.ChatSession.destroy({ where: { id: ids }, transaction: t });
+      await t.commit();
+
+      if (io) {
+        for (const sessionId of ids) {
+          io.to(`chat_session_${sessionId}`).emit("chat:closed", {
+            sessionId,
+            deleted: true,
+          });
+        }
+        io.to("admin_room").emit("chat:session_deleted", { sessionIds: ids });
+      }
+
+      return {
+        errCode: 0,
+        errMessage: `Đã xóa ${deletedCount} phiên chat.`,
+        data: { deletedCount },
+      };
     } catch (error) {
       await t.rollback();
       throw error;

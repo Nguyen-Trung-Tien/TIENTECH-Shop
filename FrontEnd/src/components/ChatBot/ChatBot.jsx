@@ -11,10 +11,15 @@ import {
   ArrowDown,
   Search,
   Headset,
+  Loader2,
 } from "lucide-react";
 import { ConfirmModal } from "../UI/Modal";
 import { useChatBotSession } from "./components/useChatBotSession";
-import { createHandoffApi, sendLiveChatMessageApi } from "../../features/live-chat/liveChatApi";
+import {
+  createHandoffApi,
+  sendLiveChatMessageApi,
+  closeLiveChatSessionApi,
+} from "../../features/live-chat/liveChatApi";
 import { getSocket } from "../../utils/socket";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 import ChatMessageBubble from "./components/ChatMessageBubble";
@@ -58,6 +63,7 @@ const ChatBot = () => {
   } = useChatBotSession();
 
   const [liveSession, setLiveSession] = React.useState(null);
+  const [agentJoined, setAgentJoined] = React.useState(false);
   const [handoffLoading, setHandoffLoading] = React.useState(false);
 
   React.useEffect(() => {
@@ -73,8 +79,12 @@ const ChatBot = () => {
     const onChatMessage = (msg) => {
       if (!msg || msg.sessionId !== liveSession.id) return;
       if (msg.senderRole === "agent") {
+        setAgentJoined(true);
         addMessage("assistant", `**[Nhân viên CSKH]:** ${msg.content}`);
       } else if (msg.senderRole === "system") {
+        if (String(msg.content || "").toLowerCase().includes("tham gia")) {
+          setAgentJoined(true);
+        }
         addMessage("assistant", `_${msg.content}_`);
       }
     };
@@ -87,6 +97,7 @@ const ChatBot = () => {
         addMessage("assistant", "_Phiên hỗ trợ trực tuyến đã kết thúc._");
       }
       setLiveSession(null);
+      setAgentJoined(false);
     };
 
     socket.on("chat:message", onChatMessage);
@@ -118,6 +129,7 @@ const ChatBot = () => {
       });
       if (res?.errCode === 0 && res.data?.session) {
         const s = res.data.session;
+        setAgentJoined(false);
         setLiveSession({ id: s.id, guestToken: res.data.guestToken || null });
         addMessage("assistant", "Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi bạn ngay tại đây.");
         showSuccessToast("Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi ngay.");
@@ -126,6 +138,19 @@ const ChatBot = () => {
       showErrorToast(err, "Không thể kết nối nhân viên lúc này.");
     } finally {
       setHandoffLoading(false);
+    }
+  };
+
+  const handleEndLiveChat = async () => {
+    if (!liveSession?.id) return;
+    try {
+      await closeLiveChatSessionApi(liveSession.id, liveSession.guestToken);
+    } catch {
+      // Ignore network error on manual close
+    } finally {
+      setLiveSession(null);
+      setAgentJoined(false);
+      addMessage("assistant", "_Bạn đã kết thúc phiên CSKH và quay lại chế độ TienTech AI._");
     }
   };
 
@@ -194,40 +219,77 @@ const ChatBot = () => {
                 : "inset-x-2 bottom-2 top-2 max-h-[calc(100dvh-1rem)] sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[410px] sm:h-[min(640px,calc(100dvh-7.5rem))] rounded-2xl sm:rounded-[28px]"
             }`}
           >
-            <div className="px-5 py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white flex items-center justify-between shrink-0 shadow-md">
+            <div
+              className={`px-5 py-4 text-white flex items-center justify-between shrink-0 shadow-md transition-all duration-500 ${
+                liveSession
+                  ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600"
+                  : "bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600"
+              }`}
+            >
               <div className="flex items-center gap-3">
-                <div className="size-10 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center text-white border border-white/20 shadow-inner">
-                  <Star className="size-5 animate-pulse text-amber-300" />
-                </div>
+                <Motion.div
+                  key={liveSession ? "live-icon" : "ai-icon"}
+                  initial={{ scale: 0.85, rotate: -10, opacity: 0.7 }}
+                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                  transition={{ duration: 0.25 }}
+                  className="size-10 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center text-white border border-white/20 shadow-inner"
+                >
+                  {liveSession ? (
+                    <Headset className="size-5 text-emerald-200 animate-pulse" />
+                  ) : (
+                    <Star className="size-5 animate-pulse text-amber-300" />
+                  )}
+                </Motion.div>
                 <div>
                   <h3 className="text-sm font-black tracking-wide uppercase">
-                    TienTech AI
+                    {liveSession ? "CSKH Trực Tuyến" : "TienTech AI"}
                   </h3>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span
+                      className={`w-2 h-2 rounded-full animate-pulse ${
+                        liveSession ? "bg-lime-300" : "bg-emerald-400"
+                      }`}
+                    />
                     <span className="text-[10px] text-blue-100 font-semibold opacity-90">
-                      Sẵn sàng hỗ trợ 24/7
+                      {liveSession
+                        ? agentJoined
+                          ? "Nhân viên tư vấn đang hỗ trợ"
+                          : "Đang kết nối nhân viên..."
+                        : "Sẵn sàng hỗ trợ 24/7"}
                     </span>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-1">
-                <button
+                <Motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={handleRequestAgent}
                   disabled={handoffLoading || Boolean(liveSession)}
                   title={liveSession ? "Đã kết nối CSKH" : "Gặp nhân viên CSKH"}
                   aria-label="Gặp nhân viên CSKH"
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:cursor-default ${
                     liveSession
-                      ? "bg-emerald-500/30 text-white"
+                      ? "bg-white/25 text-white ring-1 ring-white/40"
                       : "bg-white/15 hover:bg-white/25 text-white"
                   }`}
                 >
-                  <Headset className="size-3.5" />
-                  <span className="hidden sm:inline">{liveSession ? "Đang chờ CSKH" : "CSKH"}</span>
-                </button>
+                  {handoffLoading ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Headset className="size-3.5" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {handoffLoading
+                      ? "Đang kết nối..."
+                      : liveSession
+                        ? agentJoined
+                          ? "Đang hỗ trợ"
+                          : "Đang chờ CSKH"
+                        : "CSKH"}
+                  </span>
+                </Motion.button>
                 {messages.length > 0 && (
                   <button
                     type="button"
@@ -265,6 +327,39 @@ const ChatBot = () => {
                 </button>
               </div>
             </div>
+
+            <AnimatePresence>
+              {liveSession && (
+                <Motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="overflow-hidden shrink-0 border-b border-emerald-200/70 dark:border-emerald-900/40 bg-emerald-50/90 dark:bg-emerald-950/30"
+                >
+                  <div className="px-4 py-2 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="relative flex size-2.5 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full size-2.5 bg-emerald-500" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-200 truncate">
+                        {agentJoined
+                          ? "Đã kết nối với nhân viên CSKH"
+                          : "Đang chờ nhân viên CSKH tiếp nhận..."}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleEndLiveChat}
+                      className="text-[11px] font-bold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-2 py-0.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shrink-0 cursor-pointer"
+                    >
+                      Kết thúc
+                    </button>
+                  </div>
+                </Motion.div>
+              )}
+            </AnimatePresence>
 
             <div
               ref={chatContainerRef}

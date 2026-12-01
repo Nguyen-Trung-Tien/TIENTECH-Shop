@@ -31,8 +31,15 @@ const sendMessageSchema = z.object({
   }),
 });
 
+const bulkDeleteSchema = z.object({
+  body: z.object({
+    sessionIds: z.array(z.string().uuid("sessionId không hợp lệ.")).min(1).max(50),
+  }),
+});
+
 router.post("/handoff", optionalAuthenticateToken, generalLimiter, validate(handoffSchema), LiveChatController.handleCreateHandoff);
 router.get("/admin/sessions", authenticateToken, authorizeRole(["admin"]), LiveChatController.handleListSessions);
+router.post("/admin/bulk-delete", authenticateToken, authorizeRole(["admin"]), validate(bulkDeleteSchema), LiveChatController.handleBulkDeleteSessions);
 router.post("/:sessionId/assign", authenticateToken, authorizeRole(["admin"]), validate(sessionIdParamSchema), LiveChatController.handleAssignSession);
 router.get("/:sessionId/messages", optionalAuthenticateToken, validate(sessionIdParamSchema), LiveChatController.handleGetMessages);
 router.post("/:sessionId/messages", optionalAuthenticateToken, validate(sendMessageSchema), LiveChatController.handleSendMessage);
