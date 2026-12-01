@@ -2,7 +2,7 @@ import React from "react";
 import { User, Check, Lock, CheckCircle2 } from "lucide-react";
 import { STATUS_FLOW, ALLOWED_TRANSITIONS } from "../orderConstants";
 import { statusMap } from "../../../../utils/StatusMap";
-import { StatusBadge } from "../../../../utils/StatusBadge";
+import { StatusBadge } from "../../../../components/UI";
 import { formatOrderCurrency } from "../hooks/useAdminOrders";
 import { Modal, Button } from "../../../../components/UI";
 

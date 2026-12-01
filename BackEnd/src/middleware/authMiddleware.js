@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const { verifyAccessTokenDetailed } = require("../utils/jwtHelper");
 const { getCache } = require("../config/redis");
 const { getTokenBlacklistKey } = require("../services/user/AuthHelper");
@@ -23,19 +24,6 @@ const authenticateToken = async (req, res, next) => {
     });
   }
 
-  // Check Redis Token Blacklist (Revoked tokens on logout)
-  const isBlacklisted = await getCache(getTokenBlacklistKey(token));
-  if (isBlacklisted) {
-    return res.status(401).json({
-      status: "UNAUTHORIZED",
-      statusCode: 401,
-      errCode: 2,
-      code: "TOKEN_REVOKED",
-      errMessage: "Phiên đăng nhập đã bị hủy. Vui lòng đăng nhập lại.",
-      message: "Token has been revoked",
-    });
-  }
-
   const result = verifyAccessTokenDetailed(token);
   if (!result.valid) {
     if (result.expired) {
@@ -55,6 +43,19 @@ const authenticateToken = async (req, res, next) => {
       code: "INVALID_TOKEN",
       errMessage: "Mã xác thực không hợp lệ.",
       message: "Invalid token",
+    });
+  }
+
+  // Check Redis Token Blacklist after verifying JWT signature to prevent Redis amplification DoS
+  const isBlacklisted = await getCache(getTokenBlacklistKey(token));
+  if (isBlacklisted) {
+    return res.status(401).json({
+      status: "UNAUTHORIZED",
+      statusCode: 401,
+      errCode: 2,
+      code: "TOKEN_REVOKED",
+      errMessage: "Phiên đăng nhập đã bị hủy. Vui lòng đăng nhập lại.",
+      message: "Token has been revoked",
     });
   }
 
@@ -110,10 +111,10 @@ const optionalAuthenticateToken = async (req, res, next) => {
   }
 
   if (token) {
-    const isBlacklisted = await getCache(getTokenBlacklistKey(token));
-    if (!isBlacklisted) {
-      const result = verifyAccessTokenDetailed(token);
-      if (result.valid) {
+    const result = verifyAccessTokenDetailed(token);
+    if (result.valid) {
+      const isBlacklisted = await getCache(getTokenBlacklistKey(token));
+      if (!isBlacklisted) {
         const userId = result.decoded?.id;
         if (userId) {
           const { userStatus } = await resolveUserStatus(userId);
@@ -234,7 +235,7 @@ const checkMaintenanceMode = async (req, res, next) => {
       });
     }
   } catch (err) {
-    console.error("Maintenance check error:", err);
+    logger.error("Maintenance check error:", err);
   }
 
   next();

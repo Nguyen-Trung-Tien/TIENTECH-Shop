@@ -1,3 +1,4 @@
+const logger = require("./logger");
 const { uploadToCloudinary } = require("../config/cloudinaryConfig");
 
 const HTTP_STATUS = {
@@ -90,7 +91,7 @@ const sanitizeOutputData = (data, depth = 0) => {
 
 const handleError = (res, e, method = "API") => {
   const requestId = res.req?.requestId || res.locals?.requestId;
-  console.error(`[Controller Error]${requestId ? ` [${requestId}]` : ""} in ${method}:`, e);
+  logger.error(`[Controller Error]${requestId ? ` [${requestId}]` : ""} in ${method}:`, e);
   return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
     status: HTTP_STATUS_TEXT[500],
     statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR,

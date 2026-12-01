@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const { Op } = require("sequelize");
 const db = require("../../models");
 const { getCache, setCache } = require("../../config/redis");
@@ -297,7 +298,7 @@ const compareProducts = async (idsInput) => {
       },
     };
   } catch (error) {
-    console.error("[CompareService.compareProducts] Error:", error);
+    logger.error("[CompareService.compareProducts] Error:", error);
     return {
       errCode: -1,
       statusCode: 500,
@@ -530,7 +531,7 @@ Trả về JSON thuần đúng cấu trúc:
       return { errCode: 0, errMessage: "OK", data: verdict };
     }
   } catch (aiErr) {
-    console.warn("[CompareService.getCompareAiVerdict] AI fallback:", aiErr?.message);
+    logger.warn("[CompareService.getCompareAiVerdict] AI fallback:", aiErr?.message);
   }
 
   return {

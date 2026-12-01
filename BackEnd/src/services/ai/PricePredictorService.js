@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { generateContentWithFallback } = require("../../config/gemini");
 
@@ -45,7 +46,7 @@ Trả về JSON THUẦN với cấu trúc:
     const match = cleaned.match(/\{[\s\S]*\}/);
     return JSON.parse(match ? match[0] : cleaned);
   } catch (err) {
-    console.error("Gemini AI Analysis Error:", err);
+    logger.error("Gemini AI Analysis Error:", err);
     return null;
   }
 };
@@ -155,7 +156,7 @@ const getPricePrediction = async (productId) => {
       }
     };
   } catch (error) {
-    console.error("PricePredictorService Error:", error);
+    logger.error("PricePredictorService Error:", error);
     return { errCode: -1, errMessage: "Lỗi hệ thống khi dự đoán giá.", data: null };
   }
 };

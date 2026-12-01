@@ -1,3 +1,4 @@
+const logger = require("../../../utils/logger");
 const crypto = require("crypto");
 const { Op } = require("sequelize");
 const db = require("../../../models");
@@ -378,7 +379,7 @@ const createOrder = async (data, actor = null) => {
         ...(actualPointsUsed > 0 ? [deleteCache(getUserProfileKey(effectiveUserId))] : []),
       ]);
     } catch (cacheErr) {
-      console.warn("Failed to invalidate caches after order creation:", cacheErr?.message);
+      logger.warn("Failed to invalidate caches after order creation:", cacheErr?.message);
     }
 
     // Async Email Notifications
@@ -409,7 +410,7 @@ const createOrder = async (data, actor = null) => {
         }
       } catch (mailErr) {
         if (!String(mailErr?.message || "").includes("connection manager was closed")) {
-          console.error("Order creation email error:", mailErr.message);
+          logger.error("Order creation email error:", mailErr.message);
         }
       }
     });
@@ -417,7 +418,7 @@ const createOrder = async (data, actor = null) => {
     return { errCode: 0, errMessage: "Create order successfully", data: order };
   } catch (e) {
     await t.rollback();
-    console.error("Error in createOrder:", e);
+    logger.error("Error in createOrder:", e);
     return { errCode: 2, errMessage: e.message || "Lỗi tạo đơn hàng." };
   } finally {
     if (lockToken) {

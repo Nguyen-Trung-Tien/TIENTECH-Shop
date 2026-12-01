@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const crypto = require("crypto");
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
@@ -25,7 +26,7 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
 if (isProduction && (!googleClientId || !googleClientSecret)) {
-  console.error("[SECURITY] GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is missing in production; Google OAuth disabled.");
+  logger.error("[SECURITY] GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is missing in production; Google OAuth disabled.");
 }
 
 if (!isProduction || (googleClientId && googleClientSecret)) {

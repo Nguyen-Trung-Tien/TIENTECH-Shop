@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const ExcelJS = require("exceljs");
@@ -305,7 +306,7 @@ const getDashboardData = async (period) => {
     await setCache(cacheKey, result, 300);
     return result;
   } catch (error) {
-    console.error("Error from AdminService.getDashboardData:", error);
+    logger.error("Error from AdminService.getDashboardData:", error);
     throw error;
   }
 };
@@ -351,7 +352,7 @@ const getAdminCounters = async () => {
     await setCache(cacheKey, result, 15);
     return result;
   } catch (error) {
-    console.error("Error from AdminService.getAdminCounters:", error);
+    logger.error("Error from AdminService.getAdminCounters:", error);
     throw error;
   }
 };
@@ -402,7 +403,7 @@ const exportRevenueExcel = async () => {
     const buffer = await workbook.xlsx.writeBuffer();
     return buffer;
   } catch (error) {
-    console.error("Error from AdminService.exportRevenueExcel:", error);
+    logger.error("Error from AdminService.exportRevenueExcel:", error);
     throw error;
   }
 };
@@ -491,7 +492,7 @@ const syncEmbeddings = async (options = {}) => {
   try {
     return await EmbeddingSyncService.syncAllProducts(options);
   } catch (error) {
-    console.error("Error from AdminService.syncEmbeddings:", error);
+    logger.error("Error from AdminService.syncEmbeddings:", error);
     throw error;
   }
 };
@@ -500,7 +501,7 @@ const getVectorStatus = async () => {
   try {
     return await EmbeddingSyncService.getVectorOpsStatus();
   } catch (error) {
-    console.error("Error from AdminService.getVectorStatus:", error);
+    logger.error("Error from AdminService.getVectorStatus:", error);
     throw error;
   }
 };
@@ -515,7 +516,7 @@ const reloadVectorIndex = async () => {
       data: VectorIndexService.getStats(),
     };
   } catch (error) {
-    console.error("Error from AdminService.reloadVectorIndex:", error);
+    logger.error("Error from AdminService.reloadVectorIndex:", error);
     throw error;
   }
 };

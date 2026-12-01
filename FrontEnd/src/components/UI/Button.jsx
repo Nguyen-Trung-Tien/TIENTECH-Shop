@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "../../utils/cn";
-import Loader from "./Loader";
+import Loader from "../Loading/UnifiedSpinner";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center whitespace-nowrap rounded-xl text-xs font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-bg disabled:pointer-events-none disabled:opacity-50 gap-2 select-none cursor-pointer",

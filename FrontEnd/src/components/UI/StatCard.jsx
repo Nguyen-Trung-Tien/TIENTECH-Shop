@@ -1,4 +1,5 @@
 import React from "react";
+import { TrendingUp, TrendingDown } from "lucide-react";
 
 const TONE_MAP = {
   primary:
@@ -15,16 +16,21 @@ const TONE_MAP = {
 
 /**
  * Unified KPI / Metric card for Admin & User summary grids.
+ * Supports optional trend badge (`change` + `isIncrease`) and both `label` or `title`.
  */
 const StatCard = ({
   label,
+  title,
   value,
   subtext,
   icon: Icon,
   tone = "primary",
+  change,
+  isIncrease = true,
   onClick,
   className = "",
 }) => {
+  const displayLabel = label ?? title;
   const toneClasses = TONE_MAP[tone] || TONE_MAP.primary;
   const Wrapper = onClick ? "button" : "div";
 
@@ -50,9 +56,27 @@ const StatCard = ({
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-surface-500 dark:text-dark-text-secondary truncate">
-          {label}
-        </p>
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <p className="text-xs font-semibold text-surface-500 dark:text-dark-text-secondary truncate">
+            {displayLabel}
+          </p>
+          {change !== undefined && change !== null && (
+            <span
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 ${
+                isIncrease
+                  ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {isIncrease ? (
+                <TrendingUp className="size-3" aria-hidden="true" />
+              ) : (
+                <TrendingDown className="size-3" aria-hidden="true" />
+              )}
+              <span>{change}</span>
+            </span>
+          )}
+        </div>
         <p className="text-xl sm:text-2xl font-extrabold text-surface-900 dark:text-white mt-0.5 break-words [overflow-wrap:anywhere]">
           {value}
         </p>

@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const AttributeService = require("./AttributeService");
 
@@ -18,7 +19,7 @@ const getVariantsByProductId = async (productId) => {
     });
     return { errCode: 0, data: variants };
   } catch (e) {
-    console.error("Error getVariantsByProductId:", e);
+    logger.error("Error getVariantsByProductId:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -104,7 +105,7 @@ const createVariant = async (data, t_external = null) => {
     return { errCode: 0, data: fullVariant };
   } catch (e) {
     if (!t_external) await t.rollback();
-    console.error("Error createVariant:", e);
+    logger.error("Error createVariant:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -168,7 +169,7 @@ const updateVariant = async (id, data, t_external = null) => {
     return { errCode: 0, data: updated };
   } catch (error) {
     if (!t_external) await t.rollback();
-    console.error("Error updateVariant:", error);
+    logger.error("Error updateVariant:", error);
     return { errCode: 1, errMessage: error.message };
   }
 };
@@ -202,7 +203,7 @@ const deleteVariant = async (id) => {
     return { errCode: 0, errMessage: "Variant deleted" };
   } catch (e) {
     if (t && !t.finished) await t.rollback();
-    console.error("Error deleteVariant:", e);
+    logger.error("Error deleteVariant:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };

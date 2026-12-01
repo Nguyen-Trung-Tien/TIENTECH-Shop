@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const validate = (schema) => (req, res, next) => {
   try {
     const parsed = schema.parse({
@@ -29,7 +30,7 @@ const validate = (schema) => (req, res, next) => {
         })),
       });
     }
-    console.error("Zod Middleware Unexpected Error:", error);
+    logger.error("Zod Middleware Unexpected Error:", error);
     const errMsg =
       process.env.NODE_ENV === "production"
         ? "Lỗi hệ thống khi kiểm tra dữ liệu."

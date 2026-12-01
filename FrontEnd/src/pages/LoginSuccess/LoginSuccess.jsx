@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { getMeApi } from "../../api/userApi";
 import { setUser } from "../../redux/userSlice";
-import Loading from "../../components/Loading/Loading";
+import BrandLoader from "../../components/Loading/BrandLoader";
 
 const LoginSuccess = () => {
   const navigate = useNavigate();
@@ -77,7 +77,7 @@ const LoginSuccess = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <Loading />
+      <BrandLoader fullScreen size="lg"  />
       <div className="text-center mt-4">
         <p className="text-lg font-medium text-surface-600">Đang hoàn tất đăng nhập...</p>
       </div>

@@ -3,7 +3,7 @@ import React from "react";
 import AppPagination from "../../components/Pagination/Pagination";
 import { Button } from "../../components/UI";
 import AdminPageShell from "./AdminPageShell";
-import { AdminTableSkeleton, AdminActionLoader } from "./AdminLoading";
+import { AdminTableSkeleton, BrandLoader } from "../../components/Loading";
 
 /**
  * Generic Table component for Admin Management pages
@@ -88,7 +88,7 @@ const GenericAdminTable = ({
       }
     >
       {/* Action Loader Overlay */}
-      {actionLoading && <AdminActionLoader message={actionMessage} />}
+      {actionLoading && <BrandLoader fullScreen size="md" message={actionMessage || "Đang xử lý..."} />}
 
       {/* Bulk Actions Toolbar */}
       {bulkActionsBar}

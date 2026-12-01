@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const {
   sendVerificationEmail,
@@ -23,7 +24,7 @@ const evictUserCaches = async (userId, context) => {
       deleteCache(getUserStatusKey(userId)),
     ]);
   } catch (err) {
-    console.warn(`[${context}] Redis eviction warning:`, err?.message);
+    logger.warn(`[${context}] Redis eviction warning:`, err?.message);
   }
 };
 
@@ -140,7 +141,7 @@ class UserMutationService {
             : "Đăng ký thành công! Bạn có thể đăng nhập ngay.",
       };
     } catch (e) {
-      console.error("UserMutationService.createNewUser error:", e);
+      logger.error("UserMutationService.createNewUser error:", e);
       if (
         e.name === "SequelizeValidationError" ||
         e.name === "SequelizeUniqueConstraintError"
@@ -292,7 +293,7 @@ class UserMutationService {
             const uploadRes = await uploadToCloudinary(buffer, "avatars");
             safeUpdateData.avatar = uploadRes.secure_url;
           } catch (uploadErr) {
-            console.error("Cloudinary avatar upload error:", uploadErr);
+            logger.error("Cloudinary avatar upload error:", uploadErr);
             return {
               errCode: 2,
               errMessage:
@@ -318,7 +319,7 @@ class UserMutationService {
       } = updatedUser.toJSON();
       return { errCode: 0, data: userData };
     } catch (e) {
-      console.error("UserMutationService.updateUser error:", e);
+      logger.error("UserMutationService.updateUser error:", e);
       return { errCode: 2, errMessage: e.message };
     }
   }
@@ -356,7 +357,7 @@ class UserMutationService {
         errMessage: "Người dùng đã được xóa hoàn toàn khỏi hệ thống.",
       };
     } catch (e) {
-      console.error("UserMutationService.deleteUser error:", e);
+      logger.error("UserMutationService.deleteUser error:", e);
       return { errCode: 3, errMessage: "Lỗi hệ thống: " + e.message };
     }
   }

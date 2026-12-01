@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const crypto = require("crypto");
 const { Op } = require("sequelize");
 const db = require("../../models");
@@ -195,7 +196,7 @@ class VectorIndexService {
       this.lastLoadedAt = new Date().toISOString();
       return this.count;
     } catch (error) {
-      console.error("[VectorIndexService.loadFromDatabase] Error:", error?.message);
+      logger.error("[VectorIndexService.loadFromDatabase] Error:", error?.message);
       return this.count;
     }
   }
@@ -300,7 +301,7 @@ class VectorIndexService {
       await redisClient.publish(VECTOR_CHANNEL, JSON.stringify(message));
       return true;
     } catch (error) {
-      console.warn("[VectorIndexService.publishEvent] Warning:", error?.message);
+      logger.warn("[VectorIndexService.publishEvent] Warning:", error?.message);
       return false;
     }
   }
@@ -312,7 +313,7 @@ class VectorIndexService {
     try {
       const sub = redisClient.duplicate();
       sub.on("error", (err) => {
-        console.warn("[VectorIndexService PubSub] Error:", err?.message);
+        logger.warn("[VectorIndexService PubSub] Error:", err?.message);
       });
       await sub.connect();
       await sub.subscribe(VECTOR_CHANNEL, (rawMessage) => {
@@ -334,14 +335,14 @@ class VectorIndexService {
             this.loadFromDatabase().catch(() => {});
           }
         } catch (parseErr) {
-          console.warn("[VectorIndexService PubSub] Parse error:", parseErr?.message);
+          logger.warn("[VectorIndexService PubSub] Parse error:", parseErr?.message);
         }
       });
 
       this.subClient = sub;
       return true;
     } catch (error) {
-      console.warn("[VectorIndexService.initPubSub] Warning:", error?.message);
+      logger.warn("[VectorIndexService.initPubSub] Warning:", error?.message);
       this.subClient = null;
       return false;
     }

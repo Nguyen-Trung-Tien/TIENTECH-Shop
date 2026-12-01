@@ -1,3 +1,4 @@
+const logger = require("../../../utils/logger");
 const db = require("../../../models");
 const { getPagination, getPagingData } = require("../../../utils/paginationHelper");
 const { Op } = require("sequelize");
@@ -163,7 +164,7 @@ const getAllOrders = async (params = {}, ...legacyArgs) => {
       },
     };
   } catch (e) {
-    console.error("Error in getAllOrders:", e);
+    logger.error("Error in getAllOrders:", e);
     throw e;
   }
 };
@@ -231,7 +232,7 @@ const getOrderById = async (id, currentUser = null) => {
       data: enrichOrderItemsWithImage(order),
     };
   } catch (e) {
-    console.error("Error in getOrderById:", e);
+    logger.error("Error in getOrderById:", e);
     throw e;
   }
 };
@@ -296,7 +297,7 @@ const getOrdersByUserId = async (userId, page = 1, limit = 10, status = "all") =
       },
     };
   } catch (e) {
-    console.error("Error in getOrdersByUserId:", e);
+    logger.error("Error in getOrdersByUserId:", e);
     throw e;
   }
 };
@@ -344,7 +345,7 @@ const getActiveOrdersByUserId = async (userId, page = 1, limit = 10) => {
       },
     };
   } catch (e) {
-    console.error("Error in getActiveOrdersByUserId:", e);
+    logger.error("Error in getActiveOrdersByUserId:", e);
     throw e;
   }
 };
@@ -372,7 +373,7 @@ const getOrderByCode = async (orderCode) => {
 
     return { errCode: 0, errMessage: "OK", data: order };
   } catch (e) {
-    console.error("Error in getOrderByCode:", e);
+    logger.error("Error in getOrderByCode:", e);
     throw e;
   }
 };
@@ -467,7 +468,7 @@ const trackOrderPublic = async (orderCode, contact) => {
       },
     };
   } catch (e) {
-    console.error("Error in trackOrderPublic:", e);
+    logger.error("Error in trackOrderPublic:", e);
     throw e;
   }
 };

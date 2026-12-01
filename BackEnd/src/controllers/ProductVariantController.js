@@ -1,24 +1,23 @@
 const ProductVariantService = require("../services/catalog/ProductVariantService");
+const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleGetByProduct = async (req, res) => {
   try {
     const result = await ProductVariantService.getVariantsByProductId(
       req.params.productId
     );
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error(e);
-    return res.status(500).json({ errCode: -1, errMessage: "Server error" });
+    return handleError(res, e, "ProductVariantController.handleGetByProduct");
   }
 };
 
 const handleCreate = async (req, res) => {
   try {
     const result = await ProductVariantService.createVariant(req.body);
-    return res.status(result.errCode === 0 ? 201 : 400).json(result);
+    return handleResponse(res, result, 201);
   } catch (e) {
-    console.error(e);
-    return res.status(500).json({ errCode: -1, errMessage: "Server error" });
+    return handleError(res, e, "ProductVariantController.handleCreate");
   }
 };
 
@@ -28,20 +27,18 @@ const handleUpdate = async (req, res) => {
       req.params.id,
       req.body
     );
-    return res.status(result.errCode === 0 ? 200 : 400).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error(e);
-    return res.status(500).json({ errCode: -1, errMessage: "Server error" });
+    return handleError(res, e, "ProductVariantController.handleUpdate");
   }
 };
 
 const handleDelete = async (req, res) => {
   try {
     const result = await ProductVariantService.deleteVariant(req.params.id);
-    return res.status(result.errCode === 0 ? 200 : 400).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error(e);
-    return res.status(500).json({ errCode: -1, errMessage: "Server error" });
+    return handleError(res, e, "ProductVariantController.handleDelete");
   }
 };
 

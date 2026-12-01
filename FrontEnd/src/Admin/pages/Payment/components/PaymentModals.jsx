@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Printer, AlertTriangle, CheckCircle2, Trash2 } from "lucide-react";
 import {
   STATUS_LABELS,
@@ -21,14 +21,19 @@ const PaymentModals = ({
   actionModal,
   onCloseActionModal,
   onConfirmAction,
-  refundNote,
-  setRefundNote,
-  transactionCodeInput,
-  setTransactionCodeInput,
   isRefundAction,
   isCompleteAction,
   actionLoading = false,
 }) => {
+  const [refundNote, setRefundNote] = useState("");
+  const [transactionCodeInput, setTransactionCodeInput] = useState("");
+
+  useEffect(() => {
+    if (actionModal?.show) {
+      setRefundNote("");
+      setTransactionCodeInput("");
+    }
+  }, [actionModal?.show, actionModal?.paymentId, actionModal?.actionType]);
   const getBadgeVariant = (status) => {
     switch (status) {
       case "completed":
@@ -187,7 +192,7 @@ const PaymentModals = ({
       <ConfirmModal
         isOpen={Boolean(actionModal?.show)}
         onClose={onCloseActionModal}
-        onConfirm={onConfirmAction}
+        onConfirm={() => onConfirmAction({ refundNote, transactionCodeInput })}
         variant={isRefundAction ? "danger" : isCompleteAction ? "success" : "danger"}
         icon={
           isRefundAction

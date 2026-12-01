@@ -1,7 +1,8 @@
 import { DollarSign as FiDollarSign, TrendingUp as FiTrendingUp, ShoppingBag as FiShoppingBag, Users as FiUsers, Download as FiDownload, ArrowUpRight as FiArrowUpRight, ArrowDownRight as FiArrowDownRight, BarChart2 as FiBarChart2 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { m as Motion } from "framer-motion";
-import { getRevenueStats, exportRevenue } from "../../../api/adminApi";
+import { exportRevenue } from "../../../api/adminApi";
+import { useAdminRevenueQuery } from "../../../features/shared/queries/adminQueries";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import ChartCard from "../../components/ChartCardComponent/ChartCard";
 import { Link } from "react-router-dom";
@@ -10,23 +11,14 @@ import AdminPageShell from "../../components/AdminPageShell";
 import { Button } from "../../../components/UI";
 
 const Revenue = () => {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [period, setPagePeriod] = useState("month");
+  const { data: stats = null, isLoading: loading, error } = useAdminRevenueQuery(period);
+
   useEffect(() => {
-    const fetchStats = async () => {
-      setLoading(true);
-      try {
-        const res = await getRevenueStats(period);
-        if (res.errCode === 0) setStats(res.data);
-      } catch (e) {
-        showErrorToast(e, "Lỗi tải báo cáo doanh thu");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStats();
-  }, [period]);
+    if (error) {
+      showErrorToast(error, "Lỗi tải báo cáo doanh thu");
+    }
+  }, [error]);
 
   const handleExport = async () => {
     try {

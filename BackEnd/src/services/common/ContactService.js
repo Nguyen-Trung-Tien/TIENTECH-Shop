@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const crypto = require("crypto");
 const { Op } = require("sequelize");
 const db = require("../../models");
@@ -55,7 +56,7 @@ const createTicket = async (payload, io = null) => {
     await t.commit();
   } catch (err) {
     await t.rollback();
-    console.error("[ContactService.createTicket] Transaction error:", err);
+    logger.error("[ContactService.createTicket] Transaction error:", err);
     return {
       errCode: -1,
       errMessage: "Không thể ghi nhận yêu cầu liên hệ lúc này.",
@@ -84,7 +85,7 @@ const createTicket = async (payload, io = null) => {
       io,
     );
   } catch (notifErr) {
-    console.warn(
+    logger.warn(
       "[ContactService.createTicket] Notification warning:",
       notifErr?.message,
     );
@@ -126,7 +127,7 @@ const createTicket = async (payload, io = null) => {
       }
     } catch (emailErr) {
       if (!String(emailErr?.message || "").includes("connection manager was closed")) {
-        console.warn("[ContactService] Admin email error:", emailErr?.message);
+        logger.warn("[ContactService] Admin email error:", emailErr?.message);
       }
     }
   });
@@ -217,7 +218,7 @@ const getAllTickets = async ({ page = 1, limit = 15, status, search } = {}) => {
       },
     };
   } catch (error) {
-    console.error("[ContactService.getAllTickets] Error:", error);
+    logger.error("[ContactService.getAllTickets] Error:", error);
     return {
       errCode: -1,
       errMessage: "Lỗi hệ thống khi lấy danh sách yêu cầu liên hệ.",
@@ -285,7 +286,7 @@ const updateTicket = async (id, payload = {}, adminUser = null, io = null) => {
     await t.commit();
   } catch (err) {
     await t.rollback();
-    console.error("[ContactService.updateTicket] Transaction error:", err);
+    logger.error("[ContactService.updateTicket] Transaction error:", err);
     return {
       errCode: -1,
       errMessage: "Không thể cập nhật yêu cầu liên hệ.",
@@ -360,7 +361,7 @@ const updateTicket = async (id, payload = {}, adminUser = null, io = null) => {
         });
       }
     } catch (notifErr) {
-      console.warn(
+      logger.warn(
         "[ContactService.updateTicket] Member notification warning:",
         notifErr?.message,
       );
@@ -396,7 +397,7 @@ const updateTicket = async (id, payload = {}, adminUser = null, io = null) => {
       );
       emailSent = Boolean(sent !== false);
     } catch (emailErr) {
-      console.warn(
+      logger.warn(
         "[ContactService.updateTicket] Reply email warning:",
         emailErr?.message,
       );
@@ -464,7 +465,7 @@ const getUserTickets = async (userId, { page = 1, limit = 10, status, search } =
       },
     };
   } catch (error) {
-    console.error("[ContactService.getUserTickets] Error:", error);
+    logger.error("[ContactService.getUserTickets] Error:", error);
     return {
       errCode: -1,
       errMessage: "Lỗi hệ thống khi tải danh sách yêu cầu của bạn.",
@@ -493,7 +494,7 @@ const deleteTicket = async (id) => {
     };
   } catch (err) {
     await t.rollback();
-    console.error("[ContactService.deleteTicket] Transaction error:", err);
+    logger.error("[ContactService.deleteTicket] Transaction error:", err);
     return {
       errCode: -1,
       errMessage: "Không thể xóa yêu cầu liên hệ lúc này.",
@@ -529,7 +530,7 @@ const bulkDeleteTickets = async (ids = []) => {
     };
   } catch (err) {
     await t.rollback();
-    console.error("[ContactService.bulkDeleteTickets] Transaction error:", err);
+    logger.error("[ContactService.bulkDeleteTickets] Transaction error:", err);
     return {
       errCode: -1,
       errMessage: "Không thể xóa các yêu cầu liên hệ lúc này.",
@@ -569,7 +570,7 @@ const updateUserTicket = async (userId, id, { subject, message, phone }) => {
       data: ticket,
     };
   } catch (error) {
-    console.error("[ContactService.updateUserTicket] Error:", error);
+    logger.error("[ContactService.updateUserTicket] Error:", error);
     return {
       errCode: -1,
       errMessage: "Lỗi hệ thống khi cập nhật yêu cầu hỗ trợ.",
@@ -610,7 +611,7 @@ const deleteUserTicket = async (userId, id) => {
     };
   } catch (err) {
     await t.rollback();
-    console.error("[ContactService.deleteUserTicket] Transaction error:", err);
+    logger.error("[ContactService.deleteUserTicket] Transaction error:", err);
     return {
       errCode: -1,
       errMessage: "Không thể hủy yêu cầu hỗ trợ lúc này.",

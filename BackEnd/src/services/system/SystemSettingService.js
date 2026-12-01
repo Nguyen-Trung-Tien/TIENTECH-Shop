@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const {
   getCache,
@@ -307,7 +308,7 @@ class SystemSettingService {
         }
       }
     } catch (error) {
-      console.warn(
+      logger.warn(
         "[SystemSettingService] Init settings notice:",
         error.message,
       );
@@ -364,7 +365,7 @@ class SystemSettingService {
         !String(error?.message || "").includes("ConnectionManager.getConnection was called after the connection manager was closed") &&
         !String(error?.message || "").includes("connection manager was closed")
       ) {
-        console.error(
+        logger.error(
           `[SystemSettingService] getSetting error for key ${key}:`,
           error,
         );
@@ -442,7 +443,7 @@ class SystemSettingService {
         errMessage: "Cập nhật cấu hình thành công!",
       };
     } catch (error) {
-      console.error(
+      logger.error(
         `[SystemSettingService] setSetting error for key ${key}:`,
         error,
       );
@@ -478,7 +479,7 @@ class SystemSettingService {
         errMessage: `Đã lưu thành công ${results.length} cấu hình hệ thống!`,
       };
     } catch (error) {
-      console.error("[SystemSettingService] bulkSetSettings error:", error);
+      logger.error("[SystemSettingService] bulkSetSettings error:", error);
       return { errCode: 1, errMessage: error.message };
     }
   }
@@ -493,7 +494,7 @@ class SystemSettingService {
       });
       return { errCode: 0, data: settings };
     } catch (error) {
-      console.error("[SystemSettingService] getAllSettings error:", error);
+      logger.error("[SystemSettingService] getAllSettings error:", error);
       return { errCode: 1, errMessage: error.message };
     }
   }
@@ -528,7 +529,7 @@ class SystemSettingService {
 
       return { errCode: 0, data: formatted };
     } catch (error) {
-      console.error("[SystemSettingService] getPublicSettings error:", error);
+      logger.error("[SystemSettingService] getPublicSettings error:", error);
       return { errCode: 1, errMessage: error.message };
     }
   }
@@ -543,7 +544,7 @@ class SystemSettingService {
         data: result,
       };
     } catch (error) {
-      console.error("[SystemSettingService] flushCache error:", error);
+      logger.error("[SystemSettingService] flushCache error:", error);
       return { errCode: 1, errMessage: error.message };
     }
   }
@@ -601,7 +602,7 @@ class SystemSettingService {
         },
       };
     } catch (error) {
-      console.error("[SystemSettingService] getSystemHealth error:", error);
+      logger.error("[SystemSettingService] getSystemHealth error:", error);
       return { errCode: 1, errMessage: error.message };
     }
   }

@@ -1,8 +1,6 @@
-import { X as FiX, Image as FiImage, SquarePen as FiEdit3, PlusCircle as FiPlusCircle } from "lucide-react";
+import { Image as FiImage, SquarePen as FiEdit3, PlusCircle as FiPlusCircle } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
-import { m as Motion, AnimatePresence } from "framer-motion";
-import { Button } from "../../components/UI";
-import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
+import { Button, Modal } from "../../components/UI";
 
 /**
  * Generic Modal for Add/Edit forms in Admin pages
@@ -81,101 +79,45 @@ const GenericAdminModal = ({
     onSave(formData);
   };
 
-  useEffect(() => {
-    if (!show) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && !saving) {
-        e.preventDefault();
-        if (onClose) onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [show, saving, onClose]);
+  const formId = "generic-admin-modal-form";
 
   return (
-    <AnimatePresence>
-      {show && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[999] flex items-end sm:items-center justify-center p-0 sm:p-4"
-        >
-          {/* Backdrop */}
-          <Motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={!saving ? onClose : undefined}
-            className="absolute inset-0 bg-slate-950/60 backdrop-blur-md transition-opacity"
-          />
-
-        {/* Modal Window / Mobile Bottom-Sheet */}
-        <Motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 40, scale: 0.97 }}
-          transition={{ type: "spring", stiffness: 360, damping: 30 }}
-          className="relative w-full max-w-2xl bg-white dark:bg-dark-surface rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200/80 dark:border-dark-border max-h-[92vh] sm:max-h-[85vh]"
-        >
-          {/* Saving Loading Overlay */}
-          <AnimatePresence>
-            {saving && (
-              <Motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 z-50 bg-white/75 dark:bg-dark-surface/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-6 text-center"
-              >
-                <UnifiedSpinner size="md" variant="primary" />
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  Đang lưu dữ liệu...
-                </p>
-              </Motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Mobile Drag Indicator Pill */}
-          <div className="flex justify-center pt-2.5 pb-1 sm:hidden bg-slate-50/80 dark:bg-dark-bg/60">
-            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-          </div>
-
-          {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between bg-slate-50/60 dark:bg-dark-bg/40">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="size-9 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center text-lg shrink-0">
-                {editingItem ? <FiEdit3 /> : <FiPlusCircle />}
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
-                  {editingItem ? `Chỉnh sửa ${title}` : `Thêm mới ${title}`}
-                </h2>
-                <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-wider mt-0.5">
-                  Quản trị hệ thống TienTech
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              aria-label="Đóng hộp thoại"
-              className="size-9 rounded-xl bg-white dark:bg-dark-card text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer border border-slate-200/60 dark:border-dark-border shrink-0 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <FiX size={16} />
-            </button>
-          </div>
-
-          {/* Form Content */}
-          <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
-            <div className="p-4 sm:p-5 flex-1 overflow-y-auto custom-scrollbar space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+    <Modal
+      isOpen={Boolean(show)}
+      onClose={() => !saving && onClose?.()}
+      size="2xl"
+      loading={saving}
+      loadingMessage="Đang lưu dữ liệu..."
+      title={
+        <span className="flex items-center gap-3 min-w-0">
+          <span className="size-9 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center text-lg shrink-0">
+            {editingItem ? <FiEdit3 /> : <FiPlusCircle />}
+          </span>
+          <span className="min-w-0 flex-1 truncate">
+            {editingItem ? `Chỉnh sửa ${title}` : `Thêm mới ${title}`}
+          </span>
+        </span>
+      }
+      subtitle="Quản trị hệ thống TienTech"
+      footer={
+        <div className="flex items-center justify-end gap-3">
+          <Button type="button" variant="secondary" disabled={saving} onClick={onClose}>
+            Hủy bỏ
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            loading={saving}
+            loadingText="Đang lưu..."
+          >
+            {editingItem ? "Cập Nhật Ngay" : "Tạo Mới Ngay"}
+          </Button>
+        </div>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 {fields.map((field) => (
                   <div
                     key={field.name}
@@ -262,27 +204,8 @@ const GenericAdminModal = ({
                   </div>
                 ))}
               </div>
-            </div>
-
-            {/* Sticky Action Footer */}
-            <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-dark-border bg-slate-50/60 dark:bg-dark-bg/40 flex items-center justify-end gap-3">
-              <Button type="button" variant="secondary" onClick={onClose}>
-                Hủy bỏ
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                loading={saving}
-                loadingText="Đang lưu..."
-              >
-                {editingItem ? "Cập Nhật Ngay" : "Tạo Mới Ngay"}
-              </Button>
-            </div>
-          </form>
-        </Motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      </form>
+    </Modal>
   );
 };
 

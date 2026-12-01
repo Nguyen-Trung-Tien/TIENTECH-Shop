@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const BaseService = require("../BaseService");
 const { slugify } = require("../../utils/slugHelper");
@@ -118,7 +119,7 @@ class BrandService extends BaseService {
       await deleteCacheByPattern("brands_page_*");
       return { errCode: 0, errMessage: "Xóa thương hiệu thành công" };
     } catch (e) {
-      console.error("Error in BrandService.deleteBrand:", e);
+      logger.error("Error in BrandService.deleteBrand:", e);
       return { errCode: -1, errMessage: e.message };
     }
   }

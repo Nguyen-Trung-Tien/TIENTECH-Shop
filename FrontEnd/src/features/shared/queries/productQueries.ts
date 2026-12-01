@@ -10,7 +10,7 @@ import {
 export const productQueryKeys = {
   detail: (idOrSlug: string | number) => ["product", "detail", String(idOrSlug)] as const,
   filter: (params: Record<string, unknown>) => ["product", "filter", params] as const,
-  flashSale: (limit = 10) => ["product", "flash-sale", limit] as const,
+  flashSale: (page = 1, limit = 12) => ["product", "flash-sale", page, limit] as const,
   smartRecs: (id: string | number, limit = 6) => ["product", "smart-recs", String(id), limit] as const,
 };
 
@@ -52,13 +52,16 @@ export const useFilteredProductsQuery = (params: Record<string, unknown>, enable
     },
   });
 
-export const useFlashSaleQuery = (limit = 10) =>
+export const useFlashSaleQuery = (page = 1, limit = 12) =>
   useQuery({
-    queryKey: productQueryKeys.flashSale(limit),
+    queryKey: productQueryKeys.flashSale(page, limit),
     staleTime: 60 * 1000,
     queryFn: async () => {
-      const res = (await getFlashSaleProductsApi(limit)) as unknown as ApiResult;
-      return res?.errCode === 0 ? res.data ?? res.products ?? [] : [];
+      const res = (await getFlashSaleProductsApi(page, limit)) as unknown as ApiResult;
+      if (res?.errCode !== 0) {
+        throw new Error(res?.errMessage || "Không thể tải Flash Sale.");
+      }
+      return res;
     },
   });
 

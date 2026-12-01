@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const NotificationService = require("../notification/NotificationService");
 const { deleteCache, setCache } = require("../../config/redis");
@@ -128,7 +129,7 @@ class UserStatusService {
         await t.commit();
       } catch (dbErr) {
         await t.rollback();
-        console.error("UserStatusService.updateUserStatus transaction error:", dbErr);
+        logger.error("UserStatusService.updateUserStatus transaction error:", dbErr);
         if (
           dbErr.message &&
           dbErr.message.includes("AuditLogs' doesn't exist") &&
@@ -157,7 +158,7 @@ class UserStatusService {
           await deleteCache(getRefreshTokenKey(targetUserId));
         }
       } catch (cacheErr) {
-        console.warn("[UserStatusService] Cache eviction warning:", cacheErr?.message);
+        logger.warn("[UserStatusService] Cache eviction warning:", cacheErr?.message);
       }
 
       try {
@@ -178,7 +179,7 @@ class UserStatusService {
           }
         }
       } catch (socketErr) {
-        console.warn("[UserStatusService] Socket dispatch warning:", socketErr?.message);
+        logger.warn("[UserStatusService] Socket dispatch warning:", socketErr?.message);
       }
 
       try {
@@ -193,7 +194,7 @@ class UserStatusService {
           type: "system",
         });
       } catch (notifErr) {
-        console.warn("[UserStatusService] Notification dispatch warning:", notifErr?.message);
+        logger.warn("[UserStatusService] Notification dispatch warning:", notifErr?.message);
       }
 
       return {
@@ -210,7 +211,7 @@ class UserStatusService {
         },
       };
     } catch (e) {
-      console.error("UserStatusService.updateUserStatus error:", e);
+      logger.error("UserStatusService.updateUserStatus error:", e);
       return {
         errCode: 2,
         errMessage:
@@ -290,7 +291,7 @@ class UserStatusService {
         },
       };
     } catch (e) {
-      console.error("UserStatusService.bulkUpdateUserStatus error:", e);
+      logger.error("UserStatusService.bulkUpdateUserStatus error:", e);
       return { errCode: 2, errMessage: e.message || "Lỗi thao tác hàng loạt." };
     }
   }

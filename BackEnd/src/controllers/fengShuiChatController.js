@@ -1,5 +1,7 @@
 const FengShuiService = require("../services/ai/FengShuiService");
 const { getFengShuiDetail, getAllElementsMetadata } = require("../utils/fortuneUtils");
+const ServiceResult = require("../utils/serviceResult");
+const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleGetFengShuiDetail = async (req, res) => {
   try {
@@ -10,20 +12,12 @@ const handleGetFengShuiDetail = async (req, res) => {
     const detail = getFengShuiDetail(year, gender);
     const elements = getAllElementsMetadata();
 
-    return res.status(200).json({
-      errCode: 0,
-      errMessage: "OK",
-      data: {
-        ...detail,
-        elements,
-      },
-    });
+    return handleResponse(
+      res,
+      ServiceResult.success({ ...detail, elements }, "OK")
+    );
   } catch (error) {
-    console.error("[FengShuiController] Lỗi tra cứu phong thủy:", error);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Lỗi hệ thống khi tra cứu phong thủy.",
-    });
+    return handleError(res, error, "fengShuiChatController.handleGetFengShuiDetail");
   }
 };
 
@@ -32,21 +26,16 @@ const handleFengShuiChat = async (req, res) => {
     const { birthYear, message } = req.body;
 
     if (!birthYear || !message) {
-      return res.status(400).json({ 
-        errCode: 1, 
-        errMessage: "Thiếu năm sinh hoặc câu hỏi." 
-      });
+      return handleResponse(
+        res,
+        ServiceResult.error("Thiếu năm sinh hoặc câu hỏi.", 1, 400)
+      );
     }
 
     const result = await FengShuiService.getFengShuiAdvice(req.body);
-    
-    return res.status(result.errCode === 0 ? 200 : 500).json(result);
+    return handleResponse(res, result);
   } catch (error) {
-    console.error("[FengShuiController] Lỗi chatbot phong thủy:", error);
-    res.status(500).json({ 
-      errCode: -1, 
-      errMessage: "Lỗi xử lý AI phong thủy." 
-    });
+    return handleError(res, error, "fengShuiChatController.handleFengShuiChat");
   }
 };
 

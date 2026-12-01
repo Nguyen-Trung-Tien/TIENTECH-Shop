@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const { deleteCacheByPattern } = require("../../config/redis");
@@ -21,7 +22,7 @@ const updateProductEmbedding = async (product, _transaction) => {
     });
     return res?.status === "succeeded";
   } catch (error) {
-    console.error(`Lỗi cập nhật embedding cho SP ${product.id}:`, error);
+    logger.error(`Lỗi cập nhật embedding cho SP ${product.id}:`, error);
     return false;
   }
 };

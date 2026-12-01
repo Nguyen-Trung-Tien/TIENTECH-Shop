@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 
 const pickAddressFields = (data = {}) => {
@@ -40,7 +41,7 @@ const createAddress = async (userId, data) => {
     return { errCode: 0, errMessage: "Thêm địa chỉ thành công", data: address };
   } catch (error) {
     await t.rollback();
-    console.error("createAddress error:", error);
+    logger.error("createAddress error:", error);
     return { errCode: 1, errMessage: "Lỗi từ server" };
   }
 };
@@ -53,7 +54,7 @@ const getAddressesByUserId = async (userId) => {
     });
     return { errCode: 0, data: addresses };
   } catch (error) {
-    console.error("getAddressesByUserId error:", error);
+    logger.error("getAddressesByUserId error:", error);
     return { errCode: 1, errMessage: "Lỗi từ server" };
   }
 };
@@ -84,7 +85,7 @@ const updateAddress = async (userId, addressId, data) => {
     return { errCode: 0, errMessage: "Cập nhật địa chỉ thành công", data: address };
   } catch (error) {
     await t.rollback();
-    console.error("updateAddress error:", error);
+    logger.error("updateAddress error:", error);
     return { errCode: 1, errMessage: "Lỗi từ server" };
   }
 };
@@ -101,7 +102,7 @@ const deleteAddress = async (userId, addressId) => {
     await address.destroy();
     return { errCode: 0, errMessage: "Xóa địa chỉ thành công" };
   } catch (error) {
-    console.error("deleteAddress error:", error);
+    logger.error("deleteAddress error:", error);
     return { errCode: 1, errMessage: "Lỗi từ server" };
   }
 };
@@ -129,7 +130,7 @@ const setDefaultAddress = async (userId, addressId) => {
     return { errCode: 0, errMessage: "Đã thiết lập địa chỉ mặc định" };
   } catch (error) {
     await t.rollback();
-    console.error("setDefaultAddress error:", error);
+    logger.error("setDefaultAddress error:", error);
     return { errCode: 1, errMessage: "Lỗi từ server" };
   }
 };

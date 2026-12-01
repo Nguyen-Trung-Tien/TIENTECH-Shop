@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const {
   isFlashSaleActive,
@@ -121,7 +122,7 @@ const getAllCartItems = async (userId, { limit, offset }) => {
 
     return { items: mappedItems, total };
   } catch (error) {
-    console.error("Error fetching cart items:", error);
+    logger.error("Error fetching cart items:", error);
     throw new Error("Error fetching cart items");
   }
 };

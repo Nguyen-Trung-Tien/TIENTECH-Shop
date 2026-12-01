@@ -17,11 +17,18 @@ import {
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import AppPagination from "../../components/Pagination/Pagination";
 import {
-  getMyContactTicketsApi,
   submitContactApi,
   updateMyTicketApi,
   deleteMyTicketApi,
 } from "../../api/contactApi";
+import { useQueryClient } from "@tanstack/react-query";
+import { usePaginatedFilters } from "../../features/shared/hooks/usePaginatedFilters";
+import { useModalState } from "../../features/shared/hooks/useModalState";
+import {
+  contactQueryKeys,
+  useMyContactTicketsQuery,
+  useInvalidateContactTickets,
+} from "../../features/shared/queries/contactQueries";
 import {
   showSuccessToast,
   showErrorToast,
@@ -61,23 +68,18 @@ export const SupportTicketsPage = () => {
     (state) => state.user?.user || (state.user?.id ? state.user : null) || state.auth?.user
   );
 
-  const [tickets, setTickets] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-
-  // Modals state
-  const [selectedTicket, setSelectedTicket] = useState(null);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editTicket, setEditTicket] = useState(null);
-  const [deleteTicketId, setDeleteTicketId] = useState(null);
+  const { filters, page, setPage, searchInput: searchQuery, setSearchInput: setSearchQuery, debouncedSearch, setFilter } = usePaginatedFilters({
+    initialFilters: { status: "all" },
+    debounceMs: 250,
+  });
+  const activeFilter = filters.status;
+  const setActiveFilter = useCallback((val) => setFilter("status", val), [setFilter]);
+  const modal = useModalState();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const queryClient = useQueryClient();
+  const invalidateTickets = useInvalidateContactTickets();
 
-  // Form states
   const [createForm, setCreateForm] = useState({
     subject: "tuvansanpham",
     email: user?.email || "",
@@ -101,40 +103,31 @@ export const SupportTicketsPage = () => {
     message: "",
   });
 
-  const fetchTickets = useCallback(
-    async (targetPage = 1, status = activeFilter, query = searchQuery) => {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      try {
-        const res = await getMyContactTicketsApi({
-          page: targetPage,
-          limit: 8,
-          status: status !== "all" ? status : undefined,
-          search: (query || "").trim() || undefined,
-        });
-        if (res?.errCode === 0) {
-          setTickets(res.data || []);
-          setTotalPages(res.pagination?.totalPages || 1);
-          setTotalCount(res.pagination?.total || (res.data || []).length);
-          setPage(targetPage);
-        } else {
-          showErrorToast(res?.errMessage || "Không thể tải danh sách hỗ trợ.");
-        }
-      } catch (err) {
-        showErrorToast(err, "Lỗi khi tải lịch sử yêu cầu hỗ trợ.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [user, activeFilter, searchQuery]
+  const queryParams = useMemo(
+    () => ({
+      page,
+      limit: 8,
+      status: activeFilter !== "all" ? activeFilter : undefined,
+      search: debouncedSearch || undefined,
+    }),
+    [page, activeFilter, debouncedSearch]
   );
 
-  useEffect(() => {
-    fetchTickets(page, activeFilter, searchQuery);
-  }, [fetchTickets, page, activeFilter, searchQuery]);
+  const { data: ticketsRes, isLoading, isFetching, refetch } = useMyContactTicketsQuery(queryParams, Boolean(user));
+  const tickets = useMemo(() => ticketsRes?.data || [], [ticketsRes]);
+  const totalPages = ticketsRes?.pagination?.totalPages || 1;
+  const totalCount = ticketsRes?.pagination?.total || tickets.length;
+  const loading = Boolean(user) && (isLoading || isFetching);
+
+  const fetchTickets = useCallback(() => {
+    invalidateTickets();
+    return refetch();
+  }, [invalidateTickets, refetch]);
+
+  const selectedTicket = modal.isOpen("detail") ? modal.payload : null;
+  const isCreateOpen = modal.isOpen("create");
+  const editTicket = modal.isOpen("edit") ? modal.payload : null;
+  const deleteTicketId = modal.isOpen("delete") ? modal.payload : null;
 
   // Real-time synchronization when admin updates ticket status / reply
   useEffect(() => {
@@ -144,33 +137,37 @@ export const SupportTicketsPage = () => {
 
     const handleTicketUpdated = (data) => {
       if (data?.ticketId) {
-        setTickets((prev) =>
-          prev.map((t) =>
-            t.id === Number(data.ticketId)
-              ? {
-                  ...t,
-                  status: data.status || t.status,
-                  adminReply:
-                    data.adminReply !== undefined ? data.adminReply : t.adminReply,
-                  updatedAt: data.updatedAt || new Date().toISOString(),
-                }
-              : t
-          )
-        );
-        setSelectedTicket((prev) => {
-          if (prev && prev.id === Number(data.ticketId)) {
+        const targetId = Number(data.ticketId);
+        queryClient.setQueriesData(
+          { queryKey: contactQueryKeys.all },
+          (oldData) => {
+            if (!oldData?.data || !Array.isArray(oldData.data)) return oldData;
             return {
-              ...prev,
-              status: data.status || prev.status,
-              adminReply:
-                data.adminReply !== undefined ? data.adminReply : prev.adminReply,
-              updatedAt: data.updatedAt || new Date().toISOString(),
+              ...oldData,
+              data: oldData.data.map((t) =>
+                t.id === targetId
+                  ? {
+                      ...t,
+                      status: data.status || t.status,
+                      adminReply:
+                        data.adminReply !== undefined ? data.adminReply : t.adminReply,
+                      updatedAt: data.updatedAt || new Date().toISOString(),
+                    }
+                  : t
+              ),
             };
           }
-          return prev;
-        });
+        );
+        if (selectedTicket && selectedTicket.id === targetId) {
+          modal.open("detail", {
+            ...selectedTicket,
+            status: data.status || selectedTicket.status,
+            adminReply: data.adminReply !== undefined ? data.adminReply : selectedTicket.adminReply,
+            updatedAt: data.updatedAt || new Date().toISOString(),
+          });
+        }
       } else {
-        fetchTickets(page, activeFilter, searchQuery);
+        invalidateTickets();
       }
     };
 
@@ -179,7 +176,7 @@ export const SupportTicketsPage = () => {
     return () => {
       socket.off("support_ticket_updated", handleTicketUpdated);
     };
-  }, [user, page, activeFilter, searchQuery, fetchTickets]);
+  }, [user, queryClient, invalidateTickets, selectedTicket, modal]);
 
   // Deep-link from notification bell (?ticketId=...)
   useEffect(() => {
@@ -190,10 +187,10 @@ export const SupportTicketsPage = () => {
           t.ticketCode === ticketIdFromUrl
       );
       if (match) {
-        setSelectedTicket(match);
+        modal.open("detail", match);
       }
     }
-  }, [ticketIdFromUrl, tickets]);
+  }, [ticketIdFromUrl, tickets, modal]);
 
   // Filtered & Searched tickets
   const filteredTickets = useMemo(() => {
@@ -238,7 +235,7 @@ export const SupportTicketsPage = () => {
         showSuccessToast(
           res.errMessage || "Gửi yêu cầu hỗ trợ thành công! Ban Quản Trị sẽ sớm phản hồi bạn."
         );
-        setIsCreateOpen(false);
+        modal.close();
         setCreateForm({
           subject: "tuvansanpham",
           email: user?.email || "",
@@ -262,7 +259,7 @@ export const SupportTicketsPage = () => {
       showErrorToast("Yêu cầu này đã được tiếp nhận hoặc phản hồi, không thể chỉnh sửa.");
       return;
     }
-    setEditTicket(ticket);
+    modal.open("edit", ticket);
     setEditForm({
       subject: ticket.subject || "",
       phone: ticket.phone || "",
@@ -288,7 +285,7 @@ export const SupportTicketsPage = () => {
 
       if (res?.errCode === 0) {
         showSuccessToast(res.errMessage || "Cập nhật yêu cầu hỗ trợ thành công!");
-        setEditTicket(null);
+        modal.close();
         fetchTickets(page);
       } else {
         showErrorToast(res?.errMessage || "Không thể cập nhật yêu cầu hỗ trợ.");
@@ -308,9 +305,9 @@ export const SupportTicketsPage = () => {
       const res = await deleteMyTicketApi(deleteTicketId);
       if (res?.errCode === 0) {
         showSuccessToast(res.errMessage || "Đã hủy yêu cầu hỗ trợ thành công!");
-        setDeleteTicketId(null);
+        modal.close();
         if (selectedTicket?.id === deleteTicketId) {
-          setSelectedTicket(null);
+          modal.close();
         }
         fetchTickets(page);
       } else {
@@ -363,7 +360,7 @@ export const SupportTicketsPage = () => {
             variant="primary"
             size="sm"
             icon={<FiPlus />}
-            onClick={() => setIsCreateOpen(true)}
+            onClick={() => modal.open("create")}
           >
             Gửi yêu cầu mới
           </Button>
@@ -424,7 +421,7 @@ export const SupportTicketsPage = () => {
                 : "Bạn chưa gửi yêu cầu hỗ trợ hoặc phản hồi nào. Hãy tạo yêu cầu mới nếu bạn cần trợ giúp!"
             }
             actionText="Tạo yêu cầu hỗ trợ ngay"
-            onAction={() => setIsCreateOpen(true)}
+            onAction={() => modal.open("create")}
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -505,7 +502,7 @@ export const SupportTicketsPage = () => {
                             variant="ghost"
                             size="xs"
                             icon={<FiTrash2 />}
-                            onClick={() => setDeleteTicketId(ticket.id)}
+                            onClick={() => modal.open("delete", ticket.id)}
                             className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                           >
                             Hủy
@@ -523,7 +520,7 @@ export const SupportTicketsPage = () => {
                       variant="primary"
                       size="xs"
                       icon={<FiEye />}
-                      onClick={() => setSelectedTicket(ticket)}
+                      onClick={() => modal.open("detail", ticket)}
                     >
                       Chi tiết
                     </Button>
@@ -550,7 +547,7 @@ export const SupportTicketsPage = () => {
       {/* CREATE TICKET MODAL */}
       <Modal
         isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
+        onClose={() => modal.close()}
         title="Gửi Yêu Cầu Hỗ Trợ Mới"
         subtitle="Chúng tôi sẽ phản hồi lại bạn qua hệ thống thông báo chuông và email"
         size="lg"
@@ -615,7 +612,7 @@ export const SupportTicketsPage = () => {
             <Button
               type="button"
               variant="secondary"
-              onClick={() => setIsCreateOpen(false)}
+              onClick={() => modal.close()}
               disabled={isSubmitting}
             >
               Hủy bỏ
@@ -634,7 +631,7 @@ export const SupportTicketsPage = () => {
       {/* EDIT TICKET MODAL */}
       <Modal
         isOpen={Boolean(editTicket)}
-        onClose={() => setEditTicket(null)}
+        onClose={() => modal.close()}
         title={`Chỉnh Sửa Yêu Cầu #${editTicket?.ticketCode}`}
         subtitle="Chỉ chỉnh sửa được khi yêu cầu chưa được xử lý"
         size="lg"
@@ -683,7 +680,7 @@ export const SupportTicketsPage = () => {
             <Button
               type="button"
               variant="secondary"
-              onClick={() => setEditTicket(null)}
+              onClick={() => modal.close()}
               disabled={isSubmitting}
             >
               Hủy bỏ
@@ -702,7 +699,7 @@ export const SupportTicketsPage = () => {
       {/* DETAIL MODAL */}
       <Modal
         isOpen={Boolean(selectedTicket)}
-        onClose={() => setSelectedTicket(null)}
+        onClose={() => modal.close()}
         title={`Yêu cầu #${selectedTicket?.ticketCode}`}
         subtitle={selectedTicket?.subject}
         size="lg"
@@ -717,7 +714,7 @@ export const SupportTicketsPage = () => {
                     icon={<FiEdit3 />}
                     onClick={() => {
                       const t = selectedTicket;
-                      setSelectedTicket(null);
+                      modal.close();
                       openEdit(t);
                     }}
                   >
@@ -727,7 +724,7 @@ export const SupportTicketsPage = () => {
                     variant="danger"
                     size="sm"
                     icon={<FiTrash2 />}
-                    onClick={() => setDeleteTicketId(selectedTicket.id)}
+                    onClick={() => modal.open("delete", selectedTicket.id)}
                   >
                     Hủy yêu cầu
                   </Button>
@@ -743,7 +740,7 @@ export const SupportTicketsPage = () => {
                 </div>
               )}
             </div>
-            <Button variant="secondary" onClick={() => setSelectedTicket(null)}>
+            <Button variant="secondary" onClick={() => modal.close()}>
               Đóng
             </Button>
           </div>
@@ -846,7 +843,7 @@ export const SupportTicketsPage = () => {
       {/* DELETE CONFIRM MODAL */}
       <ConfirmModal
         isOpen={Boolean(deleteTicketId)}
-        onClose={() => setDeleteTicketId(null)}
+        onClose={() => modal.close()}
         onConfirm={confirmDeleteTicket}
         variant="danger"
         title="Xác nhận hủy yêu cầu hỗ trợ"

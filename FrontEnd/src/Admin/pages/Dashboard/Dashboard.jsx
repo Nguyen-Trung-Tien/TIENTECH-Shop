@@ -1,27 +1,96 @@
 import { Box as FaBox, ShoppingCart as FaShoppingCart, DollarSign as FaDollarSign, Users as FaUsers, Undo2 as FaUndo, XCircle as FaTimesCircle, Plus as FiPlus, Download as FiDownload, RefreshCw as FiRefreshCw, AlertTriangle as FiAlertTriangle, ArrowRight as FiArrowRight } from "lucide-react";
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { m as Motion } from "framer-motion";
-import StatsCard from "../../components/StatsCardComponent/StatsCard";
 import ChartCard from "../../components/ChartCardComponent/ChartCard";
 import AIInsightsWidget from "../../components/AIInsightsWidget/AIInsightsWidget";
-import { getDashboard, exportRevenue } from "../../../api/adminApi";
+import { exportRevenue } from "../../../api/adminApi";
+import { useAdminDashboardQuery } from "../../../features/shared/queries/adminQueries";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import DashboardSkeleton from "./components/DashboardSkeleton";
-import { ErrorBanner } from "../../../components/UI";
+import { AlertBanner, StatCard } from "../../../components/UI";
 import AdminPageShell from "../../components/AdminPageShell";
 
 const Dashboard = () => {
-  const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
-  const [stats, setStats] = useState([]);
-  const [actionQueue, setActionQueue] = useState({
-    cancelRequestedCount: 0,
-    returnRequestedCount: 0,
-  });
-  const [lowStock, setLowStock] = useState({ count: 0, products: [] });
-  const [error, setError] = useState(null);
+  const {
+    data: rawDashboard,
+    isLoading,
+    isFetching,
+    error: queryError,
+    refetch: fetchDashboard,
+  } = useAdminDashboardQuery();
+
+  const loading = isLoading || isFetching;
+  const error = queryError ? (queryError.message || "Lỗi kết nối server. Vui lòng thử lại.") : null;
+
+  const dashboardData = useMemo(() => {
+    if (!rawDashboard) return {};
+    return Array.isArray(rawDashboard) ? rawDashboard[0] || {} : rawDashboard;
+  }, [rawDashboard]);
+
+  const {
+    totalProducts = 0,
+    todayOrders = 0,
+    totalRevenue = 0,
+    totalUsers = 0,
+    cancelRequestedCount = 0,
+    returnRequestedCount = 0,
+    lowStockCount = 0,
+    lowStockProducts = [],
+    change = {},
+  } = dashboardData;
+
+  const actionQueue = {
+    cancelRequestedCount: Number(cancelRequestedCount) || 0,
+    returnRequestedCount: Number(returnRequestedCount) || 0,
+  };
+  const lowStock = { count: lowStockCount, products: lowStockProducts };
+
+  const stats = useMemo(() => {
+    const {
+      products: changeProducts = 0,
+      orders: changeOrders = 0,
+      revenue: changeRevenue = 0,
+      users: changeUsers = 0,
+    } = change;
+    const fmt = (value) => Number(value).toLocaleString("vi-VN") + " ₫";
+    return [
+      {
+        title: "Tổng sản phẩm",
+        value: Number(totalProducts).toLocaleString(),
+        icon: <FaBox />,
+        change: `${changeProducts > 0 ? "+" : ""}${changeProducts}%`,
+        isIncrease: changeProducts >= 0,
+        link: "/admin/products",
+      },
+      {
+        title: "Đơn hàng hôm nay",
+        value: Number(todayOrders).toLocaleString(),
+        icon: <FaShoppingCart />,
+        change: `${changeOrders > 0 ? "+" : ""}${changeOrders}%`,
+        isIncrease: changeOrders >= 0,
+        link: "/admin/orders",
+      },
+      {
+        title: "Doanh thu",
+        value: fmt(totalRevenue),
+        icon: <FaDollarSign />,
+        change: `${changeRevenue > 0 ? "+" : ""}${changeRevenue}%`,
+        isIncrease: changeRevenue >= 0,
+        link: "/admin/revenue",
+      },
+      {
+        title: "Người dùng",
+        value: Number(totalUsers).toLocaleString(),
+        icon: <FaUsers />,
+        change: `${changeUsers > 0 ? "+" : ""}${changeUsers}%`,
+        isIncrease: changeUsers >= 0,
+        link: "/admin/users",
+      },
+    ];
+  }, [totalProducts, todayOrders, totalRevenue, totalUsers, change]);
 
   const handleExport = async () => {
     setExporting(true);
@@ -45,96 +114,6 @@ const Dashboard = () => {
       setExporting(false);
     }
   };
-
-  const fetchDashboard = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await getDashboard();
-      if (res?.errCode === 0 && res?.data) {
-        let data = res.data;
-        if (Array.isArray(data)) data = data[0] || {};
-
-        const {
-          totalProducts = 0,
-          todayOrders = 0,
-          totalRevenue = 0,
-          totalUsers = 0,
-          cancelRequestedCount = 0,
-          returnRequestedCount = 0,
-          lowStockCount = 0,
-          lowStockProducts = [],
-          change = {},
-        } = data;
-
-        setActionQueue({
-          cancelRequestedCount: Number(cancelRequestedCount) || 0,
-          returnRequestedCount: Number(returnRequestedCount) || 0,
-        });
-
-        setLowStock({
-          count: lowStockCount,
-          products: lowStockProducts,
-        });
-
-        const {
-          products: changeProducts = 0,
-          orders: changeOrders = 0,
-          revenue: changeRevenue = 0,
-          users: changeUsers = 0,
-        } = change;
-
-        const formatCurrency = (value) =>
-          Number(value).toLocaleString("vi-VN") + " ₫";
-
-        setStats([
-          {
-            title: "Tổng sản phẩm",
-            value: Number(totalProducts).toLocaleString(),
-            icon: <FaBox />,
-            change: `${changeProducts > 0 ? "+" : ""}${changeProducts}%`,
-            isIncrease: changeProducts >= 0,
-            link: "/admin/products",
-          },
-          {
-            title: "Đơn hàng hôm nay",
-            value: Number(todayOrders).toLocaleString(),
-            icon: <FaShoppingCart />,
-            change: `${changeOrders > 0 ? "+" : ""}${changeOrders}%`,
-            isIncrease: changeOrders >= 0,
-            link: "/admin/orders",
-          },
-          {
-            title: "Doanh thu",
-            value: formatCurrency(totalRevenue),
-            icon: <FaDollarSign />,
-            change: `${changeRevenue > 0 ? "+" : ""}${changeRevenue}%`,
-            isIncrease: changeRevenue >= 0,
-            link: "/admin/revenue",
-          },
-          {
-            title: "Người dùng",
-            value: Number(totalUsers).toLocaleString(),
-            icon: <FaUsers />,
-            change: `${changeUsers > 0 ? "+" : ""}${changeUsers}%`,
-            isIncrease: changeUsers >= 0,
-            link: "/admin/users",
-          },
-        ]);
-      } else {
-        setError("Không thể tải dữ liệu dashboard.");
-      }
-    } catch (err) {
-      console.error("Dashboard error:", err);
-      setError("Lỗi kết nối server. Vui lòng thử lại.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchDashboard();
-  }, [fetchDashboard]);
 
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
@@ -208,14 +187,14 @@ const Dashboard = () => {
       {loading ? (
         <DashboardSkeleton />
       ) : error ? (
-        <ErrorBanner message={error} onRetry={fetchDashboard} />
+        <AlertBanner variant="error" message={error} onRetry={fetchDashboard} />
       ) : (
         <div className="space-y-6">
           {/* Primary Business KPIs (4 spacious columns) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
             {stats.map((item, i) => (
               <Link key={i} to={item.link} className="block group min-w-0">
-                <StatsCard {...item} />
+                <StatCard {...item} />
               </Link>
             ))}
           </div>

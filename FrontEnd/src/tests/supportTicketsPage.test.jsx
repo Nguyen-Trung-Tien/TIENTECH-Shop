@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor, act } from "@testing-library/react"
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SupportTicketsPage from "../pages/SupportTickets/SupportTicketsPage";
 import * as contactApi from "../api/contactApi";
 
@@ -52,12 +53,15 @@ describe("SupportTicketsPage Component", () => {
 
   it("renders empty state with login button when user is not logged in", () => {
     const store = createMockStore(false);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     expect(screen.getByText("Vui lòng đăng nhập")).toBeInTheDocument();
@@ -92,12 +96,15 @@ describe("SupportTicketsPage Component", () => {
       pagination: { totalPages: 1, total: 2 },
     });
 
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {
@@ -121,12 +128,15 @@ describe("SupportTicketsPage Component", () => {
       errMessage: "Gửi yêu cầu thành công!",
     });
 
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {
@@ -175,12 +185,15 @@ describe("SupportTicketsPage Component", () => {
       errMessage: "Cập nhật thành công!",
     });
 
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {
@@ -230,12 +243,15 @@ describe("SupportTicketsPage Component", () => {
       errMessage: "Đã hủy thành công!",
     });
 
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {
@@ -274,12 +290,15 @@ describe("SupportTicketsPage Component", () => {
       pagination: { totalPages: 1, total: 1 },
     });
 
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter initialEntries={["/support-tickets?ticketId=401"]}>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {
@@ -307,12 +326,15 @@ describe("SupportTicketsPage Component", () => {
       pagination: { totalPages: 1, total: 1 },
     });
 
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {
@@ -352,12 +374,15 @@ describe("SupportTicketsPage Component", () => {
       pagination: { totalPages: 1, total: 1 },
     });
 
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <Provider store={store}>
+      <QueryClientProvider client={qc}>
+        <Provider store={store}>
         <MemoryRouter>
           <SupportTicketsPage />
         </MemoryRouter>
       </Provider>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {

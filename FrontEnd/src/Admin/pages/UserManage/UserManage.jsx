@@ -42,27 +42,8 @@ const UserManage = () => {
     loadingMetrics,
     selectedIds,
     setSelectedIds,
-    showBulkModal,
-    setShowBulkModal,
-    bulkAction,
-    bulkReason,
-    setBulkReason,
-    bulkProcessing,
-    showStatusModal,
-    setShowStatusModal,
-    targetUserForStatus,
-    targetNextStatus,
-    statusReason,
-    setStatusReason,
-    statusProcessing,
-    showAuditModal,
-    setShowAuditModal,
-    auditLogs,
-    auditLoading,
-    selectedUserForAudit,
-    auditPage,
-    auditTotalPages,
-    auditTotalItems,
+    processing,
+    modal,
     handleToggleSelectAll,
     handleToggleSelect,
     handleOpenStatusModal,
@@ -70,7 +51,6 @@ const UserManage = () => {
     handleOpenBulkModal,
     handleConfirmBulkAction,
     handleOpenAuditModal,
-    handleAuditPageChange,
     onSaveUser,
   } = useAdminUsers();
 
@@ -285,34 +265,24 @@ const UserManage = () => {
       />
 
       <UserStatusModals
-        showStatusModal={showStatusModal}
-        onCloseStatusModal={() => setShowStatusModal(false)}
-        targetUserForStatus={targetUserForStatus}
-        targetNextStatus={targetNextStatus}
-        statusReason={statusReason}
-        onStatusReasonChange={setStatusReason}
-        statusProcessing={statusProcessing}
+        showStatusModal={modal.isOpen("status")}
+        onCloseStatusModal={modal.close}
+        targetUserForStatus={modal.payload?.user}
+        targetNextStatus={modal.payload?.nextStatus}
+        statusProcessing={processing}
         onConfirmStatusChange={handleConfirmStatusChange}
-        showBulkModal={showBulkModal}
-        onCloseBulkModal={() => setShowBulkModal(false)}
-        bulkAction={bulkAction}
+        showBulkModal={modal.isOpen("bulk")}
+        onCloseBulkModal={modal.close}
+        bulkAction={modal.payload?.action}
         selectedCount={selectedIds.length}
-        bulkReason={bulkReason}
-        onBulkReasonChange={setBulkReason}
-        bulkProcessing={bulkProcessing}
+        bulkProcessing={processing}
         onConfirmBulkAction={handleConfirmBulkAction}
       />
 
       <UserAuditLogsModal
-        isOpen={showAuditModal}
-        onClose={() => setShowAuditModal(false)}
-        selectedUserForAudit={selectedUserForAudit}
-        auditLogs={auditLogs}
-        auditLoading={auditLoading}
-        auditPage={auditPage}
-        auditTotalPages={auditTotalPages}
-        auditTotalItems={auditTotalItems}
-        onPageChange={handleAuditPageChange}
+        isOpen={modal.isOpen("audit")}
+        onClose={modal.close}
+        selectedUserForAudit={modal.payload?.user}
       />
     </>
   );

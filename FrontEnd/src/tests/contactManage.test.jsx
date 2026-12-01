@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ContactManage from "../Admin/pages/ContactManage/ContactManage";
 import { ProfileTicketsTab } from "../pages/Profile/components/ProfileTicketsTab";
 import * as contactApi from "../api/contactApi";
@@ -56,7 +57,8 @@ describe("ContactManage Component Tests", () => {
   });
 
   it("renders ticket list and pagination summary correctly", async () => {
-    render(<ContactManage />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><ContactManage /></QueryClientProvider>);
 
     await waitFor(() => {
       expect(screen.getByText("#TK101")).toBeInTheDocument();
@@ -69,7 +71,8 @@ describe("ContactManage Component Tests", () => {
   });
 
   it("defaults 'Gửi email phản hồi đến khách hàng' to UNCHECKED when opening detail modal", async () => {
-    render(<ContactManage />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><ContactManage /></QueryClientProvider>);
 
     await waitFor(() => {
       expect(screen.getByText("#TK101")).toBeInTheDocument();
@@ -87,7 +90,8 @@ describe("ContactManage Component Tests", () => {
   });
 
   it("allows selecting individual tickets and bulk select all on page", async () => {
-    render(<ContactManage />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><ContactManage /></QueryClientProvider>);
 
     await waitFor(() => {
       expect(screen.getByText("#TK101")).toBeInTheDocument();
@@ -123,7 +127,8 @@ describe("ContactManage Component Tests", () => {
       errMessage: "Đã xóa yêu cầu liên hệ thành công!",
     });
 
-    render(<ContactManage />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><ContactManage /></QueryClientProvider>);
 
     await waitFor(() => {
       expect(screen.getByText("#TK101")).toBeInTheDocument();
@@ -147,8 +152,10 @@ describe("ContactManage Component Tests", () => {
   });
 
   it("ProfileTicketsTab redirects to unified /support-tickets page", () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <MemoryRouter initialEntries={["/profile?tab=tickets&ticketId=555"]}>
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/profile?tab=tickets&ticketId=555"]}>
         <Routes>
           <Route path="/profile" element={<ProfileTicketsTab />} />
           <Route
@@ -157,6 +164,7 @@ describe("ContactManage Component Tests", () => {
           />
         </Routes>
       </MemoryRouter>
+      </QueryClientProvider>
     );
 
     expect(screen.getByText("Support Tickets Unified Page")).toBeInTheDocument();

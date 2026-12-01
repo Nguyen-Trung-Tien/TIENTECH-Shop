@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const { getCache, setCache } = require("../../config/redis");
@@ -92,13 +93,13 @@ const createProduct = async (data, imageRecords = []) => {
 
     await t.commit();
     updateProductEmbedding(product).catch((err) =>
-      console.error("Lỗi cập nhật embedding cho SP mới:", err)
+      logger.error("Lỗi cập nhật embedding cho SP mới:", err)
     );
     await clearProductCache(product.categoryId);
     return { errCode: 0, product };
   } catch (e) {
     await t.rollback();
-    console.error("[ProductCoreService] createProduct Error:", e);
+    logger.error("[ProductCoreService] createProduct Error:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -226,7 +227,7 @@ const updateProduct = async (id, data, imageRecords = []) => {
         try {
           specs = JSON.parse(specs);
         } catch (e) {
-          console.error("Error parsing specs in updateProduct:", e);
+          logger.error("Error parsing specs in updateProduct:", e);
         }
       }
       await updatedProduct.update(
@@ -338,13 +339,13 @@ const updateProduct = async (id, data, imageRecords = []) => {
 
     await t.commit();
     updateProductEmbedding(updatedProduct).catch((err) =>
-      console.error("Lỗi cập nhật embedding cho SP cập nhật:", err)
+      logger.error("Lỗi cập nhật embedding cho SP cập nhật:", err)
     );
     await clearProductCache(updatedProduct.categoryId);
     return { errCode: 0, product: updatedProduct };
   } catch (e) {
     await t.rollback();
-    console.error("Error updating product:", e);
+    logger.error("Error updating product:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -467,7 +468,7 @@ const getProductById = async (id) => {
       },
     };
   } catch (e) {
-    console.error("Error fetching product by id:", e);
+    logger.error("Error fetching product by id:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -504,7 +505,7 @@ const deleteProduct = async (id) => {
     clearProductCache();
     return { errCode: 0, errMessage: "Product deleted successfully" };
   } catch (e) {
-    console.error("Error deleting product:", e);
+    logger.error("Error deleting product:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -581,7 +582,7 @@ const getProductBySlug = async (slug) => {
       },
     };
   } catch (e) {
-    console.error("Error fetching product by slug:", e);
+    logger.error("Error fetching product by slug:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };

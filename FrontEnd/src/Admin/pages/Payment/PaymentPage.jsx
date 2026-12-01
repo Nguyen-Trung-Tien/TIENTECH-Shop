@@ -1,8 +1,6 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { DollarSign, Download } from "lucide-react";
 import {
-  getAllPayments,
-  getPaymentSummary,
   deletePayment,
   completePayment,
   refundPayment,
@@ -16,138 +14,113 @@ import PaymentSummaryCards from "./components/PaymentSummaryCards";
 import PaymentFiltersBar from "./components/PaymentFiltersBar";
 import PaymentTable from "./components/PaymentTable";
 import PaymentModals from "./components/PaymentModals";
+import { usePaginatedFilters } from "../../../features/shared/hooks/usePaginatedFilters";
+import { useModalState } from "../../../features/shared/hooks/useModalState";
+import {
+  usePaymentsListQuery,
+  usePaymentSummaryQuery,
+  useInvalidatePayments,
+} from "../../../features/shared/queries/paymentQueries";
+
+const INITIAL_FILTERS = {
+  status: "all",
+  method: "all",
+  startDate: "",
+  endDate: "",
+};
 
 const PaymentPage = () => {
-  const [payments, setPayments] = useState([]);
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState("all");
-  const [filterMethod, setFilterMethod] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [refundNote, setRefundNote] = useState("");
-  const [transactionCodeInput, setTransactionCodeInput] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [selectedPayment, setSelectedPayment] = useState(null);
-  const [actionModal, setActionModal] = useState({
-    show: false,
-    actionFn: null,
-    paymentId: null,
-    message: "",
+  const {
+    filters,
+    page,
+    setPage,
+    searchInput,
+    setSearchInput,
+    debouncedSearch,
+    setFilter,
+  } = usePaginatedFilters({
+    initialFilters: INITIAL_FILTERS,
+    debounceMs: 350,
   });
+
+  const modal = useModalState();
   const [actionLoading, setActionLoading] = useState(false);
+  const invalidatePayments = useInvalidatePayments();
+  const pageSize = 10;
 
-  const loadSummary = useCallback(async () => {
-    try {
-      const res = await getPaymentSummary({ startDate, endDate });
-      if (res.errCode === 0) setSummary(res.data);
-    } catch (error) {
-      console.error(error);
-    }
-  }, [startDate, endDate]);
-
-  const loadPayments = useCallback(
-    async (
-      page = 1,
-      status = filterStatus,
-      method = filterMethod,
-      search = searchTerm,
-    ) => {
-      setLoading(true);
-      try {
-        const res = await getAllPayments({
-          status: status === "all" ? "" : status,
-          method: method === "all" ? "" : method,
-          page,
-          limit: pageSize,
-          search: search.trim(),
-          startDate,
-          endDate,
-        });
-        if (res.errCode === 0) {
-          setPayments(res.data || []);
-          setCurrentPage(res.pagination.currentPage);
-          setTotalPages(res.pagination.totalPages);
-          setTotalItems(res.pagination.totalItems);
-        } else {
-          showErrorToast(res.errMessage, "Lỗi tải danh sách thanh toán");
-        }
-      } catch (error) {
-        console.error("loadPayments error:", error);
-        showErrorToast(error, "Không thể kết nối đến máy chủ");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [pageSize, filterStatus, filterMethod, searchTerm, startDate, endDate],
+  const queryParams = useMemo(
+    () => ({
+      status: filters.status === "all" ? "" : filters.status,
+      method: filters.method === "all" ? "" : filters.method,
+      page,
+      limit: pageSize,
+      search: debouncedSearch,
+      startDate: filters.startDate,
+      endDate: filters.endDate,
+    }),
+    [filters, page, debouncedSearch],
   );
 
-  useEffect(() => {
-    loadSummary();
-  }, [loadSummary]);
+  const { data: listRes, isLoading, isFetching } = usePaymentsListQuery(queryParams);
+  const { data: summary = null } = usePaymentSummaryQuery(
+    filters.startDate,
+    filters.endDate,
+  );
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      loadPayments(1, filterStatus, filterMethod, searchTerm);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [filterStatus, filterMethod, searchTerm, startDate, endDate, loadPayments]);
+  const payments = listRes?.data || [];
+  const totalPages = listRes?.pagination?.totalPages || 1;
+  const totalItems = listRes?.pagination?.totalItems || 0;
+  const loading = isLoading || isFetching;
 
-  const handleActionClick = useCallback((actionFn, paymentId, message) => {
-    setActionModal({ show: true, actionFn, paymentId, message });
-  }, []);
+  const handleActionClick = useCallback(
+    (actionType, paymentId, message) => {
+      modal.open("action", { actionType, paymentId, message });
+    },
+    [modal],
+  );
 
-  const confirmAction = async () => {
-    if (!actionModal.actionFn) return;
-    const actionName =
-      actionModal.actionFn === completePayment
-        ? "Hoàn tất"
-        : actionModal.actionFn === refundPayment
-          ? "Hoàn tiền"
-          : "Xóa";
+  const confirmAction = useCallback(
+    async ({ refundNote = "", transactionCodeInput = "" } = {}) => {
+      const payload = modal.payload;
+      if (!payload?.actionType) return;
 
-    setActionLoading(true);
-    try {
-      let res;
-      if (actionModal.actionFn === refundPayment) {
-        res = await actionModal.actionFn(actionModal.paymentId, refundNote);
-        setRefundNote("");
-      } else if (actionModal.actionFn === completePayment) {
-        res = await actionModal.actionFn(
-          actionModal.paymentId,
-          transactionCodeInput,
-        );
-        setTransactionCodeInput("");
-      } else {
-        res = await actionModal.actionFn(actionModal.paymentId);
+      const actionName =
+        payload.actionType === "complete"
+          ? "Hoàn tất"
+          : payload.actionType === "refund"
+            ? "Hoàn tiền"
+            : "Xóa";
+
+      setActionLoading(true);
+      try {
+        let res;
+        if (payload.actionType === "refund") {
+          res = await refundPayment(payload.paymentId, refundNote);
+        } else if (payload.actionType === "complete") {
+          res = await completePayment(payload.paymentId, transactionCodeInput);
+        } else {
+          res = await deletePayment(payload.paymentId);
+        }
+
+        if (res && res.errCode === 0) {
+          showSuccessToast(`${actionName} thành công.`);
+          invalidatePayments();
+        } else {
+          showErrorToast(res?.errMessage, `${actionName} thất bại.`);
+        }
+      } catch (error) {
+        showErrorToast(error, `${actionName} thất bại do lỗi hệ thống.`);
+      } finally {
+        setActionLoading(false);
+        modal.close();
       }
+    },
+    [modal, invalidatePayments],
+  );
 
-      if (res && res.errCode === 0) {
-        showSuccessToast(`${actionName} thành công.`);
-        await Promise.all([
-          loadPayments(currentPage, filterStatus, filterMethod, searchTerm),
-          loadSummary(),
-        ]);
-      } else {
-        showErrorToast(res?.errMessage, `${actionName} thất bại.`);
-      }
-    } catch (error) {
-      console.error("confirmAction error:", error);
-      showErrorToast(error, `${actionName} thất bại do lỗi hệ thống.`);
-    } finally {
-      setActionLoading(false);
-      setActionModal({
-        show: false,
-        actionFn: null,
-        paymentId: null,
-        message: "",
-      });
-    }
-  };
+  const actionModal = modal.isOpen("action")
+    ? { show: true, ...modal.payload }
+    : { show: false };
 
   return (
     <AdminPageShell
@@ -177,19 +150,19 @@ const PaymentPage = () => {
       <PaymentSummaryCards summary={summary} />
 
       <PaymentFiltersBar
-        startDate={startDate}
-        endDate={endDate}
-        onStartDateChange={setStartDate}
-        onEndDateChange={setEndDate}
-        filterStatus={filterStatus}
-        onFilterStatusChange={setFilterStatus}
-        filterMethod={filterMethod}
-        onFilterMethodChange={setFilterMethod}
-        searchTerm={searchTerm}
-        onSearchTermChange={setSearchTerm}
+        startDate={filters.startDate}
+        endDate={filters.endDate}
+        onStartDateChange={(val) => setFilter("startDate", val)}
+        onEndDateChange={(val) => setFilter("endDate", val)}
+        filterStatus={filters.status}
+        onFilterStatusChange={(val) => setFilter("status", val)}
+        filterMethod={filters.method}
+        onFilterMethodChange={(val) => setFilter("method", val)}
+        searchTerm={searchInput}
+        onSearchTermChange={setSearchInput}
         onApplyFilters={() => {
-          loadPayments(1);
-          loadSummary();
+          setPage(1);
+          invalidatePayments();
         }}
       />
 
@@ -197,55 +170,42 @@ const PaymentPage = () => {
         <PaymentTable
           payments={payments}
           loading={loading}
-          onSelectPayment={setSelectedPayment}
+          onSelectPayment={(p) => modal.open("detail", p)}
           onCompletePayment={(id) =>
-            handleActionClick(completePayment, id, "Xác nhận đã nhận tiền?")
+            handleActionClick("complete", id, "Xác nhận đã nhận tiền?")
           }
           onRefundPayment={(id) =>
-            handleActionClick(refundPayment, id, "Hoàn tiền cho khách?")
+            handleActionClick("refund", id, "Hoàn tiền cho khách?")
           }
           onDeletePayment={(id) =>
-            handleActionClick(deletePayment, id, "Xóa vĩnh viễn?")
+            handleActionClick("delete", id, "Xóa vĩnh viễn?")
           }
         />
 
         <div className="p-8 border-t border-slate-50 dark:border-dark-border bg-slate-50/30 dark:bg-dark-bg/30 flex justify-between items-center print:hidden">
           <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-            Trang {currentPage} của {totalPages} — {totalItems} Giao dịch
+            Trang {page} của {totalPages} — {totalItems} Giao dịch
           </p>
           <AppPagination
-            page={currentPage}
+            page={page}
             totalPages={totalPages}
             loading={loading}
-            onPageChange={(p) =>
-              loadPayments(p, filterStatus, filterMethod, searchTerm)
-            }
+            onPageChange={setPage}
           />
         </div>
       </div>
 
       <PaymentModals
-        selectedPayment={selectedPayment}
-        onCloseDetail={() => setSelectedPayment(null)}
-        onRefundFromDetail={(id) => {
-          handleActionClick(
-            refundPayment,
-            id,
-            "Xác nhận hoàn tiền cho giao dịch này?",
-          );
-          setSelectedPayment(null);
-        }}
-        actionModal={actionModal}
-        onCloseActionModal={() =>
-          setActionModal({ ...actionModal, show: false })
+        selectedPayment={modal.isOpen("detail") ? modal.payload : null}
+        onCloseDetail={modal.close}
+        onRefundFromDetail={(id) =>
+          handleActionClick("refund", id, "Xác nhận hoàn tiền cho giao dịch này?")
         }
+        actionModal={actionModal}
+        onCloseActionModal={modal.close}
         onConfirmAction={confirmAction}
-        refundNote={refundNote}
-        setRefundNote={setRefundNote}
-        transactionCodeInput={transactionCodeInput}
-        setTransactionCodeInput={setTransactionCodeInput}
-        isRefundAction={actionModal.actionFn === refundPayment}
-        isCompleteAction={actionModal.actionFn === completePayment}
+        isRefundAction={actionModal.actionType === "refund"}
+        isCompleteAction={actionModal.actionType === "complete"}
         actionLoading={actionLoading}
       />
     </AdminPageShell>

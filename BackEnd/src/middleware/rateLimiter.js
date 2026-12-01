@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const rateLimit = require("express-rate-limit");
 const redis = require("../config/redis");
 
@@ -62,7 +63,7 @@ class ResilientRedisStore {
           resetTime: new Date(Date.now() + pttl),
         };
       } catch (err) {
-        console.warn(`[RateLimiter] Redis fallback for ${fullKey}:`, err?.message);
+        logger.warn(`[RateLimiter] Redis fallback for ${fullKey}:`, err?.message);
       }
     }
     return this._memoryIncrement(fullKey);

@@ -1,16 +1,18 @@
 import { Box as FiBox, Plus as FiPlus, Cpu as FiCpu, Layers as FiLayers, Zap as FiZap, Monitor as FiMonitor, Battery as FiBattery, Settings as FiSettings, Tag as FiTag, Trash2 as FiTrash2 } from "lucide-react";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { deleteProductApi, getOneProductApi } from "../../../api/productApi";
+import { usePaginatedFilters } from "../../../features/shared/hooks/usePaginatedFilters";
+import { useModalState } from "../../../features/shared/hooks/useModalState";
+import { useFilteredProductsQuery } from "../../../features/shared/queries/productQueries";
 import {
-  deleteProductApi,
-  getOneProductApi,
-  filterProductsApi,
-} from "../../../api/productApi";
-import { getAllCategoryApi } from "../../../api/categoryApi";
-import { getAllBrandApi } from "../../../api/brandApi";
-import { getAllAttributesApi } from "../../../api/attributeApi";
+  useBrandsQuery,
+  useCategoriesQuery,
+  useAttributesQuery,
+} from "../../../features/shared/queries/catalogQueries";
 import {
   syncEmbeddings,
   getVectorStatusApi,
@@ -27,105 +29,96 @@ import ProductTable from "./components/ProductTable";
 import ProductFormModal from "./components/ProductFormModal";
 import AdminPageShell from "../../components/AdminPageShell";
 
+const INITIAL_PRODUCT_FILTERS = {
+  categories: [],
+  brands: [],
+  flashSaleOnly: false,
+  attrs: { ram: [], rom: [], os: [], refresh_rate: [] },
+};
+
 const ProductManage = () => {
   const { id: editId } = useParams();
   const navigate = useNavigate();
-
-  // Data states
-  const [products, setProducts] = useState([]);
-  const [brands, setBrands] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [attributes, setAttributes] = useState([]);
-
-  // Modal display states
-  const [showModal, setShowModal] = useState(false);
-  const [editProduct, setEditProduct] = useState(null);
-
-  // Search & Filter State
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterCategories, setFilterCategories] = useState([]);
-  const [filterBrands, setFilterBrands] = useState([]);
-  const [flashSaleOnly, setFlashSaleOnly] = useState(false);
-  const [attrFilters, setAttrFilters] = useState({
-    ram: [],
-    rom: [],
-    os: [],
-    refresh_rate: [],
-  });
-
-  // Table pagination & loading state
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const queryClient = useQueryClient();
   const limit = 10;
-  const [loadingTable, setLoadingTable] = useState(false);
+
+  const {
+    filters,
+    page,
+    setPage,
+    searchInput: searchTerm,
+    setSearchInput: setSearchTerm,
+    debouncedSearch,
+    setFilter,
+    setFilters,
+    resetFilters: clearFilters,
+  } = usePaginatedFilters({ initialFilters: INITIAL_PRODUCT_FILTERS, debounceMs: 350 });
+
+  const filterCategories = filters.categories;
+  const filterBrands = filters.brands;
+  const flashSaleOnly = filters.flashSaleOnly;
+  const attrFilters = filters.attrs;
+  const setFlashSaleOnly = useCallback((val) => setFilter("flashSaleOnly", val), [setFilter]);
+
+  const modal = useModalState();
+  const showModal = modal.isOpen("form");
+  const editProduct = modal.isOpen("form") ? modal.payload : null;
+  const confirmModal = modal.isOpen("delete")
+    ? { show: true, ...modal.payload }
+    : { show: false, productId: null, name: "" };
+  const setConfirmModal = useCallback(
+    (next) => {
+      if (next?.show) modal.open("delete", { productId: next.productId, name: next.name });
+      else modal.close();
+    },
+    [modal]
+  );
+
   const [isSyncingAI, setIsSyncingAI] = useState(false);
   const [vectorStatus, setVectorStatus] = useState(null);
   const [syncProgress, setSyncProgress] = useState(null);
-
-  // Delete confirm modal state
   const [isDeleting, setIsDeleting] = useState(false);
-  const [confirmModal, setConfirmModal] = useState({
-    show: false,
-    productId: null,
-    name: "",
-  });
 
-  const clearFilters = useCallback(() => {
-    setSearchTerm("");
-    setFilterCategories([]);
-    setFilterBrands([]);
-    setFlashSaleOnly(false);
-    setAttrFilters({
-      ram: [],
-      rom: [],
-      os: [],
-      refresh_rate: [],
-    });
-  }, []);
+  const { data: categories = [] } = useCategoriesQuery();
+  const { data: brands = [] } = useBrandsQuery();
+  const { data: attributes = [] } = useAttributesQuery();
 
-  // Fetch product list with filters
-  const fetchProducts = useCallback(
-    async (currentPage = 1) => {
-      setLoadingTable(true);
-      try {
-        const res = await filterProductsApi({
-          page: currentPage,
-          limit,
-          search: searchTerm.trim(),
-          categoryId: filterCategories.join(","),
-          brandId: filterBrands.join(","),
-          isFlashSale: flashSaleOnly,
-          isAdmin: true,
-          ...Object.fromEntries(
-            Object.entries(attrFilters).map(([k, v]) => [k, v.join(",")]),
-          ),
-        });
-
-        if (res?.errCode === 0) {
-          setProducts(res.data || res.products || []);
-          setTotalPages(res.pagination?.totalPages || 1);
-          setPage(currentPage);
-        } else {
-          showErrorToast(res?.errMessage, "Lỗi khi tải dữ liệu sản phẩm");
-        }
-      } catch (err) {
-        console.error(err);
-        showErrorToast(err, "Lỗi khi tải dữ liệu sản phẩm");
-      } finally {
-        setLoadingTable(false);
-      }
-    },
-    [searchTerm, filterCategories, filterBrands, flashSaleOnly, attrFilters],
+  const productFilterParams = useMemo(
+    () => ({
+      page,
+      limit,
+      search: debouncedSearch,
+      categoryId: filterCategories.join(","),
+      brandId: filterBrands.join(","),
+      isFlashSale: flashSaleOnly,
+      isAdmin: true,
+      ...Object.fromEntries(Object.entries(attrFilters).map(([k, v]) => [k, v.join(",")])),
+    }),
+    [page, limit, debouncedSearch, filterCategories, filterBrands, flashSaleOnly, attrFilters]
   );
 
-  // Custom hook for managing the product form state & API submit
+  const { data: productsRes, isLoading, isFetching, refetch } = useFilteredProductsQuery(productFilterParams);
+  const products = productsRes?.data || productsRes?.products || [];
+  const totalPages = productsRes?.pagination?.totalPages || 1;
+  const loadingTable = isLoading || isFetching;
+
+  const fetchProducts = useCallback(
+    (targetPage) => {
+      if (typeof targetPage === "number" && targetPage !== page) {
+        setPage(targetPage);
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["product", "filter"] });
+        refetch();
+      }
+    },
+    [page, setPage, queryClient, refetch]
+  );
+
   const formHook = useProductForm({
     editProduct,
     editId,
     onSuccess: () => {
-      if (!editProduct) {
-        clearFilters();
-      }
+      if (!editProduct) clearFilters();
       fetchProducts(editProduct ? page : 1);
     },
     onClose: () => handleCloseModal(),
@@ -133,114 +126,77 @@ const ProductManage = () => {
 
   const { initFormWithProduct, resetForm } = formHook;
 
-  // Open modal handler
   const handleShowModal = useCallback(
     async (product = null) => {
+      let resolved = null;
       if (product?.id) {
         try {
           const res = await getOneProductApi(product.id);
-          if (res?.errCode === 0 && res.product) {
-            setEditProduct(res.product);
-            initFormWithProduct(res.product);
-          } else {
-            setEditProduct(product);
-            initFormWithProduct(product);
-          }
-        } catch (err) {
-          console.error("Fetch full edit product error:", err);
-          setEditProduct(product);
-          initFormWithProduct(product);
+          resolved = res?.errCode === 0 && res.product ? res.product : product;
+        } catch {
+          resolved = product;
         }
-      } else {
-        setEditProduct(null);
-        initFormWithProduct(null);
       }
-      setShowModal(true);
+      initFormWithProduct(resolved);
+      modal.open("form", resolved);
     },
-    [initFormWithProduct],
+    [initFormWithProduct, modal]
   );
 
-  // Close modal handler
-  const handleCloseModal = () => {
-    setShowModal(false);
-    setEditProduct(null);
+  const handleCloseModal = useCallback(() => {
+    modal.close();
     resetForm?.();
-    if (editId) {
-      navigate("/admin/products");
-    }
-  };
+    if (editId) navigate("/admin/products");
+  }, [modal, resetForm, editId, navigate]);
 
-  // Check URL params for editId
   useEffect(() => {
     if (editId) {
-      const fetchEditProduct = async () => {
-        try {
-          const res = await getOneProductApi(editId);
-          if (res?.errCode === 0) {
-            handleShowModal(res.product);
-          }
-        } catch (err) {
-          console.error("Fetch edit product error:", err);
-        }
-      };
-      fetchEditProduct();
+      getOneProductApi(editId)
+        .then((res) => {
+          if (res?.errCode === 0) handleShowModal(res.product);
+        })
+        .catch(() => {});
     }
   }, [editId, handleShowModal]);
 
-  // Search debounce
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchProducts(1);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [fetchProducts]);
-
-  // Initial metadata fetch (Categories, Brands, Attributes)
-  useEffect(() => {
-    const fetchMetadata = async () => {
-      try {
-        const [catRes, brandRes, attrRes] = await Promise.all([
-          getAllCategoryApi(),
-          getAllBrandApi(),
-          getAllAttributesApi(),
-        ]);
-        if (catRes?.errCode === 0)
-          setCategories(catRes.data || catRes.categories || []);
-        if (brandRes?.errCode === 0)
-          setBrands(brandRes.brands || brandRes.data || []);
-        if (attrRes?.errCode === 0)
-          setAttributes(attrRes.data || attrRes.attributes || []);
-      } catch (err) {
-        console.error("Error fetching admin metadata:", err);
-      }
-    };
-    fetchMetadata();
-  }, []);
-
-  // Filter toggles
-  const onToggleCategory = useCallback((val) => {
-    setFilterCategories((prev) =>
-      prev.includes(val) ? prev.filter((i) => i !== val) : [...prev, val],
-    );
-  }, []);
-
-  const onToggleBrand = useCallback((val) => {
-    setFilterBrands((prev) =>
-      prev.includes(val) ? prev.filter((i) => i !== val) : [...prev, val],
-    );
-  }, []);
-
-  const onToggleAttrFilter = useCallback((code, value) => {
-    setAttrFilters((prev) => {
-      const current = prev[code] || [];
-      return {
+  const onToggleCategory = useCallback(
+    (val) =>
+      setFilters((prev) => ({
         ...prev,
-        [code]: current.includes(value)
-          ? current.filter((v) => v !== value)
-          : [...current, value],
-      };
-    });
-  }, []);
+        categories: prev.categories.includes(val)
+          ? prev.categories.filter((i) => i !== val)
+          : [...prev.categories, val],
+      })),
+    [setFilters]
+  );
+
+  const onToggleBrand = useCallback(
+    (val) =>
+      setFilters((prev) => ({
+        ...prev,
+        brands: prev.brands.includes(val)
+          ? prev.brands.filter((i) => i !== val)
+          : [...prev.brands, val],
+      })),
+    [setFilters]
+  );
+
+  const onToggleAttrFilter = useCallback(
+    (code, value) =>
+      setFilters((prev) => {
+        const current = prev.attrs[code] || [];
+        return {
+          ...prev,
+          attrs: {
+            ...prev.attrs,
+            [code]: current.includes(value)
+              ? current.filter((v) => v !== value)
+              : [...current, value],
+          },
+        };
+      }),
+    [setFilters]
+  );
 
   // Delete product action
   const handleConfirmDelete = async () => {

@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const { Op, QueryTypes } = require("sequelize");
 const db = require("../../models");
 const VectorIndexService = require("./VectorIndexService");
@@ -56,7 +57,7 @@ const search = async (
         });
       }
     } catch (vecErr) {
-      console.warn("[HybridSearchService] Vector branch warning:", vecErr?.message);
+      logger.warn("[HybridSearchService] Vector branch warning:", vecErr?.message);
     }
   }
 
@@ -141,7 +142,7 @@ const search = async (
         }
       }
     } catch (lexErr) {
-      console.warn("[HybridSearchService] Lexical branch warning:", lexErr?.message);
+      logger.warn("[HybridSearchService] Lexical branch warning:", lexErr?.message);
     }
   }
 
@@ -225,7 +226,7 @@ const search = async (
         });
       }
     } catch (hydrateErr) {
-      console.warn("[HybridSearchService] Hydrate warning:", hydrateErr?.message);
+      logger.warn("[HybridSearchService] Hydrate warning:", hydrateErr?.message);
     }
   }
 

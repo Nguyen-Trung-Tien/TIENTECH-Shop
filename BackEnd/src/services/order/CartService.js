@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { calculateFinalPrice } = require("../../utils/priceHelper");
 
@@ -179,7 +180,7 @@ const validateCart = async (userId, items) => {
 
       if (isPriceMismatched) {
         hasChanged = true;
-        console.log(
+        logger.info(
           `[CartValidation] Price mismatch for ${product.name}: Client=${currentItemPrice}, Server=${unitPrice}`,
         );
       }
@@ -211,7 +212,7 @@ const validateCart = async (userId, items) => {
       },
     };
   } catch (error) {
-    console.error("CartService.validateCart error:", error);
+    logger.error("CartService.validateCart error:", error);
     return { errCode: -1, errMessage: error.message };
   }
 };

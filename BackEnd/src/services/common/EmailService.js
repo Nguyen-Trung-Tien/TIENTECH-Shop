@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const nodemailer = require("nodemailer");
 require("dotenv").config();
 
@@ -28,12 +29,12 @@ const transporter = nodemailer.createTransport({
 if (process.env.NODE_ENV !== "test") {
   transporter.verify((error) => {
     if (error) {
-      console.warn(
+      logger.warn(
         "[SMTP VERIFY] Cannot connect to Gmail SMTP:",
         error.message,
       );
     } else {
-      console.log(
+      logger.info(
         `[SMTP VERIFY] Connected to Gmail SMTP (${emailUser || "NO_USER"}) successfully!`,
       );
     }
@@ -59,12 +60,12 @@ const sendMailWithRetry = async (mailOptions, retries = 3, delayMs = 500) => {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const info = await transporter.sendMail(mailOptions);
-      console.log(
+      logger.info(
         `[EMAIL SENT SUCCESS] MessageId: ${info.messageId} to ${mailOptions.to}`,
       );
       return true;
     } catch (error) {
-      console.error(
+      logger.error(
         `[EMAIL ATTEMPT ${attempt}/${retries}] Failed for ${mailOptions.to}:`,
         error.message,
       );
@@ -78,7 +79,7 @@ const sendMailWithRetry = async (mailOptions, retries = 3, delayMs = 500) => {
 class EmailService {
   async sendEmail(to, subject, html) {
     if (!to || !emailUser) {
-      console.warn(
+      logger.warn(
         "[EMAIL SKIPPED] Missing recipient or EMAIL_USER configuration.",
       );
       return false;
@@ -100,7 +101,7 @@ class EmailService {
       try {
         await emailFn(...args);
       } catch (err) {
-        console.error("[EMAIL ASYNC ERROR]:", err);
+        logger.error("[EMAIL ASYNC ERROR]:", err);
       }
     });
   }
@@ -190,7 +191,7 @@ class EmailService {
       user.receiveEmail === 0 ||
       user.receiveEmail === "0"
     ) {
-      console.log(
+      logger.info(
         `[EMAIL SKIPPED] User #${user.id || "?"} (${user.email}) has opted out of email notifications.`,
       );
       return false;
@@ -210,13 +211,13 @@ class EmailService {
             dbUser.receiveEmail === 0 ||
             dbUser.receiveEmail === "0")
         ) {
-          console.log(
+          logger.info(
             `[EMAIL SKIPPED DB] User #${user.id} (${user.email}) has receiveEmail=false in DB.`,
           );
           return false;
         }
       } catch (err) {
-        console.warn("[EMAIL OPT-IN CHECK ERROR]", err.message);
+        logger.warn("[EMAIL OPT-IN CHECK ERROR]", err.message);
       }
     }
 

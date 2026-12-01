@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const { GoogleGenAI } = require("@google/genai");
 require("dotenv").config();
 
@@ -122,10 +123,10 @@ const generateContentWithFallback = async (contentsOrPrompt, options = {}) => {
     } catch (err) {
       lastError = err;
       if (isModelRetryableError(err)) {
-        console.warn(`[Gemini AI] Model '${modelName}' is unavailable. Trying fallback...`);
+        logger.warn(`[Gemini AI] Model '${modelName}' is unavailable. Trying fallback...`);
         continue;
       }
-      console.warn(`[Gemini AI] Model '${modelName}' failed:`, err?.message || err);
+      logger.warn(`[Gemini AI] Model '${modelName}' failed:`, err?.message || err);
       throw err;
     }
   }

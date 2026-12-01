@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { CheckCircle2, Ban } from "lucide-react";
 import { Button } from "../../../../components/UI";
 import Modal from "../../../../components/UI/Modal";
@@ -8,19 +8,25 @@ const UserStatusModals = ({
   onCloseStatusModal,
   targetUserForStatus,
   targetNextStatus,
-  statusReason,
-  onStatusReasonChange,
   statusProcessing,
   onConfirmStatusChange,
   showBulkModal,
   onCloseBulkModal,
   bulkAction,
   selectedCount,
-  bulkReason,
-  onBulkReasonChange,
   bulkProcessing,
   onConfirmBulkAction,
 }) => {
+  const [statusReason, setStatusReason] = useState("");
+  const [bulkReason, setBulkReason] = useState("");
+
+  useEffect(() => {
+    if (showStatusModal) setStatusReason("");
+  }, [showStatusModal, targetUserForStatus?.id, targetNextStatus]);
+
+  useEffect(() => {
+    if (showBulkModal) setBulkReason("");
+  }, [showBulkModal, bulkAction]);
   return (
     <>
       <Modal
@@ -71,7 +77,7 @@ const UserStatusModals = ({
               variant={targetNextStatus === "active" ? "success" : "danger"}
               loading={statusProcessing}
               loadingText="Đang xử lý..."
-              onClick={onConfirmStatusChange}
+              onClick={() => onConfirmStatusChange(statusReason)}
               className="uppercase tracking-wider"
             >
               {targetNextStatus === "active" ? "Kích hoạt ngay" : "Vô hiệu hóa"}
@@ -98,7 +104,7 @@ const UserStatusModals = ({
               aria-label="Lý do kích hoạt hoặc khóa tài khoản"
               rows={2}
               value={statusReason}
-              onChange={(e) => onStatusReasonChange(e.target.value)}
+              onChange={(e) => setStatusReason(e.target.value)}
               placeholder="Nhập lý do kích hoạt hoặc khóa tài khoản..."
               className="tt-input w-full text-xs sm:text-sm font-medium resize-none"
             />
@@ -148,7 +154,7 @@ const UserStatusModals = ({
               variant={bulkAction === "active" ? "success" : "danger"}
               loading={bulkProcessing}
               loadingText="Đang xử lý..."
-              onClick={onConfirmBulkAction}
+              onClick={() => onConfirmBulkAction(bulkReason)}
               className="uppercase tracking-wider"
             >
               Xác nhận xử lý
@@ -173,7 +179,7 @@ const UserStatusModals = ({
               aria-label="Lý do thao tác hàng loạt"
               rows={2}
               value={bulkReason}
-              onChange={(e) => onBulkReasonChange(e.target.value)}
+              onChange={(e) => setBulkReason(e.target.value)}
               placeholder="Nhập lý do thao tác hàng loạt..."
               className="tt-input w-full text-xs sm:text-sm font-medium resize-none"
             />

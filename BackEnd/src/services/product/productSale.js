@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const { getPagination, getPagingData } = require("../../utils/paginationHelper");
@@ -153,7 +154,7 @@ const getFlashSaleProducts = async (page = 1, limit = 10) => {
 
     return result;
   } catch (error) {
-    console.error("Error in getFlashSaleProducts:", error);
+    logger.error("Error in getFlashSaleProducts:", error);
     return { errCode: 1, errMessage: error.message };
   }
 };
@@ -221,7 +222,7 @@ const getDiscountedProducts = async (page = 1, limit = 10) => {
 
     return result;
   } catch (error) {
-    console.error("Error in getDiscountedProducts:", error);
+    logger.error("Error in getDiscountedProducts:", error);
     return { errCode: 1, errMessage: error.message };
   }
 };
@@ -245,7 +246,7 @@ const disableExpiredFlashSales = async () => {
 
     return { errCode: 0, updated };
   } catch (error) {
-    console.error("Error disabling expired flash sales:", error);
+    logger.error("Error disabling expired flash sales:", error);
     return { errCode: 1, errMessage: error.message };
   }
 };

@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 
 const getRepliesByReview = async (reviewId) => {
@@ -16,7 +17,7 @@ const getRepliesByReview = async (reviewId) => {
 
     return { errCode: 0, data: replies };
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     return { errCode: 1, errMessage: "Lỗi khi lấy reply" };
   }
 };
@@ -41,7 +42,7 @@ const createReply = async (data) => {
 
     return { errCode: 0, data: replyWithUser };
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     return { errCode: 1, errMessage: "Lỗi khi tạo reply" };
   }
 };
@@ -58,7 +59,7 @@ const deleteReply = async (replyId, user) => {
     await reply.destroy();
     return { errCode: 0, message: "Đã xóa reply" };
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     return { errCode: 1, errMessage: "Lỗi khi xóa reply" };
   }
 };

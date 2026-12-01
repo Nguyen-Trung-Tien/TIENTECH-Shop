@@ -12,7 +12,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { registerUser } from "../../api/userApi";
-import Loading from "../../components/Loading/Loading";
+import BrandLoader from "../../components/Loading/BrandLoader";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { AuthShell } from "../../components/UI";
 import { appConfig } from "../../config/runtimeConfig";
@@ -160,7 +160,7 @@ const RegisterPage = () => {
 
   return (
     <>
-      {loading && <Loading />}
+      {loading && <BrandLoader fullScreen size="lg"  />}
       <AuthShell
         variant="user"
         bannerTitle="Trải nghiệm công nghệ"

@@ -1,20 +1,64 @@
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../../../components/UI";
 import Modal from "../../../../components/UI/Modal";
 import UnifiedSpinner from "../../../../components/Loading/UnifiedSpinner";
+import { userApi } from "../../../../api/userApi";
 
 const UserAuditLogsModal = ({
   isOpen,
   onClose,
   selectedUserForAudit,
-  auditLogs,
-  auditLoading,
-  auditPage,
-  auditTotalPages,
-  auditTotalItems,
-  onPageChange,
 }) => {
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditTotalPages, setAuditTotalPages] = useState(1);
+  const [auditTotalItems, setAuditTotalItems] = useState(0);
+
+  const fetchAuditLogs = useCallback(
+    async (pageNum = 1) => {
+      setAuditLoading(true);
+      try {
+        const params = { page: pageNum, limit: 6 };
+        if (selectedUserForAudit?.id) {
+          params.targetUserId = selectedUserForAudit.id;
+        }
+        const res = await userApi.getAuditLogs(params);
+        if (res?.errCode === 0) {
+          setAuditLogs(res.data || []);
+          if (res.pagination) {
+            setAuditPage(res.pagination.currentPage || pageNum);
+            setAuditTotalPages(res.pagination.totalPages || 1);
+            setAuditTotalItems(res.pagination.totalItems || 0);
+          }
+        } else {
+          setAuditLogs([]);
+        }
+      } catch {
+        setAuditLogs([]);
+      } finally {
+        setAuditLoading(false);
+      }
+    },
+    [selectedUserForAudit?.id],
+  );
+
+  useEffect(() => {
+    if (isOpen) {
+      setAuditPage(1);
+      fetchAuditLogs(1);
+    }
+  }, [isOpen, fetchAuditLogs]);
+
+  const onPageChange = useCallback(
+    (newPage) => {
+      if (newPage < 1 || newPage > auditTotalPages || newPage === auditPage) return;
+      setAuditPage(newPage);
+      fetchAuditLogs(newPage);
+    },
+    [auditTotalPages, auditPage, fetchAuditLogs],
+  );
   return (
     <Modal
       isOpen={isOpen}

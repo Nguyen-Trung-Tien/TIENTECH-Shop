@@ -1,21 +1,27 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { userApi } from "../../../../api/userApi";
 import { useAdminCrud } from "../../../../hooks/useAdminCrud";
+import { useModalState } from "../../../../features/shared/hooks/useModalState";
+import { useBulkSelection } from "../../../../features/shared/hooks/useBulkSelection";
+import {
+  useAdminUserMetricsQuery,
+  useInvalidateUserMetrics,
+} from "../../../../features/shared/queries/userAdminQueries";
 import { showSuccessToast, showErrorToast } from "../../../../utils/toastHelper";
 
 export const useAdminUsers = () => {
   const currentUser = useSelector((state) => state.user?.user);
 
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [roleFilter, setRoleFilter] = useState("all");
+  const [filters, setFilters] = useState({ status: "all", role: "all" });
+  const [processing, setProcessing] = useState(false);
 
   const filterParams = useMemo(
     () => ({
-      status: statusFilter === "all" ? undefined : statusFilter,
-      role: roleFilter === "all" ? undefined : roleFilter,
+      status: filters.status === "all" ? undefined : filters.status,
+      role: filters.role === "all" ? undefined : filters.role,
     }),
-    [statusFilter, roleFilter],
+    [filters.status, filters.role],
   );
 
   const crud = useAdminCrud(userApi, {
@@ -26,174 +32,108 @@ export const useAdminUsers = () => {
 
   const { page, searchTerm, fetchData, handleSave, editingItem: editUser } = crud;
 
-  const [metrics, setMetrics] = useState(null);
-  const [loadingMetrics, setLoadingMetrics] = useState(false);
+  const { data: metrics = null, isLoading: loadingMetrics } = useAdminUserMetricsQuery();
+  const invalidateMetrics = useInvalidateUserMetrics();
 
-  const fetchMetrics = useCallback(async () => {
-    setLoadingMetrics(true);
-    try {
-      const res = await userApi.getMetrics();
-      if (res?.errCode === 0 && res.data) {
-        setMetrics(res.data);
-      }
-    } catch (err) {
-      console.warn("Failed to fetch user metrics:", err?.message);
-    } finally {
-      setLoadingMetrics(false);
-    }
+  const {
+    selectedIds,
+    setSelectedIds,
+    toggle: handleToggleSelect,
+    toggleAll,
+    clear: clearSelection,
+  } = useBulkSelection();
+
+  const modal = useModalState();
+
+  const setStatusFilter = useCallback((status) => {
+    setFilters((prev) => ({ ...prev, status }));
   }, []);
 
-  useEffect(() => {
-    fetchMetrics();
-  }, [fetchMetrics]);
-
-  // Bulk Selection State
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [showBulkModal, setShowBulkModal] = useState(false);
-  const [bulkAction, setBulkAction] = useState("active");
-  const [bulkReason, setBulkReason] = useState("");
-  const [bulkProcessing, setBulkProcessing] = useState(false);
-
-  // Single Status Change Modal State
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [targetUserForStatus, setTargetUserForStatus] = useState(null);
-  const [targetNextStatus, setTargetNextStatus] = useState("active");
-  const [statusReason, setStatusReason] = useState("");
-  const [statusProcessing, setStatusProcessing] = useState(false);
-
-  // Audit Log Modal State
-  const [showAuditModal, setShowAuditModal] = useState(false);
-  const [auditLogs, setAuditLogs] = useState([]);
-  const [auditLoading, setAuditLoading] = useState(false);
-  const [selectedUserForAudit, setSelectedUserForAudit] = useState(null);
-  const [auditPage, setAuditPage] = useState(1);
-  const [auditTotalPages, setAuditTotalPages] = useState(1);
-  const [auditTotalItems, setAuditTotalItems] = useState(0);
+  const setRoleFilter = useCallback((role) => {
+    setFilters((prev) => ({ ...prev, role }));
+  }, []);
 
   const handleToggleSelectAll = useCallback(() => {
     const selectable = crud.data
       .filter((u) => u.id !== currentUser?.id)
       .map((u) => u.id);
-    if (selectable.length > 0 && selectedIds.length === selectable.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(selectable);
-    }
-  }, [crud.data, selectedIds, currentUser]);
+    toggleAll(selectable);
+  }, [crud.data, currentUser?.id, toggleAll]);
 
-  const handleToggleSelect = useCallback((id) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  }, []);
+  const handleOpenStatusModal = useCallback(
+    (user, nextStatus) => {
+      modal.open("status", { user, nextStatus });
+    },
+    [modal],
+  );
 
-  const handleOpenStatusModal = useCallback((user, nextStatus) => {
-    setTargetUserForStatus(user);
-    setTargetNextStatus(nextStatus);
-    setStatusReason("");
-    setShowStatusModal(true);
-  }, []);
-
-  const handleConfirmStatusChange = useCallback(async () => {
-    if (!targetUserForStatus) return;
-    setStatusProcessing(true);
-    try {
-      const res = await userApi.updateStatus(
-        targetUserForStatus.id,
-        targetNextStatus,
-        statusReason,
-      );
-      if (res?.errCode === 0) {
-        showSuccessToast(
-          res.errMessage ||
-            (targetNextStatus === "active"
-              ? "Kích hoạt tài khoản thành công!"
-              : "Vô hiệu hóa tài khoản thành công!"),
-        );
-        setShowStatusModal(false);
-        setTargetUserForStatus(null);
-        fetchData(page, searchTerm);
-        fetchMetrics();
-      } else {
-        showErrorToast(res?.errMessage, "Thao tác thất bại");
-      }
-    } catch (err) {
-      showErrorToast(err, "Không thể kết nối máy chủ");
-    } finally {
-      setStatusProcessing(false);
-    }
-  }, [targetUserForStatus, targetNextStatus, statusReason, fetchData, page, searchTerm, fetchMetrics]);
-
-  const handleOpenBulkModal = useCallback((action) => {
-    setBulkAction(action);
-    setBulkReason("");
-    setShowBulkModal(true);
-  }, []);
-
-  const handleConfirmBulkAction = useCallback(async () => {
-    if (selectedIds.length === 0) return;
-    setBulkProcessing(true);
-    try {
-      const res = await userApi.bulkUpdateStatus(selectedIds, bulkAction, bulkReason);
-      if (res?.errCode === 0) {
-        showSuccessToast(res.errMessage || "Đã xử lý hàng loạt thành công!");
-        setShowBulkModal(false);
-        setSelectedIds([]);
-        fetchData(page, searchTerm);
-        fetchMetrics();
-      } else {
-        showErrorToast(res?.errMessage, "Thao tác hàng loạt thất bại");
-      }
-    } catch (err) {
-      showErrorToast(err, "Lỗi kết nối máy chủ");
-    } finally {
-      setBulkProcessing(false);
-    }
-  }, [selectedIds, bulkAction, bulkReason, fetchData, page, searchTerm, fetchMetrics]);
-
-  const fetchAuditLogs = useCallback(async (user = null, pageNum = 1) => {
-    setAuditLoading(true);
-    try {
-      const params = { page: pageNum, limit: 6 };
-      if (user?.id) {
-        params.targetUserId = user.id;
-      }
-      const res = await userApi.getAuditLogs(params);
-      if (res?.errCode === 0) {
-        setAuditLogs(res.data || []);
-        if (res.pagination) {
-          setAuditPage(res.pagination.currentPage || pageNum);
-          setAuditTotalPages(res.pagination.totalPages || 1);
-          setAuditTotalItems(res.pagination.totalItems || 0);
+  const handleConfirmStatusChange = useCallback(
+    async (reason = "") => {
+      const targetUser = modal.payload?.user;
+      const nextStatus = modal.payload?.nextStatus;
+      if (!targetUser) return;
+      setProcessing(true);
+      try {
+        const res = await userApi.updateStatus(targetUser.id, nextStatus, reason);
+        if (res?.errCode === 0) {
+          showSuccessToast(
+            res.errMessage ||
+              (nextStatus === "active"
+                ? "Kích hoạt tài khoản thành công!"
+                : "Vô hiệu hóa tài khoản thành công!"),
+          );
+          modal.close();
+          fetchData(page, searchTerm);
+          invalidateMetrics();
+        } else {
+          showErrorToast(res?.errMessage, "Thao tác thất bại");
         }
-      } else {
-        setAuditLogs([]);
+      } catch (err) {
+        showErrorToast(err, "Không thể kết nối máy chủ");
+      } finally {
+        setProcessing(false);
       }
-    } catch (err) {
-      console.warn("Failed to load audit logs:", err?.message);
-      setAuditLogs([]);
-    } finally {
-      setAuditLoading(false);
-    }
-  }, []);
+    },
+    [modal, fetchData, page, searchTerm, invalidateMetrics],
+  );
+
+  const handleOpenBulkModal = useCallback(
+    (action) => {
+      modal.open("bulk", { action });
+    },
+    [modal],
+  );
+
+  const handleConfirmBulkAction = useCallback(
+    async (reason = "") => {
+      const action = modal.payload?.action;
+      if (selectedIds.length === 0 || !action) return;
+      setProcessing(true);
+      try {
+        const res = await userApi.bulkUpdateStatus(selectedIds, action, reason);
+        if (res?.errCode === 0) {
+          showSuccessToast(res.errMessage || "Đã xử lý hàng loạt thành công!");
+          modal.close();
+          clearSelection();
+          fetchData(page, searchTerm);
+          invalidateMetrics();
+        } else {
+          showErrorToast(res?.errMessage, "Thao tác hàng loạt thất bại");
+        }
+      } catch (err) {
+        showErrorToast(err, "Lỗi kết nối máy chủ");
+      } finally {
+        setProcessing(false);
+      }
+    },
+    [modal, selectedIds, clearSelection, fetchData, page, searchTerm, invalidateMetrics],
+  );
 
   const handleOpenAuditModal = useCallback(
     (user = null) => {
-      setSelectedUserForAudit(user);
-      setShowAuditModal(true);
-      setAuditPage(1);
-      fetchAuditLogs(user, 1);
+      modal.open("audit", { user });
     },
-    [fetchAuditLogs],
-  );
-
-  const handleAuditPageChange = useCallback(
-    (newPage) => {
-      if (newPage < 1 || newPage > auditTotalPages || newPage === auditPage) return;
-      setAuditPage(newPage);
-      fetchAuditLogs(selectedUserForAudit, newPage);
-    },
-    [auditTotalPages, auditPage, fetchAuditLogs, selectedUserForAudit],
+    [modal],
   );
 
   const onSaveUser = useCallback(
@@ -224,43 +164,24 @@ export const useAdminUsers = () => {
         }
       });
       await handleSave(data);
-      fetchMetrics();
+      invalidateMetrics();
     },
-    [editUser, handleSave, fetchMetrics],
+    [editUser, handleSave, invalidateMetrics],
   );
 
   return {
     currentUser,
     ...crud,
-    statusFilter,
+    statusFilter: filters.status,
     setStatusFilter,
-    roleFilter,
+    roleFilter: filters.role,
     setRoleFilter,
     metrics,
     loadingMetrics,
     selectedIds,
     setSelectedIds,
-    showBulkModal,
-    setShowBulkModal,
-    bulkAction,
-    bulkReason,
-    setBulkReason,
-    bulkProcessing,
-    showStatusModal,
-    setShowStatusModal,
-    targetUserForStatus,
-    targetNextStatus,
-    statusReason,
-    setStatusReason,
-    statusProcessing,
-    showAuditModal,
-    setShowAuditModal,
-    auditLogs,
-    auditLoading,
-    selectedUserForAudit,
-    auditPage,
-    auditTotalPages,
-    auditTotalItems,
+    processing,
+    modal,
     handleToggleSelectAll,
     handleToggleSelect,
     handleOpenStatusModal,
@@ -268,7 +189,6 @@ export const useAdminUsers = () => {
     handleOpenBulkModal,
     handleConfirmBulkAction,
     handleOpenAuditModal,
-    handleAuditPageChange,
     onSaveUser,
   };
 };

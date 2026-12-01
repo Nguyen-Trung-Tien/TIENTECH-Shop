@@ -1,3 +1,4 @@
+const logger = require("./logger");
 const { getCache, setCache } = require("../config/redis");
 const { getUserStatusKey } = require("../services/user/AuthHelper");
 
@@ -23,7 +24,7 @@ const resolveUserStatus = async (userId) => {
       };
       await setCache(statusKey, userStatus, 300);
     } catch (dbErr) {
-      console.error("Auth status check error:", dbErr?.message);
+      logger.error("Auth status check error:", dbErr?.message);
       return { notFound: false, userStatus: null, dbError: true };
     }
   }

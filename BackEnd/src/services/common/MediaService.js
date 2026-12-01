@@ -40,6 +40,48 @@ class MediaService {
     };
   }
 
+  async prepareProductImages({ files = {}, fallbackImageUrl = null, isUpdate = false } = {}) {
+    const primaryFile = files?.image?.[0] || null;
+    const galleryFiles = files?.images || [];
+    const imageRecords = [];
+    let primaryImageUrl = null;
+
+    if (primaryFile) {
+      const upPrimary = await this.uploadValidatedImage(primaryFile, "products");
+      if (upPrimary.errCode !== 0) {
+        return { errCode: 2, statusCode: 400, errMessage: upPrimary.errMessage };
+      }
+      primaryImageUrl = upPrimary.data.imageUrl;
+      imageRecords.push({ ...upPrimary.data, isPrimary: true });
+    } else if (
+      !isUpdate &&
+      fallbackImageUrl &&
+      typeof fallbackImageUrl === "string" &&
+      fallbackImageUrl.trim()
+    ) {
+      primaryImageUrl = fallbackImageUrl.trim();
+      imageRecords.push({
+        imageUrl: primaryImageUrl,
+        publicId: null,
+        isPrimary: true,
+      });
+    }
+
+    if (galleryFiles.length > 0) {
+      const upGallery = await this.uploadValidatedImageBatch(
+        galleryFiles,
+        "products/gallery",
+        false
+      );
+      if (upGallery.errCode !== 0) {
+        return { errCode: 2, statusCode: 400, errMessage: upGallery.errMessage };
+      }
+      imageRecords.push(...upGallery.data);
+    }
+
+    return { errCode: 0, data: { imageRecords, primaryImageUrl } };
+  }
+
   async deleteImage(publicId) {
     if (!publicId) return;
     await deleteFromCloudinary(publicId);

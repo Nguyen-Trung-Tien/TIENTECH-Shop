@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const PricePredictorService = require("../services/ai/PricePredictorService");
 
 const handlePricePredict = async (req, res) => {
@@ -11,7 +12,7 @@ const handlePricePredict = async (req, res) => {
 
     return res.status(200).json(result);
   } catch (err) {
-    console.error("[PricePredictorController] Error:", err);
+    logger.error("[PricePredictorController] Error:", err);
     return res.status(500).json({
       errCode: -1,
       errMessage: "Lỗi hệ thống khi dự đoán giá tương lai.",

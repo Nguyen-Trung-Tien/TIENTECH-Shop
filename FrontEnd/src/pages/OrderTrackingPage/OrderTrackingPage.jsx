@@ -7,10 +7,10 @@ import {
   CardContent,
   Input,
   Button,
-  ErrorBanner,
+  AlertBanner,
 } from "../../components/UI";
 import { trackOrderPublic } from "../../api/orderApi";
-import { StatusBadge } from "../../utils/StatusBadge";
+import { StatusBadge } from "../../components/UI";
 import { statusMap, paymentStatusMap } from "../../utils/StatusMap";
 import { formatCurrency } from "../../utils/format";
 import { getProductImage, handleImageError } from "../../utils/imageHelper";
@@ -83,7 +83,7 @@ const OrderTrackingPage = () => {
               </div>
 
               {error && (
-                <ErrorBanner
+                <AlertBanner variant="error"
                   message={error}
                   onDismiss={() => setError("")}
                 />

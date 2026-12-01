@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const {
@@ -14,7 +15,7 @@ const extractJson = (text) => {
     }
     return JSON.parse(text);
   } catch (_e) {
-    console.error("Failed to extract JSON:", text);
+    logger.error("Failed to extract JSON:", text);
     return {};
   }
 };
@@ -122,7 +123,7 @@ const getFengShuiAdvice = async (data) => {
         });
       }
     } catch (dbError) {
-      console.error("Lỗi DB FengShui Products:", dbError);
+      logger.error("Lỗi DB FengShui Products:", dbError);
     }
 
     let dbContext = `
@@ -204,7 +205,7 @@ ${dbContext || "Không có sản phẩm nào phù hợp trực tiếp trong kho.
       const responseText = resultGen.response.text();
       result = extractJson(responseText);
     } catch (aiError) {
-      console.error(
+      logger.error(
         "FengShuiService AI Error (using deterministic fallback):",
         aiError.message || aiError,
       );
@@ -258,7 +259,7 @@ ${dbContext || "Không có sản phẩm nào phù hợp trực tiếp trong kho.
         });
         finalRecommended = dbRecommended.map(mapProductWithImage);
       } catch (dbError2) {
-        console.error("Lỗi DB Recommended Products:", dbError2);
+        logger.error("Lỗi DB Recommended Products:", dbError2);
       }
     }
 
@@ -277,7 +278,7 @@ ${dbContext || "Không có sản phẩm nào phù hợp trực tiếp trong kho.
       },
     };
   } catch (error) {
-    console.error("FengShuiService Error:", error);
+    logger.error("FengShuiService Error:", error);
     return {
       errCode: -1,
       errMessage: "Lỗi hệ thống khi tư vấn phong thủy.",

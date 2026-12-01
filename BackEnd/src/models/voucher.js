@@ -71,6 +71,12 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "Voucher",
       tableName: "Vouchers",
       timestamps: true,
+      indexes: [
+        {
+          name: "idx_vouchers_active_window",
+          fields: ["isActive", "startDate", "endDate"],
+        },
+      ],
     }
   );
 

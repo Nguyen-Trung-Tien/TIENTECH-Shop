@@ -1,6 +1,6 @@
 import { Printer as FiPrinter, CheckCircle2 as FiCheckCircle, XCircle as FiXCircle, AlertCircle as FiAlertCircle, Calendar as FiCalendar, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, Package as FiPackage, Clock as FiClock } from "lucide-react";
 import React, { useState } from "react";
-import { StatusBadge } from "../../../utils/StatusBadge";
+import { StatusBadge } from "../../../components/UI";
 import { statusMap, paymentStatusMap } from "../../../utils/StatusMap";
 import { printInvoice } from "../../../pages/OrderDetail/printInvoice";
 import { processReturn } from "../../../api/orderItemApi";

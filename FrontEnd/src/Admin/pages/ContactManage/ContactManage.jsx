@@ -1,5 +1,5 @@
 import { Mail as FiMail, Phone as FiPhone, Clock as FiClock, Search as FiSearch, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Send as FiSend, User as FiUser, CheckCircle2 as FiCheckCircle, Trash2 as FiTrash2 } from "lucide-react";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import {
   Button,
   Badge,
@@ -14,11 +14,18 @@ import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import {
-  getContactTicketsApi,
   updateContactTicketApi,
   deleteContactTicketApi,
   bulkDeleteContactTicketsApi,
 } from "../../../api/contactApi";
+import { formatDateTime } from "../../../utils/format";
+import { usePaginatedFilters } from "../../../features/shared/hooks/usePaginatedFilters";
+import { useBulkSelection } from "../../../features/shared/hooks/useBulkSelection";
+import { useModalState } from "../../../features/shared/hooks/useModalState";
+import {
+  useAdminContactTicketsQuery,
+  useInvalidateContactTickets,
+} from "../../../features/shared/queries/contactQueries";
 
 const STATUS_META = {
   open: { label: "Chờ xử lý", variant: "warning" },
@@ -42,114 +49,76 @@ const STATUS_OPTIONS = [
   { value: "closed", label: "Đã đóng" },
 ];
 
-const formatDateTime = (dateValue) => {
-  if (!dateValue) return "—";
-  try {
-    return new Date(dateValue).toLocaleString("vi-VN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
-  } catch {
-    return "—";
-  }
-};
+const INITIAL_CONTACT_FILTERS = { status: "all" };
 
 const ContactManage = () => {
-  const [tickets, setTickets] = useState([]);
-  const [counts, setCounts] = useState({
-    all: 0,
-    open: 0,
-    in_progress: 0,
-    resolved: 0,
-    closed: 0,
-  });
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const {
+    filters,
+    page,
+    setPage,
+    searchInput,
+    setSearchInput,
+    debouncedSearch,
+    setFilter,
+  } = usePaginatedFilters({ initialFilters: INITIAL_CONTACT_FILTERS, debounceMs: 350 });
 
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [deleteModalState, setDeleteModalState] = useState({
-    isOpen: false,
-    type: "single",
-    targetId: null,
-    targetCode: "",
-  });
-  const [deleting, setDeleting] = useState(false);
+  const statusFilter = filters.status;
+  const setStatusFilter = useCallback((val) => setFilter("status", val), [setFilter]);
 
-  const [selectedTicket, setSelectedTicket] = useState(null);
+  const {
+    selectedIds,
+    setSelectedIds,
+    toggle: handleToggleSelect,
+    toggleAll,
+    clear: clearSelection,
+  } = useBulkSelection();
+
+  const modal = useModalState();
   const [replyStatus, setReplyStatus] = useState("resolved");
   const [replyText, setReplyText] = useState("");
   const [sendEmailReply, setSendEmailReply] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const invalidateTickets = useInvalidateContactTickets();
 
-  useEffect(() => {
-    const next = searchInput.trim();
-    if (next === debouncedSearch) return undefined;
-    const timer = setTimeout(() => {
-      setDebouncedSearch(next);
-      setPage(1);
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [searchInput, debouncedSearch]);
+  const queryParams = useMemo(
+    () => ({
+      page,
+      limit: 12,
+      status: statusFilter === "all" ? undefined : statusFilter,
+      search: debouncedSearch || undefined,
+    }),
+    [page, statusFilter, debouncedSearch]
+  );
 
-  const fetchTickets = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getContactTicketsApi({
-        page,
-        limit: 12,
-        status: statusFilter === "all" ? undefined : statusFilter,
-        search: debouncedSearch || undefined,
-      });
-      if (res?.errCode === 0) {
-        setTickets(res.data || []);
-        setCounts(
-          res.counts || {
-            all: 0,
-            open: 0,
-            in_progress: 0,
-            resolved: 0,
-            closed: 0,
-          },
-        );
-        setTotalPages(res.pagination?.totalPages || 1);
-        setTotalItems(res.pagination?.totalItems ?? res.data?.length ?? 0);
-      } else {
-        showErrorToast(
-          res?.errMessage || "Không thể tải danh sách yêu cầu liên hệ.",
-        );
-      }
-    } catch (error) {
-      showErrorToast(error, "Lỗi khi tải danh sách yêu cầu liên hệ.");
-    } finally {
-      setLoading(false);
-    }
-  }, [page, statusFilter, debouncedSearch]);
+  const { data: ticketsRes, isLoading, isFetching, refetch } = useAdminContactTicketsQuery(queryParams);
+  const tickets = ticketsRes?.data || [];
+  const counts = ticketsRes?.counts || { all: 0, open: 0, in_progress: 0, resolved: 0, closed: 0 };
+  const totalPages = ticketsRes?.pagination?.totalPages || 1;
+  const totalItems = ticketsRes?.pagination?.totalItems ?? tickets.length;
+  const loading = isLoading || isFetching;
 
-  useEffect(() => {
-    fetchTickets();
-  }, [fetchTickets]);
+  const fetchTickets = useCallback(() => {
+    invalidateTickets();
+    return refetch();
+  }, [invalidateTickets, refetch]);
+
+  const selectedTicket = modal.isOpen("detail") ? modal.payload : null;
+  const deleteModalState = modal.isOpen("delete")
+    ? { isOpen: true, ...modal.payload }
+    : { isOpen: false, type: "single", targetId: null, targetCode: "" };
 
   const openDetailModal = (ticket) => {
-    setSelectedTicket(ticket);
-    setReplyStatus(
-      ticket.status === "open" ? "resolved" : ticket.status || "resolved",
-    );
+    setReplyStatus(ticket.status === "open" ? "resolved" : ticket.status || "resolved");
     setReplyText(ticket.adminReply || "");
     setSendEmailReply(false);
+    modal.open("detail", ticket);
   };
 
   const handleCloseModal = useCallback(() => {
     if (saving) return;
-    setSelectedTicket(null);
-  }, [saving]);
+    modal.close();
+  }, [saving, modal]);
 
   const handleSaveTicket = async () => {
     if (!selectedTicket) return;
@@ -167,7 +136,7 @@ const ContactManage = () => {
             ? "Đã cập nhật ticket và gửi email phản hồi khách hàng!"
             : res.errMessage || "Đã cập nhật yêu cầu liên hệ!",
         );
-        setSelectedTicket(null);
+        modal.close();
         await fetchTickets();
       } else {
         showErrorToast(
@@ -183,38 +152,16 @@ const ContactManage = () => {
 
   const handleToggleSelectAll = () => {
     if (tickets.length === 0) return;
-    const currentTicketIds = tickets.map((t) => t.id);
-    const allSelected = currentTicketIds.every((id) => selectedIds.includes(id));
-    if (allSelected) {
-      setSelectedIds((prev) => prev.filter((id) => !currentTicketIds.includes(id)));
-    } else {
-      setSelectedIds((prev) => Array.from(new Set([...prev, ...currentTicketIds])));
-    }
-  };
-
-  const handleToggleSelect = (id) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    toggleAll(tickets.map((t) => t.id));
   };
 
   const handleOpenDeleteSingle = (ticket) => {
-    setDeleteModalState({
-      isOpen: true,
-      type: "single",
-      targetId: ticket.id,
-      targetCode: ticket.ticketCode,
-    });
+    modal.open("delete", { type: "single", targetId: ticket.id, targetCode: ticket.ticketCode });
   };
 
   const handleOpenDeleteBulk = () => {
     if (selectedIds.length === 0) return;
-    setDeleteModalState({
-      isOpen: true,
-      type: "bulk",
-      targetId: null,
-      targetCode: "",
-    });
+    modal.open("delete", { type: "bulk", targetId: null, targetCode: "" });
   };
 
   const handleConfirmDelete = async () => {
@@ -225,12 +172,7 @@ const ContactManage = () => {
         if (res?.errCode === 0) {
           showSuccessToast(res?.errMessage || "Đã xóa yêu cầu liên hệ thành công!");
           setSelectedIds((prev) => prev.filter((id) => id !== deleteModalState.targetId));
-          setDeleteModalState({
-            isOpen: false,
-            type: "single",
-            targetId: null,
-            targetCode: "",
-          });
+          modal.close();
           await fetchTickets();
         } else {
           showErrorToast(res?.errMessage || "Không thể xóa yêu cầu liên hệ.");
@@ -241,13 +183,8 @@ const ContactManage = () => {
           showSuccessToast(
             res?.errMessage || `Đã xóa ${res.deletedCount || selectedIds.length} yêu cầu liên hệ!`,
           );
-          setSelectedIds([]);
-          setDeleteModalState({
-            isOpen: false,
-            type: "bulk",
-            targetId: null,
-            targetCode: "",
-          });
+          clearSelection();
+          modal.close();
           await fetchTickets();
         } else {
           showErrorToast(res?.errMessage || "Không thể xóa các yêu cầu đã chọn.");
@@ -388,7 +325,6 @@ const ContactManage = () => {
             debouncedSearch || statusFilter !== "all"
               ? () => {
                   setSearchInput("");
-                  setDebouncedSearch("");
                   setStatusFilter("all");
                   setPage(1);
                 }
@@ -630,15 +566,7 @@ const ContactManage = () => {
       {/* Confirm Delete Modal */}
       <ConfirmModal
         isOpen={deleteModalState.isOpen}
-        onClose={() =>
-          !deleting &&
-          setDeleteModalState({
-            isOpen: false,
-            type: "single",
-            targetId: null,
-            targetCode: "",
-          })
-        }
+        onClose={() => !deleting && modal.close()}
         onConfirm={handleConfirmDelete}
         title={
           deleteModalState.type === "single"

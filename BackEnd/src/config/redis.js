@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const redis = require("redis");
 
 const redisClient = redis.createClient({
@@ -8,17 +9,17 @@ let isRedisConnected = false;
 
 redisClient.on("error", (err) => {
   if (isRedisConnected) {
-    console.warn("[Redis] Connection lost:", err.message);
+    logger.warn("[Redis] Connection lost:", err.message);
   }
   isRedisConnected = false;
 });
 
 redisClient.on("connect", () => {
-  console.log("[Redis] Connecting...");
+  logger.info("[Redis] Connecting...");
 });
 
 redisClient.on("ready", () => {
-  console.log("[Redis] Connected and Ready");
+  logger.info("[Redis] Connected and Ready");
   isRedisConnected = true;
 });
 
@@ -27,7 +28,7 @@ redisClient.on("ready", () => {
     try {
       await redisClient.connect();
     } catch (_err) {
-      console.warn("[Redis] Not available. System will run without cache.");
+      logger.warn("[Redis] Not available. System will run without cache.");
       isRedisConnected = false;
     }
   }
@@ -39,7 +40,7 @@ const getCache = async (key) => {
     const data = await redisClient.get(key);
     return data ? JSON.parse(data) : null;
   } catch (err) {
-    console.error(`[Redis] getCache error for key ${key}:`, err);
+    logger.error(`[Redis] getCache error for key ${key}:`, err);
     return null;
   }
 };
@@ -51,7 +52,7 @@ const setCache = async (key, value, ttl = 3600) => {
       EX: ttl,
     });
   } catch (err) {
-    console.error(`[Redis] setCache error for key ${key}:`, err);
+    logger.error(`[Redis] setCache error for key ${key}:`, err);
   }
 };
 
@@ -60,7 +61,7 @@ const deleteCache = async (key) => {
   try {
     await redisClient.del(key);
   } catch (err) {
-    console.error(`[Redis] deleteCache error for key ${key}:`, err);
+    logger.error(`[Redis] deleteCache error for key ${key}:`, err);
   }
 };
 
@@ -75,7 +76,7 @@ const deleteCacheByPattern = async (pattern) => {
       }
     }
   } catch (err) {
-    console.error(`[Redis] deleteCacheByPattern error for pattern ${pattern}:`, err);
+    logger.error(`[Redis] deleteCacheByPattern error for pattern ${pattern}:`, err);
   }
 };
 
@@ -89,7 +90,7 @@ const setCacheNx = async (key, value, ttlSeconds = 30) => {
     });
     return result === "OK";
   } catch (err) {
-    console.error(`[Redis] setCacheNx error for key ${key}:`, err);
+    logger.error(`[Redis] setCacheNx error for key ${key}:`, err);
     return null;
   }
 };
@@ -116,7 +117,7 @@ const flushAllCache = async () => {
       message: "Toàn bộ Redis Cache đã được dọn sạch thành công!",
     };
   } catch (err) {
-    console.error(`[Redis] flushAllCache error:`, err);
+    logger.error(`[Redis] flushAllCache error:`, err);
     return {
       success: false,
       redisConnected: isRedisConnected,
@@ -159,7 +160,7 @@ const acquireLock = async (key, ttl = 10, { failClosed = false } = {}) => {
     });
     return result === "OK" ? lockToken : null;
   } catch (err) {
-    console.error(`[Redis] acquireLock error for key ${key}:`, err);
+    logger.error(`[Redis] acquireLock error for key ${key}:`, err);
     return failClosed ? null : lockToken;
   }
 };
@@ -188,7 +189,7 @@ const releaseLock = async (key, lockToken = null) => {
       await redisClient.del(`lock:${key}`);
     }
   } catch (err) {
-    console.error(`[Redis] releaseLock error for key ${key}:`, err);
+    logger.error(`[Redis] releaseLock error for key ${key}:`, err);
   }
 };
 

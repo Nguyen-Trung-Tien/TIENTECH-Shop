@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const cron = require("node-cron");
 const db = require("../models");
 const { Op } = require("sequelize");
@@ -13,7 +14,7 @@ const initOrderCron = () => {
     const lockToken = await acquireCronLock("order_cleanup", 540);
     if (!lockToken) return;
 
-    console.log("[Cron] Checking for expired unpaid orders...");
+    logger.info("[Cron] Checking for expired unpaid orders...");
     try {
       const expirationTime = new Date(Date.now() - 30 * 60 * 1000);
 
@@ -27,7 +28,7 @@ const initOrderCron = () => {
       });
 
       if (expiredOrders.length > 0) {
-        console.log(`[Cron] Found ${expiredOrders.length} expired orders. Cancelling...`);
+        logger.info(`[Cron] Found ${expiredOrders.length} expired orders. Cancelling...`);
         for (const order of expiredOrders) {
           await OrderService.updateOrderStatus(
             order.id,
@@ -35,11 +36,11 @@ const initOrderCron = () => {
             null,
             "Hệ thống tự động hủy do quá thời hạn thanh toán."
           );
-          console.log(`[Cron] Cancelled order ID: ${order.id}`);
+          logger.info(`[Cron] Cancelled order ID: ${order.id}`);
         }
       }
     } catch (error) {
-      console.error("[Cron] Error in unpaid order cleanup job:", error);
+      logger.error("[Cron] Error in unpaid order cleanup job:", error);
     } finally {
       await releaseLock("cron:order_cleanup", lockToken);
     }

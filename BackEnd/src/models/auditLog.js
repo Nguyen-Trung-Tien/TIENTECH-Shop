@@ -54,6 +54,11 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "AuditLog",
       tableName: "AuditLogs",
       timestamps: true,
+      indexes: [
+        { name: "idx_auditlogs_admin_created", fields: ["adminId", "createdAt"] },
+        { name: "idx_auditlogs_target_created", fields: ["targetUserId", "createdAt"] },
+        { name: "idx_auditlogs_action_created", fields: ["action", "createdAt"] },
+      ],
     }
   );
 

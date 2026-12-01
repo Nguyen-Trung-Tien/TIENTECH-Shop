@@ -4,6 +4,7 @@ import React from "react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import checkoutReducer, { setBuyNowCheckout } from "../redux/checkoutSlice";
 import cartReducer from "../redux/cartSlice";
 import userReducer from "../redux/userSlice";
@@ -224,10 +225,13 @@ describe("Phase 4: Checkout Loyalty, VisualSearchModal & Admin ERP Fixes", () =>
   });
 
   it("Revenue renders real API change trends and ChartCard shows honest empty state instead of random data", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <MemoryRouter>
-        <Revenue />
-      </MemoryRouter>,
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <Revenue />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {

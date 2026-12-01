@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const crypto = require("crypto");
 const db = require("../../models");
 const { stripHtmlServer } = require("../../utils/htmlSanitizer");
@@ -70,7 +71,7 @@ class LiveChatService {
         null,
         io
       ).catch((nErr) =>
-        console.warn("[LiveChat] Failed to create admin notification:", nErr?.message)
+        logger.warn("[LiveChat] Failed to create admin notification:", nErr?.message)
       );
 
       return {

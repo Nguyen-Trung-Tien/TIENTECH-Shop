@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const BaseService = require("../BaseService");
 const { getCache, setCache } = require("../../config/redis");
@@ -137,7 +138,7 @@ class UserQueryService extends BaseService {
         },
       };
     } catch (e) {
-      console.error("UserQueryService.getUserMetrics error:", e);
+      logger.error("UserQueryService.getUserMetrics error:", e);
       return {
         errCode: 2,
         errMessage: "Lỗi tải thống kê người dùng: " + e.message,
@@ -198,7 +199,7 @@ class UserQueryService extends BaseService {
         },
       };
     } catch (e) {
-      console.error("UserQueryService.getUserAuditLogs error:", e);
+      logger.error("UserQueryService.getUserAuditLogs error:", e);
       if (e.message && e.message.includes("AuditLogs' doesn't exist")) {
         if (db.AuditLog) {
           await db.AuditLog.sync({ alter: false }).catch(() => {});

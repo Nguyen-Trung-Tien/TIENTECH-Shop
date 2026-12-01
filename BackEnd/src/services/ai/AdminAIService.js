@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const { generateContentWithFallback } = require("../../config/gemini");
@@ -92,7 +93,7 @@ Trả về kết quả bằng tiếng Việt, súc tích, định dạng JSON:
       const jsonStr = match ? match[0] : rawResponse;
       parsedData = JSON.parse(jsonStr);
     } catch (aiErr) {
-      console.warn(
+      logger.warn(
         "[AdminAIService] Gemini AI unavailable, activating heuristic fallback:",
         aiErr.message
       );
@@ -112,7 +113,7 @@ Trả về kết quả bằng tiếng Việt, súc tích, định dạng JSON:
     await setCache(cacheKey, responsePayload, 7200);
     return responsePayload;
   } catch (error) {
-    console.error("AI Insights Error:", error);
+    logger.error("AI Insights Error:", error);
     return {
       errCode: 1,
       message: "Không thể tạo báo cáo AI lúc này. Vui lòng thử lại sau.",
@@ -194,7 +195,7 @@ Hãy tập trung vào lợi ích (benefits) mà sản phẩm mang lại cho ngư
       data: description,
     };
   } catch (error) {
-    console.error("AI Description Error (using fallback):", error.message || error);
+    logger.error("AI Description Error (using fallback):", error.message || error);
     return {
       errCode: 0,
       isFallback: true,

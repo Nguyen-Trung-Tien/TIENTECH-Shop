@@ -25,12 +25,12 @@ export const useAdminDashboardQuery = () =>
     },
   });
 
-export const useAdminRevenueQuery = (range = "7d") =>
+export const useAdminRevenueQuery = (period = "month") =>
   useQuery({
-    queryKey: adminQueryKeys.revenue(range),
+    queryKey: adminQueryKeys.revenue(period),
     staleTime: 60 * 1000,
     queryFn: async () => {
-      const res = (await getRevenueStats({ range })) as unknown as ApiResult;
+      const res = (await getRevenueStats(period)) as unknown as ApiResult;
       if (res?.errCode !== 0) {
         throw new Error(res?.errMessage || "Không thể tải dữ liệu doanh thu.");
       }

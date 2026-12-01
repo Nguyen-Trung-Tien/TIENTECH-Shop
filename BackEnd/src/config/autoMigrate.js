@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const db = require("../models");
+const logger = require("../utils/logger");
 
 const MIGRATIONS_DIR = path.resolve(__dirname, "../migrations");
 
@@ -18,11 +19,11 @@ const ensureSequelizeMetaTable = async (queryInterface) => {
         primaryKey: true,
       },
     });
-    console.log(`[AutoMigrate] Created ${metaTableName} table.`);
+    logger.info(`[AutoMigrate] Created ${metaTableName} table.`);
   } catch (err) {
     // Table already exists or check notice (e.g. in TiDB / MySQL)
     if (!String(err?.message || "").includes("already exists")) {
-      console.warn(`[AutoMigrate] Meta table notice:`, err?.message);
+      logger.warn({ err: err?.message }, `[AutoMigrate] Meta table notice`);
     }
   }
 };
@@ -56,7 +57,7 @@ const runPendingMigrations = async () => {
   const executedSet = await getExecutedMigrations();
 
   if (!fs.existsSync(MIGRATIONS_DIR)) {
-    console.warn(`[AutoMigrate] Migrations directory not found at ${MIGRATIONS_DIR}`);
+    logger.warn(`[AutoMigrate] Migrations directory not found at ${MIGRATIONS_DIR}`);
     return { applied: [], count: 0 };
   }
 
@@ -68,17 +69,17 @@ const runPendingMigrations = async () => {
   const pendingFiles = files.filter((f) => !executedSet.has(f));
 
   if (pendingFiles.length === 0) {
-    console.log(`[AutoMigrate] Database schema is up-to-date (${files.length} migrations verified).`);
+    logger.info(`[AutoMigrate] Database schema is up-to-date (${files.length} migrations verified).`);
     return { applied: [], count: 0 };
   }
 
-  console.log(`[AutoMigrate] Found ${pendingFiles.length} pending migrations to apply...`);
+  logger.info(`[AutoMigrate] Found ${pendingFiles.length} pending migrations to apply...`);
   const applied = [];
 
   for (const file of pendingFiles) {
     const fullPath = path.join(MIGRATIONS_DIR, file);
     try {
-      console.log(`[AutoMigrate] Executing migration: ${file}...`);
+      logger.info(`[AutoMigrate] Executing migration: ${file}...`);
       const migration = require(fullPath);
       if (typeof migration.up === "function") {
         await migration.up(queryInterface, db.Sequelize);
@@ -91,16 +92,20 @@ const runPendingMigrations = async () => {
         }
       );
 
-      console.log(`[AutoMigrate] Successfully applied: ${file}`);
+      logger.info(`[AutoMigrate] Successfully applied: ${file}`);
       applied.push(file);
     } catch (err) {
-      console.error(`[AutoMigrate] Error applying migration ${file}:`, err?.message || err);
-      // If error is duplicate table/column already exists in TiDB, record in SequelizeMeta to prevent blocking
-      if (
-        String(err?.message || "").includes("already exists") ||
-        String(err?.message || "").includes("Duplicate")
-      ) {
-        console.warn(`[AutoMigrate] Marking ${file} as executed due to idempotent match.`);
+      const msg = String(err?.message || "");
+      const errno = err?.original?.errno || err?.parent?.errno;
+      logger.error({ err: msg, errno, file }, `[AutoMigrate] Error applying migration`);
+
+      // Only mark as executed when table already exists on initial single-table creation (errno 1050)
+      const isLegacyCreateTableExists =
+        (errno === 1050 || /Table .* already exists/i.test(msg)) &&
+        file.includes("-create-");
+
+      if (isLegacyCreateTableExists) {
+        logger.warn({ file }, `[AutoMigrate] Marking legacy create-table migration as executed (table already exists).`);
         await db.sequelize.query(
           "INSERT INTO SequelizeMeta (name) VALUES (?) ON DUPLICATE KEY UPDATE name=name;",
           { replacements: [file] }
@@ -112,7 +117,7 @@ const runPendingMigrations = async () => {
     }
   }
 
-  console.log(`[AutoMigrate] All ${applied.length} pending migrations applied successfully.`);
+  logger.info(`[AutoMigrate] All ${applied.length} pending migrations applied successfully.`);
   return { applied, count: applied.length };
 };
 

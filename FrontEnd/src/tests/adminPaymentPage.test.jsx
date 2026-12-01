@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PaymentPage from "../Admin/pages/Payment/PaymentPage";
 import * as paymentApi from "../api/paymentApi";
 
@@ -95,7 +96,8 @@ describe("Admin PaymentPage Component", () => {
   });
 
   it("renders summary StatCards, search bar, and payment list correctly", async () => {
-    render(<PaymentPage />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><PaymentPage /></QueryClientProvider>);
 
     // Check header
     expect(screen.getByText("Quản lý thanh toán")).toBeInTheDocument();
@@ -104,7 +106,7 @@ describe("Admin PaymentPage Component", () => {
     await waitFor(() => {
       expect(screen.getByText("5.000.000 ₫")).toBeInTheDocument();
       expect(screen.getByText("1.200.000 ₫")).toBeInTheDocument();
-      expect(screen.getByText("350.000 ₫")).toBeInTheDocument();
+      expect(screen.getAllByText("350.000 ₫").length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText("15 / 5")).toBeInTheDocument();
     });
 
@@ -124,7 +126,8 @@ describe("Admin PaymentPage Component", () => {
   });
 
   it("opens Receipt Modal and correctly shows refundNote when refunded", async () => {
-    render(<PaymentPage />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><PaymentPage /></QueryClientProvider>);
 
     await waitFor(
       () => {
@@ -152,7 +155,8 @@ describe("Admin PaymentPage Component", () => {
       errMessage: "Refund successful",
     });
 
-    render(<PaymentPage />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><PaymentPage /></QueryClientProvider>);
 
     await waitFor(
       () => {

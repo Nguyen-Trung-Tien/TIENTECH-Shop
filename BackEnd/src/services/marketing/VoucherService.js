@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 
@@ -21,7 +22,7 @@ const createVoucher = async (data) => {
       data: voucher,
     };
   } catch (error) {
-    console.error("Error creating voucher:", error);
+    logger.error("Error creating voucher:", error);
     return { errCode: -1, errMessage: "Lỗi server.", data: null };
   }
 };
@@ -112,7 +113,7 @@ const validateVoucher = async (code, orderTotal, userId = null) => {
       },
     };
   } catch (error) {
-    console.error("Error validating voucher:", error);
+    logger.error("Error validating voucher:", error);
     return { errCode: -1, errMessage: "Lỗi server.", data: null };
   }
 };
@@ -190,7 +191,7 @@ const applyVoucher = async ({ code, orderTotal, userId, orderId = null }) => {
     };
   } catch (error) {
     await t.rollback();
-    console.error("Error applying voucher:", error);
+    logger.error("Error applying voucher:", error);
     return { errCode: -1, errMessage: "Lỗi server.", data: null };
   }
 };
@@ -274,7 +275,7 @@ const deleteVoucher = async (id) => {
     await voucher.destroy();
     return { errCode: 0, errMessage: "Xóa thành công.", data: null };
   } catch (error) {
-    console.error("Error in VoucherService.deleteVoucher:", error);
+    logger.error("Error in VoucherService.deleteVoucher:", error);
     return { errCode: -1, errMessage: "Lỗi server.", data: null };
   }
 };
@@ -295,7 +296,7 @@ const getActiveVouchers = async () => {
       data: vouchers,
     };
   } catch (error) {
-    console.error("Error fetching active vouchers:", error);
+    logger.error("Error fetching active vouchers:", error);
     return { errCode: -1, errMessage: "Lỗi server.", data: null };
   }
 };

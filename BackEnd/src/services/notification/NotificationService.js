@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 
 const ALLOWED_TYPES = ["order", "promotion", "system"];
@@ -64,7 +65,7 @@ const createNotification = async (data, t = null, io = null) => {
     }
     return { errCode: 0, data: notification };
   } catch (error) {
-    console.error("Error creating notification:", error);
+    logger.error("Error creating notification:", error);
     return { errCode: -1, errMessage: "Lỗi server." };
   }
 };
@@ -145,7 +146,7 @@ const getNotifications = async (userId, role, page = 1, limit = 10, type = null)
       totalPages: Math.ceil(count / safeLimit),
     };
   } catch (error) {
-    console.error("Error getting notifications:", error);
+    logger.error("Error getting notifications:", error);
     return { errCode: -1, errMessage: "Lỗi server." };
   }
 };
@@ -178,7 +179,7 @@ const markAllAsRead = async (userId, role = "user") => {
     await db.Notification.update({ isRead: true }, { where });
     return { errCode: 0, message: "Đã đánh dấu tất cả đã đọc." };
   } catch (error) {
-    console.error("Error markAllAsRead:", error);
+    logger.error("Error markAllAsRead:", error);
     return { errCode: -1, errMessage: "Lỗi server." };
   }
 };
@@ -196,7 +197,7 @@ const deleteNotification = async (id, userId, role) => {
     await notification.destroy();
     return { errCode: 0, message: "Đã xóa thông báo." };
   } catch (error) {
-    console.error("Error deleteNotification:", error);
+    logger.error("Error deleteNotification:", error);
     return { errCode: -1, errMessage: "Lỗi server." };
   }
 };
@@ -213,7 +214,7 @@ const clearAllNotifications = async (userId, role) => {
     await db.Notification.destroy({ where });
     return { errCode: 0, message: "Đã xóa toàn bộ thông báo." };
   } catch (error) {
-    console.error("Error clearAllNotifications:", error);
+    logger.error("Error clearAllNotifications:", error);
     return { errCode: -1, errMessage: "Lỗi server." };
   }
 };
@@ -268,7 +269,7 @@ const sendBroadcastNotification = async (
 
     return { errCode: 0, message: `Đã gửi thông báo đến ${users.length} người dùng!` };
   } catch (error) {
-    console.error("Error sendBroadcastNotification:", error);
+    logger.error("Error sendBroadcastNotification:", error);
     return { errCode: -1, errMessage: "Lỗi khi gửi thông báo." };
   }
 };

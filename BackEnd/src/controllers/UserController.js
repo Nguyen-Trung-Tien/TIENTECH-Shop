@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const UserService = require("../services/user/UserService");
 const AuthService = require("../services/user/AuthService");
 const TwoFactorService = require("../services/user/TwoFactorService");
@@ -336,7 +337,7 @@ const handleGoogleAuthCallback = async (req, res) => {
 
     return res.redirect(redirectTarget);
   } catch (error) {
-    console.error("Google Auth callback error:", error);
+    logger.error("Google Auth callback error:", error);
     return res.redirect(`${failureBase}?error=server_error`);
   }
 };

@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const cron = require("node-cron");
 const InventoryService = require("../services/common/InventoryService");
 const { acquireCronLock, releaseLock } = require("../config/redis");
@@ -8,11 +9,11 @@ const initInventoryCron = () => {
     const lockToken = await acquireCronLock("inventory_alert", 300);
     if (!lockToken) return;
 
-    console.log("[Cron] Đang kiểm tra tồn kho...");
+    logger.info("[Cron] Đang kiểm tra tồn kho...");
     try {
       await InventoryService.checkInventoryAndAlert();
     } catch (error) {
-      console.error("[Cron] Error in inventory check job:", error);
+      logger.error("[Cron] Error in inventory check job:", error);
     } finally {
       await releaseLock("cron:inventory_alert", lockToken);
     }

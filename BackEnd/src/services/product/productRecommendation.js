@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const {
@@ -70,7 +71,7 @@ const recommendProducts = async (productId, page = 1, limit = 6) => {
       pagination: paginationMetadata,
     };
   } catch (e) {
-    console.error("Error recommending products:", e);
+    logger.error("Error recommending products:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -219,7 +220,7 @@ const recommendFortuneProducts = async ({
       pagination: paginationMetadata,
     };
   } catch (e) {
-    console.error("Error in recommendFortuneProducts:", e);
+    logger.error("Error in recommendFortuneProducts:", e);
     return { errCode: -1, errMessage: e.message };
   }
 };
@@ -474,7 +475,7 @@ const getSmartRecommendations = async (productId, limit = 6) => {
     await setCache(cacheKey, result, 7200); // Cache for 2 hours
     return result;
   } catch (e) {
-    console.error("Lỗi getSmartRecommendations:", e);
+    logger.error("Lỗi getSmartRecommendations:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };
@@ -690,7 +691,7 @@ const getPersonalizedRecommendations = async (userId, limit = 6) => {
     await setCache(cacheKey, result, 900); // 15 minutes for logged in users
     return result;
   } catch (e) {
-    console.error("Lỗi getPersonalizedRecommendations:", e);
+    logger.error("Lỗi getPersonalizedRecommendations:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };

@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const redis = require("../config/redis");
 
 // Fallback in-memory store ONLY when Redis is unavailable (bounded with TTL eviction)
@@ -143,7 +144,7 @@ const idempotencyGuard = ({ ttlSeconds = 300 } = {}) => {
 
       return next();
     } catch (err) {
-      console.error("[IdempotencyGuard] Error:", err);
+      logger.error("[IdempotencyGuard] Error:", err);
       return next();
     }
   };

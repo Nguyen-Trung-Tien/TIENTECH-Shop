@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const axios = require("axios");
 const SystemSettingService = require("../system/SystemSettingService");
 
@@ -120,7 +121,7 @@ const createPaypalOrder = async ({ orderCode, totalPriceVnd }) => {
       },
     };
   } catch (err) {
-    console.error("[PaypalService] createPaypalOrder error:", err.response?.data || err.message);
+    logger.error("[PaypalService] createPaypalOrder error:", err.response?.data || err.message);
     return {
       errCode: err.statusCode || 502,
       errMessage: "Không thể khởi tạo giao dịch PayPal lúc này. Vui lòng thử lại.",
@@ -182,7 +183,7 @@ const capturePaypalOrder = async (paypalOrderId) => {
       },
     };
   } catch (err) {
-    console.error("[PaypalService] capturePaypalOrder error:", err.response?.data || err.message);
+    logger.error("[PaypalService] capturePaypalOrder error:", err.response?.data || err.message);
     return {
       errCode: err.statusCode || 502,
       errMessage: "Xác thực thanh toán PayPal thất bại.",

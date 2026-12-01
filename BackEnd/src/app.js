@@ -226,6 +226,15 @@ app.use((req, res, next) => {
           message: "Forbidden: Invalid CSRF token",
         });
       }
+    } else if (process.env.NODE_ENV === "production") {
+      return res.status(403).json({
+        status: "FORBIDDEN",
+        statusCode: 403,
+        errCode: 403,
+        code: "CSRF_ERROR",
+        errMessage: "Forbidden: Missing CSRF token",
+        message: "Forbidden: Missing CSRF token",
+      });
     }
   }
 
@@ -314,7 +323,7 @@ app.use((err, req, res, _next) => {
         requestId: req.requestId,
       });
     } else {
-      console.error(`ERROR [${req.requestId}] 💥`, err);
+      logger.error({ err, requestId: req.requestId }, "Unhandled server error");
       res.status(500).json({
         status: "error",
         errCode: -1,

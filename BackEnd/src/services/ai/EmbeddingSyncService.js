@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const axios = require("axios");
 const { Op } = require("sequelize");
 const db = require("../../models");
@@ -79,7 +80,7 @@ const removeProductEmbedding = async (productId) => {
     }
     return true;
   } catch (error) {
-    console.warn(`[EmbeddingSyncService.removeProductEmbedding] Product ${pid}:`, error?.message);
+    logger.warn(`[EmbeddingSyncService.removeProductEmbedding] Product ${pid}:`, error?.message);
     return false;
   }
 };
@@ -224,7 +225,7 @@ const syncProductEmbedding = async (
 
     return { status: "succeeded", productId: pid };
   } catch (error) {
-    console.error(`[EmbeddingSyncService.syncProductEmbedding] Product ${pid}:`, error);
+    logger.error(`[EmbeddingSyncService.syncProductEmbedding] Product ${pid}:`, error);
     return { status: "failed", productId: pid, error: error?.message || "Sync error" };
   }
 };
@@ -319,7 +320,7 @@ const syncAllProducts = async ({
     jobState.running = false;
     jobState.finishedAt = new Date().toISOString();
     jobState.lastError = error?.message || "Sync failed";
-    console.error("[EmbeddingSyncService.syncAllProducts] Error:", error);
+    logger.error("[EmbeddingSyncService.syncAllProducts] Error:", error);
     return {
       errCode: -1,
       errMessage: "Lỗi hệ thống khi đồng bộ AI Vector.",
@@ -372,7 +373,7 @@ const getVectorOpsStatus = async () => {
       },
     };
   } catch (error) {
-    console.error("[EmbeddingSyncService.getVectorOpsStatus] Error:", error);
+    logger.error("[EmbeddingSyncService.getVectorOpsStatus] Error:", error);
     return {
       errCode: -1,
       errMessage: "Không thể lấy trạng thái AI Vector Index.",

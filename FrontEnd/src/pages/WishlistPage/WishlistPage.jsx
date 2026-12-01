@@ -2,7 +2,7 @@ import { Heart as FiHeart, ShoppingBag as FiShoppingBag } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { ErrorBanner, PageShell } from "../../components/UI";
+import { AlertBanner, PageShell } from "../../components/UI";
 import { getWishlistApi } from "../../api/wishlistApi";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton as SkeletonCard } from "../../components/Loading";
@@ -101,7 +101,7 @@ const WishlistPage = () => {
       backLabel="Quay lại trang chủ"
       actions={wishlistActions}
     >
-      <ErrorBanner message={error} onRetry={fetchWishlist} className="mb-6" />
+      <AlertBanner variant="error" message={error} onRetry={fetchWishlist} className="mb-6" />
       <AnimatePresence mode="wait">
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 md:gap-6 lg:gap-8">

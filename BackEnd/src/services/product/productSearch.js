@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const { getPagination, getPagingData } = require("../../utils/paginationHelper");
@@ -413,7 +414,7 @@ const filterProducts = async ({
       pagination: paginationMetadata,
     };
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     return { errCode: 1, errMessage: error.message };
   }
 };
@@ -449,7 +450,7 @@ const getHomePageData = async () => {
     await setCache(cacheKey, result, 300);
     return result;
   } catch (error) {
-    console.error("Error in getHomePageData:", error);
+    logger.error("Error in getHomePageData:", error);
     return { errCode: 1, errMessage: error.message };
   }
 };
@@ -461,7 +462,7 @@ const searchSemanticProducts = async (query, limit = 5, filters = {}) => {
       ...filters,
     });
   } catch (e) {
-    console.error("Lỗi tìm kiếm ngữ nghĩa:", e);
+    logger.error("Lỗi tìm kiếm ngữ nghĩa:", e);
     return { errCode: 1, errMessage: e.message };
   }
 };

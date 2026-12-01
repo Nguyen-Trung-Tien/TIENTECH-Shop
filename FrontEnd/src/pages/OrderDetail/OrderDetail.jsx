@@ -1,9 +1,9 @@
 import { XCircle as FiXCircle } from "lucide-react";
-import React, { useCallback, useEffect, useReducer } from "react";
+import React, { useState, useCallback } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 // Unified notifications via toastHelper
 import { Button, PageShell, EmptyState } from "../../components/UI";
-import { getOrderById, updateOrderStatus, changePaymentMethod } from "../../api/orderApi";
+import { updateOrderStatus, changePaymentMethod } from "../../api/orderApi";
 import { requestReturn, cancelReturnRequest } from "../../api/orderItemApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
@@ -17,110 +17,41 @@ import DeliveryInfo from "./components/DeliveryInfo";
 import OrderItemsList from "./components/OrderItemsList";
 import PaymentSummary from "./components/PaymentSummary";
 import OrderActions from "./components/OrderActions";
-import ReturnModal from "./components/ReturnModal";
-import CancelModal from "./components/CancelModal";
+import OrderReturnModal from "../../components/Order/OrderReturnModal";
+import OrderCancelModal from "../../components/Order/OrderCancelModal";
+import { useModalState } from "../../features/shared/hooks/useModalState";
+import { useOrderDetailQuery, useInvalidateOrders } from "../../features/shared/queries/orderQueries";
 import OrderDetailSkeleton from "./components/OrderDetailSkeleton";
-
-const initialState = {
-  order: null,
-  loading: false,
-  showReturnModal: false,
-  showCancelModal: false,
-  showReviewModal: false,
-  selectedItems: [],
-  returnReason: "",
-  cancelReason: "",
-  selectedCancelReason: "",
-  selectedReturnReason: "",
-  submitting: false,
-};
-
-const reducer = (state, action) => {
-  switch (action.type) {
-    case "SET_LOADING":
-      return { ...state, loading: action.payload };
-    case "SET_ORDER":
-      return { ...state, order: action.payload };
-    case "OPEN_RETURN_MODAL":
-      return {
-        ...state,
-        showReturnModal: true,
-        selectedItems: action.payload ? [action.payload] : [],
-        returnReason: "",
-        selectedReturnReason: "",
-      };
-    case "CLOSE_RETURN_MODAL":
-      return { ...state, showReturnModal: false };
-    case "OPEN_CANCEL_MODAL":
-      return {
-        ...state,
-        showCancelModal: true,
-        cancelReason: "",
-        selectedCancelReason: "",
-      };
-    case "CLOSE_CANCEL_MODAL":
-      return { ...state, showCancelModal: false };
-    case "OPEN_REVIEW_MODAL":
-      return { ...state, showReviewModal: true };
-    case "CLOSE_REVIEW_MODAL":
-      return { ...state, showReviewModal: false };
-    case "SET_SELECTED_ITEMS":
-      return { ...state, selectedItems: action.payload };
-    case "TOGGLE_ITEM":
-      return {
-        ...state,
-        selectedItems: state.selectedItems.includes(action.payload)
-          ? state.selectedItems.filter((id) => id !== action.payload)
-          : [...state.selectedItems, action.payload],
-      };
-    case "SET_RETURN_REASON":
-      return { ...state, returnReason: action.payload };
-    case "SET_SELECTED_RETURN_REASON":
-      return { ...state, selectedReturnReason: action.payload };
-    case "SET_CANCEL_REASON":
-      return { ...state, cancelReason: action.payload };
-    case "SET_SELECTED_CANCEL_REASON":
-      return { ...state, selectedCancelReason: action.payload };
-    case "SET_SUBMITTING":
-      return { ...state, submitting: action.payload };
-    default:
-      return state;
-  }
-};
 
 const OrderDetail = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const isAdmin = location.pathname.startsWith("/admin");
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const {
-    order,
-    loading,
-    showReturnModal,
-    showCancelModal,
-    showReviewModal,
-    selectedItems,
-    returnReason,
-    cancelReason,
-    selectedCancelReason,
-    submitting,
-  } = state;
+  const modal = useModalState();
+  const [submitting, setSubmitting] = useState(false);
+  const invalidateOrders = useInvalidateOrders();
 
-  const handleCancelOrder = async () => {
-    if (!cancelReason.trim()) {
+  const { data: order = null, isLoading: loading, refetch } = useOrderDetailQuery(id);
+  const fetchOrderDetail = useCallback(() => {
+    invalidateOrders();
+    refetch();
+  }, [invalidateOrders, refetch]);
+
+  const handleCancelOrder = async (reason) => {
+    if (!reason?.trim()) {
       return showWarningToast("Vui lòng nhập lý do hủy đơn");
     }
     try {
-      dispatch({ type: "SET_SUBMITTING", payload: true });
-      const res = await updateOrderStatus(id, "cancel_requested", cancelReason);
+      setSubmitting(true);
+      const res = await updateOrderStatus(id, "cancel_requested", reason);
       if (res.errCode === 0) {
         const fallbackMsg =
           res.data?.status === "cancelled" || order?.status === "pending"
             ? "Đã hủy đơn hàng thành công!"
             : "Đã gửi yêu cầu hủy đơn hàng. Vui lòng chờ Admin duyệt.";
         showSuccessToast(res.errMessage, fallbackMsg);
-        dispatch({ type: "CLOSE_CANCEL_MODAL" });
+        modal.close();
         fetchOrderDetail();
       } else {
         showErrorToast(res.errMessage, "Không thể hủy đơn hàng");
@@ -128,13 +59,13 @@ const OrderDetail = () => {
     } catch (err) {
       showErrorToast(err, "Lỗi khi gửi yêu cầu hủy đơn hàng");
     } finally {
-      dispatch({ type: "SET_SUBMITTING", payload: false });
+      setSubmitting(false);
     }
   };
 
   const handleConfirmReceipt = async () => {
     try {
-      dispatch({ type: "SET_SUBMITTING", payload: true });
+      setSubmitting(true);
       const res = await updateOrderStatus(id, "completed");
       if (res.errCode === 0) {
         showSuccessToast(res.errMessage, "Xác nhận đã nhận hàng thành công!");
@@ -145,25 +76,25 @@ const OrderDetail = () => {
     } catch (err) {
       showErrorToast(err, "Lỗi khi xác nhận nhận hàng");
     } finally {
-      dispatch({ type: "SET_SUBMITTING", payload: false });
+      setSubmitting(false);
     }
   };
 
   const handleChangeToCod = async () => {
     if (!order?.id) return;
-    dispatch({ type: "SET_SUBMITTING", payload: true });
+    setSubmitting(true);
     try {
       const res = await changePaymentMethod(order.id, "cod");
       if (res && res.errCode === 0) {
         showSuccessToast("Đã đổi sang phương thức Giao hàng (COD) thành công!");
-        dispatch({ type: "SET_ORDER", payload: res.data });
+        fetchOrderDetail();
       } else {
         showErrorToast(res?.errMessage || "Không thể đổi phương thức thanh toán");
       }
     } catch (err) {
       showErrorToast(err, "Lỗi khi đổi phương thức thanh toán");
     } finally {
-      dispatch({ type: "SET_SUBMITTING", payload: false });
+      setSubmitting(false);
     }
   };
 
@@ -189,42 +120,22 @@ const OrderDetail = () => {
     }
   };
 
-  const fetchOrderDetail = useCallback(async () => {
-    try {
-      dispatch({ type: "SET_LOADING", payload: true });
-      const res = await getOrderById(id);
-      if (res.errCode === 0) dispatch({ type: "SET_ORDER", payload: res.data });
-      else showErrorToast(res.errMessage, "Không thể tải chi tiết đơn hàng");
-    } catch (err) {
-      showErrorToast(err, "Lỗi kết nối khi tải chi tiết đơn hàng");
-    } finally {
-      dispatch({ type: "SET_LOADING", payload: false });
-    }
-  }, [id]);
+  
 
-  useEffect(() => {
-    fetchOrderDetail();
-  }, [fetchOrderDetail]);
-
-  const handleSubmitReturn = async () => {
+  const handleSubmitReturn = async ({ selectedItems, returnReason }) => {
     if (submitting) return;
-    if (!returnReason.trim())
-      return showWarningToast("Vui lòng nhập lý do trả hàng");
-    if (!selectedItems.length)
-      return showWarningToast("Vui lòng chọn ít nhất một sản phẩm");
-
-    dispatch({ type: "SET_SUBMITTING", payload: true });
+    if (!returnReason?.trim()) return showWarningToast("Vui lòng nhập lý do trả hàng");
+    if (!selectedItems?.length) return showWarningToast("Vui lòng chọn ít nhất một sản phẩm");
+    setSubmitting(true);
     try {
-      await Promise.all(
-        selectedItems.map((itemId) => requestReturn(itemId, returnReason)),
-      );
+      await Promise.all(selectedItems.map((itemId) => requestReturn(itemId, returnReason)));
       showSuccessToast("Gửi yêu cầu trả hàng thành công!");
-      dispatch({ type: "CLOSE_RETURN_MODAL" });
+      modal.close();
       fetchOrderDetail();
     } catch (err) {
       showErrorToast(err, "Một số sản phẩm không thể gửi yêu cầu trả hàng");
     } finally {
-      dispatch({ type: "SET_SUBMITTING", payload: false });
+      setSubmitting(false);
     }
   };
 
@@ -238,7 +149,7 @@ const OrderDetail = () => {
 
   const handleCancelReturn = async (itemId) => {
     try {
-      dispatch({ type: "SET_SUBMITTING", payload: true });
+      setSubmitting(true);
       const res = await cancelReturnRequest(itemId);
       if (res.errCode === 0) {
         showSuccessToast(res.errMessage, "Đã thu hồi yêu cầu trả hàng thành công!");
@@ -249,7 +160,7 @@ const OrderDetail = () => {
     } catch (err) {
       showErrorToast(err, "Lỗi khi thu hồi yêu cầu trả hàng");
     } finally {
-      dispatch({ type: "SET_SUBMITTING", payload: false });
+      setSubmitting(false);
     }
   };
 
@@ -302,7 +213,7 @@ const OrderDetail = () => {
             <OrderItemsList
               order={order}
               onOpenReturnModal={(itemId) =>
-                dispatch({ type: "OPEN_RETURN_MODAL", payload: itemId })
+                modal.open("return", itemId)
               }
               onCancelReturn={handleCancelReturn}
             />
@@ -313,17 +224,17 @@ const OrderDetail = () => {
             <OrderActions
               order={order}
               submitting={submitting}
-              onOpenCancelModal={() => dispatch({ type: "OPEN_CANCEL_MODAL" })}
+              onOpenCancelModal={() => modal.open("cancel")}
               onConfirmReceipt={handleConfirmReceipt}
-              onOpenReviewModal={() => dispatch({ type: "OPEN_REVIEW_MODAL" })}
-              onOpenReturnModal={() => dispatch({ type: "OPEN_RETURN_MODAL" })}
+              onOpenReviewModal={() => modal.open("review")}
+              onOpenReturnModal={() => modal.open("return", null)}
               onRecallAllReturns={() => {
                 const recallableItems = order.orderItems.filter(
                   (item) =>
                     item.returnStatus === "requested" &&
                     isWithin12Hours(item.returnRequestedAt),
                 );
-                dispatch({ type: "SET_SUBMITTING", payload: true });
+                setSubmitting(true);
                 Promise.all(
                   recallableItems.map((item) => cancelReturnRequest(item.id)),
                 )
@@ -332,9 +243,7 @@ const OrderDetail = () => {
                     fetchOrderDetail();
                   })
                   .catch((err) => showErrorToast(err, "Lỗi khi thu hồi yêu cầu trả hàng"))
-                  .finally(() =>
-                    dispatch({ type: "SET_SUBMITTING", payload: false }),
-                  );
+                  .finally(() => setSubmitting(false));
               }}
               onPrintInvoice={() => printInvoice(order)}
             />
@@ -342,45 +251,25 @@ const OrderDetail = () => {
         </div>
       </div>
 
-      <ReturnModal
-        isOpen={showReturnModal}
-        onClose={() => dispatch({ type: "CLOSE_RETURN_MODAL" })}
+      <OrderReturnModal
+        isOpen={modal.isOpen("return")}
+        onClose={modal.close}
         onConfirm={handleSubmitReturn}
         order={order}
-        selectedItems={selectedItems}
-        returnReason={returnReason}
+        initialSelectedItems={modal.payload ? [modal.payload] : []}
         submitting={submitting}
-        onToggleItem={(itemId) =>
-          dispatch({ type: "TOGGLE_ITEM", payload: itemId })
-        }
-        onSetReturnReason={(reason) =>
-          dispatch({ type: "SET_RETURN_REASON", payload: reason })
-        }
       />
 
-      <CancelModal
-        isOpen={showCancelModal}
-        onClose={() => dispatch({ type: "CLOSE_CANCEL_MODAL" })}
+      <OrderCancelModal
+        isOpen={modal.isOpen("cancel")}
+        onClose={modal.close}
         onConfirm={handleCancelOrder}
-        selectedCancelReason={selectedCancelReason}
-        cancelReason={cancelReason}
         submitting={submitting}
-        onSelectReason={(reason) => {
-          dispatch({ type: "SET_SELECTED_CANCEL_REASON", payload: reason });
-          if (reason !== "Lý do khác") {
-            dispatch({ type: "SET_CANCEL_REASON", payload: reason });
-          } else {
-            dispatch({ type: "SET_CANCEL_REASON", payload: "" });
-          }
-        }}
-        onChangeCustomReason={(val) =>
-          dispatch({ type: "SET_CANCEL_REASON", payload: val })
-        }
       />
 
       <ReviewModal
-        isOpen={showReviewModal}
-        onClose={() => dispatch({ type: "CLOSE_REVIEW_MODAL" })}
+        isOpen={modal.isOpen("review")}
+        onClose={modal.close}
         order={order}
         onReviewSuccess={fetchOrderDetail}
       />

@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const VisionAIService = require("../services/ai/VisionAIService");
 
 const handleVisualSearch = async (req, res) => {
@@ -11,7 +12,7 @@ const handleVisualSearch = async (req, res) => {
 
     return res.status(200).json(result);
   } catch (error) {
-    console.error("[VisualSearchController] Error:", error);
+    logger.error("[VisualSearchController] Error:", error);
     res.status(500).json({ 
       errCode: -1, 
       errMessage: "Lỗi hệ thống khi tìm kiếm bằng hình ảnh." 

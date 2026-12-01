@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const NotificationService = require("../notification/NotificationService");
@@ -48,7 +49,7 @@ Trả về JSON THUẦN:
         alerts = aiResponse.alerts;
       }
     } catch (aiErr) {
-      console.warn("InventoryService AI fallback activated:", aiErr?.message);
+      logger.warn("InventoryService AI fallback activated:", aiErr?.message);
     }
 
     if (alerts.length === 0) {
@@ -78,7 +79,7 @@ Trả về JSON THUẦN:
 
     return { errCode: 0, message: "Đã gửi cảnh báo tồn kho.", data: alerts };
   } catch (error) {
-    console.error("InventoryService Error:", error);
+    logger.error("InventoryService Error:", error);
     return { errCode: -1, errMessage: "Lỗi kiểm tra tồn kho." };
   }
 };

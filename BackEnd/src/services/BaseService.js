@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const { getPagination, getPagingData } = require("../utils/paginationHelper");
 const ServiceResult = require("../utils/serviceResult");
 const { Op } = require("sequelize");
@@ -38,7 +39,7 @@ class BaseService {
         limit: l,
       });
     } catch (e) {
-      console.error(`Error in ${this.modelName}Service.getAll:`, e);
+      logger.error(`Error in ${this.modelName}Service.getAll:`, e);
       return ServiceResult.error(e.message, 1);
     }
   }
@@ -49,7 +50,7 @@ class BaseService {
       if (!item) return ServiceResult.error(`${this.modelName} not found`, 1);
       return ServiceResult.success(item);
     } catch (e) {
-      console.error(`Error in ${this.modelName}Service.getById:`, e);
+      logger.error(`Error in ${this.modelName}Service.getById:`, e);
       return ServiceResult.error(e.message, 1);
     }
   }
@@ -60,7 +61,7 @@ class BaseService {
       if (!item) return ServiceResult.error(`${this.modelName} not found`, 1);
       return ServiceResult.success(item);
     } catch (e) {
-      console.error(`Error in ${this.modelName}Service.getOne:`, e);
+      logger.error(`Error in ${this.modelName}Service.getOne:`, e);
       return ServiceResult.error(e.message, 1);
     }
   }
@@ -70,7 +71,7 @@ class BaseService {
       const item = await this.model.create(data);
       return ServiceResult.success(item);
     } catch (e) {
-      console.error(`Error in ${this.modelName}Service.create:`, e);
+      logger.error(`Error in ${this.modelName}Service.create:`, e);
       return ServiceResult.error(e.message, 1);
     }
   }
@@ -83,7 +84,7 @@ class BaseService {
       const updatedItem = await item.update(data);
       return ServiceResult.success(updatedItem);
     } catch (e) {
-      console.error(`Error in ${this.modelName}Service.update:`, e);
+      logger.error(`Error in ${this.modelName}Service.update:`, e);
       return ServiceResult.error(e.message, 1);
     }
   }
@@ -96,7 +97,7 @@ class BaseService {
       await item.destroy();
       return ServiceResult.success(null, `${this.modelName} deleted successfully`);
     } catch (e) {
-      console.error(`Error in ${this.modelName}Service.delete:`, e);
+      logger.error(`Error in ${this.modelName}Service.delete:`, e);
       return ServiceResult.error(e.message, 1);
     }
   }

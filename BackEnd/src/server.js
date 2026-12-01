@@ -1,3 +1,4 @@
+const logger = require("./utils/logger");
 const http = require("http");
 const { Server } = require("socket.io");
 const { createAdapter } = require("@socket.io/redis-adapter");
@@ -54,13 +55,13 @@ const attachSocketRedisAdapter = async () => {
     try {
       redisPubClient = redisClient.duplicate();
       redisSubClient = redisClient.duplicate();
-      redisPubClient.on("error", (err) => console.warn("[Socket.IO Redis Pub]", err?.message));
-      redisSubClient.on("error", (err) => console.warn("[Socket.IO Redis Sub]", err?.message));
+      redisPubClient.on("error", (err) => logger.warn("[Socket.IO Redis Pub]", err?.message));
+      redisSubClient.on("error", (err) => logger.warn("[Socket.IO Redis Sub]", err?.message));
       await Promise.all([redisPubClient.connect(), redisSubClient.connect()]);
       io.adapter(createAdapter(redisPubClient, redisSubClient));
-      console.log("[Socket.IO] Redis adapter enabled");
+      logger.info("[Socket.IO] Redis adapter enabled");
     } catch (err) {
-      console.warn("[Socket.IO] Failed to enable Redis adapter, using memory adapter:", err?.message);
+      logger.warn("[Socket.IO] Failed to enable Redis adapter, using memory adapter:", err?.message);
       redisPubClient = null;
       redisSubClient = null;
     }
@@ -86,7 +87,7 @@ if (process.env.NODE_ENV !== "test") {
     await VectorIndexService.loadFromDatabase();
     await VectorIndexService.initPubSub();
   })().catch((err) => {
-    console.error("[Server Startup] Init error:", err?.message);
+    logger.error("[Server Startup] Init error:", err?.message);
   });
 
   orderCronTask = initOrderCron();
@@ -99,7 +100,7 @@ if (process.env.NODE_ENV !== "test") {
     try {
       await ProductService.disableExpiredFlashSales();
     } catch (error) {
-      console.error("Flash sale cron error:", error);
+      logger.error("Flash sale cron error:", error);
     } finally {
       await releaseLock("cron:flash_sale_expiry", lockToken);
     }
@@ -124,13 +125,13 @@ io.use(async (socket, next) => {
         ?.split("=")[1];
 
     if (token) {
-      const isBlacklisted = await getCache(getTokenBlacklistKey(token));
-      if (isBlacklisted) {
-        return next(new Error("UNAUTHORIZED: Token revoked"));
-      }
       const decoded = verifyAccessToken(token);
       if (!decoded) {
         return next(new Error("UNAUTHORIZED: Invalid or expired token"));
+      }
+      const isBlacklisted = await getCache(getTokenBlacklistKey(token));
+      if (isBlacklisted) {
+        return next(new Error("UNAUTHORIZED: Token revoked"));
       }
       if (decoded.id) {
         const { notFound, userStatus } = await resolveUserStatus(decoded.id);
@@ -143,7 +144,7 @@ io.use(async (socket, next) => {
       }
     }
   } catch (err) {
-    console.error("Socket authentication error:", err);
+    logger.error("Socket authentication error:", err);
     return next(new Error("UNAUTHORIZED: Authentication failed"));
   }
   next();
@@ -178,11 +179,11 @@ io.on("connection", (socket) => {
   socket.on("join_admin", () => {
     if (socket.user && ["admin", "root"].includes(socket.user.role)) {
       socket.join("admin_room");
-      console.log(
+      logger.info(
         `Socket ${socket.id} (Role: ${socket.user.role}, ID: ${socket.user.id}) joined admin_room`
       );
     } else {
-      console.warn(`Unauthorized join_admin attempt by socket ${socket.id}`);
+      logger.warn(`Unauthorized join_admin attempt by socket ${socket.id}`);
       socket.emit("error", {
         errCode: 403,
         errMessage: "Unauthorized: Admin access required",
@@ -233,10 +234,10 @@ GRACEFUL SHUTDOWN
 const shutdown = async (signal = "SIGTERM") => {
   if (isShuttingDown) return;
   isShuttingDown = true;
-  console.log(`[Server] Received ${signal}. Starting graceful shutdown...`);
+  logger.info(`[Server] Received ${signal}. Starting graceful shutdown...`);
 
   const forceTimer = setTimeout(() => {
-    console.error("[Server] Forced shutdown after 10s timeout");
+    logger.error("[Server] Forced shutdown after 10s timeout");
     process.exit(1);
   }, 10000);
   if (typeof forceTimer.unref === "function") forceTimer.unref();
@@ -261,9 +262,9 @@ const shutdown = async (signal = "SIGTERM") => {
     ]);
 
     clearTimeout(forceTimer);
-    console.log("[Server] Graceful shutdown completed.");
+    logger.info("[Server] Graceful shutdown completed.");
   } catch (err) {
-    console.error("[Server] Error during graceful shutdown:", err);
+    logger.error("[Server] Error during graceful shutdown:", err);
   }
 };
 
@@ -274,7 +275,7 @@ const port = process.env.PORT || 8080;
 
 if (require.main === module) {
   server.listen(port, () => {
-    console.log(`Server running on port ${port}`);
+    logger.info(`Server running on port ${port}`);
   });
   process.on("SIGTERM", () => {
     shutdown("SIGTERM").finally(() => process.exit(0));

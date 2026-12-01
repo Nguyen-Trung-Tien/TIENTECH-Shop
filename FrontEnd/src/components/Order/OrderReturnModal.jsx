@@ -1,7 +1,7 @@
+import React, { useState, useEffect } from "react";
 import { RotateCcw as FiRotateCcw } from "lucide-react";
-import React from "react";
-import { ConfirmModal } from "../../../components/UI";
-import { formatCurrency } from "../../../utils/format";
+import { ConfirmModal } from "../UI";
+import { formatCurrency } from "../../utils/format";
 
 const RETURN_REASONS = [
   "Sản phẩm bị lỗi/hỏng",
@@ -11,28 +11,48 @@ const RETURN_REASONS = [
   "Lý do khác",
 ];
 
-const ReturnModal = ({
+/**
+ * Shared Order Return Modal used by both OrderPage and OrderDetail.
+ * Manages selected item IDs and return reason internally.
+ */
+const OrderReturnModal = ({
   isOpen,
   onClose,
   onConfirm,
   order,
-  selectedItems,
-  returnReason,
-  submitting,
-  onToggleItem,
-  onSetReturnReason,
+  initialSelectedItems = [],
+  submitting = false,
 }) => {
+  const [selectedItems, setSelectedItems] = useState([]);
+  const [returnReason, setReturnReason] = useState("");
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedItems(initialSelectedItems);
+      setReturnReason("");
+    }
+  }, [isOpen, order?.id, initialSelectedItems]);
+
   if (!order) return null;
+
+  const toggleItem = (itemId) => {
+    setSelectedItems((prev) =>
+      prev.includes(itemId)
+        ? prev.filter((id) => id !== itemId)
+        : [...prev, itemId]
+    );
+  };
 
   return (
     <ConfirmModal
       isOpen={isOpen}
       onClose={onClose}
-      onConfirm={onConfirm}
+      onConfirm={() => onConfirm({ selectedItems, returnReason: returnReason.trim() })}
       title="Yêu cầu trả hàng"
       confirmText="Gửi yêu cầu ngay"
       variant="primary"
       loading={submitting}
+      confirmDisabled={selectedItems.length === 0 || !returnReason.trim()}
       icon={FiRotateCcw}
       iconClassName="bg-amber-50 text-amber-500 border-amber-100"
     >
@@ -49,7 +69,7 @@ const ReturnModal = ({
           <div className="max-h-60 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
             {order.orderItems
               ?.filter(
-                (item) => !item.returnStatus || item.returnStatus === "none",
+                (item) => !item.returnStatus || item.returnStatus === "none"
               )
               .map((item) => (
                 <label
@@ -65,10 +85,10 @@ const ReturnModal = ({
                       type="checkbox"
                       className="peer size-5 rounded-lg border-slate-200 text-primary focus:ring-primary/20 transition-all cursor-pointer"
                       checked={selectedItems.includes(item.id)}
-                      onChange={() => onToggleItem(item.id)}
+                      onChange={() => toggleItem(item.id)}
                     />
                   </div>
-                  <div className="size-12 rounded-xl bg-slate-50 dark:bg-dark-surface p-1 border border-slate-100 dark:border-dark-border flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <div className="size-12 rounded-xl bg-slate-50 dark:bg-dark-surface p-1 border border-slate-100 dark:border-dark-border shrink-0 group-hover:scale-110 transition-transform">
                     <img
                       src={item.image}
                       alt=""
@@ -96,8 +116,9 @@ const ReturnModal = ({
             {RETURN_REASONS.map((reason) => (
               <button
                 key={reason}
-                onClick={() => onSetReturnReason(reason)}
-                className={`px-4 py-3 rounded-xl text-left text-[11px] font-bold transition-all border ${
+                type="button"
+                onClick={() => setReturnReason(reason)}
+                className={`px-4 py-3 rounded-xl text-left text-[11px] font-bold transition-all border cursor-pointer ${
                   returnReason === reason
                     ? "bg-primary text-white border-primary shadow-lg shadow-primary/20 scale-[1.02]"
                     : "bg-slate-50 dark:bg-dark-bg border-slate-100 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:border-slate-200"
@@ -113,7 +134,7 @@ const ReturnModal = ({
               className="w-full bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl p-4 text-sm font-medium dark:text-white outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary/40 transition-all placeholder:text-slate-300 resize-none"
               placeholder="Vui lòng cung cấp thêm thông tin chi tiết về tình trạng sản phẩm..."
               value={returnReason}
-              onChange={(e) => onSetReturnReason(e.target.value)}
+              onChange={(e) => setReturnReason(e.target.value)}
             />
             <div className="absolute bottom-3 right-3 text-[10px] font-black text-slate-300 uppercase tracking-widest">
               Bắt buộc
@@ -125,4 +146,4 @@ const ReturnModal = ({
   );
 };
 
-export default ReturnModal;
+export default OrderReturnModal;

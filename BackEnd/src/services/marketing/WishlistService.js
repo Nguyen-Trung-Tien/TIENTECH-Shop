@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 
 const addToWishlist = async (userId, productId) => {
@@ -18,7 +19,7 @@ const addToWishlist = async (userId, productId) => {
 
     return { errCode: 0, errMessage: "Đã thêm vào danh sách yêu thích", data: wishlistItem };
   } catch (error) {
-    console.error("addToWishlist error:", error);
+    logger.error("addToWishlist error:", error);
     return { errCode: -1, errMessage: "Lỗi từ server" };
   }
 };
@@ -35,7 +36,7 @@ const removeFromWishlist = async (userId, productId) => {
 
     return { errCode: 0, errMessage: "Đã xóa khỏi danh sách yêu thích" };
   } catch (error) {
-    console.error("removeFromWishlist error:", error);
+    logger.error("removeFromWishlist error:", error);
     return { errCode: -1, errMessage: "Lỗi từ server" };
   }
 };
@@ -64,7 +65,7 @@ const getWishlistByUserId = async (userId) => {
 
     return { errCode: 0, errMessage: "OK", data: wishlist };
   } catch (error) {
-    console.error("getWishlistByUserId error:", error);
+    logger.error("getWishlistByUserId error:", error);
     return { errCode: -1, errMessage: "Lỗi từ server" };
   }
 };
@@ -76,7 +77,7 @@ const checkIsInWishlist = async (userId, productId) => {
     });
     return { errCode: 0, isInWishlist: !!item };
   } catch (error) {
-    console.error("checkIsInWishlist error:", error);
+    logger.error("checkIsInWishlist error:", error);
     return { errCode: -1, errMessage: "Lỗi từ server" };
   }
 };

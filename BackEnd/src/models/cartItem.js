@@ -49,6 +49,12 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "CartItem",
       tableName: "CartItems",
       timestamps: true,
+      indexes: [
+        {
+          name: "idx_cartitems_cart_product_variant",
+          fields: ["cartId", "productId", "variantId"],
+        },
+      ],
     },
   );
 

@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 const { generateContentWithFallback } = require("../../config/gemini");
@@ -142,7 +143,7 @@ Trả về JSON THUẦN:
         .trim();
       forecastData = JSON.parse(cleanJson);
     } catch (aiError) {
-      console.warn(
+      logger.warn(
         "[RevenueForecastService] Gemini AI unavailable, activating heuristic fallback:",
         aiError.message
       );
@@ -161,7 +162,7 @@ Trả về JSON THUẦN:
     await setCache(cacheKey, finalResult, 7200);
     return finalResult;
   } catch (error) {
-    console.error("RevenueForecastService Error:", error);
+    logger.error("RevenueForecastService Error:", error);
     return { errCode: -1, errMessage: "Lỗi dự báo doanh thu." };
   }
 };

@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const {
   getPagination,
@@ -103,7 +104,7 @@ const getReviewsByProduct = async (
           return acc;
         }, {});
       } catch (replyErr) {
-        console.error("Error fetching review replies:", replyErr);
+        logger.error("Error fetching review replies:", replyErr);
       }
     }
 
@@ -121,7 +122,7 @@ const getReviewsByProduct = async (
           likedReviewIds = new Set(likes.map((lk) => lk.reviewId));
         }
       } catch (likeErr) {
-        console.error("Error fetching review likes:", likeErr);
+        logger.error("Error fetching review likes:", likeErr);
       }
     }
 
@@ -146,7 +147,7 @@ const getReviewsByProduct = async (
       },
     };
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     return { errCode: 1, errMessage: "Error from server!" };
   }
 };
@@ -228,7 +229,7 @@ const createReview = async (data) => {
 
     return { errCode: 0, data: newReview };
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     return { errCode: 1, errMessage: "Lỗi khi tạo đánh giá" };
   }
 };
@@ -262,7 +263,7 @@ const updateReview = async (reviewId, data, user) => {
 
     return { errCode: 0, data: review };
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     return { errCode: 1, errMessage: "Lỗi khi cập nhật đánh giá" };
   }
 };
@@ -284,7 +285,7 @@ const deleteReview = async (reviewId, user) => {
 
     return { errCode: 0, message: "Đã xóa đánh giá" };
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     return { errCode: 1, errMessage: "Lỗi khi xóa đánh giá" };
   }
 };
@@ -372,7 +373,7 @@ const getAllReviewsAdmin = async (
       },
     };
   } catch (error) {
-    console.error("Get All Reviews Admin Error:", error);
+    logger.error("Get All Reviews Admin Error:", error);
     return { errCode: 1, errMessage: "Lỗi server" };
   }
 };
@@ -448,7 +449,7 @@ const getReviewsByUser = async (userId, page = 1, limit = 10) => {
       },
     };
   } catch (error) {
-    console.error("Error getReviewsByUser:", error);
+    logger.error("Error getReviewsByUser:", error);
     return { errCode: 1, errMessage: "Error from server!" };
   }
 };
@@ -516,7 +517,7 @@ const getPendingReviewProducts = async (userId) => {
 
     return { errCode: 0, data: pendingProducts };
   } catch (error) {
-    console.error("Error getPendingReviewProducts:", error);
+    logger.error("Error getPendingReviewProducts:", error);
     return { errCode: 1, errMessage: "Lỗi server" };
   }
 };
@@ -561,7 +562,7 @@ const toggleLikeReview = async (reviewId, userId) => {
       return { errCode: 0, data: { ...updatedReview.toJSON(), isLiked: true } };
     }
   } catch (error) {
-    console.error("Error toggleLikeReview:", error);
+    logger.error("Error toggleLikeReview:", error);
     return {
       errCode: 1,
       errMessage: "Lỗi khi like đánh giá: " + error.message,

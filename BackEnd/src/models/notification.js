@@ -44,6 +44,12 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "Notification",
       tableName: "Notifications",
       timestamps: true,
+      indexes: [
+        {
+          name: "idx_notifications_user_read_created",
+          fields: ["userId", "isRead", "createdAt"],
+        },
+      ],
     }
   );
 

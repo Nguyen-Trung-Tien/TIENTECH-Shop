@@ -125,9 +125,9 @@ const App = () => {
       </a>
       <RouteProgressBar />
       <ScrollToTop />
-      <AccountLockedModal />
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation} strict>
+          <AccountLockedModal />
           <ErrorBoundary>
             <Routes>
               <Route path="/admin/*" element={<AdminRoutes />} />

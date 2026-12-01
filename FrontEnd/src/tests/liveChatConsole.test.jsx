@@ -54,6 +54,10 @@ describe("LiveChatConsole", () => {
       errCode: 0,
       errMessage: "Đã xóa phiên chat thành công.",
     });
+    liveChatApi.bulkDeleteLiveChatSessionsApi.mockResolvedValue({
+      errCode: 0,
+      errMessage: "Đã xóa 2 phiên chat.",
+    });
     liveChatApi.closeLiveChatSessionApi.mockResolvedValue({
       errCode: 0,
       errMessage: "Đã đóng phiên chat.",
@@ -146,6 +150,45 @@ describe("LiveChatConsole", () => {
         "22222222-2222-4222-8222-222222222222"
       );
       expect(screen.queryByRole("button", { name: /Đóng phiên/i })).not.toBeInTheDocument();
+    });
+  });
+
+  it("calls deleteLiveChatSessionApi from header delete button and bulkDeleteLiveChatSessionsApi from bulk delete", async () => {
+    render(
+      <DialogProvider>
+        <LiveChatConsole />
+      </DialogProvider>
+    );
+
+    const openCard = await screen.findByText("Trần Thị B");
+    fireEvent.click(openCard);
+
+    const headerDeleteBtn = await screen.findByRole("button", { name: /^Xóa$/i });
+    fireEvent.click(headerDeleteBtn);
+
+    const confirmBtn = await screen.findByRole("button", { name: /^Xóa phiên$/i });
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => {
+      expect(liveChatApi.deleteLiveChatSessionApi).toHaveBeenCalledWith(
+        "22222222-2222-4222-8222-222222222222"
+      );
+    });
+
+    const selectAllBtn = screen.getByRole("button", { name: /Chọn tất cả/i });
+    fireEvent.click(selectAllBtn);
+
+    const bulkDeleteBtn = await screen.findByRole("button", { name: /Xóa đã chọn \(2\)/i });
+    fireEvent.click(bulkDeleteBtn);
+
+    const confirmBulkBtn = await screen.findByRole("button", { name: /^Xóa 2 phiên$/i });
+    fireEvent.click(confirmBulkBtn);
+
+    await waitFor(() => {
+      expect(liveChatApi.bulkDeleteLiveChatSessionsApi).toHaveBeenCalledWith([
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+      ]);
     });
   });
 });

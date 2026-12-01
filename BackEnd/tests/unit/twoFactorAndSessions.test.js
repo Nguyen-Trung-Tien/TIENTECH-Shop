@@ -101,4 +101,25 @@ describe("TwoFactorService & SessionService", () => {
     expect(res.data.revokedCount).toBe(2);
     expect(db.UserSession.update).toHaveBeenCalledTimes(1);
   });
+
+  test("fails fast in production if TWO_FACTOR_ENCRYPTION_KEY and JWT secrets are missing", () => {
+    const prevEnv = process.env.NODE_ENV;
+    const prev2fa = process.env.TWO_FACTOR_ENCRYPTION_KEY;
+    const prevAccess = process.env.JWT_ACCESS_SECRET;
+    const prevJwt = process.env.JWT_SECRET;
+    try {
+      process.env.NODE_ENV = "production";
+      delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      delete process.env.JWT_ACCESS_SECRET;
+      delete process.env.JWT_SECRET;
+      expect(() => TwoFactorService.generateTempLoginToken({ id: 1, role: "admin" })).toThrow(
+        /FATAL CONFIG ERROR/i
+      );
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+      if (prev2fa !== undefined) process.env.TWO_FACTOR_ENCRYPTION_KEY = prev2fa;
+      if (prevAccess !== undefined) process.env.JWT_ACCESS_SECRET = prevAccess;
+      if (prevJwt !== undefined) process.env.JWT_SECRET = prevJwt;
+    }
+  });
 });

@@ -12,7 +12,7 @@ import { setCartCheckout } from "../../redux/checkoutSlice";
 import { validateCart } from "../../api/cartApi";
 import { showErrorToast, showWarningToast, showInfoToast } from "../../utils/toastHelper";
 import { useSystemSettings } from "../../context/useSystemSettings";
-import { ErrorBanner, PageShell, EmptyState } from "../../components/UI";
+import { AlertBanner, PageShell, EmptyState } from "../../components/UI";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 
 const CartPage = () => {
@@ -168,7 +168,7 @@ const CartPage = () => {
       backLabel="Quay lại trang chủ"
       maxWidthClass="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
-      <ErrorBanner message={cartError} onRetry={loadCart} className="mb-6" />
+      <AlertBanner variant="error" message={cartError} onRetry={loadCart} className="mb-6" />
 
       {!user?.id && cartItems.length > 0 && (
         <div className="mb-6 rounded-2xl border border-blue-200/80 dark:border-blue-900/40 bg-blue-50/70 dark:bg-blue-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">

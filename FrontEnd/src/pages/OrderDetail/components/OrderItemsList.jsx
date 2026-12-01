@@ -1,7 +1,7 @@
 import { Package as FiPackage, RefreshCcw as FiRefreshCcw, RotateCcw as FiRotateCcw } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
-import { StatusBadge } from "../../../utils/StatusBadge";
+import { StatusBadge } from "../../../components/UI";
 import { returnStatusMap } from "../../../utils/StatusMap";
 import { formatCurrency } from "../../../utils/format";
 import { getProductImage, handleImageError } from "../../../utils/imageHelper";

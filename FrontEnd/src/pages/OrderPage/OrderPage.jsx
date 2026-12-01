@@ -1,20 +1,24 @@
 import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Settings as FiSettings, Truck as FiTruck, Package as FiPackage, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw } from "lucide-react";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { m as Motion } from "framer-motion";
 
-import { Button, ConfirmModal, EmptyState, PageShell, Tabs } from "../../components/UI";
-import { getOrdersByUserId, updateOrderStatus } from "../../api/orderApi";
+import { EmptyState, PageShell, Tabs } from "../../components/UI";
+import { updateOrderStatus } from "../../api/orderApi";
 import { addCart, getAllCartItems } from "../../api/cartApi";
 import { setCartItems } from "../../redux/cartSlice";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
 import AppPagination from "../../components/Pagination/Pagination";
 import { statusMap, paymentStatusMap } from "../../utils/StatusMap";
 import { getProductImage, handleImageError } from "../../utils/imageHelper";
-import { StatusBadge } from "../../utils/StatusBadge";
+import { StatusBadge } from "../../components/UI";
 import ReviewModal from "../../components/ReviewComponent/ReviewModal";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
+import OrderCancelModal from "../../components/Order/OrderCancelModal";
+import OrderReturnModal from "../../components/Order/OrderReturnModal";
+import { useModalState } from "../../features/shared/hooks/useModalState";
+import { useUserOrdersQuery, useInvalidateOrders } from "../../features/shared/queries/orderQueries";
 
 const STATUS_TABS = [
   { key: "all", label: "Tất cả", icon: FiList },
@@ -31,73 +35,30 @@ const OrderPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.user);
-  const [orders, setOrders] = useState([]);
   const [activeTab, setActiveTab] = useState("all");
-  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [receivingId, setReceivingId] = useState(null);
   const [reorderingId, setReorderingId] = useState(null);
-  const [cancelling, setCancelling] = useState(false);
-  const [showCancelModal, setShowCancelModal] = useState(false);
-  const [orderToCancel, setOrderToCancel] = useState(null);
-  const [cancelReason, setCancelReason] = useState("");
-  const [selectedReason, setSelectedReason] = useState("");
-
-  const [showReturnModal, setShowReturnModal] = useState(false);
-  const [orderToReturn, setOrderToReturn] = useState(null);
-  const [returnReason, setReturnReason] = useState("");
-  const [selectedReturnItems, setSelectedReturnItems] = useState([]);
-  const [returning, setReturning] = useState(false);
-
-  const [selectedOrderForReview, setSelectedOrderForReview] = useState(null);
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
-
-  const CANCEL_REASONS = [
-    "Thay đổi ý định mua hàng",
-    "Tìm thấy giá rẻ hơn ở nơi khác",
-    "Đặt nhầm sản phẩm",
-    "Phí vận chuyển quá cao",
-    "Thời gian giao hàng quá lâu",
-    "Lý do khác",
-  ];
-
-  const RETURN_REASONS = [
-    "Sản phẩm bị lỗi/hỏng",
-    "Giao sai sản phẩm",
-    "Sản phẩm không giống mô tả",
-    "Không còn nhu cầu sử dụng",
-    "Lý do khác",
-  ];
-
+  const [submitting, setSubmitting] = useState(false);
+  const modal = useModalState();
+  const invalidateOrders = useInvalidateOrders();
   const limit = 5;
+  const filterStatus = activeTab === "all" ? "" : activeTab;
 
-  const fetchOrders = useCallback(
-    async (p = page, tab = activeTab) => {
-      if (!user?.id) return;
-      try {
-        setLoading(true);
-        const filterStatus = tab === "all" ? "" : tab;
-        const res = await getOrdersByUserId(user.id, p, limit, filterStatus);
-        if (res?.errCode === 0) {
-          setOrders(res.data || []);
-          setTotalPages(res.pagination?.totalPages || 1);
-        } else {
-          setOrders([]);
-        }
-      } catch (error) {
-        console.error(error);
-        showErrorToast(error, "Không thể tải danh sách đơn hàng");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [user?.id, page, activeTab],
+  const { data: ordersRes, isLoading, isFetching, refetch } = useUserOrdersQuery(
+    user?.id,
+    page,
+    limit,
+    filterStatus
   );
+  const orders = ordersRes?.data || [];
+  const totalPages = ordersRes?.pagination?.totalPages || 1;
+  const loading = isLoading || isFetching;
 
-  useEffect(() => {
-    fetchOrders(page, activeTab);
-  }, [page, activeTab, fetchOrders]);
+  const fetchOrders = useCallback(() => {
+    invalidateOrders();
+    refetch();
+  }, [invalidateOrders, refetch]);
 
   const handleTabSelect = (tabKey) => {
     setActiveTab(tabKey);
@@ -166,68 +127,53 @@ const OrderPage = () => {
     }
   };
 
-  const handleCancelOrder = async () => {
+  const handleCancelOrder = async (reason) => {
+    const orderToCancel = modal.payload;
     if (!orderToCancel) return;
-    if (!cancelReason.trim()) {
+    if (!reason?.trim()) {
       return showWarningToast("Vui lòng nhập lý do hủy đơn");
     }
-    setCancelling(true);
+    setSubmitting(true);
     try {
-      const res = await updateOrderStatus(
-        orderToCancel.id,
-        "cancel_requested",
-        cancelReason,
-      );
+      const res = await updateOrderStatus(orderToCancel.id, "cancel_requested", reason);
       if (res?.errCode === 0) {
         const fallbackMsg =
           res.data?.status === "cancelled" || orderToCancel.status === "pending"
             ? "Đã hủy đơn hàng thành công!"
             : "Đã gửi yêu cầu hủy đơn hàng. Vui lòng chờ Admin duyệt.";
         showSuccessToast(res?.errMessage, fallbackMsg);
-        fetchOrders(page, activeTab);
+        fetchOrders();
       } else {
         showErrorToast(res?.errMessage, "Không thể hủy đơn hàng");
       }
     } catch (err) {
       showErrorToast(err, "Không thể gửi yêu cầu hủy đơn hàng");
     } finally {
-      setShowCancelModal(false);
-      setCancelling(false);
-      setCancelReason("");
+      modal.close();
+      setSubmitting(false);
     }
   };
 
-  const handleReturnOrder = async () => {
+  const handleReturnOrder = async ({ selectedItems, returnReason }) => {
+    const orderToReturn = modal.payload;
     if (!orderToReturn) return;
-    if (!returnReason.trim())
-      return showWarningToast("Vui lòng nhập lý do trả hàng");
-    if (!selectedReturnItems.length)
-      return showWarningToast("Vui lòng chọn sản phẩm");
-
-    setReturning(true);
+    if (!returnReason?.trim()) return showWarningToast("Vui lòng nhập lý do trả hàng");
+    if (!selectedItems?.length) return showWarningToast("Vui lòng chọn sản phẩm");
+    setSubmitting(true);
     try {
       const { requestReturn } = await import("../../api/orderItemApi");
-      await Promise.all(
-        selectedReturnItems.map((itemId) =>
-          requestReturn(itemId, returnReason),
-        ),
-      );
+      await Promise.all(selectedItems.map((itemId) => requestReturn(itemId, returnReason)));
       showSuccessToast("Đã gửi yêu cầu trả hàng thành công!");
-      fetchOrders(page, activeTab);
+      fetchOrders();
     } catch (err) {
       showErrorToast(err, "Không thể gửi yêu cầu trả hàng");
     } finally {
-      setShowReturnModal(false);
-      setReturning(false);
-      setReturnReason("");
-      setSelectedReturnItems([]);
+      modal.close();
+      setSubmitting(false);
     }
   };
 
-  const openReviewModal = (order) => {
-    setSelectedOrderForReview(order);
-    setIsReviewModalOpen(true);
-  };
+  const openReviewModal = (order) => modal.open("review", order);
 
   const formatCurrency = (v) => (Number(v) || 0).toLocaleString("vi-VN") + " ₫";
 
@@ -449,10 +395,7 @@ const OrderPage = () => {
 
                       {["pending", "confirmed", "processing", "shipped", "shipping"].includes(o.status) && (
                         <button
-                          onClick={() => {
-                            setOrderToCancel(o);
-                            setShowCancelModal(true);
-                          }}
+                          type="button" onClick={() => modal.open("cancel", o)}
                           className="flex-1 sm:flex-none h-10 px-5 bg-rose-50 dark:bg-rose-900/10 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/20 transition-all flex items-center justify-center gap-2 border border-rose-100 dark:border-rose-900/30"
                         >
                           <FiXCircle size={16} /> {o.status === "pending" ? "Hủy đơn" : "Yêu cầu hủy"}
@@ -477,10 +420,7 @@ const OrderPage = () => {
                       {["delivered", "completed"].includes(o.status) && (
                         <>
                           <button
-                            onClick={() => {
-                              setOrderToReturn(o);
-                              setShowReturnModal(true);
-                            }}
+                            type="button" onClick={() => modal.open("return", o)}
                             className="flex-1 sm:flex-none h-10 px-5 bg-warning text-white rounded-xl text-xs font-bold hover:bg-amber-600 transition-all shadow-md shadow-warning/20 dark:shadow-none flex items-center justify-center gap-2"
                           >
                             <FiRotateCcw size={16} /> Trả hàng
@@ -536,171 +476,26 @@ const OrderPage = () => {
         )}
 
       <ReviewModal
-        isOpen={isReviewModalOpen}
-        onClose={() => setIsReviewModalOpen(false)}
-        order={selectedOrderForReview}
-        onReviewSuccess={() => fetchOrders(page, activeTab)}
+        isOpen={modal.isOpen("review")}
+        onClose={modal.close}
+        order={modal.isOpen("review") ? modal.payload : null}
+        onReviewSuccess={fetchOrders}
       />
 
-      {/* Cancel Modal */}
-      <ConfirmModal
-        isOpen={showCancelModal}
-        onClose={() => {
-          setShowCancelModal(false);
-          setSelectedReason("");
-          setCancelReason("");
-        }}
+      <OrderCancelModal
+        isOpen={modal.isOpen("cancel")}
+        onClose={modal.close}
         onConfirm={handleCancelOrder}
-        title="Yêu cầu Hủy đơn hàng?"
-        confirmText="Gửi yêu cầu"
-        cancelText="Quay lại"
-        variant="danger"
-        loading={cancelling}
-        icon={FiAlertTriangle}
-        iconClassName="bg-rose-50 dark:bg-rose-900/20 text-rose-500 dark:text-rose-400 border-rose-100 dark:border-rose-900/30"
-      >
-        <p className="text-slate-500 dark:text-dark-text-secondary text-sm mb-4">
-          Bạn có chắc muốn gửi yêu cầu hủy đơn{" "}
-          <span className="text-slate-900 dark:text-white font-bold">
-            #{orderToCancel?.orderCode || orderToCancel?.id}
-          </span>
-          ?
-        </p>
+        submitting={submitting}
+      />
 
-        <div className="mb-6 text-left w-full space-y-4">
-          <div className="space-y-2">
-            <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mb-1.5 block">
-              Chọn lý do hủy đơn
-            </p>
-            <div className="grid grid-cols-1 gap-2">
-              {CANCEL_REASONS.map((reason) => (
-                <button
-                  key={reason}
-                  onClick={() => {
-                    setSelectedReason(reason);
-                    if (reason !== "Lý do khác") {
-                      setCancelReason(reason);
-                    } else {
-                      setCancelReason("");
-                    }
-                  }}
-                  className={`px-4 py-2.5 rounded-xl text-left text-xs font-bold transition-all border ${
-                    selectedReason === reason
-                      ? "bg-primary/5 dark:bg-brand/10 border-primary dark:border-brand text-primary dark:text-brand shadow-sm"
-                      : "bg-slate-50 dark:bg-dark-bg border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:border-slate-300 dark:hover:border-dark-text-secondary"
-                  }`}
-                >
-                  {reason}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {selectedReason === "Lý do khác" && (
-            <div className="space-y-2 animate-in fade-in duration-150">
-              <label
-                className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mb-1.5 block"
-                htmlFor="cancelReason"
-              >
-                Nhập lý do chi tiết
-              </label>
-              <textarea
-                id="cancelReason"
-                rows={3}
-                className="w-full bg-white dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl p-3 text-xs dark:text-white focus:ring-2 focus:ring-primary/10 dark:focus:ring-brand/10 focus:border-primary dark:focus:border-brand outline-none transition-all"
-                placeholder="Vui lòng nhập lý do cụ thể..."
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-              />
-            </div>
-          )}
-        </div>
-      </ConfirmModal>
-
-      {/* Return Modal */}
-      <ConfirmModal
-        isOpen={showReturnModal}
-        onClose={() => {
-          setShowReturnModal(false);
-          setReturnReason("");
-          setSelectedReturnItems([]);
-        }}
+      <OrderReturnModal
+        isOpen={modal.isOpen("return")}
+        onClose={modal.close}
         onConfirm={handleReturnOrder}
-        title="Yêu cầu Trả hàng?"
-        confirmText="Gửi yêu cầu"
-        variant="primary"
-        loading={returning}
-        icon={FiRefreshCw}
-      >
-        <div className="mb-6 text-left w-full space-y-6">
-          <div className="space-y-3">
-            <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mb-1 block">
-              Chọn sản phẩm muốn trả
-            </p>
-            <div className="max-h-48 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
-              {orderToReturn?.orderItems?.map((item) => (
-                <label
-                  key={item.id}
-                  className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
-                    selectedReturnItems.includes(item.id)
-                      ? "bg-primary/5 dark:bg-brand/10 border-primary dark:border-brand"
-                      : "bg-slate-50 dark:bg-dark-bg border-slate-200 dark:border-dark-border"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    className="size-4 rounded border-slate-300 text-primary focus:ring-primary/20"
-                    checked={selectedReturnItems.includes(item.id)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setSelectedReturnItems([
-                          ...selectedReturnItems,
-                          item.id,
-                        ]);
-                      } else {
-                        setSelectedReturnItems(
-                          selectedReturnItems.filter((id) => id !== item.id),
-                        );
-                      }
-                    }}
-                  />
-                  <span className="text-xs font-bold text-slate-700 dark:text-white truncate min-w-0 flex-1">
-                    {item.productName}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mb-1 block">
-              Lý do trả hàng
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {RETURN_REASONS.map((reason) => (
-                <button
-                  key={reason}
-                  onClick={() => setReturnReason(reason)}
-                  className={`px-3 py-2 rounded-lg text-left text-[10px] font-bold transition-all border ${
-                    returnReason === reason
-                      ? "bg-primary text-white border-primary"
-                      : "bg-white dark:bg-dark-surface border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary"
-                  }`}
-                >
-                  {reason}
-                </button>
-              ))}
-            </div>
-            <textarea
-              rows={3}
-              className="w-full bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl p-3 text-xs dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-              placeholder="Nhập lý do chi tiết (nếu có)..."
-              value={returnReason}
-              onChange={(e) => setReturnReason(e.target.value)}
-            />
-          </div>
-        </div>
-      </ConfirmModal>
+        order={modal.isOpen("return") ? modal.payload : null}
+        submitting={submitting}
+      />
     </PageShell>
   );
 };

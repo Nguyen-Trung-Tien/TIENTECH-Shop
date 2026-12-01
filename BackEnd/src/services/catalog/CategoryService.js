@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const BaseService = require("../BaseService");
 const { slugify } = require("../../utils/slugHelper");
@@ -150,7 +151,7 @@ class CategoryService extends BaseService {
       await deleteCacheByPattern("categories_page_*");
       return { errCode: 0, errMessage: "Xóa danh mục thành công" };
     } catch (e) {
-      console.error("Error in CategoryService.deleteCategory:", e);
+      logger.error("Error in CategoryService.deleteCategory:", e);
       return { errCode: -1, errMessage: e.message };
     }
   }

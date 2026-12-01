@@ -1,63 +1,30 @@
 const ProductService = require("../services/product/ProductService");
 const CompareService = require("../services/compare/CompareService");
 const MediaService = require("../services/common/MediaService");
+const ServiceResult = require("../utils/serviceResult");
 const { handleError, handleResponse } = require("../utils/controllerHelper");
 const { sanitizeProductInput } = require("../utils/productInputParser");
 
 const handleCreateProduct = async (req, res) => {
   try {
     const data = sanitizeProductInput(req.body);
-
     if (!data.name || String(data.name).trim() === "") {
-      return res
-        .status(400)
-        .json({ errCode: 1, errMessage: "Tên sản phẩm không được để trống" });
-    }
-
-    const files = req.files || {};
-    const primaryFile = files.image?.[0] || null;
-    const galleryFiles = files.images || [];
-
-    const imageRecords = [];
-
-    if (primaryFile) {
-      const upPrimary = await MediaService.uploadValidatedImage(
-        primaryFile,
-        "products",
+      return handleResponse(
+        res,
+        ServiceResult.error("Tên sản phẩm không được để trống", 1, 400)
       );
-      if (upPrimary.errCode !== 0) {
-        return res
-          .status(400)
-          .json({ errCode: 2, errMessage: upPrimary.errMessage });
-      }
-      imageRecords.push({ ...upPrimary.data, isPrimary: true });
-    } else if (
-      data.image &&
-      typeof data.image === "string" &&
-      data.image.trim()
-    ) {
-      imageRecords.push({
-        imageUrl: data.image.trim(),
-        publicId: null,
-        isPrimary: true,
-      });
     }
 
-    if (galleryFiles.length > 0) {
-      const upGallery = await MediaService.uploadValidatedImageBatch(
-        galleryFiles,
-        "products/gallery",
-        false,
-      );
-      if (upGallery.errCode !== 0) {
-        return res
-          .status(400)
-          .json({ errCode: 2, errMessage: upGallery.errMessage });
-      }
-      imageRecords.push(...upGallery.data);
+    const media = await MediaService.prepareProductImages({
+      files: req.files,
+      fallbackImageUrl: data.image,
+      isUpdate: false,
+    });
+    if (media.errCode !== 0) {
+      return handleResponse(res, media);
     }
 
-    const result = await ProductService.createProduct(data, imageRecords);
+    const result = await ProductService.createProduct(data, media.data.imageRecords);
     return handleResponse(res, result, 201);
   } catch (e) {
     return handleError(res, e, "handleCreateProduct");
@@ -67,20 +34,18 @@ const handleCreateProduct = async (req, res) => {
 const handleGetAllProducts = async (req, res) => {
   try {
     const categoryId = req.query.categoryId;
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const isFlashSale =
       req.query.isFlashSale === "true" || req.query.isFlashSale === "1";
-    const isAdmin = Boolean(
-      req.user && ["admin", "root"].includes(req.user.role),
-    );
+    const isAdmin = Boolean(req.user && ["admin", "root"].includes(req.user.role));
 
     const result = await ProductService.getAllProducts(
       categoryId,
       page,
       limit,
       isFlashSale,
-      isAdmin,
+      isAdmin
     );
     return handleResponse(res, result);
   } catch (e) {
@@ -90,8 +55,7 @@ const handleGetAllProducts = async (req, res) => {
 
 const handleGetProductById = async (req, res) => {
   try {
-    const { id } = req.params;
-    const result = await ProductService.getProductById(id);
+    const result = await ProductService.getProductById(req.params.id);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "handleGetProductById");
@@ -103,41 +67,18 @@ const handleUpdateProduct = async (req, res) => {
     const { id } = req.params;
     const data = sanitizeProductInput(req.body);
 
-    const files = req.files || {};
-    const primaryFile = files.image?.[0] || null;
-    const galleryFiles = files.images || [];
-
-    const imageRecords = [];
-
-    if (primaryFile) {
-      const upPrimary = await MediaService.uploadValidatedImage(
-        primaryFile,
-        "products",
-      );
-      if (upPrimary.errCode !== 0) {
-        return res
-          .status(400)
-          .json({ errCode: 2, errMessage: upPrimary.errMessage });
-      }
-      data.image = upPrimary.data.imageUrl;
-      imageRecords.push({ ...upPrimary.data, isPrimary: true });
+    const media = await MediaService.prepareProductImages({
+      files: req.files,
+      isUpdate: true,
+    });
+    if (media.errCode !== 0) {
+      return handleResponse(res, media);
+    }
+    if (media.data.primaryImageUrl) {
+      data.image = media.data.primaryImageUrl;
     }
 
-    if (galleryFiles.length > 0) {
-      const upGallery = await MediaService.uploadValidatedImageBatch(
-        galleryFiles,
-        "products/gallery",
-        false,
-      );
-      if (upGallery.errCode !== 0) {
-        return res
-          .status(400)
-          .json({ errCode: 2, errMessage: upGallery.errMessage });
-      }
-      imageRecords.push(...upGallery.data);
-    }
-
-    const result = await ProductService.updateProduct(id, data, imageRecords);
+    const result = await ProductService.updateProduct(id, data, media.data.imageRecords);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "handleUpdateProduct");
@@ -146,83 +87,62 @@ const handleUpdateProduct = async (req, res) => {
 
 const handleDeleteProduct = async (req, res) => {
   try {
-    const { id } = req.params;
-    const result = await ProductService.deleteProduct(id);
-    const status = result.errCode === 0 ? 200 : 404;
-    return res.status(status).json(result);
+    const result = await ProductService.deleteProduct(req.params.id);
+    if (result.errCode !== 0 && !result.statusCode) {
+      result.statusCode = 404;
+    }
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleDeleteProduct:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleDeleteProduct");
   }
 };
 
 const handleSearchProducts = async (req, res) => {
   try {
     const query = (req.query.q || "").trim();
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 10));
 
     const result = await ProductService.searchProducts(query, page, limit);
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleSearchProducts:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleSearchProducts");
   }
 };
 
 const handleSearchSuggestions = async (req, res) => {
   try {
     const query = req.query.q || "";
-    const limit = parseInt(req.query.limit) || 8;
-
+    const limit = parseInt(req.query.limit, 10) || 8;
     const result = await ProductService.searchSuggestions(query, limit);
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleSearchSuggestions:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleSearchSuggestions");
   }
 };
 
 const handleGetDiscountedProducts = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
-
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 10;
     const result = await ProductService.getDiscountedProducts(page, limit);
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleGetDiscountedProducts:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleGetDiscountedProducts");
   }
 };
 
 const handleGetFlashSaleProducts = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
-
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 10;
     const result = await ProductService.getFlashSaleProducts(page, limit);
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleGetFlashSaleProducts:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleGetFlashSaleProducts");
   }
 };
+
 const handleFilterProducts = async (req, res) => {
   try {
     const {
@@ -247,9 +167,7 @@ const handleFilterProducts = async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 12));
 
-    const isElevated = Boolean(
-      req.user && ["admin", "root"].includes(req.user.role),
-    );
+    const isElevated = Boolean(req.user && ["admin", "root"].includes(req.user.role));
     const effectiveIsAdmin =
       isElevated && (isAdmin === "true" || isAdmin === "1" || isAdmin === true);
 
@@ -275,31 +193,21 @@ const handleFilterProducts = async (req, res) => {
     };
 
     const result = await ProductService.filterProducts(filters);
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (error) {
-    console.error("Error filtering products:", error);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, error, "handleFilterProducts");
   }
 };
 
 const handleRecommendProducts = async (req, res) => {
   try {
     const { id } = req.params;
-    const limit = parseInt(req.query.limit) || 6;
-    const page = parseInt(req.query.page) || 1;
-
+    const limit = parseInt(req.query.limit, 10) || 6;
+    const page = parseInt(req.query.page, 10) || 1;
     const result = await ProductService.recommendProducts(id, page, limit);
-
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleRecommendProducts:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleRecommendProducts");
   }
 };
 
@@ -314,8 +222,8 @@ const handleRecommendFortuneProducts = async (req, res) => {
       categoryId,
       sortBy,
     } = req.query;
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 6;
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 6;
 
     const result = await ProductService.recommendFortuneProducts({
       birthYear,
@@ -328,92 +236,61 @@ const handleRecommendFortuneProducts = async (req, res) => {
       page,
       limit,
     });
-
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleRecommendFortuneProducts:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleRecommendFortuneProducts");
   }
 };
 
 const handleGetSmartRecommendations = async (req, res) => {
   try {
-    const { id } = req.params;
-    const limit = parseInt(req.query.limit) || 6;
-    const result = await ProductService.getSmartRecommendations(id, limit);
-    return res.status(200).json(result);
+    const limit = parseInt(req.query.limit, 10) || 6;
+    const result = await ProductService.getSmartRecommendations(req.params.id, limit);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleGetSmartRecommendations:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleGetSmartRecommendations");
   }
 };
 
 const handleGetProductBySlug = async (req, res) => {
   try {
-    const { slug } = req.params;
-    const result = await ProductService.getProductBySlug(slug);
-    const status = result.errCode === 0 ? 200 : 404;
-    return res.status(status).json(result);
+    const result = await ProductService.getProductBySlug(req.params.slug);
+    if (result.errCode !== 0 && !result.statusCode) {
+      result.statusCode = 404;
+    }
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleGetProductBySlug:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleGetProductBySlug");
   }
 };
 
 const handleSemanticSearch = async (req, res) => {
   try {
     const { q, limit } = req.query;
-    const result = await ProductService.searchSemanticProducts(
-      q,
-      parseInt(limit) || 5,
-    );
-    return res.status(200).json(result);
+    const result = await ProductService.searchSemanticProducts(q, parseInt(limit, 10) || 5);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleSemanticSearch:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleSemanticSearch");
   }
 };
 
 const handleGetPersonalizedRecommendations = async (req, res) => {
   try {
-    const userId = req.user?.id; // Assuming authenticateToken middleware is used
-    const limit = parseInt(req.query.limit) || 6;
-    const result = await ProductService.getPersonalizedRecommendations(
-      userId,
-      limit,
-    );
-    return res.status(200).json(result);
+    const userId = req.user?.id;
+    const limit = parseInt(req.query.limit, 10) || 6;
+    const result = await ProductService.getPersonalizedRecommendations(userId, limit);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleGetPersonalizedRecommendations:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleGetPersonalizedRecommendations");
   }
 };
 
 const handleGetHomePageData = async (req, res) => {
   try {
     const result = await ProductService.getHomePageData();
-    return res.status(200).json(result);
+    return handleResponse(res, result);
   } catch (e) {
-    console.error("Error in handleGetHomePageData:", e);
-    return res.status(500).json({
-      errCode: -1,
-      errMessage: "Internal server error",
-    });
+    return handleError(res, e, "handleGetHomePageData");
   }
 };
 
@@ -429,10 +306,7 @@ const handleCompareProducts = async (req, res) => {
 const handleCompareAiVerdict = async (req, res) => {
   try {
     const { productIds, useCase } = req.body;
-    const result = await CompareService.getCompareAiVerdict(
-      productIds,
-      useCase,
-    );
+    const result = await CompareService.getCompareAiVerdict(productIds, useCase);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "handleCompareAiVerdict");

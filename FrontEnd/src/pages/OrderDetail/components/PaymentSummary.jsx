@@ -1,6 +1,6 @@
 import { CreditCard as FiCreditCard, RefreshCcw as FiRefreshCcw, Truck as FiTruck } from "lucide-react";
 import React from "react";
-import { StatusBadge } from "../../../utils/StatusBadge";
+import { StatusBadge } from "../../../components/UI";
 import { paymentStatusMap } from "../../../utils/constants";
 import { formatCurrency } from "../../../utils/format";
 import { Button } from "../../../components/UI";

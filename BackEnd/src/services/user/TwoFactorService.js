@@ -15,17 +15,32 @@ const getEncryptionKey = () => {
   const raw =
     process.env.TWO_FACTOR_ENCRYPTION_KEY ||
     process.env.JWT_ACCESS_SECRET ||
-    process.env.JWT_SECRET ||
-    "dev_2fa_encryption_key_do_not_use_in_prod";
+    process.env.JWT_SECRET;
+  if (!raw) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "FATAL CONFIG ERROR: TWO_FACTOR_ENCRYPTION_KEY or JWT_ACCESS_SECRET is required in production environment!"
+      );
+    }
+    return crypto
+      .createHash("sha256")
+      .update("dev_2fa_encryption_key_do_not_use_in_prod")
+      .digest();
+  }
   return crypto.createHash("sha256").update(String(raw)).digest();
 };
 
 const getTempTokenSecret = () => {
-  return (
-    process.env.JWT_ACCESS_SECRET ||
-    process.env.JWT_SECRET ||
-    "dev_local_access_secret_do_not_use_in_prod"
-  );
+  const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "FATAL CONFIG ERROR: JWT_ACCESS_SECRET is required in production environment!"
+      );
+    }
+    return "dev_local_access_secret_do_not_use_in_prod";
+  }
+  return secret;
 };
 
 const base32Encode = (buffer) => {

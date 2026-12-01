@@ -1,6 +1,6 @@
 import { ArrowRight as FiArrowRight, LayoutGrid as FiGrid, SlidersHorizontal as FiSliders, Cpu as FiCpu } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ErrorBanner } from "../../components/UI";
+import { AlertBanner } from "../../components/UI";
 import HeroSection from "../../components/HomePageComponent/HeroSection";
 import CategorySection from "../../components/HomePageComponent/CategorySection";
 import ProductSection from "../../components/HomePageComponent/ProductSection";
@@ -40,7 +40,7 @@ const HomePage = () => {
       <div className="min-w-0">
         {homeError && (
           <div className="container-custom pt-4">
-            <ErrorBanner message={homeError} onRetry={fetchHomeData} />
+            <AlertBanner variant="error" message={homeError} onRetry={fetchHomeData} />
           </div>
         )}
 

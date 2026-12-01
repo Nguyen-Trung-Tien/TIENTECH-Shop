@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 
 const getAllOrderItems = async () => {
@@ -43,7 +44,7 @@ const getAllOrderItems = async () => {
 
     return { errCode: 0, errMessage: "OK", data };
   } catch (e) {
-    console.error("Error getAllOrderItems:", e);
+    logger.error("Error getAllOrderItems:", e);
     throw e;
   }
 };
@@ -91,7 +92,7 @@ const getOrderItemById = async (id) => {
 
     return { errCode: 0, errMessage: "OK", data: it };
   } catch (e) {
-    console.error("Error getOrderItemById:", e);
+    logger.error("Error getOrderItemById:", e);
     throw e;
   }
 };
@@ -124,7 +125,7 @@ const createOrderItem = async (data) => {
       data: newItem,
     };
   } catch (e) {
-    console.error("Error createOrderItem:", e);
+    logger.error("Error createOrderItem:", e);
     throw e;
   }
 };
@@ -143,7 +144,7 @@ const updateOrderItem = async (id, data) => {
       data: item,
     };
   } catch (e) {
-    console.error("Error updateOrderItem:", e);
+    logger.error("Error updateOrderItem:", e);
     throw e;
   }
 };
@@ -158,7 +159,7 @@ const deleteOrderItem = async (id) => {
     await item.destroy();
     return { errCode: 0, errMessage: "OrderItem deleted successfully" };
   } catch (e) {
-    console.error("Error deleteOrderItem:", e);
+    logger.error("Error deleteOrderItem:", e);
     throw e;
   }
 };
@@ -213,12 +214,12 @@ const requestReturn = async (id, reason, user = null) => {
         });
       }
     } catch (notifErr) {
-      console.warn("[OrderItemService] Error dispatching return notification:", notifErr?.message);
+      logger.warn("[OrderItemService] Error dispatching return notification:", notifErr?.message);
     }
 
     return { errCode: 0, errMessage: "Gửi yêu cầu trả hàng thành công", data: item };
   } catch (e) {
-    console.error("Error requestReturn:", e);
+    logger.error("Error requestReturn:", e);
     return { errCode: -1, errMessage: e.message || "Internal server error" };
   }
 };
@@ -255,7 +256,7 @@ const cancelReturnRequest = async (id, user = null) => {
 
     return { errCode: 0, errMessage: "Thu hồi yêu cầu trả hàng thành công", data: item };
   } catch (e) {
-    console.error("Error cancelReturnRequest:", e);
+    logger.error("Error cancelReturnRequest:", e);
     return { errCode: -1, errMessage: e.message || "Internal server error" };
   }
 };
@@ -441,7 +442,7 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
     };
   } catch (e) {
     if (t) await t.rollback();
-    console.error("Error processReturn:", e);
+    logger.error("Error processReturn:", e);
     return { errCode: -1, errMessage: e.message || "Internal server error" };
   }
 };

@@ -1,3 +1,4 @@
+const logger = require("./logger");
 require("dotenv").config();
 const crypto = require("crypto");
 const { getGenAIClient } = require("../config/gemini");
@@ -221,7 +222,7 @@ const generateMultimodalEmbedding = async ({
 
     return null;
   } catch (error) {
-    console.error("Lỗi khi tạo embedding với Gemini:", error.message || error);
+    logger.error("Lỗi khi tạo embedding với Gemini:", error.message || error);
     return null;
   }
 };

@@ -29,7 +29,7 @@ import Carousel from "../features/shared/components/Carousel";
 import { useDocumentMeta } from "../features/shared/hooks/useDocumentMeta";
 import AISmartPicks from "../components/HomePageComponent/AISmartPicks";
 import PricePredictionModal from "../components/PricePredictionModal/PricePredictionModal";
-import { AdminPageLoader } from "../Admin/components/AdminLoading";
+import { BrandLoader } from "../components/Loading";
 
 const MetaHarness = ({ title, description }) => {
   useDocumentMeta({ title, description, canonicalPath: "/products" });
@@ -164,8 +164,8 @@ describe("Phase 3: UI Architecture, Carousel A11y, SEO & AI Honesty", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("AdminPageLoader delegates cleanly to BrandLoader (2-loader consolidation)", () => {
-    render(<AdminPageLoader />);
+  it("BrandLoader delegates cleanly to BrandLoader (2-loader consolidation)", () => {
+    render(<BrandLoader message="Đang tải phân hệ quản trị..." subMessage="TIENTECH Admin Console" size="md" minHeight="min-h-[360px]" />);
     expect(screen.getByText("TIEN")).toBeInTheDocument();
     expect(screen.getByText("TECH")).toBeInTheDocument();
     expect(screen.getByText(/Đang tải phân hệ quản trị/i)).toBeInTheDocument();

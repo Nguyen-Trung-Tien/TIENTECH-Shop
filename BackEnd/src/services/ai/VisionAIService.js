@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const HybridSearchService = require("./HybridSearchService");
 const { generateContentWithFallback } = require("../../config/gemini");
 
@@ -40,7 +41,7 @@ const visualSearch = async (image) => {
       ]);
       description = result?.response?.text?.()?.trim?.() || "";
     } catch (visionErr) {
-      console.warn(
+      logger.warn(
         "[VisionAIService] Caption fallback to direct multimodal vector search:",
         visionErr?.message,
       );
@@ -71,7 +72,7 @@ const visualSearch = async (image) => {
       },
     };
   } catch (error) {
-    console.error("VisionAIService Error:", error);
+    logger.error("VisionAIService Error:", error);
     return { errCode: -1, errMessage: "Lỗi phân tích hình ảnh từ AI.", data: null };
   }
 };

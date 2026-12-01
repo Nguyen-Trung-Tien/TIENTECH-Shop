@@ -1,3 +1,4 @@
+const logger = require("../../utils/logger");
 const db = require("../../models");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -180,7 +181,7 @@ class AuthService {
       const sessionData = await this._issueAuthSession(user, req);
       return { errCode: 0, data: sessionData };
     } catch (error) {
-      console.error("AuthService.login error:", error);
+      logger.error("AuthService.login error:", error);
       return { errCode: -1, errMessage: error.message };
     }
   }
@@ -205,7 +206,7 @@ class AuthService {
       const sessionData = await this._issueAuthSession(user, req);
       return { errCode: 0, data: sessionData };
     } catch (error) {
-      console.error("AuthService.verifyTwoFactorLogin error:", error);
+      logger.error("AuthService.verifyTwoFactorLogin error:", error);
       return { errCode: -1, errMessage: error.message };
     }
   }
@@ -287,7 +288,7 @@ class AuthService {
 
       return { errCode: 0, data: { accessToken: newAccessToken, refreshToken: newRefreshToken } };
     } catch (error) {
-      console.error("AuthService.refreshToken error:", error);
+      logger.error("AuthService.refreshToken error:", error);
       return { errCode: -1, errMessage: error.message };
     }
   }
@@ -311,7 +312,7 @@ class AuthService {
 
       return { errCode: 0 };
     } catch (error) {
-      console.error("AuthService.logout error:", error);
+      logger.error("AuthService.logout error:", error);
       return { errCode: -1, errMessage: error.message };
     }
   }
@@ -330,7 +331,7 @@ class AuthService {
       sendEmailAsync(sendForgotPasswordEmail, user, resetToken);
       return { errCode: 0, errMessage: genericMsg };
     } catch (error) {
-      console.error("AuthService.forgotPassword error:", error);
+      logger.error("AuthService.forgotPassword error:", error);
       return { errCode: -1, errMessage: error.message };
     }
   }

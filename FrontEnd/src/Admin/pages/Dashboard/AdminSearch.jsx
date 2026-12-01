@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { globalSearchApi } from "../../../api/adminApi";
 import { getProductImage, handleImageError } from "../../../utils/imageHelper";
-import { AdminTableSkeleton } from "../../components/AdminLoading";
+import { AdminTableSkeleton } from "../../../components/Loading";
 import { m as Motion } from "framer-motion";
 import AdminPageShell from "../../components/AdminPageShell";
 import { EmptyState } from "../../../components/UI";
