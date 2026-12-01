@@ -9,14 +9,15 @@ import { createReplyApi, deleteReplyApi } from "../../../api/reviewReplyApi";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { m as Motion } from "framer-motion";
-import { ConfirmModal } from "../../../components/UI/Modal";
+import { ConfirmModal } from "../../../components/UI";
+import { useModalState } from "../../../features/shared/hooks/useModalState";
 import AdminPageShell from "../../components/AdminPageShell";
 
 const ReviewPage = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedReview, setSelectedReview] = useState(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const deleteModal = useModalState();
+  const [deleting, setDeleting] = useState(false);
   const [replies, setReplies] = useState({});
   const [replyInputs, setReplyInputs] = useState({});
 
@@ -57,14 +58,33 @@ const ReviewPage = () => {
     fetchReviews();
   }, [fetchReviews]);
 
-  const handleDeleteReview = async () => {
+  const handleConfirmDelete = async () => {
+    if (!deleteModal.payload || deleting) return;
+    setDeleting(true);
     try {
-      await deleteReviewApi(selectedReview.id);
-      setShowDeleteModal(false);
-      fetchReviews();
-      showSuccessToast("Đã xóa bình luận");
+      if (deleteModal.isOpen("delete-review")) {
+        await deleteReviewApi(deleteModal.payload.id);
+        deleteModal.close();
+        fetchReviews();
+        showSuccessToast("Đã xóa bình luận");
+      } else if (deleteModal.isOpen("delete-reply")) {
+        const { reviewId, replyId } = deleteModal.payload;
+        const res = await deleteReplyApi(replyId);
+        if (res.errCode === 0) {
+          setReplies((prev) => ({
+            ...prev,
+            [reviewId]: (prev[reviewId] || []).filter((x) => x.id !== replyId),
+          }));
+          deleteModal.close();
+          showSuccessToast("Đã xóa phản hồi");
+        } else {
+          showErrorToast(res?.errMessage || "Xóa phản hồi thất bại");
+        }
+      }
     } catch (e) {
       showErrorToast(e, "Xóa thất bại");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -110,21 +130,6 @@ const ReviewPage = () => {
       }
     } catch (e) {
       showErrorToast(e, "Phản hồi thất bại");
-    }
-  };
-
-  const handleDeleteReply = async (reviewId, replyId) => {
-    try {
-      const res = await deleteReplyApi(replyId);
-      if (res.errCode === 0) {
-        setReplies((prev) => ({
-          ...prev,
-          [reviewId]: prev[reviewId].filter((x) => x.id !== replyId),
-        }));
-        showSuccessToast("Đã xóa phản hồi");
-      }
-    } catch (e) {
-      showErrorToast(e, "Xóa phản hồi thất bại");
     }
   };
 
@@ -286,11 +291,7 @@ const ReviewPage = () => {
                       )}
                     </button>
                     <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedReview(review);
-                        setShowDeleteModal(true);
-                      }}
+                      type="button" onClick={() => deleteModal.open("delete-review", review)}
                       title="Xóa đánh giá"
                       aria-label="Xóa đánh giá"
                       className="size-10 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-500 dark:text-rose-400 flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all shadow-sm border border-rose-100 dark:border-rose-900/30 cursor-pointer"
@@ -326,7 +327,7 @@ const ReviewPage = () => {
                           {rep.comment}
                         </p>
                         <button
-                          onClick={() => handleDeleteReply(review.id, rep.id)}
+                          type="button" aria-label="Xóa phản hồi" onClick={() => deleteModal.open("delete-reply", { reviewId: review.id, replyId: rep.id })}
                           className="text-slate-300 dark:text-slate-600 hover:text-rose-500 transition-colors"
                         >
                           <FiTrash2 size={12} />
@@ -426,15 +427,19 @@ const ReviewPage = () => {
 
       {/* Delete Confirmation Modal */}
       <ConfirmModal
-        isOpen={showDeleteModal}
-        onClose={() => setShowDeleteModal(false)}
-        onConfirm={handleDeleteReview}
-        title="Xóa đánh giá?"
-        message="Hành động này không thể hoàn tác. Toàn bộ nội dung đánh giá và phản hồi sẽ biến mất."
+        isOpen={deleteModal.isOpen("delete-review") || deleteModal.isOpen("delete-reply")}
+        onClose={() => !deleting && deleteModal.close()}
+        onConfirm={handleConfirmDelete}
+        title={deleteModal.isOpen("delete-reply") ? "Xóa phản hồi?" : "Xóa đánh giá?"}
+        message={
+          deleteModal.isOpen("delete-reply")
+            ? "Phản hồi của quản trị viên sẽ bị xóa khỏi đánh giá này."
+            : "Hành động này không thể hoàn tác. Toàn bộ nội dung đánh giá và phản hồi sẽ biến mất."
+        }
         confirmText="Đồng ý xóa"
         variant="danger"
+        loading={deleting}
         icon={FiTrash2}
-        iconClassName="bg-rose-50 text-rose-500"
       />
     </AdminPageShell>
   );

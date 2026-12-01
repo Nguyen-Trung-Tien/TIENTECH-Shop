@@ -242,39 +242,34 @@ export const ConfirmModal = ({
   isLoading = false,
   confirmDisabled = false,
   icon: CustomIcon,
+  iconClassName = "",
   children,
 }) => {
   const isBusy = Boolean(loading || isLoading);
   const getIconAndStyle = () => {
-    if (CustomIcon)
-      return {
-        Icon: CustomIcon,
-        style:
-          "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/30",
-      };
     switch (variant) {
       case "danger":
       case "destructive":
         return {
-          Icon: FiTrash2,
+          Icon: CustomIcon || FiTrash2,
           style:
             "bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 border-rose-100 dark:border-rose-900/30",
         };
       case "warning":
         return {
-          Icon: FiAlertTriangle,
+          Icon: CustomIcon || FiAlertTriangle,
           style:
             "bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400 border-amber-100 dark:border-amber-900/30",
         };
       case "success":
         return {
-          Icon: FiCheckCircle,
+          Icon: CustomIcon || FiCheckCircle,
           style:
             "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30",
         };
       default:
         return {
-          Icon: FiInfo,
+          Icon: CustomIcon || FiInfo,
           style:
             "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/30",
         };
@@ -303,7 +298,7 @@ export const ConfirmModal = ({
             damping: 20,
             delay: 0.06,
           }}
-          className={`size-14 sm:size-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl mb-4 border shadow-inner ${style}`}
+          className={`size-14 sm:size-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl mb-4 border shadow-inner ${style} ${iconClassName}`}
         >
           {Icon && (React.isValidElement(Icon) ? Icon : <Icon />)}
         </Motion.div>
