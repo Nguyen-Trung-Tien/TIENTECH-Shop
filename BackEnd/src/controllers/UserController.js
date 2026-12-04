@@ -3,7 +3,7 @@ const UserService = require("../services/user/UserService");
 const AuthService = require("../services/user/AuthService");
 const TwoFactorService = require("../services/user/TwoFactorService");
 const SessionService = require("../services/user/SessionService");
-const { handleError, handleResponse, handleFileUpload } = require("../utils/controllerHelper");
+const { handleError, handleResponse, handleFileUpload, sendError } = require("../utils/controllerHelper");
 const { verifyRefreshToken } = require("../utils/jwtHelper");
 const { getFrontendUrl } = require("../config/corsConfig");
 const crypto = require("crypto");
@@ -59,6 +59,9 @@ const handleLogin = async (req, res) => {
       delete sanitizedData.accessToken;
       delete sanitizedData.refreshToken;
       return handleResponse(res, { ...result, data: sanitizedData });
+    }
+    if (result.errorCode) {
+      return sendError(res, result.errorCode, result.statusCode || 429, result.details || []);
     }
     return handleResponse(res, result);
   } catch (e) {

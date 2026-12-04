@@ -11,7 +11,10 @@ try {
 const buildSslDialectOptions = () => {
   const isTiDb = Boolean(process.env.DB_HOST && process.env.DB_HOST.includes("tidbcloud.com"));
   const sslEnabled = process.env.DB_SSL === "true" || isTiDb;
-  if (!sslEnabled) return {};
+  const connectTimeout = parseInt(process.env.DB_CONNECT_TIMEOUT || "20000", 10);
+  if (!sslEnabled) {
+    return { connectTimeout };
+  }
 
   const rejectUnauthorized =
     process.env.DB_SSL_REJECT_UNAUTHORIZED === "false" ? false : true;
@@ -29,7 +32,7 @@ const buildSslDialectOptions = () => {
   }
 
   return {
-    connectTimeout: 20000,
+    connectTimeout,
     ssl: sslConfig,
   };
 };

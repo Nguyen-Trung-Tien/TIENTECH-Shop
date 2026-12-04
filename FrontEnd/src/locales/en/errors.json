@@ -8,6 +8,7 @@
   "AUTH_EMAIL_NOT_VERIFIED": "Your email is not verified yet. Please check your inbox.",
   "AUTH_ACCOUNT_LOCKED": "Your account has been locked. Please contact support.",
   "ACCOUNT_LOCKED": "Your account has been locked. Please contact support.",
+  "ACCOUNT_TEMPORARILY_LOCKED": "Account temporarily locked due to too many failed login attempts. Please try again later.",
   "CSRF_TOKEN_INVALID": "Invalid CSRF security token. Please reload the page.",
   "CSRF_ERROR": "Invalid CSRF security token. Please reload the page.",
   "FORBIDDEN_ROLE": "You do not have permission to perform this action.",

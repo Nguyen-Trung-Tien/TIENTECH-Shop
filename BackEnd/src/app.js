@@ -10,6 +10,7 @@ const cors = require("cors");
 const passport = require("passport");
 const logger = require("./utils/logger");
 const { generalLimiter } = require("./middleware/rateLimiter");
+const { sanitizePagination } = require("./middleware/paginationMiddleware");
 const { getAllowedOrigins } = require("./config/corsConfig");
 const { sendSuccess, sendError } = require("./utils/controllerHelper");
 const AppError = require("./utils/AppError");
@@ -117,8 +118,8 @@ app.use(
 /*
 BODY PARSER & COOKIE PARSER
 */
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ limit: "1mb", extended: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ limit: "100kb", extended: true }));
 app.use(cookieParser());
 
 /*
@@ -295,8 +296,9 @@ const { checkMaintenanceMode } = require("./middleware/authMiddleware");
 app.use(checkMaintenanceMode);
 
 /*
-ROUTES
+PAGINATION CAP & ROUTES
 */
+app.use(sanitizePagination);
 routes(app);
 
 /*

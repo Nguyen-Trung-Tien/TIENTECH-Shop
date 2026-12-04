@@ -1,3 +1,5 @@
+const MAX_LIMIT = 100;
+
 /**
  * Helper để xử lý phân trang cho Sequelize
  * @param {number} page 
@@ -5,8 +7,11 @@
  * @returns {object} { offset, limit }
  */
 const getPagination = (page, limit) => {
-  const p = page && page > 0 ? parseInt(page) : 1;
-  const l = limit && limit > 0 ? parseInt(limit) : 10;
+  const parsedPage = parseInt(page, 10);
+  const parsedLimit = parseInt(limit, 10);
+  const p = !Number.isNaN(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const rawLimit = !Number.isNaN(parsedLimit) && parsedLimit > 0 ? parsedLimit : 10;
+  const l = Math.min(MAX_LIMIT, rawLimit);
   const offset = (p - 1) * l;
   return { offset, limit: l };
 };

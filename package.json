@@ -27,6 +27,15 @@
     "prepare": "node -e \"if (!process.env.CI && process.env.NODE_ENV !== 'production') { try { require('child_process').execSync('husky', { stdio: 'inherit' }); } catch (e) {} }\""
   },
   "devDependencies": {
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3"
+  },
+  "lint-staged": {
+    "FrontEnd/src/**/*.{js,jsx}": [
+      "npx eslint -c FrontEnd/eslint.config.js"
+    ],
+    "BackEnd/src/**/*.js": [
+      "npx eslint -c BackEnd/eslint.config.mjs"
+    ]
   }
 }

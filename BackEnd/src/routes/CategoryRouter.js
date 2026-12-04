@@ -7,11 +7,12 @@ const {
   authorizeRole,
 } = require("../middleware/authMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
+const { setPublicCache } = require("../middleware/cacheControlMiddleware");
 const { categoryCreateSchema, categoryUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
-router.get("/get-all", CategoryController.handleGetAllCategories);
-router.get("/get-by-id/:id", CategoryController.handleGetCategoryById);
-router.get("/get-by-slug/:slug", CategoryController.handleGetCategoryBySlug);
+router.get("/get-all", setPublicCache(300, 60), CategoryController.handleGetAllCategories);
+router.get("/get-by-id/:id", setPublicCache(300, 60), CategoryController.handleGetCategoryById);
+router.get("/get-by-slug/:slug", setPublicCache(300, 60), CategoryController.handleGetCategoryBySlug);
 
 router.post(
   "/create",

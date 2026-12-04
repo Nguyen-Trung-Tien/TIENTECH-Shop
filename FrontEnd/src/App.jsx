@@ -1,11 +1,10 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import AccountLockedModal from "./components/ui/AccountLockedModal";
+import NetworkStatusBanner from "./components/ui/NetworkStatusBanner";
 import { initUserSocket, disconnectSocket } from "./utils/socket";
-import UserRoutes from "./routes/UserRoutes";
-import AdminRoutes from "./routes/AdminRoutes";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getMeApi } from "./api/userApi";
@@ -22,6 +21,24 @@ import RouteProgressBar from "./components/Loading/RouteProgressBar";
 import ScrollToTop from "./components/LayoutComponent/ScrollToTop";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { useTheme } from "./context/useTheme";
+
+const UserRoutes = lazy(() => import("./routes/UserRoutes"));
+const AdminRoutes = lazy(() => import("./routes/AdminRoutes"));
+
+const RouteSkeletonFallback = () => (
+  <div className="min-h-dvh bg-surface-50 dark:bg-dark-bg p-6 animate-pulse">
+    <div className="max-w-7xl mx-auto space-y-6">
+      <div className="h-14 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+      <div className="h-64 rounded-3xl bg-slate-200 dark:bg-slate-800" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="h-56 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        <div className="h-56 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        <div className="h-56 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        <div className="h-56 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+      </div>
+    </div>
+  </div>
+);
 
 const App = () => {
   const { t } = useTranslation("common");
@@ -125,16 +142,33 @@ const App = () => {
       >
         {t("app.skipToContent")}
       </a>
+      <NetworkStatusBanner />
       <RouteProgressBar />
       <ScrollToTop />
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation} strict>
           <AccountLockedModal />
           <ErrorBoundary>
-            <Routes>
-              <Route path="/admin/*" element={<AdminRoutes />} />
-              <Route path="/*" element={<UserRoutes />} />
-            </Routes>
+            <Suspense fallback={<RouteSkeletonFallback />}>
+              <Routes>
+                <Route
+                  path="/admin/*"
+                  element={
+                    <ErrorBoundary>
+                      <AdminRoutes />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/*"
+                  element={
+                    <ErrorBoundary>
+                      <UserRoutes />
+                    </ErrorBoundary>
+                  }
+                />
+              </Routes>
+            </Suspense>
           </ErrorBoundary>
         </LazyMotion>
       </MotionConfig>

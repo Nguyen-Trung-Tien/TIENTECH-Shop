@@ -2,10 +2,11 @@ import { ShoppingCart as FiShoppingCart, Heart as FiHeart, Zap as FiZap, Star as
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { addCart } from "../../api/cartApi";
-import { getProductByIdApi } from "../../api/productApi";
+import { getProductByIdApi, getProductBySlugApi } from "../../api/productApi";
 import { addCartItem, addGuestCartItem } from "../../redux/cartSlice";
 import { setBuyNowCheckout } from "../../redux/checkoutSlice";
 import { calculateFinalPrice } from "../../utils/priceHelper";
@@ -26,6 +27,7 @@ const ProductCard = ({ product }) => {
   const { t } = useTranslation("catalog");
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const user = useSelector((state) => state.user.user);
   const compareItems = useSelector(selectCompareItems);
   const isInCompare = compareItems.some((item) => Number(item.id) === Number(product?.id));
@@ -312,6 +314,21 @@ const ProductCard = ({ product }) => {
         transition={{ duration: 0.2, ease: "easeOut" }}
         viewport={{ once: true }}
         className={`group relative flex flex-col h-full bg-white dark:bg-dark-surface rounded-2xl border border-slate-100 dark:border-slate-800/80 overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-black/50 hover:border-blue-500/40 dark:hover:border-blue-500/40 transition-[box-shadow,border-color,opacity] duration-300 cursor-pointer min-w-0 ${!isActive ? "opacity-60 grayscale pointer-events-none" : ""}`}
+        onMouseEnter={() => {
+          const targetSlug = slug || id;
+          if (!targetSlug) return;
+          queryClient.prefetchQuery({
+            queryKey: ["product", "detail", targetSlug],
+            staleTime: 60 * 1000,
+            queryFn: async () => {
+              const res = await getProductBySlugApi(targetSlug);
+              if (res?.errCode !== 0 && res?.success !== true) {
+                throw new Error(res?.errMessage || "PRODUCT_NOT_FOUND");
+              }
+              return res.product || res.data;
+            },
+          });
+        }}
         onClick={() => navigate(`/product-detail/${slug || id}`)}
       >
         {/* Image Container */}
@@ -320,6 +337,7 @@ const ProductCard = ({ product }) => {
             src={image || "/images/no-image.png"}
             alt={name}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-contain p-2 mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-108"
           />
 

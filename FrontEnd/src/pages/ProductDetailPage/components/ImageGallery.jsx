@@ -58,6 +58,7 @@ const ImageGallery = ({
           src={mainImage || DEFAULT_PRODUCT_IMAGE}
           alt={productName}
           fetchPriority="high"
+          decoding="async"
           onError={handleImageError}
           className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 p-3 mix-blend-multiply dark:mix-blend-normal cursor-pointer z-10"
           onClick={() => setIsLightboxOpen(true)}
@@ -124,6 +125,8 @@ const ImageGallery = ({
                 <img
                   src={img.imageUrl || DEFAULT_PRODUCT_IMAGE}
                   alt={`Thumbnail ${idx + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   onError={handleImageError}
                   className="w-full h-full object-contain rounded-xl mix-blend-multiply dark:mix-blend-normal"
                 />

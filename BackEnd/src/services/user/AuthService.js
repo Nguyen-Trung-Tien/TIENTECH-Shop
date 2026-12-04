@@ -27,10 +27,8 @@ const { resolveUserStatus } = require("../../utils/authTokenValidator");
 const TwoFactorService = require("./TwoFactorService");
 const SessionService = require("./SessionService");
 
-const LOGIN_MAX_ATTEMPTS_SOFT = 5;
-const LOGIN_MAX_ATTEMPTS_HARD = 10;
-const LOCK_DURATION_SOFT_MS = 5 * 60 * 1000;
-const LOCK_DURATION_HARD_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOCK_DURATION_MS = 15 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 
 const otpFailMemoryStore = new Map();
@@ -84,10 +82,8 @@ const recordFailedLoginAttempt = async (loginFailKey) => {
     const current = (await getCache(loginFailKey)) || { count: 0, lockedUntil: 0 };
     const nextCount = (current.count || 0) + 1;
     let lockedUntil = current.lockedUntil || 0;
-    if (nextCount >= LOGIN_MAX_ATTEMPTS_HARD) {
-      lockedUntil = Date.now() + LOCK_DURATION_HARD_MS;
-    } else if (nextCount >= LOGIN_MAX_ATTEMPTS_SOFT) {
-      lockedUntil = Date.now() + LOCK_DURATION_SOFT_MS;
+    if (nextCount >= LOGIN_MAX_ATTEMPTS) {
+      lockedUntil = Date.now() + LOCK_DURATION_MS;
     }
     await setCache(loginFailKey, { count: nextCount, lockedUntil }, 15 * 60);
   } catch (_e) {
@@ -144,7 +140,8 @@ class AuthService {
         return {
           errCode: 429,
           statusCode: 429,
-          errMessage: `Tài khoản tạm thời bị khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau ${waitMinutes} phút.`,
+          errorCode: "ACCOUNT_TEMPORARILY_LOCKED",
+          details: [{ field: "email", issue: "ACCOUNT_TEMPORARILY_LOCKED", waitMinutes }],
         };
       }
 

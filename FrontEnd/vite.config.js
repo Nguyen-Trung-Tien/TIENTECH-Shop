@@ -16,8 +16,23 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes("node_modules")) {
-            if (id.includes("react-dom") || id.includes("react-router") || id.includes("/react/")) {
-              return "vendor-react";
+            if (
+              id.includes("react-dom") ||
+              id.includes("react-router") ||
+              id.includes("/react/") ||
+              id.includes("\\react\\")
+            ) {
+              return "react-vendor";
+            }
+            if (id.includes("@tanstack/react-query")) {
+              return "tanstack-vendor";
+            }
+            if (
+              id.includes("lucide-react") ||
+              id.includes("framer-motion") ||
+              id.includes("react-toastify")
+            ) {
+              return "ui-vendor";
             }
             if (id.includes("@reduxjs") || id.includes("redux")) {
               return "vendor-redux";
@@ -25,23 +40,11 @@ export default defineConfig({
             if (id.includes("recharts") || id.includes("d3-")) {
               return "vendor-recharts";
             }
-            if (id.includes("lucide-react")) {
-              return "vendor-icons";
-            }
-            if (id.includes("@tanstack/react-query")) {
-              return "vendor-query";
-            }
-            if (id.includes("framer-motion")) {
-              return "vendor-framer";
-            }
             if (id.includes("@paypal")) {
               return "vendor-paypal";
             }
             if (id.includes("socket.io-client")) {
               return "vendor-socket";
-            }
-            if (id.includes("axios")) {
-              return "vendor-utils";
             }
           }
         },

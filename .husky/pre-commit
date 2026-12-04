@@ -1,0 +1,16 @@
+#!/bin/sh
+echo "🔍 Running pre-commit checks (lint-staged + i18n:check)..."
+
+npx lint-staged
+if [ $? -ne 0 ]; then
+  echo "❌ Pre-commit check failed: ESLint errors in staged files."
+  exit 1
+fi
+
+npm run i18n:check
+if [ $? -ne 0 ]; then
+  echo "❌ Pre-commit check failed: i18n keys out of sync."
+  exit 1
+fi
+
+echo "✅ Pre-commit checks passed!"

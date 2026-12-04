@@ -2,13 +2,13 @@ const multer = require("multer");
 
 const storage = multer.memoryStorage();
 
-const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-const fileFilter = (req, file, cb) => {
-  if (ALLOWED_MIME_TYPES.includes(file.mimetype.toLowerCase())) {
+const fileFilter = (_req, file, cb) => {
+  if (ALLOWED_MIME_TYPES.includes(String(file.mimetype || "").toLowerCase())) {
     cb(null, true);
   } else {
-    cb(new Error("Chỉ hỗ trợ định dạng hình ảnh (JPEG, PNG, WebP, GIF)."), false);
+    cb(new Error("INVALID_IMAGE_TYPE"), false);
   }
 };
 

@@ -105,8 +105,10 @@ const syncOrderCancellationSideEffects = async (
         transaction: t,
         lock: t.LOCK.UPDATE,
       });
+      const productBefore = product ? product.totalStock || 0 : 0;
+      const productAfter = productBefore + item.quantity;
       if (product) {
-        product.totalStock = (product.totalStock || 0) + item.quantity;
+        product.totalStock = productAfter;
         product.sold = Math.max(0, (product.sold || 0) - item.quantity);
         await product.save({ transaction: t });
       }
@@ -117,9 +119,39 @@ const syncOrderCancellationSideEffects = async (
           lock: t.LOCK.UPDATE,
         });
         if (variant) {
-          variant.stock = (variant.stock || 0) + item.quantity;
+          const variantBefore = variant.stock || 0;
+          const variantAfter = variantBefore + item.quantity;
+          variant.stock = variantAfter;
           await variant.save({ transaction: t });
+
+          if (db.InventoryLog?.create) {
+            await db.InventoryLog.create(
+              {
+                productId: item.productId,
+                variantId: variant.id,
+                orderId: order.id,
+                changeAmount: item.quantity,
+                stockBefore: variantBefore,
+                stockAfter: variantAfter,
+                reason: "order_cancelled",
+              },
+              { transaction: t },
+            );
+          }
         }
+      } else if (product && db.InventoryLog?.create) {
+        await db.InventoryLog.create(
+          {
+            productId: item.productId,
+            variantId: null,
+            orderId: order.id,
+            changeAmount: item.quantity,
+            stockBefore: productBefore,
+            stockAfter: productAfter,
+            reason: "order_cancelled",
+          },
+          { transaction: t },
+        );
       }
     }
 

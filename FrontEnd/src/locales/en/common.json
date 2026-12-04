@@ -98,5 +98,14 @@
     "policies": "Policies",
     "connect": "Connect with us",
     "copyright": "All rights reserved by TienTech Shop."
+  },
+  "errorBoundary": {
+    "title": "Display error occurred",
+    "description": "The page encountered an unexpected error. You can reload the page or return to the home page.",
+    "reload": "Reload page",
+    "goHome": "Back to home"
+  },
+  "network": {
+    "offline": "You are offline. Some features may be temporarily unavailable."
   }
 }

@@ -1,5 +1,6 @@
 import { AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, Home as FiHome } from "lucide-react";
 import React from "react";
+import { withTranslation } from "react-i18next";
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -25,6 +26,7 @@ class ErrorBoundary extends React.Component {
   };
 
   render() {
+    const { t } = this.props;
     if (this.state.hasError) {
       return (
         <div className="min-h-dvh flex items-center justify-center bg-surface-50 dark:bg-dark-bg px-4 py-12">
@@ -33,10 +35,10 @@ class ErrorBoundary extends React.Component {
               <FiAlertTriangle size={32} />
             </div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-              Đã xảy ra sự cố hiển thị
+              {t("errorBoundary.title")}
             </h1>
             <p className="text-sm text-slate-500 dark:text-dark-text-secondary mb-6 leading-relaxed">
-              Trang gặp lỗi không mong muốn. Bạn có thể tải lại trang hoặc quay về trang chủ để tiếp tục mua sắm.
+              {t("errorBoundary.description")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
@@ -44,14 +46,14 @@ class ErrorBoundary extends React.Component {
                 onClick={this.handleReload}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:opacity-90 transition cursor-pointer"
               >
-                <FiRefreshCw size={16} /> Tải lại trang
+                <FiRefreshCw size={16} /> {t("errorBoundary.reload")}
               </button>
               <button
                 type="button"
                 onClick={this.handleGoHome}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-dark-border text-slate-700 dark:text-white text-sm font-bold hover:bg-slate-50 dark:hover:bg-dark-bg transition cursor-pointer"
               >
-                <FiHome size={16} /> Về trang chủ
+                <FiHome size={16} /> {t("errorBoundary.goHome")}
               </button>
             </div>
           </div>
@@ -63,4 +65,6 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-export default ErrorBoundary;
+const TranslatedErrorBoundary = withTranslation("common")(ErrorBoundary);
+
+export default TranslatedErrorBoundary;

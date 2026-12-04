@@ -8,6 +8,7 @@
   "AUTH_EMAIL_NOT_VERIFIED": "Tài khoản chưa xác thực email. Vui lòng kiểm tra hộp thư.",
   "AUTH_ACCOUNT_LOCKED": "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ hỗ trợ.",
   "ACCOUNT_LOCKED": "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ hỗ trợ.",
+  "ACCOUNT_TEMPORARILY_LOCKED": "Tài khoản tạm thời bị khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau ít phút.",
   "CSRF_TOKEN_INVALID": "Phiên bảo mật CSRF không hợp lệ. Vui lòng tải lại trang.",
   "CSRF_ERROR": "Phiên bảo mật CSRF không hợp lệ. Vui lòng tải lại trang.",
   "FORBIDDEN_ROLE": "Bạn không có quyền thực hiện thao tác này.",
