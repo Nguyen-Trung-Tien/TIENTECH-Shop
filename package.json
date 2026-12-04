@@ -19,6 +19,8 @@
     "build:frontend": "npm run build --prefix FrontEnd",
     "build": "npm run build:frontend",
     "i18n:check": "npm run i18n:check --prefix FrontEnd",
+    "migration:gate": "node scripts/migration-gate.js",
+    "verify": "npm run migration:gate && npm run lint && npm run i18n:check && npm run test && npm run build",
     "db:migrate": "npm run db:migrate --prefix BackEnd",
     "start:backend": "npm run start --prefix BackEnd",
     "start": "npm run start:backend",

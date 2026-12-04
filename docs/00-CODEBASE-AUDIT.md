@@ -80,3 +80,17 @@ TIENTECH-Shop/
 | :--- | :--- | :--- | :--- |
 | **OPS-01** | **Không có Zod schema validate `.env` khi khởi động server (`server.js`).** | Nếu thiếu biến môi trường (VD: `REDIS_URL`, `VNPAY_*`, `CLOUDINARY_*`, `FRONTEND_URL`), server chỉ báo lỗi muộn lúc runtime hoặc chạy sai cấu hình. | `HIGH` |
 | **OPS-02** | **Hardcoded fallback secrets & credentials ở non-production:** `config.js:39-42` (`root` / `123456`), `jwtHelper.js:13-33` (`dev_local_access_secret_do_not_use_in_prod`), `gemini.js:5` (`"dummy_key"`), `passport.js:28-37` (`"dummy_google_client_id"`). | Dễ che giấu lỗi thiếu `.env` ở môi trường staging/dev và tiềm ẩn rủi ro nếu `NODE_ENV` bị cấu hình nhầm. | `MEDIUM` |
+
+---
+
+## 3. Trạng Thái Khắc Phục Rủi Ro CRITICAL & HIGH (Phase 5 Final Audit)
+
+| ID | Mức độ | Trạng thái | Bằng chứng khắc phục đã xác minh trong codebase |
+| :--- | :--- | :--- | :--- |
+| **BE-01** | `CRITICAL` | **Đã xử lý** | `BackEnd/src/utils/authTokenValidator.js` trả `{ dbError: true }`; `BackEnd/src/middleware/authMiddleware.js` trả cứng `503 SERVICE_UNAVAILABLE` (Fail-Closed). Đã phủ integration test trong `phase5.security.order.test.js`. |
+| **DB-01** | `HIGH` | **Đã xử lý** | Đã bổ sung migration `20261204000002-phase2-soft-delete-and-inventory-logs.js` và bật `paranoid: true` trên 6 models cốt lõi (`user.js`, `product.js`, `productvariant.js`, `category.js`, `brand.js`, `voucher.js`). |
+| **BE-02** | `HIGH` | **Đã xử lý** | Chuẩn hóa Response Envelope `{ success, data, meta }` / `{ success: false, error: { code, details } }` qua `sendSuccess`, `sendError`, `handleResponse`, `handleError` trong `BackEnd/src/utils/controllerHelper.js`. |
+| **BE-03** | `HIGH` | **Đã xử lý** | Backend trả mã lỗi `error.code` (`UPPER_SNAKE_CASE`) qua `AppError` / `ServiceResult`; Frontend dịch đồng bộ qua `i18next` (`FrontEnd/src/locales/{vi,en}/errors.json`) và kiểm tra bằng `npm run i18n:check`. |
+| **FE-01** | `HIGH` | **Đã xử lý** | Chuẩn hóa Server State qua `@tanstack/react-query` (`FrontEnd/src/features/`), loại bỏ fetch thủ công rời rạc. |
+| **FE-02** | `HIGH` | **Đã xử lý** | Đồng bộ filter/search/pagination lên URL bằng `useSearchParams` (`useProductList.js`, `useAdminCrud.js`, `useProductVariants.js`, ...). |
+| **OPS-01** | `HIGH` | **Đã xử lý** | Bổ sung Zod `.env` Fail-Fast schema trong `BackEnd/src/config/env.js`, nạp ngay đầu `BackEnd/src/app.js` và từ chối weak secrets ở production/staging. |

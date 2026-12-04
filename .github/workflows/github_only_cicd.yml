@@ -45,6 +45,17 @@ jobs:
       - name: Install Monorepo Dependencies
         run: npm ci
 
+      - name: Migration Append-Only Gate
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1 || true
+            node scripts/migration-gate.js --range "origin/${{ github.base_ref }}...HEAD"
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] && [ -n "${{ github.event.before }}" ]; then
+            node scripts/migration-gate.js --range "${{ github.event.before }}...${{ github.sha }}"
+          else
+            npm run migration:gate
+          fi
+
       - name: Backend - Migrate (Idempotency Check), Lint & Test
         working-directory: ./BackEnd
         run: |
@@ -69,10 +80,11 @@ jobs:
           GOOGLE_CLIENT_ID: dummy_google_client_id
           GOOGLE_CLIENT_SECRET: dummy_google_client_secret
 
-      - name: Frontend - Lint, Test & Build
+      - name: Frontend - Lint, i18n Check, Test & Build
         working-directory: ./FrontEnd
         run: |
           npm run lint
+          npm run i18n:check
           npm test
           npm run build
           cp dist/index.html dist/404.html

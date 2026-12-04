@@ -34,12 +34,14 @@ async function main() {
     );
     console.warn(
       "\x1b[36m%s\x1b[0m",
-      "ℹ️  Running unit tests and stateless API tests (tests/unit + health + security.headers)..."
+      "ℹ️  Running unit tests and stateless/mocked integration tests..."
     );
     jestArgs.push(
       "tests/unit",
       "tests/integration/health.api.test.js",
-      "tests/integration/security.headers.test.js"
+      "tests/integration/security.headers.test.js",
+      "tests/integration/rbac.idor.test.js",
+      "tests/integration/phase5.security.order.test.js"
     );
   }
 

@@ -1,9 +1,21 @@
 #!/bin/sh
-echo "🔍 Running pre-push quality checks (Tests & Linting)..."
+echo "🔍 Running pre-push quality checks (Migration Gate, Lint, i18n & Tests)..."
+
+npm run migration:gate
+if [ $? -ne 0 ]; then
+  echo "❌ Pre-push check failed: Existing migration file modified/deleted."
+  exit 1
+fi
 
 npm run lint
 if [ $? -ne 0 ]; then
-  echo "❌ Pre-push check failed: Lint errors detected in FrontEnd. Please fix before pushing."
+  echo "❌ Pre-push check failed: Lint errors detected. Please fix before pushing."
+  exit 1
+fi
+
+npm run i18n:check
+if [ $? -ne 0 ]; then
+  echo "❌ Pre-push check failed: i18n keys out of sync."
   exit 1
 fi
 

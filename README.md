@@ -205,31 +205,66 @@ Project-App/
 
 ---
 
-## ⚡ Cài đặt & Triển khai
+## ⚡ Cài đặt & Triển khai Local
 
 ### 1. Yêu cầu hệ thống
 
-- Node.js v22.x hoặc mới hơn.
-- MySQL 8.0.
-- Redis (Tùy chọn, để bật tính năng cache).
+- **Node.js** `v22.x` trở lên (kèm `npm`).
+- **MySQL 8.0** (hoặc MariaDB tương thích).
+- **Redis 6.x+** (tùy chọn ở local; khuyến nghị bật để dùng cache, rate-limit phân tán và idempotency store).
 
-### 2. Khởi tạo Backend
+### 2. Cài đặt dependencies & cấu hình `.env`
 
 ```bash
-cd BackEnd
+# Tại thư mục gốc monorepo
 npm install
-cp .env.example .env
-npx sequelize-cli db:migrate
-npm run dev
+
+# Tạo file .env từ mẫu (KHÔNG commit file .env)
+cp BackEnd/.env.example BackEnd/.env
+cp FrontEnd/.env.example FrontEnd/.env
 ```
 
-### 3. Khởi tạo Frontend
+> Mở `BackEnd/.env` và `FrontEnd/.env`, thay toàn bộ giá trị `CHANGE_ME` bằng thông tin kết nối MySQL (`DB_HOST`, `DB_PORT`, `DB_DATABASE_NAME`, `DB_USERNAME`, `DB_PASSWORD`) và các secret JWT (`JWT_SECRET`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` >= 32 ký tự).
+
+### 3. Khởi tạo Database (Migrate & Seed)
 
 ```bash
-cd FrontEnd
-npm install
-cp .env.example .env
-npm run dev
+# Tạo database rỗng trong MySQL (ví dụ: tientech_shop) trước khi migrate
+npm run db:migrate
+
+# (Tùy chọn) Nạp dữ liệu mẫu ban đầu
+npm run db:seed --prefix BackEnd
+```
+
+> Lưu ý: Hệ thống áp dụng chính sách **Append-Only Migrations** — tuyệt đối không sửa/xóa các file migration cũ trong `BackEnd/src/migrations/`.
+
+### 4. Chạy môi trường Development
+
+```bash
+# Terminal 1: Khởi chạy BackEnd (mặc định http://localhost:8080)
+npm run dev:backend
+
+# Terminal 2: Khởi chạy FrontEnd (mặc định http://localhost:5173)
+npm run dev:frontend
+```
+
+### 5. Kiểm thử & Quality Gates
+
+```bash
+# Chạy toàn bộ test (BackEnd Jest/Supertest + FrontEnd Vitest)
+npm run test
+
+# Chạy riêng BackEnd hoặc FrontEnd tests
+npm run test:backend
+npm run test:frontend
+
+# Kiểm tra ESLint, đồng bộ khóa i18n (vi/en), và Append-Only Migration Gate
+npm run lint
+npm run i18n:check
+npm run migration:gate
+
+# Chạy toàn bộ Quality Gate tổng hợp (migration:gate + lint + i18n:check + test + build)
+npm run verify
 ```
 
 ---
