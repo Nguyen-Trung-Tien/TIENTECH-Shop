@@ -49,6 +49,9 @@
     "deleteTitle": "Xác nhận xóa",
     "deleteMessage": "Bạn có chắc chắn muốn xóa mục này? Hành động này không thể hoàn tác."
   },
+  "validation": {
+    "required": "Vui lòng nhập thông tin này."
+  },
   "nav": {
     "home": "Trang chủ",
     "products": "Sản phẩm",
@@ -79,6 +82,15 @@
   "rbac": {
     "unauthorizedTitle": "Không có quyền truy cập",
     "unauthorizedMessage": "Bạn không có quyền xem nội dung này."
+  },
+  "account": {
+    "title": "Tài khoản của tôi",
+    "subtitle": "Quản lý thông tin cá nhân, bảo mật, sổ địa chỉ và đơn hàng.",
+    "info": "Thông tin cá nhân",
+    "password": "Đổi mật khẩu",
+    "address": "Sổ địa chỉ",
+    "orders": "Đơn hàng của tôi",
+    "memberRank": "Hạng thành viên"
   },
   "footer": {
     "about": "Về TienTech",

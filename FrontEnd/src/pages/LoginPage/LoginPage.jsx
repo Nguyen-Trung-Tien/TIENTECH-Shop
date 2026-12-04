@@ -1,4 +1,9 @@
-import { Mail as FiMail, Lock as FiLock, User as FiUser, CheckCircle2 as FiCheckCircle } from "lucide-react";
+import {
+  Mail as FiMail,
+  Lock as FiLock,
+  User as FiUser,
+  CheckCircle2 as FiCheckCircle,
+} from "lucide-react";
 import { FcGoogle } from "../../components/ui/BrandIcons";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -31,6 +36,7 @@ const LoginPage = () => {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm({
+    mode: "onChange",
     resolver: zodResolver(schema),
     defaultValues: {
       email: localStorage.getItem("tientech_remember_email") || "",
@@ -142,16 +148,13 @@ const LoginPage = () => {
     <>
       <AuthShell
         variant="user"
-        bannerTitle={t("auth:login.title")}
-        bannerHighlight=""
-        bannerSubtitle={t("auth:login.subtitle")}
         title={twoFactorState.required ? t("auth:login.twoFactorTitle") : t("auth:login.title")}
         subtitle={
           twoFactorState.required
             ? t("auth:login.twoFactorSubtitle")
             : t("auth:login.subtitle")
         }
-        formMaxWidth="max-w-[360px]"
+        maxWidth="max-w-[420px]"
       >
         {twoFactorState.required ? (
           <form onSubmit={onSubmitTwoFactor} className="space-y-4">

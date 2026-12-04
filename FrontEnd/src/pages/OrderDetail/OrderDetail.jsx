@@ -2,7 +2,7 @@ import { XCircle as FiXCircle } from "lucide-react";
 import React, { useState, useCallback } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 // Unified notifications via toastHelper
-import { Button, PageShell, EmptyState } from "../../components/UI";
+import { Button, PageShell, EmptyState } from "../../components/ui";
 import { updateOrderStatus, changePaymentMethod } from "../../api/orderApi";
 import { requestReturn, cancelReturnRequest } from "../../api/orderItemApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
@@ -18,9 +18,14 @@ import OrderItemsList from "./components/OrderItemsList";
 import PaymentSummary from "./components/PaymentSummary";
 import OrderActions from "./components/OrderActions";
 import OrderReturnModal from "../../components/Order/OrderReturnModal";
-import OrderCancelModal from "../../components/Order/OrderCancelModal";
+import ConfirmDialog from "../../components/shared/ConfirmDialog";
+import AccountLayout from "../../components/LayoutComponent/AccountLayout";
 import { useModalState } from "../../features/shared/hooks/useModalState";
-import { useOrderDetailQuery, useInvalidateOrders } from "../../features/shared/queries/orderQueries";
+import {
+  useOrderDetailQuery,
+  useInvalidateOrders,
+  useCancelOrderMutation,
+} from "../../features/shared/queries/orderQueries";
 import OrderDetailSkeleton from "./components/OrderDetailSkeleton";
 
 const OrderDetail = () => {
@@ -30,7 +35,9 @@ const OrderDetail = () => {
   const isAdmin = location.pathname.startsWith("/admin");
   const modal = useModalState();
   const [submitting, setSubmitting] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const invalidateOrders = useInvalidateOrders();
+  const cancelOrderMutation = useCancelOrderMutation();
 
   const { data: order = null, isLoading: loading, refetch } = useOrderDetailQuery(id);
   const fetchOrderDetail = useCallback(() => {
@@ -38,28 +45,17 @@ const OrderDetail = () => {
     refetch();
   }, [invalidateOrders, refetch]);
 
-  const handleCancelOrder = async (reason) => {
-    if (!reason?.trim()) {
-      return showWarningToast("Vui lòng nhập lý do hủy đơn");
-    }
+  const handleCancelOrder = async () => {
     try {
-      setSubmitting(true);
-      const res = await updateOrderStatus(id, "cancel_requested", reason);
-      if (res.errCode === 0) {
-        const fallbackMsg =
-          res.data?.status === "cancelled" || order?.status === "pending"
-            ? "Đã hủy đơn hàng thành công!"
-            : "Đã gửi yêu cầu hủy đơn hàng. Vui lòng chờ Admin duyệt.";
-        showSuccessToast(res.errMessage, fallbackMsg);
-        modal.close();
-        fetchOrderDetail();
-      } else {
-        showErrorToast(res.errMessage, "Không thể hủy đơn hàng");
-      }
+      await cancelOrderMutation.mutateAsync({
+        orderId: id,
+        reason: cancelReason.trim(),
+      });
+      showSuccessToast("Đã hủy đơn hàng thành công!");
+      setCancelReason("");
+      modal.close();
     } catch (err) {
-      showErrorToast(err, "Lỗi khi gửi yêu cầu hủy đơn hàng");
-    } finally {
-      setSubmitting(false);
+      showErrorToast(err, "Không thể hủy đơn hàng");
     }
   };
 
@@ -185,69 +181,70 @@ const OrderDetail = () => {
   const isCancelled =
     order.status === "cancelled" || order.status === "cancel_requested";
 
-  return (
-    <div className="flex-1 bg-surface-50 dark:bg-dark-bg py-6 sm:py-10 md:py-12 transition-colors duration-300">
-      <div className="container-custom">
-        <OrderDetailHeader
-          orderCode={order.orderCode}
-          createdAt={order.createdAt}
-          status={order.status}
-          paymentStatus={order.paymentStatus}
-          submitting={submitting}
-          onBack={() =>
-            isAdmin ? navigate("/admin/orders") : window.history.back()
-          }
-          backText={isAdmin ? "quản lý" : "lịch sử"}
-        />
+  const content = (
+    <div className="min-w-0">
+      <OrderDetailHeader
+        orderCode={order.orderCode}
+        createdAt={order.createdAt}
+        status={order.status}
+        paymentStatus={order.paymentStatus}
+        submitting={submitting || cancelOrderMutation.isPending}
+        onBack={() =>
+          isAdmin ? navigate("/admin/orders") : navigate("/orders")
+        }
+        backText={isAdmin ? "quản lý" : "lịch sử"}
+      />
 
-        <OrderDetailStepper orderStatus={order.status} />
+      <OrderDetailStepper orderStatus={order.status} />
 
-        <CancellationReason
-          isCancelled={isCancelled}
-          cancelReason={order.cancelReason}
-        />
+      <CancellationReason
+        isCancelled={isCancelled}
+        cancelReason={order.cancelReason}
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 print:block">
-          <div className="lg:col-span-8 space-y-8 print:w-full print:space-y-6">
-            <DeliveryInfo order={order} />
-            <OrderItemsList
-              order={order}
-              onOpenReturnModal={(itemId) =>
-                modal.open("return", itemId)
-              }
-              onCancelReturn={handleCancelReturn}
-            />
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 print:block">
+        <div className="lg:col-span-8 space-y-6 sm:space-y-8 print:w-full print:space-y-6 min-w-0">
+          <DeliveryInfo order={order} />
+          <OrderItemsList
+            order={order}
+            onOpenReturnModal={(itemId) =>
+              modal.open("return", itemId)
+            }
+            onCancelReturn={handleCancelReturn}
+          />
+        </div>
 
-          <div className="lg:col-span-4 space-y-8 print:w-full print:space-y-6">
-            <PaymentSummary order={order} onRepay={handleRepay} onChangeToCod={handleChangeToCod} changingMethod={submitting} />
-            <OrderActions
-              order={order}
-              submitting={submitting}
-              onOpenCancelModal={() => modal.open("cancel")}
-              onConfirmReceipt={handleConfirmReceipt}
-              onOpenReviewModal={() => modal.open("review")}
-              onOpenReturnModal={() => modal.open("return", null)}
-              onRecallAllReturns={() => {
-                const recallableItems = order.orderItems.filter(
-                  (item) =>
-                    item.returnStatus === "requested" &&
-                    isWithin12Hours(item.returnRequestedAt),
-                );
-                setSubmitting(true);
-                Promise.all(
-                  recallableItems.map((item) => cancelReturnRequest(item.id)),
-                )
-                  .then(() => {
-                    showSuccessToast("Đã thu hồi các yêu cầu trả hàng thành công!");
-                    fetchOrderDetail();
-                  })
-                  .catch((err) => showErrorToast(err, "Lỗi khi thu hồi yêu cầu trả hàng"))
-                  .finally(() => setSubmitting(false));
-              }}
-              onPrintInvoice={() => printInvoice(order)}
-            />
-          </div>
+        <div className="lg:col-span-4 space-y-6 sm:space-y-8 print:w-full print:space-y-6 min-w-0">
+          <PaymentSummary order={order} onRepay={handleRepay} onChangeToCod={handleChangeToCod} changingMethod={submitting} />
+          <OrderActions
+            order={order}
+            submitting={submitting || cancelOrderMutation.isPending}
+            onOpenCancelModal={() => {
+              setCancelReason("");
+              modal.open("cancel");
+            }}
+            onConfirmReceipt={handleConfirmReceipt}
+            onOpenReviewModal={() => modal.open("review")}
+            onOpenReturnModal={() => modal.open("return", null)}
+            onRecallAllReturns={() => {
+              const recallableItems = order.orderItems.filter(
+                (item) =>
+                  item.returnStatus === "requested" &&
+                  isWithin12Hours(item.returnRequestedAt),
+              );
+              setSubmitting(true);
+              Promise.all(
+                recallableItems.map((item) => cancelReturnRequest(item.id)),
+              )
+                .then(() => {
+                  showSuccessToast("Đã thu hồi các yêu cầu trả hàng thành công!");
+                  fetchOrderDetail();
+                })
+                .catch((err) => showErrorToast(err, "Lỗi khi thu hồi yêu cầu trả hàng"))
+                .finally(() => setSubmitting(false));
+            }}
+            onPrintInvoice={() => printInvoice(order)}
+          />
         </div>
       </div>
 
@@ -260,12 +257,34 @@ const OrderDetail = () => {
         submitting={submitting}
       />
 
-      <OrderCancelModal
+      <ConfirmDialog
         isOpen={modal.isOpen("cancel")}
-        onClose={modal.close}
+        onClose={() => !cancelOrderMutation.isPending && modal.close()}
         onConfirm={handleCancelOrder}
-        submitting={submitting}
-      />
+        title="Xác nhận hủy đơn hàng"
+        message={`Bạn có chắc chắn muốn hủy đơn hàng #${order.orderCode || order.id}? Hành động này không thể hoàn tác.`}
+        confirmText="Hủy đơn hàng"
+        cancelText="Đóng"
+        variant="danger"
+        loading={cancelOrderMutation.isPending}
+      >
+        <div className="mt-3 text-left">
+          <label
+            htmlFor="order-detail-cancel-reason"
+            className="block text-xs font-semibold text-surface-600 dark:text-dark-text-secondary mb-1.5"
+          >
+            Lý do hủy đơn (tùy chọn)
+          </label>
+          <textarea
+            id="order-detail-cancel-reason"
+            rows={2}
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder="VD: Đổi ý, muốn thay đổi sản phẩm hoặc địa chỉ..."
+            className="w-full rounded-xl border border-surface-200 dark:border-dark-border bg-surface-50 dark:bg-dark-bg px-3 py-2 text-sm text-surface-900 dark:text-white focus:border-primary outline-none resize-none"
+          />
+        </div>
+      </ConfirmDialog>
 
       <ReviewModal
         isOpen={modal.isOpen("review")}
@@ -274,6 +293,23 @@ const OrderDetail = () => {
         onReviewSuccess={fetchOrderDetail}
       />
     </div>
+  );
+
+  if (isAdmin) {
+    return (
+      <div className="flex-1 bg-surface-50 dark:bg-dark-bg py-6 sm:py-10 md:py-12 transition-colors duration-300">
+        <div className="container-custom">{content}</div>
+      </div>
+    );
+  }
+
+  return (
+    <AccountLayout
+      title={`Chi tiết đơn hàng #${order.orderCode || order.id}`}
+      subtitle="Theo dõi tiến trình giao hàng và thông tin thanh toán."
+    >
+      {content}
+    </AccountLayout>
   );
 };
 

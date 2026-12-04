@@ -17,10 +17,24 @@ export const createTwoFactorSchema = (t: (k: string) => string = (k) => i18n.t(`
     code: z.string().trim().min(1, t("validation.otpRequired")),
   });
 
+export const createStrongPasswordSchema = (
+  t: (k: string) => string = (k) => i18n.t(`auth:${k}`),
+) =>
+  z
+    .string()
+    .min(8, t("validation.passwordMin"))
+    .regex(/[A-Z]/, t("validation.passwordUppercase"))
+    .regex(/[a-z]/, t("validation.passwordLowercase"))
+    .regex(/\d/, t("validation.passwordNumber"))
+    .regex(
+      /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/,
+      t("validation.passwordSpecial"),
+    );
+
 export const createRegisterSchema = (t: (k: string) => string = (k) => i18n.t(`auth:${k}`)) =>
   z
     .object({
-      username: z.string().trim().min(2, t("validation.usernameMin")),
+      username: z.string().trim().min(3, t("validation.usernameMin")),
       email: z
         .string()
         .trim()
@@ -30,7 +44,7 @@ export const createRegisterSchema = (t: (k: string) => string = (k) => i18n.t(`a
         .string()
         .trim()
         .regex(/^[0-9+\-\s]{9,15}$/, t("validation.phoneInvalid")),
-      password: z.string().min(8, t("validation.passwordMin")),
+      password: createStrongPasswordSchema(t),
       confirmPassword: z
         .string()
         .min(1, t("validation.confirmPasswordRequired")),

@@ -1,6 +1,4 @@
 import {
-  Eye as FiEye,
-  EyeOff as FiEyeOff,
   User as FiUser,
   Mail as FiMail,
   Phone as FiPhone,
@@ -8,7 +6,7 @@ import {
   UserPlus as FiUserPlus,
 } from "lucide-react";
 import { FcGoogle } from "../../components/ui/BrandIcons";
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,8 +21,6 @@ import { createRegisterSchema } from "../../features/auth/schemas";
 
 const RegisterPage = () => {
   const { t } = useTranslation(["auth", "common"]);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const navigate = useNavigate();
 
   const schema = useMemo(() => createRegisterSchema((k) => t(`auth:${k}`)), [t]);
@@ -34,6 +30,7 @@ const RegisterPage = () => {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({
+    mode: "onChange",
     resolver: zodResolver(schema),
     defaultValues: {
       username: "",
@@ -68,12 +65,9 @@ const RegisterPage = () => {
       {isSubmitting && <BrandLoader fullScreen size="lg" />}
       <AuthShell
         variant="user"
-        bannerTitle={t("auth:register.title")}
-        bannerHighlight=""
-        bannerSubtitle={t("auth:register.subtitle")}
         title={t("auth:register.title")}
         subtitle={t("auth:register.subtitle")}
-        formMaxWidth="max-w-[440px]"
+        maxWidth="max-w-[460px]"
       >
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -108,44 +102,24 @@ const RegisterPage = () => {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                label={t("auth:register.passwordLabel")}
-                icon={FiLock}
-                error={errors.password?.message}
-                required
-                {...register("password")}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={t("auth:register.passwordLabel")}
-                className="absolute right-3 top-9 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-              >
-                {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
-              </button>
-            </div>
-            <div className="relative">
-              <Input
-                id="confirmPassword"
-                type={showConfirm ? "text" : "password"}
-                label={t("auth:register.confirmPasswordLabel")}
-                icon={FiLock}
-                error={errors.confirmPassword?.message}
-                required
-                {...register("confirmPassword")}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirm((prev) => !prev)}
-                aria-label={t("auth:register.confirmPasswordLabel")}
-                className="absolute right-3 top-9 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-              >
-                {showConfirm ? <FiEyeOff size={16} /> : <FiEye size={16} />}
-              </button>
-            </div>
+            <Input
+              id="password"
+              type="password"
+              label={t("auth:register.passwordLabel")}
+              icon={FiLock}
+              error={errors.password?.message}
+              required
+              {...register("password")}
+            />
+            <Input
+              id="confirmPassword"
+              type="password"
+              label={t("auth:register.confirmPasswordLabel")}
+              icon={FiLock}
+              error={errors.confirmPassword?.message}
+              required
+              {...register("confirmPassword")}
+            />
           </div>
 
           <Button

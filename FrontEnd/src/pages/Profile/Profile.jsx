@@ -5,15 +5,17 @@ import { updateUser } from "../../redux/userSlice";
 import { updateUserApi } from "../../api/userApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import ChangePasswordModal from "./ChangePasswordModal";
-import { User, MapPin, Shield } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { Loader, PageShell } from "../../components/UI";
+import { Loader } from "../../components/ui";
+import AccountLayout from "../../components/LayoutComponent/AccountLayout";
 import AddressManager from "./AddressManager";
 import ProfileHeroCard from "./components/ProfileHeroCard";
 import ProfileInfoTab from "./components/ProfileInfoTab";
+import ChangePasswordTab from "./components/ChangePasswordTab";
 import ProfileSecurityTab from "./components/ProfileSecurityTab";
 import ProfileAvatarModal from "./components/ProfileAvatarModal";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
+import { useUpdateProfileMutation } from "../../features/account/queries";
 
 const Profile = () => {
   useDocumentMeta({
@@ -55,11 +57,12 @@ const Profile = () => {
   const [loading, setLoading] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [activeTab, setActiveTab] = useState(
-    ["info", "address", "security"].includes(tabFromUrl)
+  const [activeTab, setActiveTab] = useState(() => {
+    if (tabFromUrl === "security") return "password";
+    return ["info", "password", "address"].includes(tabFromUrl)
       ? tabFromUrl
-      : "info"
-  );
+      : "info";
+  });
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
   // Release blob URLs created for avatar previews
@@ -73,19 +76,14 @@ const Profile = () => {
   const [avatarLoading, setAvatarLoading] = useState(false);
 
   useEffect(() => {
-    if (tabFromUrl && ["info", "address", "security"].includes(tabFromUrl)) {
+    if (tabFromUrl === "security") {
+      setActiveTab("password");
+    } else if (tabFromUrl && ["info", "password", "address"].includes(tabFromUrl)) {
       setActiveTab(tabFromUrl);
     }
   }, [tabFromUrl]);
 
-  const handleTabChange = useCallback((tabId) => {
-    setActiveTab(tabId);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set("tab", tabId);
-      return next;
-    }, { replace: true });
-  }, [setSearchParams]);
+  const updateProfileMutation = useUpdateProfileMutation();
 
   useEffect(() => {
     if (user) {
@@ -214,92 +212,75 @@ const Profile = () => {
   }
 
   return (
-    <PageShell
+    <AccountLayout
       title="Hồ sơ cá nhân"
-      subtitle="Quản lý thông tin tài khoản, địa chỉ giao hàng và bảo mật."
-      backTo="/"
-      backLabel="Quay lại trang chủ"
-      maxWidthClass="max-w-6xl mx-auto px-3 sm:px-6 space-y-6 sm:space-y-8"
+      subtitle="Quản lý thông tin tài khoản, đổi mật khẩu, địa chỉ giao hàng và bảo mật."
     >
-      <ProfileHeroCard
-        user={user}
-        formData={formData}
-        isEditing={isEditing}
-        onToggleEdit={() => setIsEditing((prev) => !prev)}
-        onOpenAvatarModal={() => setShowAvatarModal(true)}
-        onOpenPasswordModal={() => setShowPasswordModal(true)}
-      />
+      <div className="space-y-6">
+        <ProfileHeroCard
+          user={user}
+          formData={formData}
+          isEditing={isEditing}
+          onToggleEdit={() => {
+            if (activeTab !== "info") {
+              setSearchParams({ tab: "info" }, { replace: true });
+            }
+            setIsEditing((prev) => !prev);
+          }}
+          onOpenAvatarModal={() => setShowAvatarModal(true)}
+          onOpenPasswordModal={() =>
+            setSearchParams({ tab: "password" }, { replace: true })
+          }
+        />
 
-      <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-soft overflow-x-auto touch-pan-x">
-        {[
-          { id: "info", label: "Thông tin cá nhân", Icon: User },
-          { id: "address", label: "Sổ địa chỉ nhận hàng", Icon: MapPin },
-          { id: "security", label: "Bảo mật & Cài đặt", Icon: Shield },
-        ].map((tab) => {
-          const Icon = tab.Icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => handleTabChange(tab.id)}
-              className={`relative flex-1 min-w-[140px] sm:min-w-[180px] py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer z-10 ${
-                isActive
-                  ? "text-white"
-                  : "text-slate-500 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white"
-              }`}
+        <AnimatePresence mode="wait">
+          {activeTab === "info" ? (
+            <ProfileInfoTab
+              formData={formData}
+              isEditing={isEditing}
+              onChange={handleChange}
+              onCancelEdit={() => setIsEditing(false)}
+              onSave={handleSave}
+              loading={loading || updateProfileMutation.isPending}
+              receiveEmail={receiveEmail}
+              emailToggleLoading={emailToggleLoading}
+              onToggleEmailNotification={handleToggleEmailNotification}
+            />
+          ) : activeTab === "address" ? (
+            <Motion.div
+              key="address"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.2 }}
+              className="bg-white dark:bg-dark-surface rounded-2xl p-5 sm:p-6 md:p-8 border border-surface-200 dark:border-dark-border"
             >
-              {isActive && (
-                <Motion.div
-                  layoutId="activeProfileTab"
-                  className="absolute inset-0 bg-primary rounded-xl shadow-lg shadow-primary/20 -z-10"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              {Icon && (typeof Icon === "function" || Icon.$$typeof ? <Icon className="size-3.5" /> : Icon)}
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+              <AddressManager />
+            </Motion.div>
+          ) : (
+            <Motion.div
+              key="password"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-6"
+            >
+              <ChangePasswordTab />
+              <ProfileSecurityTab
+                receiveEmail={receiveEmail}
+                emailToggleLoading={emailToggleLoading}
+                onToggleEmailNotification={handleToggleEmailNotification}
+                onOpenPasswordModal={() => setShowPasswordModal(true)}
+                twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
+                onTwoFactorChanged={(enabled) => {
+                  dispatch(updateUser({ twoFactorEnabled: enabled }));
+                }}
+              />
+            </Motion.div>
+          )}
+        </AnimatePresence>
       </div>
-
-      <AnimatePresence mode="wait">
-        {activeTab === "info" ? (
-          <ProfileInfoTab
-            formData={formData}
-            isEditing={isEditing}
-            onChange={handleChange}
-            onCancelEdit={() => setIsEditing(false)}
-            onSave={handleSave}
-            loading={loading}
-            receiveEmail={receiveEmail}
-            emailToggleLoading={emailToggleLoading}
-            onToggleEmailNotification={handleToggleEmailNotification}
-          />
-        ) : activeTab === "address" ? (
-          <Motion.div
-            key="address"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.2 }}
-            className="bg-white dark:bg-dark-surface rounded-2xl p-5 sm:p-6 md:p-8 border border-slate-200/80 dark:border-dark-border shadow-soft"
-          >
-            <AddressManager />
-          </Motion.div>
-        ) : (
-          <ProfileSecurityTab
-            receiveEmail={receiveEmail}
-            emailToggleLoading={emailToggleLoading}
-            onToggleEmailNotification={handleToggleEmailNotification}
-            onOpenPasswordModal={() => setShowPasswordModal(true)}
-            twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
-            onTwoFactorChanged={(enabled) => {
-              dispatch(updateUser({ twoFactorEnabled: enabled }));
-            }}
-          />
-        )}
-      </AnimatePresence>
 
       <ProfileAvatarModal
         isOpen={showAvatarModal}
@@ -315,7 +296,7 @@ const Profile = () => {
         onHide={() => setShowPasswordModal(false)}
         userId={user?.id}
       />
-    </PageShell>
+    </AccountLayout>
   );
 };
 

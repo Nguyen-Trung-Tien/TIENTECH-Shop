@@ -45,7 +45,10 @@ const Input = ({ className, containerClassName, type, error, label, required, ic
   return (
     <div className={cn("w-full min-w-0", (label || error) && "space-y-1.5", containerClassName)}>
       {label && (
-        <label className="block text-xs font-bold text-surface-700 dark:text-dark-text-secondary">
+        <label
+          htmlFor={props.id}
+          className="block text-xs font-bold text-surface-700 dark:text-dark-text-secondary"
+        >
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>

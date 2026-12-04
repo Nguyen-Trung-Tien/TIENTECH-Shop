@@ -1,5 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getOrdersByUserId, getOrderById } from "../../../api/orderApi";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  getOrdersByUserId,
+  getOrderById,
+  updateOrderStatus,
+} from "../../../api/orderApi";
 
 export const orderQueryKeys = {
   userOrders: (userId: string | number, page = 1, limit = 10, status = "") =>
@@ -55,4 +59,48 @@ export const useOrderDetailQuery = (orderId?: string | number) =>
 export const useInvalidateOrders = () => {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: ["orders"] });
+};
+
+export const useCancelOrderMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      orderId,
+      reason = "",
+    }: {
+      orderId: string | number;
+      reason?: string;
+    }) => {
+      const res = (await updateOrderStatus(
+        orderId,
+        "cancelled",
+        reason,
+      )) as unknown as ApiResult;
+      if (res?.errCode !== 0) {
+        const err = new Error(res?.errMessage || "ORDER_CANCEL_FAILED");
+        (err as Error & { response?: { data: ApiResult } }).response = {
+          data: res,
+        };
+        throw err;
+      }
+      return res.data;
+    },
+    onSuccess: (updatedOrder, { orderId, reason }) => {
+      queryClient.setQueryData(
+        orderQueryKeys.detail(orderId),
+        (prev: Record<string, unknown> | undefined) =>
+          prev
+            ? {
+                ...prev,
+                ...(updatedOrder && typeof updatedOrder === "object"
+                  ? updatedOrder
+                  : {}),
+                status: "cancelled",
+                cancelReason: reason || prev.cancelReason,
+              }
+            : prev,
+      );
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+  });
 };

@@ -49,6 +49,9 @@
     "deleteTitle": "Confirm deletion",
     "deleteMessage": "Are you sure you want to delete this item? This action cannot be undone."
   },
+  "validation": {
+    "required": "This field is required."
+  },
   "nav": {
     "home": "Home",
     "products": "Products",
@@ -79,6 +82,15 @@
   "rbac": {
     "unauthorizedTitle": "Access denied",
     "unauthorizedMessage": "You do not have permission to view this content."
+  },
+  "account": {
+    "title": "My Account",
+    "subtitle": "Manage personal information, security, address book, and orders.",
+    "info": "Personal Info",
+    "password": "Change Password",
+    "address": "Address Book",
+    "orders": "My Orders",
+    "memberRank": "Member Rank"
   },
   "footer": {
     "about": "About TienTech",

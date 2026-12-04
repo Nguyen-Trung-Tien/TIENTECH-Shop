@@ -1,6 +1,6 @@
 import { XCircle as FiXCircle, CheckCircle2 as FiCheckCircle, SquarePen as FiEdit3, RotateCcw as FiRotateCcw, RefreshCcw as FiRefreshCcw, Printer as FiPrinter } from "lucide-react";
 import React from "react";
-import { Button } from "../../../components/UI";
+import { Button } from "../../../components/ui";
 
 const isWithin12Hours = (dateString) => {
   if (!dateString) return false;
@@ -34,15 +34,16 @@ const OrderActions = ({
 
   return (
     <div className="space-y-3 print:hidden">
-      {["pending", "confirmed", "processing", "shipped", "shipping"].includes(order.status) && (
+      {order.status === "pending" && (
         <Button
           variant="destructive"
           className="w-full"
           size="lg"
           icon={FiXCircle}
           onClick={onOpenCancelModal}
+          loading={submitting}
         >
-          {order.status === "pending" ? "HỦY ĐƠN HÀNG" : "YÊU CẦU HỦY ĐƠN"}
+          HỦY ĐƠN HÀNG
         </Button>
       )}
       {order.status === "delivered" && (

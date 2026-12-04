@@ -1,10 +1,12 @@
-import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Settings as FiSettings, Truck as FiTruck, Package as FiPackage, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck } from "lucide-react";
+import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Truck as FiTruck, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck } from "lucide-react";
 import React, { useState, useCallback } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { m as Motion } from "framer-motion";
 
-import { EmptyState, PageShell, Tabs } from "../../components/UI";
+import { EmptyState, Tabs } from "../../components/ui";
+import AccountLayout from "../../components/LayoutComponent/AccountLayout";
+import ConfirmDialog from "../../components/shared/ConfirmDialog";
 import { updateOrderStatus } from "../../api/orderApi";
 import { addCart, getAllCartItems } from "../../api/cartApi";
 import { setCartItems } from "../../redux/cartSlice";
@@ -12,23 +14,23 @@ import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/
 import AppPagination from "../../components/Pagination/Pagination";
 import { statusMap, paymentStatusMap } from "../../utils/StatusMap";
 import { getProductImage, handleImageError } from "../../utils/imageHelper";
-import { StatusBadge } from "../../components/UI";
+import { StatusBadge } from "../../components/ui";
 import ReviewModal from "../../components/ReviewComponent/ReviewModal";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { OrderCardSkeleton } from "../../components/Loading";
-import OrderCancelModal from "../../components/Order/OrderCancelModal";
 import OrderReturnModal from "../../components/Order/OrderReturnModal";
 import { useModalState } from "../../features/shared/hooks/useModalState";
-import { useUserOrdersQuery, useInvalidateOrders } from "../../features/shared/queries/orderQueries";
+import {
+  useUserOrdersQuery,
+  useInvalidateOrders,
+  useCancelOrderMutation,
+} from "../../features/shared/queries/orderQueries";
 
 const STATUS_TABS = [
   { key: "all", label: "Tất cả", icon: FiList },
-  { key: "pending", label: "Chờ xử lý", icon: FiClock },
-  { key: "confirmed", label: "Đã xác nhận", icon: FiCheckCircle },
-  { key: "processing", label: "Đang xử lý", icon: FiSettings },
+  { key: "pending", label: "Chờ xác nhận", icon: FiClock },
   { key: "shipped", label: "Đang giao", icon: FiTruck },
-  { key: "delivered", label: "Đã giao", icon: FiPackage },
-  { key: "completed", label: "Đã nhận", icon: FiCheckCircle },
+  { key: "completed", label: "Hoàn thành", icon: FiCheckCircle },
   { key: "cancelled", label: "Đã hủy", icon: FiXCircle },
 ];
 
@@ -42,8 +44,10 @@ const OrderPage = () => {
   const [receivingId, setReceivingId] = useState(null);
   const [reorderingId, setReorderingId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const modal = useModalState();
   const invalidateOrders = useInvalidateOrders();
+  const cancelOrderMutation = useCancelOrderMutation();
   const limit = 5;
   const filterStatus = activeTab === "all" ? "" : activeTab;
 
@@ -142,30 +146,19 @@ const OrderPage = () => {
     }
   };
 
-  const handleCancelOrder = async (reason) => {
+  const handleCancelOrder = async () => {
     const orderToCancel = modal.payload;
     if (!orderToCancel) return;
-    if (!reason?.trim()) {
-      return showWarningToast("Vui lòng nhập lý do hủy đơn");
-    }
-    setSubmitting(true);
     try {
-      const res = await updateOrderStatus(orderToCancel.id, "cancel_requested", reason);
-      if (res?.errCode === 0) {
-        const fallbackMsg =
-          res.data?.status === "cancelled" || orderToCancel.status === "pending"
-            ? "Đã hủy đơn hàng thành công!"
-            : "Đã gửi yêu cầu hủy đơn hàng. Vui lòng chờ Admin duyệt.";
-        showSuccessToast(res?.errMessage, fallbackMsg);
-        fetchOrders();
-      } else {
-        showErrorToast(res?.errMessage, "Không thể hủy đơn hàng");
-      }
-    } catch (err) {
-      showErrorToast(err, "Không thể gửi yêu cầu hủy đơn hàng");
-    } finally {
+      await cancelOrderMutation.mutateAsync({
+        orderId: orderToCancel.id,
+        reason: cancelReason.trim(),
+      });
+      showSuccessToast("Đã hủy đơn hàng thành công!");
+      setCancelReason("");
       modal.close();
-      setSubmitting(false);
+    } catch (err) {
+      showErrorToast(err, "Không thể hủy đơn hàng");
     }
   };
 
@@ -193,36 +186,31 @@ const OrderPage = () => {
   const formatCurrency = (v) => (Number(v) || 0).toLocaleString("vi-VN") + " ₫";
 
   return (
-    <PageShell
+    <AccountLayout
       title="Đơn hàng của tôi"
       subtitle="Theo dõi và quản lý lịch sử mua hàng của bạn."
-      backTo="/"
-      backLabel="Quay lại trang chủ"
-      maxWidthClass="max-w-5xl mx-auto px-4"
-      actions={
-        <div className="flex items-center gap-3">
-          <Link
-            to="/support-tickets"
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-primary/5 dark:bg-brand/10 border border-primary/10 dark:border-brand/20 rounded-xl text-xs font-bold text-primary dark:text-brand hover:bg-primary/10 transition-all shadow-sm"
-          >
-            <FiHelpCircle size={14} /> Hỗ trợ & Phản hồi
-          </Link>
-          <button
-            type="button"
-            onClick={() => fetchOrders(page, activeTab)}
-            disabled={loading}
-            className="flex items-center justify-center gap-2 min-h-[38px] px-4 py-2 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-xl text-xs font-semibold text-slate-600 dark:text-dark-text-secondary hover:text-primary dark:hover:text-brand hover:border-primary/30 dark:hover:border-brand/30 transition-all shadow-sm group active:scale-95 cursor-pointer"
-          >
-            {loading ? (
-              <UnifiedSpinner size="xs" variant="primary" />
-            ) : (
-              <FiRefreshCw className="group-hover:rotate-180 transition-transform duration-500" />
-            )}
-            <span>Làm mới</span>
-          </button>
-        </div>
-      }
     >
+      <div className="flex flex-wrap items-center justify-end gap-2.5 mb-4">
+        <Link
+          to="/support-tickets"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary/5 dark:bg-brand/10 border border-primary/15 dark:border-brand/20 rounded-xl text-xs font-bold text-primary dark:text-brand hover:bg-primary/10 transition-all"
+        >
+          <FiHelpCircle size={14} /> Hỗ trợ & Phản hồi
+        </Link>
+        <button
+          type="button"
+          onClick={() => fetchOrders(page, activeTab)}
+          disabled={loading}
+          className="inline-flex items-center justify-center gap-2 min-h-[38px] px-4 py-2 bg-white dark:bg-dark-surface border border-surface-200 dark:border-dark-border rounded-xl text-xs font-semibold text-surface-600 dark:text-dark-text-secondary hover:text-primary dark:hover:text-brand hover:border-primary/30 transition-all group active:scale-95 cursor-pointer"
+        >
+          {loading ? (
+            <UnifiedSpinner size="xs" variant="primary" />
+          ) : (
+            <FiRefreshCw className="group-hover:rotate-180 transition-transform duration-500" />
+          )}
+          <span>Làm mới</span>
+        </button>
+      </div>
 
         {/* Compact Tabs */}
         <Tabs
@@ -403,12 +391,16 @@ const OrderPage = () => {
                         <FiEye size={16} /> Chi tiết
                       </button>
 
-                      {["pending", "confirmed", "processing", "shipped", "shipping"].includes(o.status) && (
+                      {o.status === "pending" && (
                         <button
-                          type="button" onClick={() => modal.open("cancel", o)}
-                          className="flex-1 sm:flex-none h-10 px-5 bg-rose-50 dark:bg-rose-900/10 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/20 transition-all flex items-center justify-center gap-2 border border-rose-100 dark:border-rose-900/30"
+                          type="button"
+                          onClick={() => {
+                            setCancelReason("");
+                            modal.open("cancel", o);
+                          }}
+                          className="flex-1 sm:flex-none h-10 px-5 bg-rose-50 dark:bg-rose-900/10 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/20 transition-all flex items-center justify-center gap-2 border border-rose-100 dark:border-rose-900/30 cursor-pointer"
                         >
-                          <FiXCircle size={16} /> {o.status === "pending" ? "Hủy đơn" : "Yêu cầu hủy"}
+                          <FiXCircle size={16} /> Hủy đơn
                         </button>
                       )}
 
@@ -492,12 +484,34 @@ const OrderPage = () => {
         onReviewSuccess={fetchOrders}
       />
 
-      <OrderCancelModal
+      <ConfirmDialog
         isOpen={modal.isOpen("cancel")}
-        onClose={modal.close}
+        onClose={() => !cancelOrderMutation.isPending && modal.close()}
         onConfirm={handleCancelOrder}
-        submitting={submitting}
-      />
+        title="Xác nhận hủy đơn hàng"
+        message={`Bạn có chắc chắn muốn hủy đơn hàng #${modal.payload?.orderCode || modal.payload?.id || ""}?`}
+        confirmText="Hủy đơn hàng"
+        cancelText="Đóng"
+        variant="danger"
+        loading={cancelOrderMutation.isPending}
+      >
+        <div className="mt-3 text-left">
+          <label
+            htmlFor="order-page-cancel-reason"
+            className="block text-xs font-semibold text-surface-600 dark:text-dark-text-secondary mb-1.5"
+          >
+            Lý do hủy đơn (tùy chọn)
+          </label>
+          <textarea
+            id="order-page-cancel-reason"
+            rows={2}
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder="VD: Đổi ý, đặt nhầm sản phẩm..."
+            className="w-full rounded-xl border border-surface-200 dark:border-dark-border bg-surface-50 dark:bg-dark-bg px-3 py-2 text-sm text-surface-900 dark:text-white focus:border-primary outline-none resize-none"
+          />
+        </div>
+      </ConfirmDialog>
 
       <OrderReturnModal
         isOpen={modal.isOpen("return")}
@@ -506,7 +520,7 @@ const OrderPage = () => {
         order={modal.isOpen("return") ? modal.payload : null}
         submitting={submitting}
       />
-    </PageShell>
+    </AccountLayout>
   );
 };
 
