@@ -1,0 +1,31 @@
+---
+description: TIENTECH-Shop AI Agent Governance Rules (Single Source of Truth in .agents/rules/)
+globs:
+alwaysApply: true
+---
+
+# TIENTECH-Shop — Cursor Project Rules Entrypoint
+
+> **Single Source of Truth:** Toàn bộ quy chuẩn kỹ thuật, bảo mật, UI/UX và quyền thao tác file được quản lý tập trung tại `.agents/rules/`. Luôn đọc và tuân thủ 5 file luật sau trước khi chỉnh sửa mã nguồn:
+
+1. **Architecture (`.agents/rules/00-architecture.md`):**
+   - Giữ nguyên stack `Vite + React 19 + Express 5 + MySQL + Sequelize + Redis`.
+   - BackEnd: `routes → controllers → services → models` (strict 4 layers).
+   - FrontEnd: `components/ui/ → components/shared/ → features/<domain>/` + 4 tầng state (`@tanstack/react-query`, `useSearchParams`, `react-hook-form` + Zod, Redux/Context).
+2. **Code Standards (`.agents/rules/01-code-standards.md`):**
+   - API Envelope chuẩn: `{ success: true, data, meta }` hoặc `{ success: false, error: { code, details }, meta }` (ngoại lệ duy nhất: VNPay IPN `{ RspCode, Message }`).
+   - Cấm trả text lỗi cứng từ BE; chỉ trả `error.code` (`UPPER_SNAKE_CASE`).
+   - Cấm `useEffect` fetch API ở FE; dùng `@tanstack/react-query` và `useSearchParams`.
+   - Bắt buộc `db.sequelize.transaction()` cho ghi đa bảng.
+3. **UI/UX & Anti-Scroll (`.agents/rules/02-ui-ux-antiscroll.md`):**
+   - Dùng `lucide-react` 100% (cấm emoji và Unicode thô); hỗ trợ Light/Dark mode.
+   - App Shell `h-dvh`, `overflow-x-clip`, flex children `min-w-0 flex-1 break-words [overflow-wrap:anywhere]`, Modal `max-h-[90dvh]`.
+4. **Security & RBAC (`.agents/rules/03-security-rbac.md`):**
+   - Pipeline: `rateLimiter → authenticateToken (Fail-Closed 503) → authorizeRoles → validate → checkResourceOwnership (chống IDOR) → idempotencyGuard`.
+   - Validate input & `.env` bằng Zod (Fail-Fast, không hardcoded fallback secrets).
+5. **Git & Permissions (`.agents/rules/04-git-and-permissions.md`):**
+   - Conventional Commits + `npm run lint && npm run test && npm run build` trước khi push.
+   - Tier 1 (Read/Write): `BackEnd/src/`, `FrontEnd/src/`, `docs/`, `*.env.example`.
+   - Tier 2 (Create-Only): `BackEnd/src/migrations/`, `BackEnd/src/seeders/`.
+   - Tier 3 (Read-Only): `.agents/rules/`, `package.json`, `package-lock.json`.
+   - Tier 4 (Prohibited): `.env`, `.env.local`, `.env.production`, `*.key`, `*.pem`.
