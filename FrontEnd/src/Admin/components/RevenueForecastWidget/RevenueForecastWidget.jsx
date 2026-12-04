@@ -98,7 +98,7 @@ const RevenueForecastWidget = () => {
           <div
             className={`size-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-white/5 text-slate-400 transition-transform ${isExpanded ? "rotate-0" : "rotate-180"}`}
           >
-            <FiChevronUp />
+            <FiChevronUp className="size-4" />
           </div>
         </div>
       </div>

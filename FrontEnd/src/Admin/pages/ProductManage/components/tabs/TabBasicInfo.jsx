@@ -116,12 +116,12 @@ const TabBasicInfo = ({
                     className="absolute inset-0 bg-rose-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                     title="Xóa ảnh này"
                   >
-                    <FiTrash2 className="text-lg" />
+                    <FiTrash2 className="size-4.5" />
                   </button>
                 </div>
               ))}
               <div className="relative aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-dark-border flex flex-col items-center justify-center text-slate-400 hover:border-indigo-500 hover:text-indigo-600 transition-all bg-white dark:bg-dark-bg cursor-pointer">
-                <FiPlus className="text-xl" />
+                <FiPlus className="size-5" />
                 <span className="text-[9px] font-bold mt-1">Thêm ảnh</span>
                 <input
                   type="file"

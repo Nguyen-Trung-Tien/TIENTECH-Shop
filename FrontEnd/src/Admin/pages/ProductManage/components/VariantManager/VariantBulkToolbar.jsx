@@ -40,7 +40,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
 
       <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
         <div className="relative w-28">
-          <FiDollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+          <FiDollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
           <input
             type="number"
             min="0"
@@ -52,7 +52,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
         </div>
 
         <div className="relative w-28">
-          <FiPercent className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+          <FiPercent className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
           <input
             type="number"
             min="0"
@@ -65,7 +65,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
         </div>
 
         <div className="relative w-24">
-          <FiBox className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+          <FiBox className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
           <input
             type="number"
             min="0"

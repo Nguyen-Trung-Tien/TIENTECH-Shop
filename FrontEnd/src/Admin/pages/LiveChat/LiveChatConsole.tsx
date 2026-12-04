@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2, Bot, Sparkles } from "lucide-react";
+import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2, Bot, Sparkles, ArrowLeft } from "lucide-react";
 import {
   listLiveChatSessionsApi,
   assignLiveChatSessionApi,
@@ -367,8 +367,12 @@ export const LiveChatConsole: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[620px]">
-        <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex flex-col justify-between gap-3 overflow-hidden shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100dvh-14rem)] min-h-[460px] lg:h-[620px]">
+        <div
+          className={`bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex-col justify-between gap-3 overflow-hidden shadow-sm ${
+            selectedId ? "hidden lg:flex" : "flex"
+          }`}
+        >
           <div className="space-y-2 overflow-y-auto flex-1 pr-1">
             {sessions.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 text-center text-slate-400">
@@ -437,12 +441,12 @@ export const LiveChatConsole: React.FC = () => {
                           e.stopPropagation();
                           handleDelete(s.id);
                         }}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                        className="size-10 sm:size-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center shrink-0"
                       >
                         {deletingId === s.id ? (
-                          <Loader2 className="size-3.5 animate-spin text-rose-500" />
+                          <Loader2 className="size-4 sm:size-3.5 animate-spin text-rose-500" />
                         ) : (
-                          <Trash2 className="size-3.5" />
+                          <Trash2 className="size-4 sm:size-3.5" />
                         )}
                       </Motion.button>
                     </div>
@@ -477,11 +481,23 @@ export const LiveChatConsole: React.FC = () => {
           />
         </div>
 
-        <div className="lg:col-span-2 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border flex flex-col overflow-hidden shadow-sm">
+        <div
+          className={`lg:col-span-2 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border flex-col overflow-hidden shadow-sm ${
+            selectedId ? "flex" : "hidden lg:flex"
+          }`}
+        >
           {selectedId ? (
             <>
-              <div className="p-3.5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-dark-bg/40 shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="p-3 sm:p-3.5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-2 sm:gap-3 bg-slate-50/60 dark:bg-dark-bg/40 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId("")}
+                    aria-label="Quay lại danh sách phiên chat"
+                    className="lg:hidden size-10 rounded-xl bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
+                  >
+                    <ArrowLeft className="size-4.5" />
+                  </button>
                   <div className={`size-9 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${(STATUS_META[selectedSession?.status || "closed"] || STATUS_META.closed).avatar}`}>
                     {(selectedSession?.customerName || "K").trim().charAt(0).toUpperCase()}
                   </div>

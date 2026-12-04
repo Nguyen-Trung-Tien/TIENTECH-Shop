@@ -256,7 +256,7 @@ const ProductInfo = ({
       {isFlashSale && (
         <div className="bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 text-white p-3.5 sm:p-4 rounded-2xl flex items-center justify-between shadow-lg shadow-red-500/15">
           <div className="flex items-center gap-2 font-black text-xs sm:text-sm uppercase tracking-wider">
-            <FiClock className="text-base sm:text-lg animate-bounce" /> FLASH
+            <FiClock className="size-4 sm:size-4.5 animate-bounce" /> FLASH
             SALE KẾT THÚC SAU:
           </div>
           <div className="flex gap-1.5 font-mono font-black text-xs sm:text-sm">
@@ -736,7 +736,7 @@ const ProductInfo = ({
                   : "bg-white dark:bg-dark-surface border-slate-200 dark:border-dark-border text-slate-800 dark:text-white hover:border-primary dark:hover:border-primary shadow-xs hover:shadow-md cursor-pointer"
               }`}
             >
-              <FiShoppingCart className="text-base text-primary shrink-0" />
+              <FiShoppingCart className="size-4 text-primary shrink-0" />
               <span>
                 {addingCart
                   ? t("products.adding", { defaultValue: "Đang xử lý..." })
@@ -757,7 +757,7 @@ const ProductInfo = ({
               }`}
             >
               <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 pointer-events-none" />
-              <FiCreditCard className="text-base shrink-0" />
+              <FiCreditCard className="size-4 shrink-0" />
               <span>{t("products.buyNow", { defaultValue: "Mua ngay" })}</span>
             </button>
           </div>
@@ -780,7 +780,7 @@ const ProductInfo = ({
             {isWishlisted ? (
               <FaHeart className="text-lg" />
             ) : (
-              <FiHeart className="text-lg" />
+              <FiHeart className="size-4.5" />
             )}
           </button>
 

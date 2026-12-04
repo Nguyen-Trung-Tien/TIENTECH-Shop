@@ -350,7 +350,7 @@ const ContactPage = () => {
               </div>
 
               <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/40 flex items-center gap-3">
-                <FiShield className="text-blue-600 text-2xl shrink-0" />
+                <FiShield className="size-6 text-blue-600 shrink-0" />
                 <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
                   Cam kết 100% sản phẩm chính hãng nguyên seal, đầy đủ tem kiểm định chất lượng &amp; chứng nhận bảo hành điện tử.
                 </p>

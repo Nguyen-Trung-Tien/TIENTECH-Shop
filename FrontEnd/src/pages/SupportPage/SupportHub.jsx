@@ -114,7 +114,7 @@ const SupportHub = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-14 pl-12 pr-32 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-2xl text-sm font-medium focus:outline-none shadow-xl border border-transparent dark:border-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
-              <FiSearch className="absolute left-4 top-6 text-slate-400 text-xl" />
+              <FiSearch className="absolute left-4 top-6 text-slate-400 size-5" />
               <button
                 type="submit"
                 className="absolute right-2 top-3 h-10 px-5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md"

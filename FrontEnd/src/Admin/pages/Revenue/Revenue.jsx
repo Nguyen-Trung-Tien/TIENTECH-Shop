@@ -94,7 +94,7 @@ const Revenue = () => {
       title={
         <span className="flex items-center gap-3">
           <span className="size-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-md shadow-primary/20 shrink-0">
-            <FiBarChart2 className="text-lg" />
+            <FiBarChart2 className="size-5" />
           </span>
           <span>Phân tích Doanh thu</span>
         </span>
@@ -117,7 +117,7 @@ const Revenue = () => {
             type="button"
             variant="secondary"
             onClick={handleExport}
-            icon={<FiDownload className="text-base sm:text-lg" />}
+            icon={<FiDownload className="size-4.5" />}
             className="font-bold text-xs sm:text-sm h-11 sm:h-12 px-5 sm:px-6 rounded-2xl"
           >
             Xuất Excel

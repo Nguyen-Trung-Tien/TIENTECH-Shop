@@ -86,6 +86,38 @@ const Button = ({
     }
   };
 
+  const iconSizeClass =
+    size === "xs" || size === "sm"
+      ? "size-3.5"
+      : size === "xl" || size === "icon"
+        ? "size-5"
+        : "size-4";
+
+  const renderIcon = () => {
+    if (isLoading || !Icon) return null;
+    if (React.isValidElement(Icon)) {
+      const existingClass = Icon.props?.className || "";
+      const hasExplicitSize =
+        Boolean(Icon.props?.size) ||
+        /\b(size-|w-|h-)/.test(existingClass);
+      return React.cloneElement(Icon, {
+        className: cn(
+          !hasExplicitSize && iconSizeClass,
+          "shrink-0",
+          existingClass,
+        ),
+        "aria-hidden": Icon.props?.["aria-hidden"] ?? true,
+      });
+    }
+    return (
+      <Icon
+        className={cn(iconSizeClass, "shrink-0")}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+    );
+  };
+
   const Comp = asChild ? "span" : "button";
   return (
     <Comp
@@ -107,7 +139,7 @@ const Button = ({
           }
         />
       )}
-      {!isLoading && Icon && (React.isValidElement(Icon) ? Icon : <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />)}
+      {renderIcon()}
       {isLoading && loadingText ? loadingText : children}
     </Comp>
   );

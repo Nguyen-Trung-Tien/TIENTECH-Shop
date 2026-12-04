@@ -230,7 +230,7 @@ const AdminSearch = () => {
                               <button 
                                 className="p-2 bg-slate-50 dark:bg-dark-bg text-slate-400 dark:text-dark-text-secondary rounded-xl group-hover:bg-emerald-500 group-hover:text-white transition-all shadow-sm dark:border dark:border-transparent dark:group-hover:border-emerald-500"
                               >
-                                <FiEye />
+                                <FiEye className="size-4" />
                               </button>
                             </td>
                           </tr>

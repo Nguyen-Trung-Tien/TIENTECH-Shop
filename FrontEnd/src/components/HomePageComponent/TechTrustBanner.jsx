@@ -4,7 +4,7 @@ import { m as Motion } from "framer-motion";
 
 const TRUST_PILLARS = [
   {
-    icon: <FiShield className="text-2xl text-cyan-400" />,
+    icon: <FiShield className="size-6 text-cyan-400" />,
     badge: "CAM KẾT 200%",
     title: "100% Chính Hãng Hàng Đầu",
     desc: "Nhập khẩu và phân phối trực tiếp từ Apple, Samsung, Asus, Sony... Bồi hoàn gấp đôi nếu phát hiện hàng nhái.",
@@ -12,7 +12,7 @@ const TRUST_PILLARS = [
     glowColor: "from-cyan-500/10 to-transparent",
   },
   {
-    icon: <FiRefreshCw className="text-2xl text-indigo-400" />,
+    icon: <FiRefreshCw className="size-6 text-indigo-400" />,
     badge: "TIÊU CHUẨN VIP",
     title: "Bảo Hành VIP 24 Tháng",
     desc: "Chính sách 1 đổi 1 tận nơi trong 30 ngày đầu tiên. Hỗ trợ mượn máy thay thế trong suốt thời gian bảo hành.",
@@ -20,7 +20,7 @@ const TRUST_PILLARS = [
     glowColor: "from-indigo-500/10 to-transparent",
   },
   {
-    icon: <FiTruck className="text-2xl text-emerald-400" />,
+    icon: <FiTruck className="size-6 text-emerald-400" />,
     badge: "HỎA TỐC 2H",
     title: "Giao Siêu Tốc & An Toàn",
     desc: "Giao nhanh 2 giờ tại nội thành. Đóng gói chuyên dụng chống sốc đa tầng và bảo hiểm đơn hàng 100% giá trị.",
@@ -28,7 +28,7 @@ const TRUST_PILLARS = [
     glowColor: "from-emerald-500/10 to-transparent",
   },
   {
-    icon: <FiHeadphones className="text-2xl text-violet-400" />,
+    icon: <FiHeadphones className="size-6 text-violet-400" />,
     badge: "CHUYÊN GIA 24/7",
     title: "Tư Vấn Kỹ Thuật Chuyên Sâu",
     desc: "Đội ngũ kỹ sư công nghệ hỗ trợ build PC, cấu hình tối ưu đồ họa, AI & gaming hoàn toàn miễn phí trọn đời.",
@@ -81,7 +81,7 @@ const TechTrustBanner = () => {
                   </div>
 
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight mb-2 flex items-center gap-1.5">
-                    <FiCheckCircle className="text-emerald-500 shrink-0 text-sm" />
+                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" />
                     <span className="truncate">{item.title}</span>
                   </h3>
 

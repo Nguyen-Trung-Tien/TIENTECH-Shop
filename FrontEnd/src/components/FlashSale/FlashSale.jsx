@@ -137,7 +137,7 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6 bg-white/90 dark:bg-slate-900/80 p-5 md:p-6 rounded-3xl border border-red-500/20 dark:border-red-500/30 shadow-lg shadow-red-500/5 backdrop-blur-xl">
           <div className="flex items-center gap-4">
             <div className="size-13 bg-gradient-to-tr from-red-600 via-rose-600 to-amber-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-red-600/30 shrink-0">
-              <FiZap className="text-2xl fill-current animate-bounce" />
+              <FiZap className="size-6 fill-current animate-bounce" />
             </div>
             <div>
               <div className="flex items-center gap-2.5">
@@ -232,7 +232,7 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
         ) : upcomingProducts.length > 0 ? (
           <div className="space-y-6">
             <div className="py-6 px-6 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 rounded-2xl text-center">
-              <FiClock className="mx-auto text-2xl text-blue-600 mb-2" />
+              <FiClock className="mx-auto size-6 text-blue-600 mb-2" />
               <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-400">
                 Flash Sale sẽ bắt đầu sớm
               </h3>

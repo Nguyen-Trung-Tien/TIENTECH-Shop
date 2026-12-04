@@ -118,19 +118,19 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full max-w-full overflow-x-clip items-center justify-between border-b border-slate-200/80 dark:border-dark-border bg-white/90 dark:bg-dark-surface/90 backdrop-blur-md px-3 sm:px-6 md:px-8 shadow-xs transition-colors duration-300">
       {/* Left Area: Toggle & Breadcrumbs */}
-      <div className="flex items-center gap-3 sm:gap-4 shrink-0 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-4 shrink-0 min-w-0">
         <button
           type="button"
           onClick={toggleSidebar}
           aria-label="Menu điều hướng quản trị"
-          className="flex size-10 items-center justify-center rounded-xl text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-bg transition-colors cursor-pointer active:scale-95 border border-transparent hover:border-slate-200 dark:hover:border-dark-border"
+          className="flex size-10 items-center justify-center rounded-xl text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-bg transition-colors cursor-pointer active:scale-95 border border-transparent hover:border-slate-200 dark:hover:border-dark-border shrink-0"
           title={
             isCollapsed
               ? "Mở rộng thanh điều hướng"
               : "Thu gọn thanh điều hướng"
           }
         >
-          <FiMenu className="text-xl" />
+          <FiMenu className="size-5" />
         </button>
 
         {/* Brand / Logo */}
@@ -166,7 +166,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           title="Mở bảng lệnh hoặc tìm kiếm toàn hệ thống (Ctrl + K)"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <FiSearch className="text-slate-400 group-hover:text-primary transition-colors text-sm shrink-0" />
+            <FiSearch className="size-4 text-slate-400 group-hover:text-primary transition-colors shrink-0" />
             <span className="truncate font-medium">
               Tìm sản phẩm, đơn hàng, khách hàng...
             </span>
@@ -183,11 +183,11 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <button
           type="button"
           onClick={() => setShowCommandPalette(true)}
-          className="flex md:hidden size-9 sm:size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95"
+          className="flex md:hidden size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
           title="Tìm kiếm"
           aria-label="Tìm kiếm toàn hệ thống"
         >
-          <FiSearch className="text-base" />
+          <FiSearch className="size-4.5" />
         </button>
 
         {/* Quick Add Product Shortcut */}
@@ -196,7 +196,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           className="hidden xl:flex items-center gap-1.5 h-9 px-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-bold transition-all active:scale-95"
           title="Quản lý & Thêm sản phẩm mới"
         >
-          <FiPlus className="text-sm" />
+          <FiPlus className="size-4" />
           <span>Thêm hàng</span>
         </Link>
 
@@ -207,7 +207,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <button
           type="button"
           onClick={toggleTheme}
-          className="flex size-9 sm:size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95"
+          className="flex size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
           title={
             theme === "dark"
               ? "Chuyển sang chế độ sáng"
@@ -216,9 +216,9 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           aria-label="Chuyển chế độ màu sắc"
         >
           {theme === "dark" ? (
-            <FiSun className="text-amber-400 hover:rotate-90 transition-transform duration-300" />
+            <FiSun className="size-4.5 text-amber-400 hover:rotate-90 transition-transform duration-300" />
           ) : (
-            <FiMoon className="hover:-rotate-12 transition-transform duration-300" />
+            <FiMoon className="size-4.5 hover:-rotate-12 transition-transform duration-300" />
           )}
         </button>
 
@@ -226,17 +226,17 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="hidden sm:flex size-9 sm:size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95"
+          className="hidden sm:flex size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
           title="Về trang chủ khách hàng"
           aria-label="Về trang chủ khách hàng"
         >
-          <FiHome className="text-base" />
+          <FiHome className="size-4.5" />
         </button>
 
         {/* Realtime Notification Bell */}
         <NotificationBell />
 
-        <div className="h-6 w-[1px] bg-slate-200 dark:border-dark-border mx-1"></div>
+        <div className="hidden sm:block h-6 w-[1px] bg-slate-200 dark:border-dark-border mx-1"></div>
 
         {/* Admin Profile Dropdown */}
         <div className="relative" ref={profileMenuRef}>
@@ -266,7 +266,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
                 Quản trị viên
               </p>
             </div>
-            <FiChevronDown className="text-slate-400 text-xs hidden md:block" />
+            <FiChevronDown className="size-3.5 text-slate-400 hidden md:block" />
           </button>
 
           {showProfileMenu && (
@@ -287,7 +287,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
                 }}
                 className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-dark-text-primary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-colors cursor-pointer"
               >
-                <FiUser className="text-sm" />
+                <FiUser className="size-4" />
                 <span>Hồ sơ cá nhân</span>
               </button>
 
@@ -305,7 +305,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
                     </>
                   ) : (
                     <>
-                      <FiLogOut className="text-sm" />
+                      <FiLogOut className="size-4" />
                       <span>Đăng xuất</span>
                     </>
                   )}

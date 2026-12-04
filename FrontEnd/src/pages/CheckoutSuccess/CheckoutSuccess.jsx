@@ -198,7 +198,7 @@ const CheckoutSuccess = () => {
             onClick={() => navigate(targetOrderUrl)}
             className="w-full sm:flex-1 py-3 px-5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <FiShoppingBag className="text-base shrink-0" />
+            <FiShoppingBag className="size-4 shrink-0" />
             <span>{t("success.viewOrderDetail")}</span>
           </button>
 
@@ -208,7 +208,7 @@ const CheckoutSuccess = () => {
             className="w-full sm:flex-1 py-3 px-5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>{t("success.continueShopping")}</span>
-            <FiArrowRight className="text-base shrink-0" />
+            <FiArrowRight className="size-4 shrink-0" />
           </button>
         </div>
 

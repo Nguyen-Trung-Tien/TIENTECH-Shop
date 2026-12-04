@@ -197,7 +197,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
           </div>
         ) : (
           <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-2 transition-all duration-200">
-            <FiAlertCircle className="text-amber-600 shrink-0 text-base" />
+            <FiAlertCircle className="size-4 text-amber-600 shrink-0" />
             <span>
               {selectedVariantLabel
                 ? `Đang chọn: ${selectedVariantLabel} (Vui lòng chọn thêm thuộc tính)`

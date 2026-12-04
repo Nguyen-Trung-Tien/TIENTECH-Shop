@@ -36,6 +36,8 @@ const GenericAdminTable = ({
   headerExtra,
   extraControls,
   bulkActionsBar,
+  renderMobileCard,
+  mobileView = "card",
   allowedMutationRoles,
 }) => {
   const { t } = useTranslation("common");
@@ -46,20 +48,20 @@ const GenericAdminTable = ({
         <button
           type="button"
           onClick={() => onEditClick?.(item)}
-          className="size-8 text-primary dark:text-blue-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          className="size-10 sm:size-8 text-primary dark:text-blue-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-lg sm:rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95"
           title={t("actions.edit")}
           aria-label={t("actions.edit")}
         >
-          <FiEdit2 size={13} />
+          <FiEdit2 className="size-4 sm:size-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onDeleteClick?.(item)}
-          className="size-8 text-rose-600 dark:text-rose-400 bg-white dark:bg-dark-card border border-rose-200 dark:border-rose-900/50 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          className="size-10 sm:size-8 text-rose-600 dark:text-rose-400 bg-white dark:bg-dark-card border border-rose-200 dark:border-rose-900/50 rounded-lg sm:rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer flex items-center justify-center active:scale-95"
           title={t("actions.delete")}
           aria-label={t("actions.delete")}
         >
-          <FiTrash2 size={13} />
+          <FiTrash2 className="size-4 sm:size-3.5" />
         </button>
       </div>
     );
@@ -129,6 +131,8 @@ const GenericAdminTable = ({
         searchPlaceholder={searchPlaceholder || t("actions.search")}
         toolbarExtra={extraControls}
         renderActions={renderActions || defaultRenderActions}
+        renderMobileCard={renderMobileCard}
+        mobileView={mobileView}
         ariaLabel={typeof title === "string" ? title : t("table.dataTableBadge")}
       />
     </AdminPageShell>

@@ -175,7 +175,7 @@ const ProductTable = ({
           <button
             type="button"
             onClick={() => handleShowModal(p)}
-            className="size-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-center cursor-pointer active:scale-95"
+            className="size-10 sm:size-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-center cursor-pointer active:scale-95"
             title={t("admin:products.editProduct")}
             aria-label={t("admin:products.editProduct")}
           >
@@ -190,7 +190,7 @@ const ProductTable = ({
                 name: p.name,
               })
             }
-            className="size-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-500 transition-all flex items-center justify-center cursor-pointer active:scale-95"
+            className="size-10 sm:size-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-500 transition-all flex items-center justify-center cursor-pointer active:scale-95"
             title={t("admin:products.deleteConfirmTitle")}
             aria-label={t("admin:products.deleteConfirmTitle")}
           >

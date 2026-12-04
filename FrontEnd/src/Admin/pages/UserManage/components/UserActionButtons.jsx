@@ -53,9 +53,9 @@ const UserActionButtons = ({
             }),
           );
         }}
-        className="size-8 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 rounded-md hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-xs"
+        className="size-10 sm:size-8 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 rounded-lg sm:rounded-md hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-xs"
       >
-        <Bell className="size-3.5" />
+        <Bell className="size-4 sm:size-3.5" />
       </button>
 
       <button
@@ -63,9 +63,9 @@ const UserActionButtons = ({
         title={t("users.actions.auditLog")}
         aria-label={`${t("users.actions.auditLog")} ${item.username}`}
         onClick={() => onOpenAuditModal(item)}
-        className="size-8 text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary-light bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-xs"
+        className="size-10 sm:size-8 text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary-light bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-lg sm:rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-xs"
       >
-        <Clock className="size-3.5" />
+        <Clock className="size-4 sm:size-3.5" />
       </button>
 
       <RoleGate allowedRoles={["ADMIN", "ROOT"]}>
@@ -74,9 +74,9 @@ const UserActionButtons = ({
           title={t("users.actions.edit")}
           aria-label={`${t("users.actions.edit")} ${item.username}`}
           onClick={() => onEdit(item)}
-          className="size-8 text-primary dark:text-blue-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-xs"
+          className="size-10 sm:size-8 text-primary dark:text-blue-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-lg sm:rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-xs"
         >
-          <Edit2 className="size-3.5" />
+          <Edit2 className="size-4 sm:size-3.5" />
         </button>
 
         <button
@@ -85,9 +85,9 @@ const UserActionButtons = ({
           aria-label={`${t("users.actions.delete")} ${item.username}`}
           disabled={isSelf}
           onClick={() => onDelete(item)}
-          className="size-8 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-md hover:border-rose-300 dark:hover:border-rose-800 transition-all cursor-pointer flex items-center justify-center active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+          className="size-10 sm:size-8 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-lg sm:rounded-md hover:border-rose-300 dark:hover:border-rose-800 transition-all cursor-pointer flex items-center justify-center active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
         >
-          <Trash2 className="size-3.5" />
+          <Trash2 className="size-4 sm:size-3.5" />
         </button>
       </RoleGate>
     </div>

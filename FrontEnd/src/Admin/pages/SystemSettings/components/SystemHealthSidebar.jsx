@@ -32,10 +32,10 @@ const SystemHealthSidebar = ({
             onClick={onRefreshHealth}
             disabled={healthLoading}
             aria-label="Làm mới thông số sức khỏe hệ thống"
-            className="size-8 rounded-lg bg-slate-100 dark:bg-dark-bg hover:bg-slate-200 dark:hover:bg-dark-border text-slate-600 dark:text-dark-text-secondary flex items-center justify-center transition-all cursor-pointer"
+            className="size-10 sm:size-8 rounded-lg bg-slate-100 dark:bg-dark-bg hover:bg-slate-200 dark:hover:bg-dark-border text-slate-600 dark:text-dark-text-secondary flex items-center justify-center transition-all cursor-pointer shrink-0"
           >
             <RefreshCw
-              className={`size-3.5 ${healthLoading ? "animate-spin text-primary" : ""}`}
+              className={`size-4 sm:size-3.5 ${healthLoading ? "animate-spin text-primary" : ""}`}
             />
           </button>
         </div>

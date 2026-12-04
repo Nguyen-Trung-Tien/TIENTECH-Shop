@@ -41,7 +41,7 @@ const Categories = () => {
             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-slate-300">
-              <FiLayers />
+              <FiLayers className="size-5" />
             </div>
           )}
         </div>

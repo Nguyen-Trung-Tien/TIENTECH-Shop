@@ -95,8 +95,8 @@ const GenericAdminModal = ({
       submittingLabel={t("common:actions.saving")}
       title={
         <span className="flex items-center gap-3 min-w-0">
-          <span className="size-9 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center text-lg shrink-0">
-            {editingItem ? <FiEdit3 /> : <FiPlusCircle />}
+          <span className="size-9 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0">
+            {editingItem ? <FiEdit3 className="size-4.5" /> : <FiPlusCircle className="size-4.5" />}
           </span>
           <span className="min-w-0 flex-1 truncate">
             {editingItem

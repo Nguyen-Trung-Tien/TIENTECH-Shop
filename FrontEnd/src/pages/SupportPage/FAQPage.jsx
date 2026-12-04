@@ -102,7 +102,7 @@ const FAQPage = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-14 pl-12 pr-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-600 dark:focus:border-blue-400 shadow-sm"
             />
-            <FiSearch className="absolute left-4 top-5 text-slate-400 text-lg" />
+            <FiSearch className="absolute left-4 top-5 text-slate-400 size-4.5" />
           </div>
         </div>
 

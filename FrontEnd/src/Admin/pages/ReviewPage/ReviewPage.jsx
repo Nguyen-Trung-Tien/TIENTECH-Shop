@@ -179,7 +179,7 @@ const ReviewPage = () => {
       title={
         <span className="flex items-center gap-2.5">
           <span className="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <FiMessageSquare />
+            <FiMessageSquare className="size-4.5" />
           </span>
           <span>Quản lý đánh giá</span>
         </span>
@@ -188,11 +188,11 @@ const ReviewPage = () => {
       className="max-w-[1200px] mx-auto"
     >
       {/* Filter Bar */}
-      <div className="bg-white dark:bg-dark-surface p-4 rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-xs flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-2 px-4 h-12 bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl">
-          <FiFilter className="text-slate-400 dark:text-dark-text-secondary" />
+      <div className="bg-white dark:bg-dark-surface p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-xs grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 px-4 h-11 sm:h-12 bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl">
+          <FiFilter className="size-4 text-slate-400 dark:text-dark-text-secondary shrink-0" />
           <select
-            className="bg-transparent border-none text-xs font-black uppercase tracking-widest outline-none appearance-none pr-6 dark:text-white"
+            className="w-full sm:w-auto bg-transparent border-none text-xs font-black uppercase tracking-widest outline-none appearance-none pr-6 dark:text-white"
             value={filters.rating}
             onChange={(e) => {
               setFilters((p) => ({ ...p, rating: e.target.value }));
@@ -210,9 +210,9 @@ const ReviewPage = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 px-4 h-12 bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl">
+        <div className="flex items-center gap-2 px-4 h-11 sm:h-12 bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl">
           <select
-            className="bg-transparent border-none text-xs font-black uppercase tracking-widest outline-none appearance-none pr-6 dark:text-white"
+            className="w-full sm:w-auto bg-transparent border-none text-xs font-black uppercase tracking-widest outline-none appearance-none pr-6 dark:text-white"
             value={filters.status}
             onChange={(e) => {
               setFilters((p) => ({ ...p, status: e.target.value }));
@@ -246,7 +246,7 @@ const ReviewPage = () => {
       <div className="space-y-6">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-32">
-            <FiRefreshCw className="text-4xl text-primary/20 animate-spin mb-4" />
+            <FiRefreshCw className="size-10 text-primary/20 animate-spin mb-4" />
             <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
               Đang tải đánh giá...
             </p>
@@ -442,10 +442,12 @@ const ReviewPage = () => {
                         className="w-full h-12 bg-white dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-2xl pl-4 pr-12 text-sm font-bold dark:text-white focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none"
                       />
                       <button
+                        type="button"
                         onClick={() => handleCreateReply(review.id)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 size-8 bg-primary text-white rounded-xl flex items-center justify-center hover:bg-slate-800 transition-all shadow-md"
+                        aria-label="Gửi phản hồi"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 sm:size-8 bg-primary text-white rounded-xl flex items-center justify-center hover:bg-slate-800 transition-all shadow-md cursor-pointer"
                       >
-                        <FiSend size={14} />
+                        <FiSend className="size-4" />
                       </button>
                     </div>
                   </div>

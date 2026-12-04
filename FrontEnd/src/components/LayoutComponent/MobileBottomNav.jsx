@@ -50,7 +50,7 @@ const MobileBottomNav = () => {
   return (
     <nav
       aria-label="Điều hướng di động"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-dark-surface/95 backdrop-blur-lg border-t border-surface-200 dark:border-dark-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-dark-surface/95 backdrop-blur-lg border-t border-surface-200 dark:border-dark-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
     >
       <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
         {navItems.map((item) => {

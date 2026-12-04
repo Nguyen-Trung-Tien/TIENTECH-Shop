@@ -16,8 +16,8 @@ const MENU_SECTIONS = [
   {
     title: "TỔNG QUAN",
     items: [
-      { to: "/admin/dashboard", icon: <FiHome />, label: "Dashboard" },
-      { to: "/admin/revenue", icon: <FiBarChart />, label: "Doanh thu" },
+      { to: "/admin/dashboard", icon: <FiHome className="size-4.5" />, label: "Dashboard" },
+      { to: "/admin/revenue", icon: <FiBarChart className="size-4.5" />, label: "Doanh thu" },
     ],
   },
   {
@@ -25,7 +25,7 @@ const MENU_SECTIONS = [
     items: [
       {
         label: "Đơn hàng",
-        icon: <FiShoppingCart />,
+        icon: <FiShoppingCart className="size-4.5" />,
         subItems: [
           { to: "/admin/orders", label: "Tất cả đơn hàng" },
           {
@@ -40,7 +40,7 @@ const MENU_SECTIONS = [
           },
         ],
       },
-      { to: "/admin/payment", icon: <FiDollarSign />, label: "Thanh toán" },
+      { to: "/admin/payment", icon: <FiDollarSign className="size-4.5" />, label: "Thanh toán" },
     ],
   },
   {
@@ -48,22 +48,22 @@ const MENU_SECTIONS = [
     items: [
       {
         to: "/admin/products",
-        icon: <FiBox />,
+        icon: <FiBox className="size-4.5" />,
         label: "Sản phẩm",
         badgeKey: "lowStockCount",
       },
-      { to: "/admin/categories", icon: <FiLayers />, label: "Danh mục" },
-      { to: "/admin/brands", icon: <FiTag />, label: "Thương hiệu" },
+      { to: "/admin/categories", icon: <FiLayers className="size-4.5" />, label: "Danh mục" },
+      { to: "/admin/brands", icon: <FiTag className="size-4.5" />, label: "Thương hiệu" },
     ],
   },
   {
     title: "KHÁCH HÀNG & MKT",
     items: [
-      { to: "/admin/users", icon: <FiUsers />, label: "Người dùng" },
-      { to: "/admin/vouchers", icon: <FiTag />, label: "Mã giảm giá" },
-      { to: "/admin/reviews", icon: <FiMessageSquare />, label: "Đánh giá" },
-      { to: "/admin/contacts", icon: <FiMail />, label: "Liên hệ & Hỗ trợ" },
-      { to: "/admin/live-chat", icon: <FiMessageCircle />, label: "Live Chat CSKH" },
+      { to: "/admin/users", icon: <FiUsers className="size-4.5" />, label: "Người dùng" },
+      { to: "/admin/vouchers", icon: <FiTag className="size-4.5" />, label: "Mã giảm giá" },
+      { to: "/admin/reviews", icon: <FiMessageSquare className="size-4.5" />, label: "Đánh giá" },
+      { to: "/admin/contacts", icon: <FiMail className="size-4.5" />, label: "Liên hệ & Hỗ trợ" },
+      { to: "/admin/live-chat", icon: <FiMessageCircle className="size-4.5" />, label: "Live Chat CSKH" },
     ],
   },
   {
@@ -71,7 +71,7 @@ const MENU_SECTIONS = [
     items: [
       {
         to: "/admin/settings",
-        icon: <FiSettings />,
+        icon: <FiSettings className="size-4.5" />,
         label: "Cài đặt hệ thống",
       },
     ],
@@ -178,7 +178,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
       <aside
         className={`fixed md:sticky top-0 left-0 h-dvh bg-white/95 dark:bg-[#0f1523]/95 backdrop-blur-xl text-slate-600 dark:text-dark-text-secondary transition-all duration-300 ease-in-out z-50 flex flex-col border-r border-slate-200/80 dark:border-dark-border/80 ${
           mobileOpen
-            ? "translate-x-0 w-72 shadow-2xl"
+            ? "translate-x-0 w-[280px] max-w-[85vw] shadow-2xl"
             : "-translate-x-full md:translate-x-0"
         } ${collapsed ? "md:w-20" : "md:w-64"}`}
       >
@@ -195,9 +195,9 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
               type="button"
               onClick={onCloseMobile}
               aria-label="Đóng thanh điều hướng quản trị"
-              className="md:hidden size-9 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+              className="md:hidden size-10 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
             >
-              <FiX className="text-lg" />
+              <FiX className="size-5" />
             </button>
           )}
         </div>
@@ -427,7 +427,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
             {loggingOut ? (
               <UnifiedSpinner size="xs" variant="danger" />
             ) : (
-              <FiLogOut className="text-sm flex-shrink-0 group-hover:-translate-x-0.5 transition-transform" />
+              <FiLogOut className="size-4 flex-shrink-0 group-hover:-translate-x-0.5 transition-transform" />
             )}
             {(mobileOpen || !collapsed) && (
               <span className="truncate">

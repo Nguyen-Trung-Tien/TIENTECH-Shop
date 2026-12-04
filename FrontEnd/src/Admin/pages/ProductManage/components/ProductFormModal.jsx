@@ -85,14 +85,14 @@ const ProductFormModal = ({
               type="button"
               onClick={handleCloseModal}
               aria-label="Đóng hộp thoại"
-              className="size-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-dark-bg hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-slate-200/60 dark:border-dark-border shrink-0 active:scale-95"
+              className="size-10 sm:size-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-dark-bg hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-slate-200/60 dark:border-dark-border shrink-0 active:scale-95"
             >
-              <FiX className="text-xl sm:text-2xl" />
+              <FiX className="size-5" />
             </button>
           </div>
 
           {/* Modal Step Navigation Bar */}
-          <div className="px-6 sm:px-10 py-0 border-b border-slate-200 dark:border-dark-border bg-white dark:bg-dark-surface flex items-center gap-6 overflow-x-auto custom-scrollbar">
+          <div className="px-4 sm:px-10 py-0 border-b border-slate-200 dark:border-dark-border bg-white dark:bg-dark-surface flex items-center gap-4 sm:gap-6 overflow-x-auto custom-scrollbar">
             {[
               {
                 id: "basic",

@@ -259,23 +259,23 @@ const ChatBot = () => {
 
   return (
     <>
-      <div className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-[90]">
+      <div className="fixed bottom-20 right-3.5 sm:right-4 lg:bottom-6 lg:right-6 z-[90]">
         <Motion.button
           type="button"
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => setIsOpen(!isOpen)}
           aria-label={isOpen ? "Đóng Chatbot AI" : "Mở Chatbot AI"}
-          className={`relative size-13 md:size-15 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 cursor-pointer ${
+          className={`relative size-12 sm:size-13 md:size-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 cursor-pointer ${
             isOpen
               ? "bg-gray-900 dark:bg-gray-800 rotate-90 shadow-gray-900/30"
               : "bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 shadow-blue-600/40"
           }`}
         >
           {isOpen ? (
-            <X className="size-6.5" />
+            <X className="size-6" />
           ) : (
-            <MessageSquare className="size-6.5" />
+            <MessageSquare className="size-6" />
           )}
 
           {!isOpen && unreadCount > 0 && (
@@ -383,7 +383,7 @@ const ChatBot = () => {
                     onClick={() => setShowClearConfirm(true)}
                     title="Xóa lịch sử chat"
                     aria-label="Xóa lịch sử chat"
-                    className="p-2 hover:bg-white/10 rounded-xl transition-colors text-white/80 hover:text-white cursor-pointer"
+                    className="size-10 sm:size-8 flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors text-white/80 hover:text-white cursor-pointer"
                   >
                     <Trash2 className="size-4" />
                   </button>

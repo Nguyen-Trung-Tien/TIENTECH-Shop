@@ -110,10 +110,10 @@ function Header() {
   };
 
   const navLinks = [
-    { name: "Trang chủ", path: "/", icon: <FiCompass /> },
-    { name: "Sản phẩm", path: "/product-list", icon: <FiPackage /> },
-    { name: "So sánh", path: "/compare", icon: <FiSliders /> },
-    { name: "Hỗ trợ", path: "/support", icon: <FiHelpCircle /> },
+    { name: "Trang chủ", path: "/", icon: <FiCompass className="size-3.5" /> },
+    { name: "Sản phẩm", path: "/product-list", icon: <FiPackage className="size-3.5" /> },
+    { name: "So sánh", path: "/compare", icon: <FiSliders className="size-3.5" /> },
+    { name: "Hỗ trợ", path: "/support", icon: <FiHelpCircle className="size-3.5" /> },
   ];
 
   return (
@@ -155,7 +155,7 @@ function Header() {
                       className="absolute inset-0 rounded-lg bg-white dark:bg-[#131926] shadow-xs -z-10"
                     />
                   )}
-                  <span className="text-xs shrink-0 relative z-10">{link.icon}</span>
+                  <span className="shrink-0 relative z-10 flex items-center">{link.icon}</span>
                   <span className="whitespace-nowrap relative z-10">{link.name}</span>
                 </Link>
               );
@@ -169,7 +169,7 @@ function Header() {
               className="relative group cursor-pointer"
             >
               <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                <FiSearch className="text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors text-base" />
+                <FiSearch className="size-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
               </div>
 
               <input
@@ -329,7 +329,7 @@ function Header() {
                             onClick={() => setIsUserMenuOpen(false)}
                             className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                           >
-                            <FiBox className="text-base text-blue-500" /> Dashboard Quản trị
+                            <FiBox className="size-4 text-blue-500 shrink-0" /> Dashboard Quản trị
                           </Link>
                         )}
 
@@ -338,7 +338,7 @@ function Header() {
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
-                          <FiUser className="text-base text-slate-400" /> Thông tin cá nhân
+                          <FiUser className="size-4 text-slate-400 shrink-0" /> Thông tin cá nhân
                         </Link>
 
                         <Link
@@ -346,7 +346,7 @@ function Header() {
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
-                          <FiShoppingBag className="text-base text-slate-400" /> Đơn mua của tôi
+                          <FiShoppingBag className="size-4 text-slate-400 shrink-0" /> Đơn mua của tôi
                         </Link>
 
                         <Link
@@ -354,7 +354,7 @@ function Header() {
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
-                          <FiHelpCircle className="text-base text-slate-400" /> Hỗ trợ & Phản hồi
+                          <FiHelpCircle className="size-4 text-slate-400 shrink-0" /> Hỗ trợ & Phản hồi
                         </Link>
 
                         <div className="my-2 border-t border-slate-100 dark:border-slate-800" />
@@ -371,7 +371,7 @@ function Header() {
                             </>
                           ) : (
                             <>
-                              <FiLogOut className="text-base" />
+                              <FiLogOut className="size-4 shrink-0" />
                               <span>Đăng xuất</span>
                             </>
                           )}
@@ -386,7 +386,7 @@ function Header() {
                 to="/login"
                 className="flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-[11px] font-bold uppercase tracking-wide shadow-md shadow-blue-500/20 transition-all active:scale-95 whitespace-nowrap shrink-0"
               >
-                <FiUser className="text-sm shrink-0" />
+                <FiUser className="size-4 shrink-0" />
                 <span className="hidden sm:inline whitespace-nowrap">ĐĂNG NHẬP</span>
               </Link>
             )}
@@ -401,9 +401,9 @@ function Header() {
               title="Menu"
             >
               {isMobileMenuOpen ? (
-                <FiX className="text-lg" />
+                <FiX className="size-5" />
               ) : (
-                <FiMenu className="text-lg" />
+                <FiMenu className="size-5" />
               )}
             </button>
           </div>
@@ -430,7 +430,7 @@ function Header() {
                   className="w-full min-h-[44px] flex items-center justify-between bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-pointer active:scale-98 transition-all"
                 >
                   <div className="flex items-center gap-3">
-                    <FiSearch className="text-blue-600 dark:text-blue-400 text-base" />
+                    <FiSearch className="size-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     <span>Tìm sản phẩm, thương hiệu...</span>
                   </div>
                   <span className="px-2 py-0.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-black rounded-lg uppercase">

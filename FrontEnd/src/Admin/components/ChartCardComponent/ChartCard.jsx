@@ -108,7 +108,7 @@ const ChartCard = ({
             {loading ? (
               <UnifiedSpinner size="xs" variant="primary" />
             ) : (
-              <FiRefreshCw className="text-base" />
+              <FiRefreshCw className="size-4" />
             )}
             <span>Làm mới dữ liệu</span>
           </button>
@@ -149,7 +149,7 @@ const ChartCard = ({
               {loading ? (
                 <UnifiedSpinner size="xs" variant="primary" />
               ) : (
-                <FiRefreshCw className="text-base" />
+                <FiRefreshCw className="size-4" />
               )}
             </button>
           )}

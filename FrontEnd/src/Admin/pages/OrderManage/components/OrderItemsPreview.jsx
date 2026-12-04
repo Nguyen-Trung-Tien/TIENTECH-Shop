@@ -55,7 +55,7 @@ const OrderItemsPreview = ({ items, formatCurrency }) => {
           >
             <span>+ {remainingCount} sản phẩm khác</span>
             <span className="text-[9px] underline flex items-center gap-0.5">
-              Xem tất cả <FiChevronDown />
+              Xem tất cả <FiChevronDown className="size-3" />
             </span>
           </button>
 
