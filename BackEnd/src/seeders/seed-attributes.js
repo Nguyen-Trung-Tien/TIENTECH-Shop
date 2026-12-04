@@ -59,7 +59,9 @@ module.exports = {
       },
     ];
 
-    await queryInterface.bulkInsert("Attributes", attributes, {});
+    await queryInterface.bulkInsert("Attributes", attributes, {
+      ignoreDuplicates: true,
+    });
 
     const attributeRecords = await queryInterface.sequelize.query(
       `SELECT id, code FROM Attributes;`,
@@ -338,7 +340,21 @@ module.exports = {
       },
     ];
 
-    await queryInterface.bulkInsert("AttributeValues", attributeValues, {});
+    const [existingValues] = await queryInterface.sequelize.query(
+      `SELECT attributeId, value FROM AttributeValues;`,
+    );
+    const existingSet = new Set(
+      existingValues.map((row) => `${row.attributeId}::${row.value}`),
+    );
+    const missingValues = attributeValues.filter(
+      (item) => item.attributeId && !existingSet.has(`${item.attributeId}::${item.value}`),
+    );
+
+    if (missingValues.length > 0) {
+      await queryInterface.bulkInsert("AttributeValues", missingValues, {
+        ignoreDuplicates: true,
+      });
+    }
   },
 
   async down(queryInterface, _Sequelize) {

@@ -8,11 +8,11 @@ process.env.NODE_ENV = "test";
 beforeAll(async () => {
   try {
     const db = require("../src/models");
-    if (db && db.sequelize && typeof db.sequelize.sync === "function") {
-      await db.sequelize.sync();
+    if (db && db.sequelize && typeof db.sequelize.authenticate === "function") {
+      await db.sequelize.authenticate();
     }
   } catch (err) {
-    console.warn("[Test Setup] DB sync warning:", err?.message);
+    console.warn("[Test Setup] DB authenticate warning:", err?.message);
   }
 });
 

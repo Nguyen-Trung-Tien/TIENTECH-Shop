@@ -38,6 +38,8 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "Brand",
       tableName: "Brands",
       timestamps: true,
+      paranoid: true,
+      deletedAt: "deletedAt",
     },
   );
 

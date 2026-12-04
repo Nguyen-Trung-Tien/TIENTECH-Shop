@@ -53,6 +53,10 @@ const handleGetOrderById = async (req, res) => {
 const handleCreateOrder = async (req, res) => {
   try {
     const orderData = { ...req.body };
+    const rawIdemKey = req.headers["x-idempotency-key"];
+    if (typeof rawIdemKey === "string" && rawIdemKey.trim()) {
+      orderData.idempotencyKey = rawIdemKey.trim().slice(0, 128);
+    }
 
     // SECURITY: Customers can never specify another user's userId
     const isElevated = req.user && ["admin", "root"].includes(req.user.role);

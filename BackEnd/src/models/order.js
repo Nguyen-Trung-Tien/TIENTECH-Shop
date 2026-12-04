@@ -112,6 +112,11 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      idempotencyKey: {
+        type: DataTypes.STRING(128),
+        allowNull: true,
+        unique: true,
+      },
     },
     {
       sequelize,

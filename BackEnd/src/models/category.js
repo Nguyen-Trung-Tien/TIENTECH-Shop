@@ -35,6 +35,9 @@ module.exports = (sequelize, DataTypes) => {
       sequelize,
       modelName: "Category",
       tableName: "Categories",
+      timestamps: true,
+      paranoid: true,
+      deletedAt: "deletedAt",
     }
   );
 

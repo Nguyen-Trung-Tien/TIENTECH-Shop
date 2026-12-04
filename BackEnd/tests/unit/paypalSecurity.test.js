@@ -32,6 +32,7 @@ describe("PayPal Server-Side Orders API & Anti-Bypass Security", () => {
       decrement: jest.fn().mockResolvedValue(true),
       increment: jest.fn().mockResolvedValue(true),
     });
+    jest.spyOn(db.Product, "update").mockResolvedValue([1]);
     jest.spyOn(db.ProductImage, "findAll").mockResolvedValue([]);
     const orderCreateSpy = jest.spyOn(db.Order, "create");
 

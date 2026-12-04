@@ -56,6 +56,8 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "Product",
       tableName: "Products",
       timestamps: true,
+      paranoid: true,
+      deletedAt: "deletedAt",
       indexes: [
         { unique: true, fields: ["slug"] },
         { fields: ["brandId"] },

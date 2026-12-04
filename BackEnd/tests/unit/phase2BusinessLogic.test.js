@@ -62,6 +62,7 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
         hasVariants: true,
         totalStock: 10,
       });
+      jest.spyOn(db.ProductImage, "findAll").mockResolvedValue([]);
 
       await expect(
         CartItemService.createCartItem({ productId: 10, variantId: null, quantity: 1 }, 5)
@@ -82,6 +83,7 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
         hasVariants: true,
         totalStock: 10,
       });
+      jest.spyOn(db.ProductImage, "findAll").mockResolvedValue([]);
 
       jest.spyOn(EmailService.emailService, "sendEmail").mockResolvedValue(true);
 
@@ -127,6 +129,8 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
         decrement: jest.fn().mockResolvedValue(true),
         increment: jest.fn().mockResolvedValue(true),
       });
+      jest.spyOn(db.Product, "update").mockResolvedValue([1]);
+      jest.spyOn(db.InventoryLog, "bulkCreate").mockResolvedValue([]);
       jest.spyOn(db.ProductImage, "findAll").mockResolvedValue([]);
 
       jest.spyOn(VoucherService, "checkVoucher").mockResolvedValue({
@@ -212,6 +216,7 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
         decrement: jest.fn(),
         increment: jest.fn(),
       });
+      jest.spyOn(db.Product, "update").mockResolvedValue([1]);
       jest.spyOn(db.ProductImage, "findAll").mockResolvedValue([]);
 
       jest.spyOn(EmailService.emailService, "sendEmail").mockResolvedValue(true);
@@ -527,6 +532,8 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
         decrement: jest.fn().mockResolvedValue(true),
         increment: jest.fn().mockResolvedValue(true),
       });
+      jest.spyOn(db.Product, "update").mockResolvedValue([1]);
+      jest.spyOn(db.InventoryLog, "bulkCreate").mockResolvedValue([]);
       jest.spyOn(db.ProductImage, "findAll").mockResolvedValue([]);
       jest.spyOn(db.Order, "create").mockResolvedValue({
         id: 77,

@@ -14,7 +14,13 @@ const {
   deleteCache,
   deleteCacheByPattern,
 } = require("../../../config/redis");
-const { calculateFinalPrice } = require("../../../utils/priceHelper");
+const {
+  calculateFinalPrice,
+  addMoney,
+  subMoney,
+  mulMoney,
+  toVndInt,
+} = require("../../../utils/priceHelper");
 const {
   POINT_VALUE_VND,
   calculateMaxUsablePoints,
@@ -58,18 +64,51 @@ const createOrder = async (data, actor = null) => {
       note,
       orderItems = [],
       voucherCode,
+      idempotencyKey: rawIdempotencyKey,
     } = data;
+
+    const idempotencyKey =
+      typeof rawIdempotencyKey === "string" && rawIdempotencyKey.trim()
+        ? rawIdempotencyKey.trim().slice(0, 128)
+        : null;
 
     if (!shippingAddress || !orderItems.length) {
       await t.rollback();
       return {
         errCode: 1,
+        code: "VALIDATION_ERROR",
         errMessage: "Missing required fields (shippingAddress, orderItems)",
       };
     }
 
+    if (idempotencyKey) {
+      const existingOrder = await db.Order.findOne({
+        where: { idempotencyKey },
+        include: [{ model: db.OrderItem, as: "orderItems" }],
+        transaction: t,
+      });
+      if (existingOrder) {
+        if (Number(existingOrder.userId) !== Number(effectiveUserId)) {
+          await t.rollback();
+          return {
+            errCode: 409,
+            code: "IDEMPOTENCY_CONFLICT",
+            errMessage: "Idempotency key conflict.",
+          };
+        }
+        await t.commit();
+        return {
+          errCode: 0,
+          errMessage: "Create order successfully",
+          data: existingOrder,
+          replayed: true,
+        };
+      }
+    }
+
     const orderCode = `ORD${Date.now()}${crypto.randomInt(100, 999)}`;
     const formattedItems = [];
+    const inventoryLogs = [];
     let calculatedTotal = 0;
 
     // Sort deterministically to avoid InnoDB row-lock deadlocks across concurrent checkouts
@@ -78,6 +117,23 @@ const createOrder = async (data, actor = null) => {
       if (pDiff !== 0) return pDiff;
       return Number(a.variantId || 0) - Number(b.variantId || 0);
     });
+
+    // Batch-fetch product images once to eliminate N+1 queries inside the transaction
+    const uniqueProductIds = [
+      ...new Set(sortedOrderItems.map((it) => Number(it.productId)).filter(Boolean)),
+    ];
+    const allProductImages = uniqueProductIds.length
+      ? await db.ProductImage.findAll({
+          where: { productId: { [Op.in]: uniqueProductIds } },
+          transaction: t,
+        })
+      : [];
+    const imagesByProductId = new Map();
+    for (const img of allProductImages) {
+      const pid = Number(img.productId);
+      if (!imagesByProductId.has(pid)) imagesByProductId.set(pid, []);
+      imagesByProductId.get(pid).push(img);
+    }
 
     for (const item of sortedOrderItems) {
       const product = await db.Product.findByPk(item.productId, {
@@ -89,6 +145,7 @@ const createOrder = async (data, actor = null) => {
         await t.rollback();
         return {
           errCode: 3,
+          code: "PRODUCT_NOT_FOUND",
           errMessage: `Sản phẩm ${item.productId} không tồn tại hoặc đã ngừng kinh doanh.`,
         };
       }
@@ -97,6 +154,7 @@ const createOrder = async (data, actor = null) => {
         await t.rollback();
         return {
           errCode: 4,
+          code: "PRODUCT_VARIANT_REQUIRED",
           errMessage: `Vui lòng chọn phiên bản cho sản phẩm ${product.name}.`,
         };
       }
@@ -112,49 +170,150 @@ const createOrder = async (data, actor = null) => {
           await t.rollback();
           return {
             errCode: 4,
+            code: "PRODUCT_VARIANT_NOT_FOUND",
             errMessage: `Phiên bản sản phẩm ${item.variantId} không hợp lệ.`,
           };
         }
       }
 
       const quantity = Number(item.quantity);
-      if (quantity <= 0) {
+      if (!Number.isInteger(quantity) || quantity <= 0) {
         await t.rollback();
-        return { errCode: 5, errMessage: "Số lượng không hợp lệ." };
+        return {
+          errCode: 5,
+          code: "INVALID_QUANTITY",
+          errMessage: "Số lượng không hợp lệ.",
+        };
       }
 
       if (variant) {
-        if (variant.stock < quantity) {
+        const stockBefore = Number(variant.stock || 0);
+        if (stockBefore < quantity) {
           await t.rollback();
           return {
-            errCode: 6,
+            errCode: 409,
+            code: "INVENTORY_OUT_OF_STOCK",
+            details: [
+              {
+                field: "orderItems",
+                issue: "EXCEEDS_AVAILABLE_STOCK",
+                productId: product.id,
+                variantId: variant.id,
+                available: stockBefore,
+              },
+            ],
             errMessage: `Sản phẩm ${product.name} (phiên bản ${variant.sku}) không đủ tồn kho.`,
           };
         }
-        await variant.decrement("stock", { by: quantity, transaction: t });
-        await product.decrement("totalStock", { by: quantity, transaction: t });
-      } else {
-        if (product.totalStock < quantity) {
+
+        const [variantAffected] = await db.ProductVariant.update(
+          { stock: db.sequelize.literal(`stock - ${quantity}`) },
+          {
+            where: { id: variant.id, stock: { [Op.gte]: quantity } },
+            transaction: t,
+          },
+        );
+        if (!variantAffected) {
           await t.rollback();
           return {
-            errCode: 6,
+            errCode: 409,
+            code: "INVENTORY_OUT_OF_STOCK",
+            details: [
+              {
+                field: "orderItems",
+                issue: "EXCEEDS_AVAILABLE_STOCK",
+                productId: product.id,
+                variantId: variant.id,
+                available: stockBefore,
+              },
+            ],
+            errMessage: `Sản phẩm ${product.name} (phiên bản ${variant.sku}) không đủ tồn kho.`,
+          };
+        }
+
+        await db.Product.update(
+          {
+            totalStock: db.sequelize.literal(`GREATEST(0, totalStock - ${quantity})`),
+            sold: db.sequelize.literal(`sold + ${quantity}`),
+          },
+          { where: { id: product.id }, transaction: t },
+        );
+
+        inventoryLogs.push({
+          productId: product.id,
+          variantId: variant.id,
+          changeAmount: -quantity,
+          stockBefore,
+          stockAfter: stockBefore - quantity,
+          reason: "order_created",
+          actorId: effectiveUserId,
+          note: `Order ${orderCode}`,
+        });
+      } else {
+        const stockBefore = Number(product.totalStock || 0);
+        if (stockBefore < quantity) {
+          await t.rollback();
+          return {
+            errCode: 409,
+            code: "INVENTORY_OUT_OF_STOCK",
+            details: [
+              {
+                field: "orderItems",
+                issue: "EXCEEDS_AVAILABLE_STOCK",
+                productId: product.id,
+                variantId: null,
+                available: stockBefore,
+              },
+            ],
             errMessage: `Sản phẩm ${product.name} không đủ tồn kho.`,
           };
         }
-        await product.decrement("totalStock", { by: quantity, transaction: t });
+
+        const [productAffected] = await db.Product.update(
+          {
+            totalStock: db.sequelize.literal(`totalStock - ${quantity}`),
+            sold: db.sequelize.literal(`sold + ${quantity}`),
+          },
+          {
+            where: { id: product.id, totalStock: { [Op.gte]: quantity } },
+            transaction: t,
+          },
+        );
+        if (!productAffected) {
+          await t.rollback();
+          return {
+            errCode: 409,
+            code: "INVENTORY_OUT_OF_STOCK",
+            details: [
+              {
+                field: "orderItems",
+                issue: "EXCEEDS_AVAILABLE_STOCK",
+                productId: product.id,
+                variantId: null,
+                available: stockBefore,
+              },
+            ],
+            errMessage: `Sản phẩm ${product.name} không đủ tồn kho.`,
+          };
+        }
+
+        inventoryLogs.push({
+          productId: product.id,
+          variantId: null,
+          changeAmount: -quantity,
+          stockBefore,
+          stockAfter: stockBefore - quantity,
+          reason: "order_created",
+          actorId: effectiveUserId,
+          note: `Order ${orderCode}`,
+        });
       }
 
       const unitPrice = calculateFinalPrice(product, variant);
+      const subtotal = mulMoney(unitPrice, quantity);
+      calculatedTotal = addMoney(calculatedTotal, subtotal);
 
-      const subtotal = Number((unitPrice * quantity).toFixed(2));
-      calculatedTotal += subtotal;
-
-      await product.increment("sold", { by: quantity, transaction: t });
-
-      const productImages = await db.ProductImage.findAll({
-        where: { productId: product.id },
-        transaction: t,
-      });
+      const productImages = imagesByProductId.get(Number(product.id)) || [];
       const primaryImage =
         productImages.find((img) => img.isPrimary) || productImages[0];
       const variantImage = variant
@@ -220,7 +379,7 @@ const createOrder = async (data, actor = null) => {
         }
         discountAmount = Math.min(
           calculatedTotal,
-          Number(voucherRes.data.discountAmount || 0),
+          toVndInt(voucherRes.data.discountAmount),
         );
         await appliedVoucher.increment("usedCount", { by: 1, transaction: t });
       } else {
@@ -229,7 +388,7 @@ const createOrder = async (data, actor = null) => {
       }
     }
 
-    const subtotalAfterVoucher = Math.max(0, calculatedTotal - discountAmount);
+    const subtotalAfterVoucher = Math.max(0, subMoney(calculatedTotal, discountAmount));
     const requestedPoints = Math.max(0, Math.floor(Number(data.pointsUsed) || 0));
     let actualPointsUsed = 0;
     let pointsDiscount = 0;
@@ -289,10 +448,10 @@ const createOrder = async (data, actor = null) => {
         await SystemSettingService.getSetting("FREESHIP_MIN_ORDER", 500000),
       ) || 500000;
     const shippingFee =
-      calculatedTotal >= freeshipThreshold ? 0 : defaultShippingFee;
+      calculatedTotal >= freeshipThreshold ? 0 : toVndInt(defaultShippingFee);
     const finalTotal = Math.max(
       0,
-      subtotalAfterVoucher + shippingFee - pointsDiscount,
+      subMoney(addMoney(subtotalAfterVoucher, shippingFee), pointsDiscount),
     );
 
     // SECURITY: Never trust client-supplied paymentStatus or paypalDetails.
@@ -311,6 +470,7 @@ const createOrder = async (data, actor = null) => {
     const order = await db.Order.create(
       {
         orderCode,
+        idempotencyKey,
         userId: effectiveUserId,
         totalPrice: finalTotal,
         discountAmount,
@@ -331,6 +491,13 @@ const createOrder = async (data, actor = null) => {
         transaction: t,
       },
     );
+
+    if (inventoryLogs.length && db.InventoryLog) {
+      await db.InventoryLog.bulkCreate(
+        inventoryLogs.map((log) => ({ ...log, orderId: order.id })),
+        { transaction: t },
+      );
+    }
 
     if (voucherCode && appliedVoucher) {
       await db.VoucherUsage.create(

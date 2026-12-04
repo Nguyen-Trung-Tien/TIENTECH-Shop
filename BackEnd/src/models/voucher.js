@@ -71,6 +71,8 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "Voucher",
       tableName: "Vouchers",
       timestamps: true,
+      paranoid: true,
+      deletedAt: "deletedAt",
       indexes: [
         {
           name: "idx_vouchers_active_window",

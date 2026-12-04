@@ -182,6 +182,8 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "User",
       tableName: "Users",
       timestamps: true,
+      paranoid: true,
+      deletedAt: "deletedAt",
     }
   );
 

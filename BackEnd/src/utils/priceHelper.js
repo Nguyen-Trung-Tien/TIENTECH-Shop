@@ -1,3 +1,42 @@
+/**
+ * Safe VND & DECIMAL(15, 2) Money Arithmetic Helpers
+ *
+ * Sequelize + mysql2 returns DECIMAL columns as strings (e.g. "15990000.00").
+ * Always use these helpers instead of `+` or raw floating-point math.
+ */
+
+const toVndInt = (value) => {
+  if (value === null || value === undefined || value === "") return 0;
+  const num = typeof value === "number" ? value : Number(String(value).trim());
+  if (!Number.isFinite(num)) return 0;
+  return Math.round(num);
+};
+
+const addMoney = (...values) => {
+  let sum = 0;
+  for (const val of values) {
+    sum += toVndInt(val);
+  }
+  return sum;
+};
+
+const subMoney = (a, b) => toVndInt(a) - toVndInt(b);
+
+const mulMoney = (unitPrice, quantity) => {
+  const qty = Math.max(0, Math.floor(Number(quantity) || 0));
+  return toVndInt(unitPrice) * qty;
+};
+
+const calcDiscountPercent = (price, discountPercent) => {
+  const base = toVndInt(price);
+  const pct = Number(discountPercent || 0);
+  if (!Number.isFinite(pct) || pct <= 0) return base;
+  const clampedPct = Math.min(100, Math.max(0, pct));
+  return Math.round((base * (100 - clampedPct)) / 100);
+};
+
+const toDecimalString = (value) => toVndInt(value).toFixed(2);
+
 const isFlashSaleActive = (product) => {
   if (!product || !product.isFlashSale) return false;
   if (!product.flashSaleStart && !product.flashSaleEnd) return true;
@@ -14,8 +53,8 @@ const isFlashSaleActive = (product) => {
 
 const calculateFlashSaleRatio = (product) => {
   if (!product) return 1;
-  const basePrice = Number(product.basePrice || 0);
-  const flashSalePrice = Number(product.flashSalePrice || 0);
+  const basePrice = toVndInt(product.basePrice);
+  const flashSalePrice = toVndInt(product.flashSalePrice);
   if (basePrice > 0 && flashSalePrice > 0) {
     return flashSalePrice / basePrice;
   }
@@ -25,33 +64,39 @@ const calculateFlashSaleRatio = (product) => {
 const calculateFinalPrice = (product, variant = null) => {
   if (!product) return 0;
 
-  const basePrice = Number(product.basePrice || product.price || 0);
-  const flashActive = isFlashSaleActive(product) && Number(product.flashSalePrice || 0) > 0;
+  const basePrice = toVndInt(product.basePrice ?? product.price);
+  const flashActive = isFlashSaleActive(product) && toVndInt(product.flashSalePrice) > 0;
 
   if (flashActive) {
-    const flashSalePrice = Number(product.flashSalePrice);
+    const flashSalePrice = toVndInt(product.flashSalePrice);
     if (variant) {
-      const variantPrice = Number(variant.price || 0);
+      const variantPrice = toVndInt(variant.price);
       if (basePrice > 0 && variantPrice > 0) {
         const ratio = flashSalePrice / basePrice;
         return Math.round(variantPrice * ratio);
       }
-      return Math.round(flashSalePrice);
+      return flashSalePrice;
     }
-    return Math.round(flashSalePrice);
+    return flashSalePrice;
   }
 
   if (variant) {
-    const originalPrice = Number(variant.price || 0);
+    const originalPrice = toVndInt(variant.price);
     const discount = Number(variant.discount || 0) || Number(product.discount || 0);
-    return Math.round(discount > 0 ? originalPrice * (1 - discount / 100) : originalPrice);
+    return calcDiscountPercent(originalPrice, discount);
   }
 
   const discount = Number(product.discount || 0);
-  return Math.round(discount > 0 ? basePrice * (1 - discount / 100) : basePrice);
+  return calcDiscountPercent(basePrice, discount);
 };
 
 module.exports = {
+  toVndInt,
+  addMoney,
+  subMoney,
+  mulMoney,
+  calcDiscountPercent,
+  toDecimalString,
   isFlashSaleActive,
   calculateFlashSaleRatio,
   calculateFinalPrice,

@@ -58,15 +58,16 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "ProductVariant",
       tableName: "ProductVariants",
       timestamps: true,
+      paranoid: true,
+      deletedAt: "deletedAt",
       hooks: {
         beforeSave: (variant) => {
-          if (variant.discount > 0) {
-            variant.salePrice = variant.price * (1 - variant.discount / 100);
-          } else {
-            variant.salePrice = variant.price;
-          }
-        }
-      }
+          const { calcDiscountPercent, toDecimalString } = require("../utils/priceHelper");
+          variant.salePrice = toDecimalString(
+            calcDiscountPercent(variant.price, variant.discount),
+          );
+        },
+      },
     }
   );
 
