@@ -36,7 +36,7 @@ const PrivateRoute = ({ requiredRole }) => {
 
   if (isInitializing) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950 p-4">
+      <div className="flex flex-col items-center justify-center min-h-dvh bg-slate-50 dark:bg-slate-950 p-4">
         <BrandLoader
           message="Đang xác thực phiên đăng nhập..."
           subMessage="Bảo mật tài khoản TIEN TECH"

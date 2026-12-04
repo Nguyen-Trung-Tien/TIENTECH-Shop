@@ -251,10 +251,15 @@ describe("Phase 4: Checkout Loyalty, VisualSearchModal & Admin ERP Fixes", () =>
   });
 
   it("ReviewPage toggles review approval status via updateReviewApi", async () => {
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     render(
-      <MemoryRouter>
-        <ReviewPage />
-      </MemoryRouter>,
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <ReviewPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {

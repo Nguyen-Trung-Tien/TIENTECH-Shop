@@ -1,6 +1,7 @@
 import { Heart as FiHeart, ShoppingBag as FiShoppingBag } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { AlertBanner, PageShell } from "../../components/UI";
 import { getWishlistApi } from "../../api/wishlistApi";
@@ -9,41 +10,36 @@ import { ProductCardSkeleton as SkeletonCard } from "../../components/Loading";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
 
 const WishlistPage = () => {
-  const [wishlist, setWishlist] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [addingAll, setAddingAll] = useState(false);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchWishlist();
-  }, []);
-
-  const fetchWishlist = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  const {
+    data: wishlist = [],
+    isLoading: loading,
+    error: queryError,
+    refetch: fetchWishlist,
+  } = useQuery({
+    queryKey: ["wishlist", "list"],
+    staleTime: 60 * 1000,
+    queryFn: async () => {
       const res = await getWishlistApi();
-      if (res.errCode === 0) {
-        const formattedData = (res.data || [])
-          .filter((item) => item?.product)
-          .map((item) => ({
-            ...item.product,
-            image:
-              item.product.images?.find((img) => img.isPrimary)?.imageUrl ||
-              item.product.images?.[0]?.imageUrl,
-            wishlists: [{ userId: item.userId }],
-          }));
-        setWishlist(formattedData);
-      } else {
-        setError(res?.errMessage || "Không thể tải danh sách yêu thích.");
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không thể tải danh sách yêu thích.");
       }
-    } catch (error) {
-      console.error("Fetch wishlist error:", error);
-      setError("Không thể kết nối máy chủ. Vui lòng thử lại.");
-    } finally {
-      setLoading(false);
-    }
-  };
+      return (res.data || [])
+        .filter((item) => item?.product)
+        .map((item) => ({
+          ...item.product,
+          image:
+            item.product.images?.find((img) => img.isPrimary)?.imageUrl ||
+            item.product.images?.[0]?.imageUrl,
+          wishlists: [{ userId: item.userId }],
+        }));
+    },
+  });
+
+  const error = queryError
+    ? queryError.message || "Không thể kết nối máy chủ. Vui lòng thử lại."
+    : null;
 
   const wishlistActions = wishlist.length > 0 ? (
     <>

@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../utils/toastHelper";
 import {
   getProductBySlugApi,
@@ -10,111 +11,140 @@ import { addCartItem, addGuestCartItem } from "../redux/cartSlice";
 import { buildGuestCartItem } from "../utils/guestCart";
 import { getReviewsByProductApi, createReviewApi } from "../api/reviewApi";
 
+const DEFAULT_REVIEWS_SUMMARY = {
+  totalReviews: 0,
+  averageRating: 5.0,
+  ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+};
+
+const DEFAULT_PAGINATION = {
+  totalPages: 1,
+  currentPage: 1,
+  totalItems: 0,
+};
+
 export const useProductDetail = (slug) => {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const user = useSelector((state) => state.user.user);
   const userId = user?.id;
 
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [reviews, setReviews] = useState([]);
-  const [reviewsSummary, setReviewsSummary] = useState({
-    totalReviews: 0,
-    averageRating: 5.0,
-    ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-  });
   const [reviewPage, setReviewPage] = useState(1);
   const [ratingFilter, setRatingFilter] = useState("");
   const [hasImageFilter, setHasImageFilter] = useState(false);
-  const [pagination, setPagination] = useState({ totalPages: 1, currentPage: 1, totalItems: 0 });
 
-  const [smartRecs, setSmartRecs] = useState([]);
-  const [addingCart, setAddingCart] = useState(false);
-  const [submittingReview, setSubmittingReview] = useState(false);
-
-  // Fetch product data by Slug
-  const fetchProduct = useCallback(async () => {
-    if (!slug) return;
-    setLoading(true);
-    try {
+  const productQuery = useQuery({
+    queryKey: ["product", "detail", slug],
+    enabled: Boolean(slug),
+    staleTime: 60 * 1000,
+    queryFn: async () => {
       const res = await getProductBySlugApi(slug);
-      if (res?.errCode === 0 && res.product) {
-        setProduct(res.product);
-      } else {
-        showErrorToast(res.errMessage || "Không tìm thấy sản phẩm!");
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không tìm thấy sản phẩm!");
       }
-    } catch {
-      showErrorToast("Lỗi khi tải thông tin sản phẩm!");
-    } finally {
-      setLoading(false);
-    }
-  }, [slug]);
-
-  const fetchReviews = useCallback(
-    async (page = 1, rating = ratingFilter, hasImage = hasImageFilter) => {
-      if (!product?.id) return;
-      try {
-        const res = await getReviewsByProductApi(
-          product.id,
-          page,
-          5,
-          rating,
-          hasImage,
-        );
-        if (res.errCode === 0) {
-          setReviews(res.data || []);
-          if (res.summary) setReviewsSummary(res.summary);
-          if (res.pagination) setPagination(res.pagination);
-        }
-      } catch (err) {
-        console.error("Fetch reviews error:", err);
+      const productData = res.product || res.data;
+      if (!productData) {
+        throw new Error("Không tìm thấy sản phẩm!");
       }
+      return productData;
     },
-    [product?.id, ratingFilter, hasImageFilter],
-  );
+  });
 
-  const changeReviewPage = (page) => {
+  const product = productQuery.data ?? null;
+  const productId = product?.id;
+
+  const reviewsQuery = useQuery({
+    queryKey: ["product", "reviews", productId, reviewPage, ratingFilter, hasImageFilter],
+    enabled: Boolean(productId),
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const res = await getReviewsByProductApi(
+        productId,
+        reviewPage,
+        5,
+        ratingFilter,
+        hasImageFilter,
+      );
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không thể tải đánh giá");
+      }
+      return {
+        reviews: res.data || [],
+        summary: res.summary || res.meta?.summary || DEFAULT_REVIEWS_SUMMARY,
+        pagination: res.pagination || res.meta?.pagination || DEFAULT_PAGINATION,
+      };
+    },
+  });
+
+  const smartRecsQuery = useQuery({
+    queryKey: ["product", "smart-recs", productId],
+    enabled: Boolean(productId),
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      const res = await getSmartRecommendationsApi(productId, 4);
+      if (res?.errCode === 0 || res?.success === true) {
+        return res.products || res.data || [];
+      }
+      return [];
+    },
+  });
+
+  const addToCartMutation = useMutation({
+    mutationFn: async ({ variantId, quantity }) => {
+      const res = await addCart({
+        productId: product.id,
+        variantId: variantId || null,
+        quantity,
+      });
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không thể thêm vào giỏ hàng");
+      }
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+    },
+  });
+
+  const createReviewMutation = useMutation({
+    mutationFn: async (reviewData) => {
+      const res = await createReviewApi({
+        productId: product.id,
+        ...reviewData,
+      });
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không thể gửi đánh giá");
+      }
+      return res;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["product", "reviews", productId] });
+    },
+  });
+
+  const changeReviewPage = useCallback((page) => {
     setReviewPage(page);
-    fetchReviews(page, ratingFilter, hasImageFilter);
-  };
+  }, []);
 
-  const changeReviewFilter = (rating, hasImage = false) => {
+  const changeReviewFilter = useCallback((rating, hasImage = false) => {
     setRatingFilter(rating);
     setHasImageFilter(hasImage);
     setReviewPage(1);
-    fetchReviews(1, rating, hasImage);
-  };
+  }, []);
 
-  useEffect(() => {
-    fetchProduct();
-  }, [fetchProduct]);
-
-  // Fetch reviews independently from recommendation fetches
-  useEffect(() => {
-    if (product?.id) {
-      fetchReviews(1, ratingFilter, hasImageFilter);
-    }
-  }, [product?.id, fetchReviews, ratingFilter, hasImageFilter]);
-
-  // Fetch smart recommendations once per product
-  useEffect(() => {
-    if (!product?.id) return;
-    let isCancelled = false;
-    const fetchExtra = async () => {
-      try {
-        const smartRecsRes = await getSmartRecommendationsApi(product.id, 4);
-        if (!isCancelled && smartRecsRes?.errCode === 0) {
-          setSmartRecs(smartRecsRes.products || []);
-        }
-      } catch (err) {
-        console.error("Fetch extra data error:", err);
+  const fetchReviews = useCallback(
+    async (page = 1, rating = ratingFilter, hasImage = hasImageFilter) => {
+      setReviewPage(page);
+      setRatingFilter(rating);
+      setHasImageFilter(hasImage);
+      if (productId) {
+        await queryClient.invalidateQueries({
+          queryKey: ["product", "reviews", productId],
+        });
       }
-    };
-    fetchExtra();
-    return () => {
-      isCancelled = true;
-    };
-  }, [product?.id]);
+    },
+    [productId, ratingFilter, hasImageFilter, queryClient],
+  );
 
   const handleAddToCart = async (variantId, quantity = 1, showToast = true) => {
     if (!variantId && product?.variants?.length > 0) {
@@ -126,7 +156,6 @@ export const useProductDetail = (slug) => {
       ? product?.variants?.find((v) => Number(v.id) === Number(variantId)) || null
       : null;
 
-    // Guest Cart support via localStorage + cartSlice
     if (!userId) {
       const guestItem = buildGuestCartItem({
         product,
@@ -146,71 +175,47 @@ export const useProductDetail = (slug) => {
       return guestItem;
     }
 
-    setAddingCart(true);
     try {
-      const res = await addCart({
-        productId: product.id,
-        variantId: variantId || null,
-        quantity,
-      });
-
-      if (res.errCode === 0) {
-        dispatch(addCartItem(res.data));
-        if (showToast) {
-          showSuccessToast("Đã thêm vào giỏ hàng!");
-        }
-        return res.data; // Trả về item vừa thêm
-      } else {
-        showErrorToast(res.errMessage, "Không thể thêm vào giỏ hàng");
-        return null;
+      const itemData = await addToCartMutation.mutateAsync({ variantId, quantity });
+      dispatch(addCartItem(itemData));
+      if (showToast) {
+        showSuccessToast("Đã thêm vào giỏ hàng!");
       }
+      return itemData;
     } catch (err) {
       showErrorToast(err, "Không thể thêm vào giỏ hàng!");
       return null;
-    } finally {
-      setAddingCart(false);
     }
   };
 
   const handleReviewSubmit = async (reviewData) => {
     if (!user) return showWarningToast("Vui lòng đăng nhập để đánh giá!");
-    setSubmittingReview(true);
     try {
-      const res = await createReviewApi({
-        productId: product.id,
-        ...reviewData,
-      });
-      if (res.errCode === 0) {
-        showSuccessToast("Cảm ơn bạn đã đánh giá!");
-        fetchReviews(1, ratingFilter, hasImageFilter); // Refresh reviews
-        return true;
-      } else {
-        showErrorToast(res.errMessage, "Không thể gửi đánh giá");
-        return false;
-      }
+      await createReviewMutation.mutateAsync(reviewData);
+      showSuccessToast("Cảm ơn bạn đã đánh giá!");
+      setReviewPage(1);
+      return true;
     } catch (err) {
       showErrorToast(err, "Không thể gửi đánh giá lúc này");
       return false;
-    } finally {
-      setSubmittingReview(false);
     }
   };
 
   return {
     product,
-    loading,
-    reviews,
-    reviewsSummary,
+    loading: productQuery.isLoading,
+    reviews: reviewsQuery.data?.reviews ?? [],
+    reviewsSummary: reviewsQuery.data?.summary ?? DEFAULT_REVIEWS_SUMMARY,
     reviewPage,
     ratingFilter,
     hasImageFilter,
-    pagination,
+    pagination: reviewsQuery.data?.pagination ?? DEFAULT_PAGINATION,
     changeReviewPage,
     changeReviewFilter,
     fetchReviews,
-    smartRecs,
-    addingCart,
-    submittingReview,
+    smartRecs: smartRecsQuery.data ?? [],
+    addingCart: addToCartMutation.isPending,
+    submittingReview: createReviewMutation.isPending,
     handleAddToCart,
     handleReviewSubmit,
     user,

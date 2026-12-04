@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   showErrorToast,
   showSuccessToast,
@@ -36,99 +37,112 @@ export const formatOrderDate = (d) =>
   d ? new Date(d).toLocaleDateString("vi-VN") : "—";
 
 export const useAdminOrders = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const queryParams = new URLSearchParams(location.search);
-  const initialSearch = queryParams.get("search") || "";
-  const initialTab = queryParams.get("tab") || "all";
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [orders, setOrders] = useState([]);
-  const [selectedDetailOrder, setSelectedDetailOrder] = useState(null);
+  const activeTab = searchParams.get("tab") || "all";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const urlSearch = searchParams.get("search") || "";
+
+  const [selectedDetailOrderId, setSelectedDetailOrderId] = useState(null);
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM_MODAL);
   const [statusModal, setStatusModal] = useState(INITIAL_STATUS_MODAL);
-
-  const [loading, setLoading] = useState(true);
   const [loadingId, setLoadingId] = useState(null);
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState(initialSearch);
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const [searchTerm, setSearchTerm] = useState(urlSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
   const limit = 10;
-
-  const handleTabChange = useCallback(
-    (newTab) => {
-      setActiveTab(newTab);
-      setPage(1);
-      const params = new URLSearchParams(location.search);
-      if (newTab === "all") {
-        params.delete("tab");
-      } else {
-        params.set("tab", newTab);
-      }
-      const newSearch = params.toString();
-      navigate(newSearch ? `/admin/orders?${newSearch}` : "/admin/orders", {
-        replace: true,
-      });
-    },
-    [location.search, navigate],
-  );
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const tabFromUrl = params.get("tab") || "all";
-    if (tabFromUrl !== activeTab) {
-      setActiveTab(tabFromUrl);
-      setPage(1);
-    }
-  }, [location.search, activeTab]);
-
-  const fetchOrders = useCallback(
-    async (currentPage = 1, search = "", status = "all") => {
-      setLoading(true);
-      try {
-        const filterStatus = status === "all" ? "" : status;
-        const isReturn = status === "return_requested";
-        const isCancelRequested = status === "cancel_requested";
-        const res = await getAllOrders(
-          currentPage,
-          limit,
-          search.trim(),
-          isReturn || isCancelRequested ? "" : filterStatus,
-          isReturn,
-          isCancelRequested,
-        );
-        if (res?.errCode === 0) {
-          const nextOrders = res.data || [];
-          setOrders(nextOrders);
-          setSelectedDetailOrder((prev) =>
-            prev ? nextOrders.find((o) => o.id === prev.id) || prev : null,
-          );
-          setPage(
-            res.pagination?.currentPage || res.pagination?.page || currentPage,
-          );
-          setTotalPages(res.pagination?.totalPages || 1);
-        } else {
-          setOrders([]);
-          setTotalPages(1);
-        }
-      } catch (err) {
-        console.error(err);
-        showErrorToast(err, "Lỗi kết nối máy chủ");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [limit],
-  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchOrders(1, searchTerm, activeTab);
+      setDebouncedSearch(searchTerm);
+      if (searchTerm !== urlSearch) {
+        const params = new URLSearchParams(searchParams);
+        if (searchTerm) params.set("search", searchTerm);
+        else params.delete("search");
+        params.delete("page");
+        setSearchParams(params, { replace: true });
+      }
     }, 400);
     return () => clearTimeout(timer);
-  }, [searchTerm, activeTab, fetchOrders]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
+
+  const handleTabChange = useCallback(
+    (newTab) => {
+      const params = new URLSearchParams(searchParams);
+      if (newTab === "all") params.delete("tab");
+      else params.set("tab", newTab);
+      params.delete("page");
+      setSearchParams(params, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const ordersQuery = useQuery({
+    queryKey: ["admin", "orders", page, limit, debouncedSearch, activeTab],
+    staleTime: 20 * 1000,
+    queryFn: async () => {
+      const filterStatus = activeTab === "all" ? "" : activeTab;
+      const isReturn = activeTab === "return_requested";
+      const isCancelRequested = activeTab === "cancel_requested";
+      const res = await getAllOrders(
+        page,
+        limit,
+        debouncedSearch.trim(),
+        isReturn || isCancelRequested ? "" : filterStatus,
+        isReturn,
+        isCancelRequested,
+      );
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Lỗi tải danh sách đơn hàng");
+      }
+      const nextOrders = res.data || [];
+      const pagination = res.pagination || res.meta?.pagination || {};
+      return {
+        orders: nextOrders,
+        totalPages: pagination.totalPages || 1,
+      };
+    },
+  });
+
+  const orders = useMemo(
+    () => ordersQuery.data?.orders ?? [],
+    [ordersQuery.data?.orders],
+  );
+  const totalPages = ordersQuery.data?.totalPages ?? 1;
+
+  const selectedDetailOrder = useMemo(
+    () =>
+      selectedDetailOrderId
+        ? orders.find((o) => o.id === selectedDetailOrderId) || null
+        : null,
+    [orders, selectedDetailOrderId],
+  );
+
+  const setSelectedDetailOrder = useCallback((orderOrUpdater) => {
+    if (typeof orderOrUpdater === "function") {
+      setSelectedDetailOrderId((prevId) => {
+        const current = prevId ? orders.find((o) => o.id === prevId) || null : null;
+        const next = orderOrUpdater(current);
+        return next?.id ?? null;
+      });
+    } else {
+      setSelectedDetailOrderId(orderOrUpdater?.id ?? null);
+    }
+  }, [orders]);
+
+  const fetchOrders = useCallback(
+    async (targetPage) => {
+      if (typeof targetPage === "number" && targetPage !== page) {
+        const params = new URLSearchParams(searchParams);
+        if (targetPage <= 1) params.delete("page");
+        else params.set("page", String(targetPage));
+        setSearchParams(params);
+      }
+      await queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
+    },
+    [page, searchParams, setSearchParams, queryClient],
+  );
 
   const openStatusModal = useCallback((order) => {
     setStatusModal({
@@ -143,6 +157,30 @@ export const useAdminOrders = () => {
     setStatusModal(INITIAL_STATUS_MODAL);
   }, []);
 
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ orderId, selectedStatus, reason }) => {
+      const res = await updateOrderStatus(orderId, selectedStatus, reason);
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Lỗi cập nhật trạng thái");
+      }
+      return res;
+    },
+    onSuccess: (_, { orderCode, selectedStatus }) => {
+      showSuccessToast(
+        `Đã cập nhật đơn #${orderCode} sang "${statusMap[selectedStatus]?.label || selectedStatus}"`,
+      );
+      setStatusModal(INITIAL_STATUS_MODAL);
+      queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
+    },
+    onError: (err) => {
+      console.error(err);
+      showErrorToast(err, "Lỗi cập nhật trạng thái");
+    },
+    onSettled: () => {
+      setLoadingId(null);
+    },
+  });
+
   const handleConfirmStatusModal = useCallback(async () => {
     if (!statusModal.order || !statusModal.selectedStatus) return;
     const { id: orderId, orderCode } = statusModal.order;
@@ -153,27 +191,14 @@ export const useAdminOrders = () => {
       return;
     }
 
-    setIsUpdating(true);
     setLoadingId(orderId);
-    try {
-      const res = await updateOrderStatus(orderId, selectedStatus, reason);
-      if (res?.errCode === 0) {
-        showSuccessToast(
-          `Đã cập nhật đơn #${orderCode} sang "${statusMap[selectedStatus]?.label || selectedStatus}"`,
-        );
-        setStatusModal(INITIAL_STATUS_MODAL);
-        fetchOrders(page, searchTerm, activeTab);
-      } else {
-        showErrorToast(res?.errMessage, "Lỗi cập nhật trạng thái");
-      }
-    } catch (err) {
-      console.error(err);
-      showErrorToast(err, "Lỗi kết nối máy chủ");
-    } finally {
-      setIsUpdating(false);
-      setLoadingId(null);
-    }
-  }, [statusModal, page, searchTerm, activeTab, fetchOrders]);
+    await updateStatusMutation.mutateAsync({
+      orderId,
+      orderCode,
+      selectedStatus,
+      reason,
+    });
+  }, [statusModal, updateStatusMutation]);
 
   const openConfirmModal = useCallback((type, order) => {
     setConfirmModal({
@@ -190,103 +215,105 @@ export const useAdminOrders = () => {
     setConfirmModal(INITIAL_CONFIRM_MODAL);
   }, []);
 
+  const confirmActionMutation = useMutation({
+    mutationFn: async ({ actionType, order, orderId, orderCode, reason }) => {
+      if (actionType === "delete") {
+        const res = await deleteOrder(orderId);
+        if (res?.errCode !== 0 && res?.success !== true) {
+          throw new Error(res?.errMessage || "Lỗi khi xóa đơn hàng");
+        }
+        return { message: `Đã xóa đơn ${orderCode || `DH${orderId}`}`, res };
+      }
+      if (actionType === "approve_cancel") {
+        const res = await updateOrderStatus(
+          orderId,
+          "cancelled",
+          reason || "Admin duyệt yêu cầu hủy đơn",
+        );
+        if (res?.errCode !== 0 && res?.success !== true) {
+          throw new Error(res?.errMessage || "Không thể duyệt hủy đơn");
+        }
+        return {
+          message: `Đã duyệt hủy đơn #${orderCode} và hoàn tồn kho thành công!`,
+          res,
+        };
+      }
+      if (actionType === "reject_cancel") {
+        const res = await updateOrderStatus(
+          orderId,
+          "confirmed",
+          reason || "Admin từ chối yêu cầu hủy đơn",
+        );
+        if (res?.errCode !== 0 && res?.success !== true) {
+          throw new Error(res?.errMessage || "Không thể từ chối yêu cầu hủy");
+        }
+        return {
+          message: `Đã từ chối yêu cầu hủy đơn #${orderCode}! Đơn chuyển về trạng thái Đã xác nhận.`,
+          res,
+        };
+      }
+      if (actionType === "admin_cancel") {
+        const res = await updateOrderStatus(orderId, "cancelled", reason.trim());
+        if (res?.errCode !== 0 && res?.success !== true) {
+          throw new Error(res?.errMessage || "Không thể hủy đơn hàng");
+        }
+        return { message: `Đã hủy đơn hàng #${orderCode} thành công!`, res };
+      }
+      if (actionType === "approve_return" || actionType === "reject_return") {
+        const requestedItems =
+          order?.orderItems?.filter((i) => i.returnStatus === "requested") || [];
+        if (requestedItems.length === 0) {
+          return { info: "Không tìm thấy sản phẩm nào đang yêu cầu trả hàng." };
+        }
+        const isApprove = actionType === "approve_return";
+        const finalStatus = isApprove ? "completed" : "rejected";
+        for (const item of requestedItems) {
+          await processReturn(item.id, finalStatus);
+        }
+        return {
+          message: isApprove
+            ? `Đã duyệt trả hàng cho đơn #${orderCode} (Kho đã cập nhật)!`
+            : `Đã từ chối yêu cầu trả hàng của đơn #${orderCode}!`,
+        };
+      }
+      return {};
+    },
+    onSuccess: (result) => {
+      if (result?.info) {
+        showInfoToast(result.info);
+      } else if (result?.message) {
+        showSuccessToast(result.message);
+        queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
+      }
+      setConfirmModal(INITIAL_CONFIRM_MODAL);
+    },
+    onError: (err) => {
+      console.error(err);
+      showErrorToast(err, "Lỗi xử lý thao tác");
+    },
+    onSettled: () => {
+      setLoadingId(null);
+    },
+  });
+
   const handleConfirmModalAction = useCallback(
     async (overrideType) => {
       const actionType = overrideType || confirmModal.type;
       const { order, orderId, orderCode, reason } = confirmModal;
-      setIsDeleting(true);
-      setLoadingId(orderId);
-      try {
-        if (actionType === "delete") {
-          const res = await deleteOrder(orderId);
-          if (res?.errCode === 0) {
-            showSuccessToast(
-              res?.errMessage,
-              `Đã xóa đơn ${orderCode || `DH${orderId}`}`,
-            );
-            fetchOrders(page, searchTerm, activeTab);
-          } else {
-            showErrorToast(res?.errMessage, "Lỗi khi xóa đơn hàng");
-          }
-        } else if (actionType === "approve_cancel") {
-          const res = await updateOrderStatus(
-            orderId,
-            "cancelled",
-            reason || "Admin duyệt yêu cầu hủy đơn",
-          );
-          if (res?.errCode === 0) {
-            showSuccessToast(
-              `Đã duyệt hủy đơn #${orderCode} và hoàn tồn kho thành công!`,
-            );
-            fetchOrders(page, searchTerm, activeTab);
-          } else {
-            showErrorToast(res?.errMessage, "Không thể duyệt hủy đơn");
-          }
-        } else if (actionType === "reject_cancel") {
-          const res = await updateOrderStatus(
-            orderId,
-            "confirmed",
-            reason || "Admin từ chối yêu cầu hủy đơn",
-          );
-          if (res?.errCode === 0) {
-            showSuccessToast(
-              `Đã từ chối yêu cầu hủy đơn #${orderCode}! Đơn chuyển về trạng thái Đã xác nhận.`,
-            );
-            fetchOrders(page, searchTerm, activeTab);
-          } else {
-            showErrorToast(res?.errMessage, "Không thể từ chối yêu cầu hủy");
-          }
-        } else if (actionType === "admin_cancel") {
-          if (!reason || !reason.trim()) {
-            showErrorToast("Vui lòng nhập lý do hủy đơn hàng!");
-            setIsDeleting(false);
-            setLoadingId(null);
-            return;
-          }
-          const res = await updateOrderStatus(
-            orderId,
-            "cancelled",
-            reason.trim(),
-          );
-          if (res?.errCode === 0) {
-            showSuccessToast(`Đã hủy đơn hàng #${orderCode} thành công!`);
-            fetchOrders(page, searchTerm, activeTab);
-          } else {
-            showErrorToast(res?.errMessage, "Không thể hủy đơn hàng");
-          }
-        } else if (
-          actionType === "approve_return" ||
-          actionType === "reject_return"
-        ) {
-          const requestedItems =
-            order?.orderItems?.filter((i) => i.returnStatus === "requested") ||
-            [];
-          if (requestedItems.length === 0) {
-            showInfoToast("Không tìm thấy sản phẩm nào đang yêu cầu trả hàng.");
-          } else {
-            const isApprove = actionType === "approve_return";
-            const finalStatus = isApprove ? "completed" : "rejected";
-            for (const item of requestedItems) {
-              await processReturn(item.id, finalStatus);
-            }
-            showSuccessToast(
-              isApprove
-                ? `Đã duyệt trả hàng cho đơn #${orderCode} (Kho đã cập nhật)!`
-                : `Đã từ chối yêu cầu trả hàng của đơn #${orderCode}!`,
-            );
-            fetchOrders(page, searchTerm, activeTab);
-          }
-        }
-        setConfirmModal(INITIAL_CONFIRM_MODAL);
-      } catch (err) {
-        console.error(err);
-        showErrorToast(err, "Lỗi xử lý thao tác");
-      } finally {
-        setIsDeleting(false);
-        setLoadingId(null);
+      if (actionType === "admin_cancel" && (!reason || !reason.trim())) {
+        showErrorToast("Vui lòng nhập lý do hủy đơn hàng!");
+        return;
       }
+      setLoadingId(orderId);
+      await confirmActionMutation.mutateAsync({
+        actionType,
+        order,
+        orderId,
+        orderCode,
+        reason,
+      });
     },
-    [confirmModal, page, searchTerm, activeTab, fetchOrders],
+    [confirmModal, confirmActionMutation],
   );
 
   const summaryStats = useMemo(() => {
@@ -309,10 +336,10 @@ export const useAdminOrders = () => {
     setConfirmModal,
     statusModal,
     setStatusModal,
-    loading,
+    loading: ordersQuery.isLoading || ordersQuery.isFetching,
     loadingId,
-    isUpdating,
-    isDeleting,
+    isUpdating: updateStatusMutation.isPending,
+    isDeleting: confirmActionMutation.isPending,
     page,
     totalPages,
     searchTerm,

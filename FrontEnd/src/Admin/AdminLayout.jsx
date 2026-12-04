@@ -23,7 +23,7 @@ const AdminLayout = () => {
   }, []);
 
   return (
-    <div className="h-screen w-full max-w-full min-w-0 overflow-hidden bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-dark-text-primary transition-colors duration-300 flex">
+    <div className="h-dvh w-full max-w-full min-w-0 overflow-hidden bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-dark-text-primary transition-colors duration-300 flex">
       {/* Sidebar - Desktop Sticky + Mobile Off-Canvas Drawer */}
       <Sidebar
         collapsed={collapsed}
@@ -32,7 +32,7 @@ const AdminLayout = () => {
       />
 
       {/* Main Content Area */}
-      <div className="flex flex-col flex-1 h-screen w-full min-w-0 overflow-hidden transition-all duration-300 ease-in-out">
+      <div className="flex flex-col flex-1 h-dvh w-full min-w-0 overflow-hidden transition-all duration-300 ease-in-out">
         {/* Top Header */}
         <HeaderAdmin
           toggleSidebar={toggleSidebar}
@@ -42,7 +42,7 @@ const AdminLayout = () => {
         />
 
         {/* Dynamic Content Area */}
-        <main className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-dark-bg transition-colors duration-300">
+        <main className="flex-1 min-w-0 h-full overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-dark-bg transition-colors duration-300">
           <div className="p-4 sm:p-6 lg:p-8 mx-auto max-w-[1600px] w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
             <Suspense fallback={<BrandLoader message="Đang tải phân hệ quản trị..." subMessage="TIENTECH Admin Console" size="md" minHeight="min-h-[360px]" />}>
               <div className="text-slate-900 dark:text-dark-text-primary">

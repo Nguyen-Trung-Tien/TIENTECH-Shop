@@ -76,7 +76,7 @@ const LoginSuccess = () => {
   }, [dispatch, navigate, target]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-dvh flex items-center justify-center">
       <BrandLoader fullScreen size="lg"  />
       <div className="text-center mt-4">
         <p className="text-lg font-medium text-surface-600">Đang hoàn tất đăng nhập...</p>

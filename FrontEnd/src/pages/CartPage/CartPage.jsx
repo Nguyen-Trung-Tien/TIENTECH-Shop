@@ -2,6 +2,7 @@ import { ArrowLeft as FiArrowLeft, ShoppingBag as FiShoppingBag, ChevronRight as
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
 import { useCart } from "../../hooks/useCart";
 import CartItem from "../../components/Cart/CartItem";
 import OrderSummary from "../../components/Cart/OrderSummary";
@@ -36,27 +37,24 @@ const CartPage = () => {
   const isInitializing = useSelector((state) => state.user.isInitializing);
 
   const [selectedItems, setSelectedItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [cartError, setCartError] = useState(null);
   const [isValidating, setIsValidating] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  const loadCart = React.useCallback(async () => {
-    if (isInitializing) return;
-    setLoading(true);
-    setCartError(null);
-    try {
-      await fetchCart();
-    } catch {
-      setCartError("Không thể tải giỏ hàng. Vui lòng thử lại.");
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchCart, isInitializing]);
+  const {
+    isLoading: cartQueryLoading,
+    error: cartQueryError,
+    refetch: loadCart,
+  } = useQuery({
+    queryKey: ["cart", user?.id || "guest"],
+    enabled: !isInitializing,
+    staleTime: 15 * 1000,
+    queryFn: () => fetchCart(),
+  });
 
-  useEffect(() => {
-    loadCart();
-  }, [loadCart]);
+  const loading = isInitializing || cartQueryLoading;
+  const cartError = cartQueryError
+    ? "Không thể tải giỏ hàng. Vui lòng thử lại."
+    : null;
 
   // Sync selected items when cart first loads or transitions from guest to synced server IDs
   useEffect(() => {

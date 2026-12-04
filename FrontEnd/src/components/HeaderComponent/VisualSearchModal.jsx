@@ -122,7 +122,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
               initial={{ opacity: 0, scale: 0.95, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 30 }}
-              className="w-full max-w-xl max-h-[90vh] flex flex-col rounded-t-[32px] sm:rounded-[32px] bg-white p-5 sm:p-7 shadow-2xl dark:bg-dark-surface border border-slate-100 dark:border-dark-border overflow-hidden pointer-events-auto overscroll-contain"
+              className="w-full max-w-xl max-h-[90dvh] flex flex-col rounded-t-[32px] sm:rounded-[32px] bg-white p-5 sm:p-7 shadow-2xl dark:bg-dark-surface border border-slate-100 dark:border-dark-border overflow-hidden pointer-events-auto overscroll-contain"
             >
               <div className="flex justify-center -mt-2 pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />

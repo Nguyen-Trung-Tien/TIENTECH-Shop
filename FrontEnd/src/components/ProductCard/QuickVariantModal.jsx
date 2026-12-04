@@ -126,7 +126,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
             </div>
             {selectedVariant && (
               <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                ✓ Còn {selectedVariant.stock} sản phẩm
+                <FiCheck className="size-3.5 shrink-0" /> Còn {selectedVariant.stock} sản phẩm
               </p>
             )}
           </div>
@@ -181,8 +181,8 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
         {selectedVariant ? (
           <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40 flex items-center justify-between text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-sm transition-all duration-200">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="size-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
-                ✓
+              <span className="size-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <FiCheck className="size-3" />
               </span>
               <span className="truncate">
                 Đã chọn:{" "}

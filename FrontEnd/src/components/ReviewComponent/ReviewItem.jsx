@@ -245,7 +245,7 @@ const ReviewItem = ({ review, user }) => {
           onClick={() => setSelectedImage(null)}
         >
           <div
-            className="relative max-w-4xl max-h-[90vh] bg-transparent rounded-2xl overflow-hidden"
+            className="relative max-w-4xl max-h-[90dvh] bg-transparent rounded-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <button

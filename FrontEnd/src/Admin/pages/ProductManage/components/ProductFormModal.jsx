@@ -56,7 +56,7 @@ const ProductFormModal = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 40, scale: 0.97 }}
           transition={{ type: "spring", stiffness: 360, damping: 30 }}
-          className="relative w-full max-w-5xl max-h-[92vh] sm:max-h-[88vh] bg-slate-50 dark:bg-dark-surface rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200/80 dark:border-dark-border transition-colors duration-300"
+          className="relative w-full max-w-5xl max-h-[90dvh] bg-slate-50 dark:bg-dark-surface rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200/80 dark:border-dark-border transition-colors duration-300"
         >
           {/* Mobile Drag Pill */}
           <div className="flex justify-center pt-2.5 pb-1 sm:hidden bg-slate-100 dark:bg-dark-bg/60">
@@ -138,7 +138,7 @@ const ProductFormModal = ({
                 {tab.hasError ? (
                   <span className="size-2 rounded-full bg-rose-500 animate-pulse" />
                 ) : tab.id === "basic" && tab.isValid ? (
-                  <span className="text-[10px] text-emerald-500 font-bold">✓</span>
+                  <FiCheck className="size-3.5 text-emerald-500" />
                 ) : null}
               </button>
             ))}

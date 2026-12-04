@@ -24,7 +24,7 @@ const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
 
 const AdminLoadingFallback = () => (
   <BrandLoader
-    minHeight="min-h-screen"
+    minHeight="min-h-dvh"
     message="Đang tải trang quản trị..."
     subMessage="TIEN TECH Admin Portal"
   />

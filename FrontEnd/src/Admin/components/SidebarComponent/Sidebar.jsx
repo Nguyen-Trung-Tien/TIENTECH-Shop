@@ -176,7 +176,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
       </AnimatePresence>
 
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen bg-white/95 dark:bg-[#0f1523]/95 backdrop-blur-xl text-slate-600 dark:text-dark-text-secondary transition-all duration-300 ease-in-out z-50 flex flex-col border-r border-slate-200/80 dark:border-dark-border/80 ${
+        className={`fixed md:sticky top-0 left-0 h-dvh bg-white/95 dark:bg-[#0f1523]/95 backdrop-blur-xl text-slate-600 dark:text-dark-text-secondary transition-all duration-300 ease-in-out z-50 flex flex-col border-r border-slate-200/80 dark:border-dark-border/80 ${
           mobileOpen
             ? "translate-x-0 w-72 shadow-2xl"
             : "-translate-x-full md:translate-x-0"

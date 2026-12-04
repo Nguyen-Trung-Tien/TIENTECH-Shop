@@ -27,7 +27,7 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-surface-50 dark:bg-dark-bg px-4 py-12">
+        <div className="min-h-dvh flex items-center justify-center bg-surface-50 dark:bg-dark-bg px-4 py-12">
           <div className="max-w-md w-full bg-white dark:bg-dark-surface border border-surface-200 dark:border-dark-border rounded-3xl p-8 text-center shadow-lg">
             <div className="size-16 rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-rose-500 flex items-center justify-center mx-auto mb-5">
               <FiAlertTriangle size={32} />

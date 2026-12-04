@@ -1,5 +1,7 @@
 import { Trash2 as FiTrash2, User as FiUser, Calendar as FiCalendar, CornerDownRight as FiCornerDownRight, Send as FiSend, Filter as FiFilter, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Eye as FiEye, EyeOff as FiEyeOff, Star as FaStar } from "lucide-react";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deleteReviewApi,
   getAllReviewsApi,
@@ -14,49 +16,90 @@ import { useModalState } from "../../../features/shared/hooks/useModalState";
 import AdminPageShell from "../../components/AdminPageShell";
 
 const ReviewPage = () => {
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const deleteModal = useModalState();
   const [deleting, setDeleting] = useState(false);
-  const [replies, setReplies] = useState({});
   const [replyInputs, setReplyInputs] = useState({});
 
-  const [filters, setFilters] = useState({ rating: "", status: "" });
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const filters = useMemo(
+    () => ({
+      rating: searchParams.get("rating") || "",
+      status: searchParams.get("status") || "",
+    }),
+    [searchParams],
+  );
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
-  const fetchReviews = useCallback(async () => {
-    setLoading(true);
-    try {
+  const setFilters = useCallback(
+    (updater) => {
+      const next = typeof updater === "function" ? updater(filters) : updater;
+      const params = new URLSearchParams(searchParams);
+      if (next.rating) params.set("rating", next.rating);
+      else params.delete("rating");
+      if (next.status) params.set("status", next.status);
+      else params.delete("status");
+      params.delete("page");
+      setSearchParams(params);
+    },
+    [filters, searchParams, setSearchParams],
+  );
+
+  const setPage = useCallback(
+    (nextPage) => {
+      const params = new URLSearchParams(searchParams);
+      if (nextPage <= 1) params.delete("page");
+      else params.set("page", String(nextPage));
+      setSearchParams(params);
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const reviewQueryKey = useMemo(
+    () => ["admin", "reviews", page, filters.rating, filters.status],
+    [page, filters.rating, filters.status],
+  );
+
+  const reviewsQuery = useQuery({
+    queryKey: reviewQueryKey,
+    staleTime: 30 * 1000,
+    queryFn: async () => {
       const res = await getAllReviewsApi(
         page,
         10,
         filters.rating,
         filters.status,
       );
-
-      const items = res?.data || [];
-      setReviews(items);
-      if (res?.pagination) {
-        setTotalPages(res.pagination.totalPages || 1);
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không thể tải bình luận");
       }
+      const items = res?.data || [];
+      const pagination = res?.pagination || res?.meta?.pagination || {};
+      return {
+        items,
+        totalPages: pagination.totalPages || 1,
+      };
+    },
+  });
 
-      // Map replies directly from the payload without extra sequential HTTP requests
-      const initialReplies = {};
-      items.forEach((r) => {
-        initialReplies[r.id] = Array.isArray(r.replies) ? r.replies : [];
-      });
-      setReplies(initialReplies);
-    } catch (e) {
-      showErrorToast(e, "Không thể tải bình luận");
-    } finally {
-      setLoading(false);
-    }
-  }, [page, filters.rating, filters.status]);
+  const reviews = useMemo(
+    () => reviewsQuery.data?.items ?? [],
+    [reviewsQuery.data?.items],
+  );
+  const totalPages = reviewsQuery.data?.totalPages ?? 1;
+  const loading = reviewsQuery.isLoading || reviewsQuery.isFetching;
 
-  useEffect(() => {
-    fetchReviews();
-  }, [fetchReviews]);
+  const replies = useMemo(() => {
+    const map = {};
+    reviews.forEach((r) => {
+      map[r.id] = Array.isArray(r.replies) ? r.replies : [];
+    });
+    return map;
+  }, [reviews]);
+
+  const fetchReviews = useCallback(() => {
+    return queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
+  }, [queryClient]);
 
   const handleConfirmDelete = async () => {
     if (!deleteModal.payload || deleting) return;
@@ -68,13 +111,10 @@ const ReviewPage = () => {
         fetchReviews();
         showSuccessToast("Đã xóa bình luận");
       } else if (deleteModal.isOpen("delete-reply")) {
-        const { reviewId, replyId } = deleteModal.payload;
+        const { replyId } = deleteModal.payload;
         const res = await deleteReplyApi(replyId);
         if (res.errCode === 0) {
-          setReplies((prev) => ({
-            ...prev,
-            [reviewId]: (prev[reviewId] || []).filter((x) => x.id !== replyId),
-          }));
+          fetchReviews();
           deleteModal.close();
           showSuccessToast("Đã xóa phản hồi");
         } else {
@@ -94,12 +134,16 @@ const ReviewPage = () => {
       const res = await updateReviewApi(review.id, {
         isApproved: nextApproved,
       });
-      if (res?.errCode === 0) {
-        setReviews((prev) =>
-          prev.map((r) =>
-            r.id === review.id ? { ...r, isApproved: nextApproved } : r,
-          ),
-        );
+      if (res?.errCode === 0 || res?.success === true) {
+        queryClient.setQueryData(reviewQueryKey, (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            items: old.items.map((r) =>
+              r.id === review.id ? { ...r, isApproved: nextApproved } : r,
+            ),
+          };
+        });
         showSuccessToast(
           nextApproved ? "Đã duyệt hiển thị đánh giá" : "Đã ẩn đánh giá",
         );
@@ -119,10 +163,7 @@ const ReviewPage = () => {
     try {
       const res = await createReplyApi({ reviewId, comment: content });
       if (res.errCode === 0) {
-        setReplies((prev) => ({
-          ...prev,
-          [reviewId]: [...(prev[reviewId] || []), res.data],
-        }));
+        fetchReviews();
         setReplyInputs((p) => ({ ...p, [reviewId]: "" }));
         showSuccessToast("Đã phản hồi");
       } else {

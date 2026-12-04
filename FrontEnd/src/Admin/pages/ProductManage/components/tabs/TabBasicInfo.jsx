@@ -1,4 +1,4 @@
-import { UploadCloud as FiUploadCloud, Trash2 as FiTrash2, Plus as FiPlus, Box as FiBox, DollarSign as FiDollarSign, Percent as FiPercent, Layers as FiLayers, AlertCircle as FiAlertCircle, RefreshCw as FiRefreshCw, Zap as FiZap } from "lucide-react";
+import { UploadCloud as FiUploadCloud, Trash2 as FiTrash2, Plus as FiPlus, Box as FiBox, DollarSign as FiDollarSign, Percent as FiPercent, Layers as FiLayers, AlertCircle as FiAlertCircle, RefreshCw as FiRefreshCw, Zap as FiZap, Check as FiCheck } from "lucide-react";
 import React from "react";
 import { m as Motion } from "framer-motion";
 
@@ -52,8 +52,8 @@ const TabBasicInfo = ({
             <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary flex items-center justify-between">
               <span>Ảnh chính đại diện *</span>
               {imagePreview && (
-                <span className="text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">
-                  ✓ Đã chọn ảnh
+                <span className="text-indigo-600 dark:text-indigo-400 text-[10px] font-bold inline-flex items-center gap-1">
+                  <FiCheck className="size-3" /> Đã chọn ảnh
                 </span>
               )}
             </label>

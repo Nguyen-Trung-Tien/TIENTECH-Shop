@@ -1,5 +1,6 @@
 import { Bell as FiBell, Package as FiPackage, Info as FiInfo, Check as FiCheck, ArrowLeft as FiArrowLeft, Clock as FiClock, Trash2 as FiTrash2, Tag as FiTag, Shield as FiShield, ExternalLink as FiExternalLink, Copy as FiCopy } from "lucide-react";
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getNotificationsApi,
   markAsReadApi,
@@ -13,6 +14,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
+import { NotificationListSkeleton } from "../../components/Loading";
 import { ConfirmModal, Modal, PageShell, Button } from "../../components/UI";
 import {
   extractVoucherCode,
@@ -20,19 +22,52 @@ import {
 } from "../../utils/notificationHelpers";
 
 const Notifications = () => {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
   const [filterTab, setFilterTab] = useState("all"); // all, order, promotion, system, unread
   const [showClearModal, setShowClearModal] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [expandedIds, setExpandedIds] = useState(new Set());
   const fetchDebounceRef = useRef(null);
+
+  const queryKey = useMemo(
+    () => ["notifications", user?.id || "guest", filterTab],
+    [user?.id, filterTab],
+  );
+
+  const notificationsQuery = useInfiniteQuery({
+    queryKey,
+    enabled: Boolean(user?.id),
+    initialPageParam: 1,
+    staleTime: 15 * 1000,
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await getNotificationsApi(pageParam, 20, filterTab);
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Lỗi khi tải thông báo");
+      }
+      const items = res.data || [];
+      return {
+        items,
+        page: pageParam,
+        hasMore: items.length === 20,
+      };
+    },
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.page + 1 : undefined,
+  });
+
+  const notifications = useMemo(
+    () =>
+      notificationsQuery.data?.pages
+        ? notificationsQuery.data.pages.flatMap((p) => p.items)
+        : [],
+    [notificationsQuery.data],
+  );
+  const loading = notificationsQuery.isLoading;
+  const loadingMore = notificationsQuery.isFetchingNextPage;
+  const hasMore = Boolean(notificationsQuery.hasNextPage);
 
   const toggleExpand = (id) => {
     setExpandedIds((prev) => {
@@ -43,37 +78,6 @@ const Notifications = () => {
     });
   };
 
-  const fetchNotifications = useCallback(
-    async (targetPage = 1, isLoadMore = false) => {
-      if (!user) return;
-      try {
-        if (isLoadMore) {
-          setLoadingMore(true);
-        } else {
-          setLoading(true);
-        }
-        const res = await getNotificationsApi(targetPage, 20, filterTab);
-        if (res.errCode === 0) {
-          if (isLoadMore) {
-            setNotifications((prev) => [...prev, ...(res.data || [])]);
-            setPage(targetPage);
-          } else {
-            setNotifications(res.data || []);
-            setPage(1);
-          }
-          setHasMore((res.data || []).length === 20);
-        }
-      } catch (error) {
-        console.error(error);
-        showErrorToast(error, "Lỗi khi tải thông báo");
-      } finally {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    },
-    [user, filterTab]
-  );
-
   const notifySync = useCallback(() => {
     window.dispatchEvent(
       new CustomEvent("tientech:notifications_sync", { detail: { source: "page" } }),
@@ -81,12 +85,10 @@ const Notifications = () => {
   }, []);
 
   useEffect(() => {
-    fetchNotifications(1, false);
-
     const triggerDebouncedRefresh = () => {
       if (fetchDebounceRef.current) clearTimeout(fetchDebounceRef.current);
       fetchDebounceRef.current = setTimeout(() => {
-        fetchNotifications(1, false);
+        queryClient.invalidateQueries({ queryKey: ["notifications"] });
       }, 450);
     };
 
@@ -124,11 +126,19 @@ const Notifications = () => {
               isRead: false,
               createdAt: data.createdAt || new Date().toISOString(),
             };
-            setNotifications((prev) => {
-              if (data.id && prev.some((item) => item.id === data.id)) {
-                return prev;
-              }
-              return [incomingItem, ...prev];
+            queryClient.setQueryData(queryKey, (old) => {
+              if (!old?.pages?.length) return old;
+              const exists = old.pages.some((p) =>
+                p.items.some((item) => data.id && item.id === data.id),
+              );
+              if (exists) return old;
+              return {
+                ...old,
+                pages: [
+                  { ...old.pages[0], items: [incomingItem, ...old.pages[0].items] },
+                  ...old.pages.slice(1),
+                ],
+              };
             });
           }
         }
@@ -157,12 +167,25 @@ const Notifications = () => {
       }
       if (fetchDebounceRef.current) clearTimeout(fetchDebounceRef.current);
     };
-  }, [fetchNotifications, user, filterTab]);
+  }, [queryClient, queryKey, user, filterTab]);
+
+  const updateCachedNotifications = useCallback(
+    (mapper) => {
+      queryClient.setQueryData(queryKey, (old) => {
+        if (!old?.pages) return old;
+        return {
+          ...old,
+          pages: old.pages.map((p) => ({ ...p, items: mapper(p.items) })),
+        };
+      });
+    },
+    [queryClient, queryKey],
+  );
 
   const handleMarkAsRead = async (id) => {
     try {
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+      updateCachedNotifications((items) =>
+        items.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
       );
       if (String(id).startsWith("temp_")) return;
       const res = await markAsReadApi(id);
@@ -177,7 +200,7 @@ const Notifications = () => {
   const handleDeleteSingle = async (e, id) => {
     e.stopPropagation();
     try {
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
+      updateCachedNotifications((items) => items.filter((n) => n.id !== id));
       if (String(id).startsWith("temp_")) return;
       const res = await deleteNotificationApi(id);
       if (res?.errCode === 0) {
@@ -192,11 +215,12 @@ const Notifications = () => {
 
   const handleClearAll = async () => {
     try {
-      setNotifications([]);
+      updateCachedNotifications(() => []);
       setShowClearModal(false);
       const res = await clearAllNotificationsApi();
       if (res?.errCode === 0) {
         showSuccessToast("Đã xóa toàn bộ thông báo!");
+        queryClient.invalidateQueries({ queryKey: ["notifications"] });
         notifySync();
       }
     } catch (err) {
@@ -207,7 +231,9 @@ const Notifications = () => {
 
   const handleMarkAllRead = async () => {
     try {
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      updateCachedNotifications((items) =>
+        items.map((n) => ({ ...n, isRead: true })),
+      );
       const res = await markAllReadApi();
       if (res?.errCode === 0) {
         showSuccessToast("Đã đánh dấu tất cả là đã đọc");
@@ -305,12 +331,7 @@ const Notifications = () => {
         {/* Notifications Card List */}
         <div className="bg-white dark:bg-dark-surface rounded-3xl border border-slate-200/80 dark:border-dark-border shadow-soft overflow-hidden">
           {loading && notifications.length === 0 ? (
-            <div className="p-20 text-center flex flex-col items-center justify-center gap-4">
-              <UnifiedSpinner size="lg" variant="primary" />
-              <p className="text-slate-400 dark:text-dark-text-secondary font-bold uppercase tracking-widest text-[10px]">
-                Đang tải danh sách thông báo...
-              </p>
-            </div>
+            <NotificationListSkeleton count={5} />
           ) : notifications.length > 0 ? (
             <div className="divide-y divide-slate-100 dark:divide-dark-border">
               {notifications.map((n, index) => {
@@ -479,7 +500,7 @@ const Notifications = () => {
               {hasMore && (
                 <div className="p-8 text-center bg-slate-50/40 dark:bg-dark-bg/30">
                   <button
-                    onClick={() => fetchNotifications(page + 1, true)}
+                    onClick={() => notificationsQuery.fetchNextPage()}
                     disabled={loading || loadingMore}
                     className="inline-flex items-center gap-3 min-h-[44px] px-10 py-3 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-2xl text-xs font-black uppercase tracking-widest text-slate-600 dark:text-dark-text-secondary hover:border-primary hover:text-primary transition-all shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
                   >

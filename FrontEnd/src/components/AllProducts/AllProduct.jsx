@@ -5,8 +5,7 @@ import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";
 import LoadMoreButton from "../LoadMoreButton/LoadMoreButton";
 import ProductFilter from "./ProductFilter";
-import { getAllCategoryApi } from "../../api/categoryApi";
-import { getAllBrandApi } from "../../api/brandApi";
+import { useCategoriesQuery, useBrandsQuery } from "../../features/shared/queries/catalogQueries";
 
 const AllProducts = React.memo(() => {
   const limit = 12;
@@ -22,21 +21,8 @@ const AllProducts = React.memo(() => {
     handleLoadMore,
   } = useProductList(limit);
 
-  const [categories, setCategories] = React.useState([]);
-  const [brands, setBrands] = React.useState([]);
-
-  React.useEffect(() => {
-    const fetchData = async () => {
-      const [catRes, brandRes] = await Promise.all([
-        getAllCategoryApi(),
-        getAllBrandApi(),
-      ]);
-      if (catRes.errCode === 0) setCategories(catRes.data || []);
-      if (brandRes.errCode === 0)
-        setBrands(brandRes.brands || brandRes.data || []);
-    };
-    fetchData();
-  }, []);
+  const { data: categories = [] } = useCategoriesQuery();
+  const { data: brands = [] } = useBrandsQuery();
 
   const renderSkeletons = (count = 8) => (
     <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-5 md:gap-6">

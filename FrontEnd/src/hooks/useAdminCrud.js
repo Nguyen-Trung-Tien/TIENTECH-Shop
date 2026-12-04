@@ -1,97 +1,101 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { showErrorToast, showSuccessToast } from "../utils/toastHelper";
 
 /**
- * Custom hook for Admin CRUD pages logic
+ * Custom hook for Admin CRUD pages logic (TanStack Query + URL State Sync)
  * @param {object} api - API object from createCrudApi
  * @param {object} options - Configuration options
  */
 export const useAdminCrud = (api, options = {}) => {
   const {
     initialLimit = 10,
-    searchDebounceTime = 500,
+    searchDebounceTime = 400,
     itemName = "Dữ liệu",
     fetchOnMount = true,
     filterParams = {},
   } = options;
 
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const urlSearch = searchParams.get("search") || "";
+  const [searchTerm, setSearchTerm] = useState(urlSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
+
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [limit, setLimit] = useState(initialLimit);
+  const [limit] = useState(initialLimit);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletingItem, setDeletingItem] = useState(null);
 
-  const searchTimeoutRef = useRef(null);
-  const isFirstRender = useRef(true);
-
   const filterParamsKey = JSON.stringify(filterParams);
+  const queryPrefix = ["admin", "crud", itemName];
 
-  const fetchData = useCallback(
-    async (currentPage = 1, currentSearch = "", extraParams = {}) => {
-      setLoading(true);
-      try {
-        const combinedParams = { ...filterParams, ...extraParams };
-        const res = await api.getAll(currentPage, limit, currentSearch, combinedParams);
-        if (res.errCode === 0) {
-          // Normalize different response structures from existing APIs
-          const items = res.data || res.brands || res.categories || res.vouchers || [];
-          setData(items);
-          
-          if (res.pagination) {
-            setTotalPages(res.pagination.totalPages || 1);
-            setPage(res.pagination.currentPage || 1);
-            setTotalItems(res.pagination.totalItems || 0);
-          }
-        } else {
-          showErrorToast(res.errMessage, `Lỗi tải danh sách ${itemName}`);
-        }
-      } catch (err) {
-        console.error(`Error fetching ${itemName}:`, err);
-        showErrorToast(err, "Không thể kết nối máy chủ");
-      } finally {
-        setLoading(false);
+  // Debounce searchTerm -> debouncedSearch & URL sync
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      if (searchTerm !== urlSearch) {
+        const params = new URLSearchParams(searchParams);
+        if (searchTerm) params.set("search", searchTerm);
+        else params.delete("search");
+        params.delete("page");
+        setSearchParams(params, { replace: true });
       }
-    },
+    }, searchDebounceTime);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [api, limit, itemName, filterParamsKey]
-  );
+  }, [searchTerm, searchDebounceTime]);
+
+  const listQuery = useQuery({
+    queryKey: [...queryPrefix, page, limit, debouncedSearch, filterParamsKey],
+    enabled: fetchOnMount,
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const res = await api.getAll(page, limit, debouncedSearch, filterParams);
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || `Lỗi tải danh sách ${itemName}`);
+      }
+      const items =
+        res.data || res.brands || res.categories || res.vouchers || [];
+      const pagination = res.pagination || res.meta?.pagination || {};
+      return {
+        items,
+        totalPages: pagination.totalPages || 1,
+        currentPage: pagination.currentPage || page,
+        totalItems: pagination.totalItems || items.length,
+      };
+    },
+  });
+
+  const data = listQuery.data?.items ?? [];
+  const totalPages = listQuery.data?.totalPages ?? 1;
+  const totalItems = listQuery.data?.totalItems ?? 0;
 
   const handlePageChange = useCallback(
     (newPage) => {
-      setPage(newPage);
-      fetchData(newPage, searchTerm);
+      const params = new URLSearchParams(searchParams);
+      if (newPage <= 1) params.delete("page");
+      else params.set("page", String(newPage));
+      setSearchParams(params);
     },
-    [fetchData, searchTerm]
+    [searchParams, setSearchParams],
   );
 
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      if (fetchOnMount) {
-        fetchData(1, searchTerm);
+  const fetchData = useCallback(
+    async (targetPage) => {
+      if (typeof targetPage === "number" && targetPage !== page) {
+        handlePageChange(targetPage);
       }
-      return;
-    }
-
-    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
-    searchTimeoutRef.current = setTimeout(() => {
-      setPage(1);
-      fetchData(1, searchTerm);
-    }, searchDebounceTime);
-
-    return () => {
-      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
-    };
-  }, [searchTerm, searchDebounceTime, fetchOnMount, fetchData, filterParamsKey]);
+      await queryClient.invalidateQueries({ queryKey: queryPrefix });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [page, handlePageChange, queryClient, itemName],
+  );
 
   const handleShowModal = (item = null) => {
     setEditingItem(item);
@@ -103,31 +107,35 @@ export const useAdminCrud = (api, options = {}) => {
     setEditingItem(null);
   };
 
-  const handleSave = async (payload) => {
-    setSaving(true);
-    try {
-      let res;
-      if (editingItem) {
-        res = await api.update(editingItem.id, payload);
-      } else {
-        res = await api.create(payload);
+  const saveMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = editingItem
+        ? await api.update(editingItem.id, payload)
+        : await api.create(payload);
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Thao tác thất bại");
       }
-
-      if (res.errCode === 0) {
-        showSuccessToast(editingItem ? "Cập nhật thành công!" : "Thêm mới thành công!");
-        fetchData(page, searchTerm);
-        handleCloseModal();
-        return { success: true, data: res.data };
-      } else {
-        showErrorToast(res.errMessage, "Thao tác thất bại");
-        return { success: false, error: res.errMessage };
-      }
-    } catch (err) {
+      return res;
+    },
+    onSuccess: () => {
+      showSuccessToast(
+        editingItem ? "Cập nhật thành công!" : "Thêm mới thành công!",
+      );
+      queryClient.invalidateQueries({ queryKey: queryPrefix });
+      handleCloseModal();
+    },
+    onError: (err) => {
       console.error(`Error saving ${itemName}:`, err);
       showErrorToast(err, "Lỗi kết nối máy chủ");
+    },
+  });
+
+  const handleSave = async (payload) => {
+    try {
+      const res = await saveMutation.mutateAsync(payload);
+      return { success: true, data: res.data };
+    } catch (err) {
       return { success: false, error: err?.message };
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -136,34 +144,57 @@ export const useAdminCrud = (api, options = {}) => {
     setShowDeleteModal(true);
   };
 
-  const confirmDelete = async () => {
-    if (!deletingItem || deleting) return;
-    setDeleting(true);
-    try {
-      const res = await api.delete(deletingItem.id);
-      if (res.errCode === 0) {
-        showSuccessToast(res.errMessage, `Đã xóa ${itemName} thành công!`);
-        // If last item on page and not first page, go back one page
-        const newPage = data.length === 1 && page > 1 ? page - 1 : page;
-        fetchData(newPage, searchTerm);
-      } else {
-        showErrorToast(res.errMessage, "Không thể xóa");
+  const deleteMutation = useMutation({
+    mutationFn: async (id) => {
+      const res = await api.delete(id);
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không thể xóa");
       }
-    } catch (err) {
+      return res;
+    },
+    onSuccess: (res) => {
+      showSuccessToast(res?.errMessage, `Đã xóa ${itemName} thành công!`);
+      if (data.length === 1 && page > 1) {
+        handlePageChange(page - 1);
+      }
+      queryClient.invalidateQueries({ queryKey: queryPrefix });
+    },
+    onError: (err) => {
       console.error(`Error deleting ${itemName}:`, err);
       showErrorToast(err, "Lỗi khi xóa");
-    } finally {
-      setDeleting(false);
+    },
+    onSettled: () => {
       setShowDeleteModal(false);
       setDeletingItem(null);
-    }
+    },
+  });
+
+  const confirmDelete = async () => {
+    if (!deletingItem || deleteMutation.isPending) return;
+    await deleteMutation.mutateAsync(deletingItem.id);
   };
+
+  const setData = useCallback(
+    (updater) => {
+      queryClient.setQueryData(
+        [...queryPrefix, page, limit, debouncedSearch, filterParamsKey],
+        (prev) => {
+          if (!prev) return prev;
+          const nextItems =
+            typeof updater === "function" ? updater(prev.items) : updater;
+          return { ...prev, items: nextItems };
+        },
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [queryClient, itemName, page, limit, debouncedSearch, filterParamsKey],
+  );
 
   return {
     data,
-    loading,
-    saving,
-    deleting,
+    loading: listQuery.isLoading || listQuery.isFetching,
+    saving: saveMutation.isPending,
+    deleting: deleteMutation.isPending,
     showModal,
     editingItem,
     searchTerm,

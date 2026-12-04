@@ -1,6 +1,6 @@
-import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Settings as FiSettings, Truck as FiTruck, Package as FiPackage, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw } from "lucide-react";
+import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Settings as FiSettings, Truck as FiTruck, Package as FiPackage, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck } from "lucide-react";
 import React, { useState, useCallback } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { m as Motion } from "framer-motion";
 
@@ -15,6 +15,7 @@ import { getProductImage, handleImageError } from "../../utils/imageHelper";
 import { StatusBadge } from "../../components/UI";
 import ReviewModal from "../../components/ReviewComponent/ReviewModal";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
+import { OrderCardSkeleton } from "../../components/Loading";
 import OrderCancelModal from "../../components/Order/OrderCancelModal";
 import OrderReturnModal from "../../components/Order/OrderReturnModal";
 import { useModalState } from "../../features/shared/hooks/useModalState";
@@ -33,10 +34,11 @@ const STATUS_TABS = [
 
 const OrderPage = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.user);
-  const [activeTab, setActiveTab] = useState("all");
-  const [page, setPage] = useState(1);
+  const activeTab = searchParams.get("tab") || "all";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const [receivingId, setReceivingId] = useState(null);
   const [reorderingId, setReorderingId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -60,9 +62,22 @@ const OrderPage = () => {
     refetch();
   }, [invalidateOrders, refetch]);
 
+  const setPage = useCallback(
+    (nextPage) => {
+      const params = new URLSearchParams(searchParams);
+      if (nextPage <= 1) params.delete("page");
+      else params.set("page", String(nextPage));
+      setSearchParams(params);
+    },
+    [searchParams, setSearchParams],
+  );
+
   const handleTabSelect = (tabKey) => {
-    setActiveTab(tabKey);
-    setPage(1);
+    const params = new URLSearchParams(searchParams);
+    if (tabKey === "all") params.delete("tab");
+    else params.set("tab", tabKey);
+    params.delete("page");
+    setSearchParams(params);
   };
 
   const handleReceiveOrder = async (id) => {
@@ -218,12 +233,7 @@ const OrderPage = () => {
         />
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-dark-surface rounded-3xl border border-slate-100 dark:border-dark-border gap-4 shadow-sm">
-            <UnifiedSpinner size="lg" variant="primary" />
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary">
-              Đang tải danh sách đơn hàng...
-            </p>
-          </div>
+          <OrderCardSkeleton count={3} />
         ) : orders.length === 0 ? (
           <EmptyState
             icon={FiBox}
@@ -293,7 +303,7 @@ const OrderPage = () => {
                                     : "bg-slate-200 dark:bg-dark-border text-slate-400 dark:text-dark-text-secondary"
                                 }`}
                               >
-                                {isDone ? "✓" : idx + 1}
+                                {isDone ? <FiCheck className="size-3.5" /> : idx + 1}
                               </div>
                               <span
                                 className={`text-[9px] font-bold uppercase tracking-wider ${

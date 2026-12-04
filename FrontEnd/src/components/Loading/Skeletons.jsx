@@ -124,4 +124,48 @@ export const AdminCardSkeleton = ({ height = "h-72" }) => (
   </div>
 );
 
+export const OrderCardSkeleton = ({ count = 3 }) => (
+  <div className="space-y-4">
+    {Array.from({ length: count }).map((_, i) => (
+      <div
+        key={i}
+        className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border p-5 space-y-4 shadow-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-dark-border">
+          <div className="flex items-center gap-3">
+            <div className="h-5 w-28 rounded-lg bg-slate-200 dark:bg-dark-card animate-pulse" />
+            <div className="h-4 w-24 rounded-md bg-slate-100 dark:bg-dark-bg animate-pulse" />
+          </div>
+          <div className="h-6 w-24 rounded-full bg-slate-200 dark:bg-dark-card animate-pulse" />
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="size-16 shrink-0 rounded-xl bg-slate-100 dark:bg-dark-bg animate-pulse" />
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="h-4 w-3/4 max-w-xs rounded bg-slate-200 dark:bg-dark-card animate-pulse" />
+            <div className="h-3 w-1/2 max-w-[160px] rounded bg-slate-100 dark:bg-dark-bg animate-pulse" />
+          </div>
+          <div className="h-5 w-24 rounded bg-slate-200 dark:bg-dark-card animate-pulse shrink-0" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+export const NotificationListSkeleton = ({ count = 5 }) => (
+  <div className="divide-y divide-slate-100 dark:divide-dark-border">
+    {Array.from({ length: count }).map((_, i) => (
+      <div key={i} className="p-5 flex items-start gap-4">
+        <div className="size-11 shrink-0 rounded-2xl bg-slate-100 dark:bg-dark-bg animate-pulse" />
+        <div className="flex-1 min-w-0 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <div className="h-4 w-48 max-w-full rounded bg-slate-200 dark:bg-dark-card animate-pulse" />
+            <div className="h-3 w-16 rounded bg-slate-100 dark:bg-dark-bg animate-pulse shrink-0" />
+          </div>
+          <div className="h-3 w-full max-w-md rounded bg-slate-100 dark:bg-dark-bg animate-pulse" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 export default Skeleton;

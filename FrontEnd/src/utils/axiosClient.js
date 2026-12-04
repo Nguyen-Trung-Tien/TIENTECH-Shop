@@ -116,6 +116,24 @@ const getXsrfToken = () => {
   return inMemoryXsrfToken;
 };
 
+const createIdempotencyKey = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+};
+
+const normalizeSuccessEnvelope = (payload) => {
+  if (payload && typeof payload === "object" && payload.success === true) {
+    return {
+      ...payload,
+      errCode: payload.errCode !== undefined ? payload.errCode : 0,
+      pagination: payload.meta?.pagination ?? payload.pagination,
+    };
+  }
+  return payload;
+};
+
 axiosClient.interceptors.request.use(
   (config) => {
     config.withCredentials = true;
@@ -128,6 +146,15 @@ axiosClient.interceptors.request.use(
         config.headers["X-XSRF-TOKEN"] = xsrfToken;
       }
     }
+    if (
+      method === "post" &&
+      typeof config.url === "string" &&
+      config.url.includes("/order/create-new-order") &&
+      !config.headers["X-Idempotency-Key"] &&
+      !config.headers["x-idempotency-key"]
+    ) {
+      config.headers["X-Idempotency-Key"] = createIdempotencyKey();
+    }
     return config;
   },
   (error) => Promise.reject(error),
@@ -136,7 +163,7 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => {
     syncXsrfTokenFromResponse(response);
-    return response.data;
+    return normalizeSuccessEnvelope(response.data);
   },
   async (error) => {
     syncXsrfTokenFromResponse(error);
@@ -226,8 +253,12 @@ axiosClient.interceptors.response.use(
           },
         );
 
-        if (response.data?.errCode !== 0) {
-          throw new Error(response.data?.errMessage || "Refresh token failed");
+        if (response.data?.success !== true && response.data?.errCode !== 0) {
+          throw new Error(
+            response.data?.errMessage ||
+              response.data?.error?.code ||
+              "Refresh token failed",
+          );
         }
 
         isRefreshing = false;
@@ -259,14 +290,28 @@ axiosClient.interceptors.response.use(
     if (error.response?.status) {
       error.statusCode = error.response.status;
     }
+    if (errData?.meta) {
+      error.meta = errData.meta;
+    }
+    if (errData?.error && typeof errData.error === "object") {
+      if (errData.error.code) error.code = errData.error.code;
+      if (errData.error.details !== undefined) error.details = errData.error.details;
+      if (errData.error.message && !error.errMessage) {
+        error.errMessage = errData.error.message;
+      }
+    }
     if (error.response?.data?.errCode !== undefined) {
       error.errCode = error.response.data.errCode;
+    } else if (errData?.success === false) {
+      error.errCode = -1;
     }
-    if (error.response?.data?.code) {
+    if (error.response?.data?.code && !error.code) {
       error.code = error.response.data.code;
     }
     if (error.response?.data?.errMessage) {
       error.errMessage = error.response.data.errMessage;
+    } else if (error.code && !error.errMessage) {
+      error.errMessage = error.code;
     }
     if (error.response?.data?.message) {
       error.serverMessage = error.response.data.message;

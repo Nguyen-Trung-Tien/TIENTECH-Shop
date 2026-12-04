@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   SlidersHorizontal,
   Activity,
@@ -10,6 +11,7 @@ import {
   RefreshCw,
   Save,
   Search,
+  X,
 } from "lucide-react";
 import {
   getAllSettingsAdminApi,
@@ -51,8 +53,7 @@ const TabIcon = ({ iconType }) => {
 };
 
 const SystemSettingsPage = () => {
-  const [loading, setLoading] = useState(true);
-  const [healthLoading, setHealthLoading] = useState(false);
+  const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [savingKey, setSavingKey] = useState(null);
   const [flushingCache, setFlushingCache] = useState(false);
@@ -61,10 +62,8 @@ const SystemSettingsPage = () => {
   const [showFlushModal, setShowFlushModal] = useState(false);
   const [pendingMaintenanceItem, setPendingMaintenanceItem] = useState(null);
 
-  const [rawSettings, setRawSettings] = useState([]);
   const [formValues, setFormValues] = useState({});
   const [initialValues, setInitialValues] = useState({});
-  const [healthData, setHealthData] = useState(null);
 
   const isDirty = useMemo(
     () => Object.keys(formValues).some((k) => formValues[k] !== initialValues[k]),
@@ -75,56 +74,60 @@ const SystemSettingsPage = () => {
   const { setTheme, isDark } = useTheme();
   const { refetchSettings } = useSystemSettings();
 
+  const settingsQuery = useQuery({
+    queryKey: ["admin", "system-settings"],
+    staleTime: 60 * 1000,
+    queryFn: async () => {
+      const res = await getAllSettingsAdminApi();
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Không thể tải cấu hình hệ thống");
+      }
+      const data = res.data || [];
+      const values = {};
+      data.forEach((s) => {
+        if (s.value === "true" || s.value === true) values[s.key] = true;
+        else if (s.value === "false" || s.value === false) values[s.key] = false;
+        else values[s.key] = s.value;
+      });
+      setFormValues(values);
+      setInitialValues(values);
+      return data;
+    },
+  });
+
+  const healthQuery = useQuery({
+    queryKey: ["admin", "system-health"],
+    staleTime: 15 * 1000,
+    queryFn: async () => {
+      const res = await getSystemHealthAdminApi();
+      if (res?.errCode !== 0 && res?.success !== true) {
+        return null;
+      }
+      return res.data;
+    },
+  });
+
+  const rawSettings = useMemo(
+    () => settingsQuery.data ?? [],
+    [settingsQuery.data],
+  );
+  const loading = settingsQuery.isLoading;
+  const healthData = healthQuery.data ?? null;
+  const healthLoading = healthQuery.isFetching;
+
   const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const [settingsRes, healthRes] = await Promise.allSettled([
-        getAllSettingsAdminApi(),
-        getSystemHealthAdminApi(),
-      ]);
-
-      if (settingsRes.status === "fulfilled" && settingsRes.value.errCode === 0) {
-        const data = settingsRes.value.data || [];
-        setRawSettings(data);
-        const values = {};
-        data.forEach((s) => {
-          if (s.value === "true" || s.value === true) values[s.key] = true;
-          else if (s.value === "false" || s.value === false) values[s.key] = false;
-          else values[s.key] = s.value;
-        });
-        setFormValues(values);
-        setInitialValues(values);
-      }
-
-      if (healthRes.status === "fulfilled" && healthRes.value.errCode === 0) {
-        setHealthData(healthRes.value.data);
-      }
-    } catch (error) {
-      console.error("Failed to load system settings:", error);
-      showErrorToast(error, "Không thể tải cấu hình hệ thống");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin", "system-settings"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin", "system-health"] }),
+    ]);
+  }, [queryClient]);
 
   const fetchHealthOnly = useCallback(async () => {
-    try {
-      setHealthLoading(true);
-      const res = await getSystemHealthAdminApi();
-      if (res.errCode === 0) {
-        setHealthData(res.data);
-        showSuccessToast("Đã làm mới thông số hệ thống!");
-      }
-    } catch (err) {
-      console.error("Health refresh error:", err);
-    } finally {
-      setHealthLoading(false);
+    const res = await healthQuery.refetch();
+    if (res.data) {
+      showSuccessToast("Đã làm mới thông số hệ thống!");
     }
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  }, [healthQuery]);
 
   const handleFieldChange = useCallback((key, value) => {
     setFormValues((prev) => ({ ...prev, [key]: value }));
@@ -374,9 +377,9 @@ const SystemSettingsPage = () => {
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Xóa từ khóa tìm kiếm"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   >
-                    ✕
+                    <X className="size-3.5" />
                   </button>
                 )}
               </div>

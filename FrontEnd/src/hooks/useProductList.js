@@ -1,27 +1,27 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams, useParams, useLocation } from "react-router-dom";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { filterProductsApi } from "../api/productApi";
 
 // Định nghĩa danh sách các thuộc tính lọc hỗ trợ
 const ATTRIBUTE_KEYS = ["ram", "rom", "os", "screen", "battery", "refresh_rate"];
 
 /**
- * Hook quản lý danh sách sản phẩm với bộ lọc nâng cao
+ * Hook quản lý danh sách sản phẩm với bộ lọc nâng cao (TanStack Query + URL State Sync)
  */
 export const useProductList = (limit = 12) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { slug } = useParams();
   const location = useLocation();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [error, setError] = useState("");
 
   // Xác định type từ URL path
   const isCategory = location.pathname.includes("/category/");
   const isBrand = location.pathname.includes("/brand/");
+
+  const initialUrlPage = useMemo(() => {
+    const parsed = Number(searchParams.get("page"));
+    return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+  }, [searchParams]);
 
   // Lấy các filter từ URL
   const filtersFromUrl = useMemo(() => {
@@ -65,7 +65,7 @@ export const useProductList = (limit = 12) => {
     }
 
     // Thêm các thuộc tính động
-    ATTRIBUTE_KEYS.forEach(key => {
+    ATTRIBUTE_KEYS.forEach((key) => {
       const val = searchParams.get(key);
       if (val) filters[key] = val;
     });
@@ -73,85 +73,103 @@ export const useProductList = (limit = 12) => {
     return filters;
   }, [searchParams, slug, isCategory, isBrand]);
 
-  const fetchProducts = useCallback(
-    async (page = 1, append = false) => {
-      try {
-        append ? setLoadingMore(true) : setLoading(true);
-        setError("");
+  const isFlashSaleActive =
+    filtersFromUrl.isFlashSale === "true" ||
+    filtersFromUrl.flashSale === "true" ||
+    filtersFromUrl.flashSaleOnly === true;
 
-        const isFlashSaleActive =
-          filtersFromUrl.isFlashSale === "true" ||
-          filtersFromUrl.flashSale === "true" ||
-          filtersFromUrl.flashSaleOnly === true;
-
-        // Chuẩn bị params cho API
-        const apiParams = {
-          ...filtersFromUrl,
-          isFlashSale: isFlashSaleActive,
-          page,
-          limit,
-        };
-
-        const res = await filterProductsApi(apiParams);
-
-        if (res.errCode === 0) {
-          const newProducts = res.products || res.data || [];
-          setProducts((prev) => (append ? [...prev, ...newProducts] : newProducts));
-          
-          const pagination = res.pagination || {};
-          setCurrentPage(pagination.currentPage || page);
-          setTotalPages(pagination.totalPages || 1);
-        } else {
-          throw new Error(res.errMessage || "Lỗi tải sản phẩm");
-        }
-      } catch (err) {
-        console.error("Fetch products error:", err);
-        setError("Không thể kết nối máy chủ. Vui lòng thử lại.");
-        if (!append) setProducts([]);
-      } finally {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    },
-    [filtersFromUrl, limit]
+  const queryKey = useMemo(
+    () => ["products", "list", { ...filtersFromUrl, isFlashSale: isFlashSaleActive, limit }],
+    [filtersFromUrl, isFlashSaleActive, limit],
   );
 
-  // Tự động fetch khi bộ lọc thay đổi
-  useEffect(() => {
-    fetchProducts(1, false);
-  }, [fetchProducts]);
+  const {
+    data,
+    isLoading,
+    isFetchingNextPage,
+    error: queryError,
+    fetchNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey,
+    initialPageParam: initialUrlPage,
+    staleTime: 60 * 1000,
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await filterProductsApi({
+        ...filtersFromUrl,
+        isFlashSale: isFlashSaleActive,
+        page: pageParam,
+        limit,
+      });
 
-  const handleUpdateFilters = (newFilters) => {
-    const params = new URLSearchParams(searchParams);
-    params.delete("page");
-
-    Object.entries(newFilters).forEach(([key, value]) => {
-      const paramKey = key === 'brand' ? 'brandId' : (key === 'category' ? 'categoryId' : key);
-      
-      if (value && (Array.isArray(value) ? value.length > 0 : true)) {
-        if (Array.isArray(value)) params.set(paramKey, value.join(','));
-        else params.set(paramKey, value);
-      } else {
-        params.delete(paramKey);
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw new Error(res?.errMessage || "Lỗi tải sản phẩm");
       }
-    });
-    
-    setSearchParams(params);
-  };
 
-  const handleLoadMore = () => {
-    if (currentPage < totalPages && !loadingMore) {
-      fetchProducts(currentPage + 1, true);
+      const items = res.products || res.data || [];
+      const pagination = res.pagination || res.meta?.pagination || {};
+      return {
+        items,
+        currentPage: Number(pagination.currentPage) || pageParam,
+        totalPages: Number(pagination.totalPages) || 1,
+      };
+    },
+    getNextPageParam: (lastPage) => {
+      if (lastPage.currentPage < lastPage.totalPages) {
+        return lastPage.currentPage + 1;
+      }
+      return undefined;
+    },
+  });
+
+  const products = useMemo(
+    () => (data?.pages ? data.pages.flatMap((page) => page.items) : []),
+    [data],
+  );
+
+  const lastPage = data?.pages?.[data.pages.length - 1];
+  const currentPage = lastPage?.currentPage ?? initialUrlPage;
+  const totalPages = lastPage?.totalPages ?? 1;
+
+  const handleUpdateFilters = useCallback(
+    (newFilters) => {
+      const params = new URLSearchParams(searchParams);
+      params.delete("page");
+
+      Object.entries(newFilters).forEach(([key, value]) => {
+        const paramKey =
+          key === "brand" ? "brandId" : key === "category" ? "categoryId" : key;
+
+        if (value && (Array.isArray(value) ? value.length > 0 : true)) {
+          if (Array.isArray(value)) params.set(paramKey, value.join(","));
+          else params.set(paramKey, String(value));
+        } else {
+          params.delete(paramKey);
+        }
+      });
+
+      setSearchParams(params);
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const handleLoadMore = useCallback(async () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      const nextPage = currentPage + 1;
+      const params = new URLSearchParams(searchParams);
+      params.set("page", String(nextPage));
+      setSearchParams(params, { replace: true });
+      await fetchNextPage();
     }
-  };
+  }, [hasNextPage, isFetchingNextPage, currentPage, searchParams, setSearchParams, fetchNextPage]);
 
   return {
     products,
-    loading,
-    loadingMore,
+    loading: isLoading,
+    loadingMore: isFetchingNextPage,
     currentPage,
     totalPages,
-    error,
+    error: queryError ? "Không thể kết nối máy chủ. Vui lòng thử lại." : "",
     filters: filtersFromUrl,
     handleUpdateFilters,
     handleLoadMore,

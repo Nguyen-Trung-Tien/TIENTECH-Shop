@@ -1,7 +1,8 @@
-import { Zap as FiZap, Info as FiInfo, Cpu as FiCpu, Monitor as FiMonitor, Battery as FiBattery, Smartphone as FiSmartphone, Maximize as FiMaximize, MoreHorizontal as FiMoreHorizontal, Settings as FiSettings, ChevronRight as FiChevronRight, ShoppingCart as FiShoppingCart, Shield as FiShield, Gift as FiGift, PhoneCall as FiPhoneCall, CheckCircle2 as FiCheckCircle } from "lucide-react";
+import { Zap as FiZap, Info as FiInfo, Cpu as FiCpu, Monitor as FiMonitor, Battery as FiBattery, Smartphone as FiSmartphone, Maximize as FiMaximize, MoreHorizontal as FiMoreHorizontal, Settings as FiSettings, ChevronRight as FiChevronRight, ShoppingCart as FiShoppingCart, Shield as FiShield, Gift as FiGift, PhoneCall as FiPhoneCall, CheckCircle2 as FiCheckCircle, Star } from "lucide-react";
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { setBuyNowCheckout } from "../../redux/checkoutSlice";
 import {
   calculateDiscountPercent,
@@ -97,12 +98,21 @@ const ProductDetailPage = () => {
   }, [reviewsSummary]);
 
   const ratingStars = useMemo(() => {
-    const stars = [];
     const fullStars = Math.floor(Number(averageRating));
-    for (let i = 0; i < 5; i++) {
-      stars.push(i < fullStars ? "★" : "☆");
-    }
-    return stars.join("");
+    return (
+      <span className="inline-flex items-center gap-0.5" aria-label={`${averageRating} trên 5 sao`}>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Star
+            key={i}
+            className={`size-3.5 ${
+              i < fullStars
+                ? "fill-amber-400 text-amber-400"
+                : "fill-transparent text-slate-300 dark:text-slate-600"
+            }`}
+          />
+        ))}
+      </span>
+    );
   }, [averageRating]);
 
   const {
@@ -116,10 +126,47 @@ const ProductDetailPage = () => {
 
   const [mainImage, setMainImage] = useState("");
   const [timeLeft, setTimeLeft] = useState(0);
-  const [isWishlisted, setIsWishlisted] = useState(false);
-  const [loadingWishlist, setLoadingWishlist] = useState(false);
   const [showPrediction, setShowPrediction] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
+
+  const queryClient = useQueryClient();
+  const wishlistQuery = useQuery({
+    queryKey: ["wishlist", "status", product?.id, user?.id],
+    enabled: Boolean(user?.id && product?.id),
+    staleTime: 60 * 1000,
+    queryFn: async () => {
+      const res = await checkWishlistStatusApi(product.id);
+      return res?.errCode === 0 || res?.success === true
+        ? Boolean(res.isInWishlist ?? res.data?.isInWishlist)
+        : false;
+    },
+  });
+  const isWishlisted = Boolean(wishlistQuery.data);
+
+  const toggleWishlistMutation = useMutation({
+    mutationFn: async (currentlyWishlisted) => {
+      if (currentlyWishlisted) {
+        return removeFromWishlistApi(product.id);
+      }
+      return addToWishlistApi(product.id);
+    },
+    onSuccess: (_, currentlyWishlisted) => {
+      queryClient.setQueryData(
+        ["wishlist", "status", product?.id, user?.id],
+        !currentlyWishlisted,
+      );
+      queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+      if (currentlyWishlisted) {
+        showInfoToast("Đã xóa khỏi danh sách yêu thích");
+      } else {
+        showSuccessToast("Đã thêm vào danh sách yêu thích");
+      }
+    },
+    onError: (err) => {
+      showErrorToast(err, "Không thể cập nhật danh sách yêu thích");
+    },
+  });
+  const loadingWishlist = toggleWishlistMutation.isPending;
 
   useLayoutEffect(() => {
     if (hash) return;
@@ -231,20 +278,6 @@ const ProductDetailPage = () => {
   }, [product]);
 
   useEffect(() => {
-    if (user && product?.id) {
-      const checkWishlistStatus = async () => {
-        try {
-          const res = await checkWishlistStatusApi(product.id);
-          if (res.errCode === 0) setIsWishlisted(res.isInWishlist);
-        } catch (error) {
-          console.error("Check wishlist error:", error);
-        }
-      };
-      checkWishlistStatus();
-    }
-  }, [user, product?.id]);
-
-  useEffect(() => {
     const flashSaleActive = product?.flashSale?.isActive ?? product?.flashSaleActive;
     const flashSaleEndDate = product?.flashSale?.endDate ?? product?.flashSaleEnd;
 
@@ -302,22 +335,7 @@ const ProductDetailPage = () => {
 
   const handleWishlist = async () => {
     if (!user) return showWarningToast("Vui lòng đăng nhập để lưu sản phẩm!");
-    setLoadingWishlist(true);
-    try {
-      if (isWishlisted) {
-        await removeFromWishlistApi(product.id);
-        setIsWishlisted(false);
-        showInfoToast("Đã xóa khỏi danh sách yêu thích");
-      } else {
-        await addToWishlistApi(product.id);
-        setIsWishlisted(true);
-        showSuccessToast("Đã thêm vào danh sách yêu thích");
-      }
-    } catch (err) {
-      showErrorToast(err, "Không thể cập nhật danh sách yêu thích");
-    } finally {
-      setLoadingWishlist(false);
-    }
+    await toggleWishlistMutation.mutateAsync(isWishlisted);
   };
 
   const handleBuyNow = async () => {

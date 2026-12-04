@@ -8,7 +8,7 @@ const Shimmer = ({ className = "" }) => (
 
 const ProductDetailSkeleton = () => {
   return (
-    <div className="min-h-screen bg-slate-50/50 dark:bg-dark-bg py-8 md:py-12 transition-colors duration-300">
+    <div className="min-h-dvh bg-slate-50/50 dark:bg-dark-bg py-8 md:py-12 transition-colors duration-300">
       <div className="container-custom max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         
         {/* Breadcrumb Placeholder */}
