@@ -14,6 +14,7 @@ WORKDIR /app/BackEnd
 RUN chown -R node:node /app
 USER node
 
+ENV NODE_ENV=production
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
