@@ -15,7 +15,7 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { NotificationListSkeleton } from "../../components/Loading";
-import { ConfirmModal, Modal, PageShell, Button } from "../../components/UI";
+import { ConfirmModal, Modal, PageShell, Button } from "../../components/ui";
 import {
   extractVoucherCode,
   formatRelativeTimeVi,

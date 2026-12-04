@@ -6,7 +6,7 @@ import { getProductImage, handleImageError } from "../../../utils/imageHelper";
 import { AdminTableSkeleton } from "../../../components/Loading";
 import { m as Motion } from "framer-motion";
 import AdminPageShell from "../../components/AdminPageShell";
-import { EmptyState } from "../../../components/UI";
+import { EmptyState } from "../../../components/ui";
 
 const priceFormatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",

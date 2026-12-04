@@ -5,9 +5,9 @@ import { useNavigate } from "react-router-dom";
 import imgPro1 from "../../assets/about-pro1.webp";
 import imgPro2 from "../../assets/about-pro1.webp";
 import imgPro3 from "../../assets/about-pro2.webp";
-import Logo from "../../components/UI/Logo";
-import Button from "../../components/UI/Button";
-import { PageShell } from "../../components/UI";
+import Logo from "../../components/ui/Logo";
+import Button from "../../components/ui/Button";
+import { PageShell } from "../../components/ui";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 
 const teamMembers = [

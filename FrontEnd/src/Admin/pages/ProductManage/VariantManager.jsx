@@ -7,7 +7,7 @@ import {
 } from "../../../utils/toastHelper";
 
 import { deleteVariant, updateVariant } from "../../../api/variantApi";
-import { ConfirmModal } from "../../../components/UI/Modal";
+import { ConfirmModal } from "../../../components/ui/Modal";
 import VariantMatrixGenerator from "./components/VariantManager/VariantMatrixGenerator";
 import VariantBulkToolbar from "./components/VariantManager/VariantBulkToolbar";
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { TrendingUp, Clock, CornerDownLeft, PieChart } from "lucide-react";
-import { StatCard } from "../../../../components/UI";
+import { StatCard } from "../../../../components/ui";
 
 const PaymentSummaryCards = ({ summary }) => {
   if (!summary) return null;

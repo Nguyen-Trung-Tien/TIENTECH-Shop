@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { CheckCircle2, Ban } from "lucide-react";
-import { Button } from "../../../../components/UI";
-import Modal from "../../../../components/UI/Modal";
+import { Button } from "../../../../components/ui";
+import Modal from "../../../../components/ui/Modal";
 
 const UserStatusModals = ({
   showStatusModal,

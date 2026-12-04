@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { submitContactApi } from "../../api/contactApi";
 import { m } from "framer-motion";
-import { Button, Input, Select, Textarea, PageShell } from "../../components/UI";
+import { Button, Input, Select, Textarea, PageShell } from "../../components/ui";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 
 const ContactPage = () => {

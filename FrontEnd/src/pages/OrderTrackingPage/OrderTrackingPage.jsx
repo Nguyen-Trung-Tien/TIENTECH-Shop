@@ -8,9 +8,9 @@ import {
   Input,
   Button,
   AlertBanner,
-} from "../../components/UI";
+} from "../../components/ui";
 import { trackOrderPublic } from "../../api/orderApi";
-import { StatusBadge } from "../../components/UI";
+import { StatusBadge } from "../../components/ui";
 import { statusMap, paymentStatusMap } from "../../utils/StatusMap";
 import { formatCurrency } from "../../utils/format";
 import { getProductImage, handleImageError } from "../../utils/imageHelper";

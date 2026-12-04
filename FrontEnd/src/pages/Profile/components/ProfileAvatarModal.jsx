@@ -1,6 +1,6 @@
 import React from "react";
 import { Camera } from "lucide-react";
-import { Button, Modal } from "../../../components/UI";
+import { Button, Modal } from "../../../components/ui";
 
 const ProfileAvatarModal = ({
   isOpen,

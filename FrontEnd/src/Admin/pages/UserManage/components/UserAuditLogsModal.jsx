@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Clock, ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "../../../../components/UI";
-import Modal from "../../../../components/UI/Modal";
+import { Button } from "../../../../components/ui";
+import Modal from "../../../../components/ui/Modal";
 import UnifiedSpinner from "../../../../components/Loading/UnifiedSpinner";
 import { userApi } from "../../../../api/userApi";
 

@@ -11,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { statusMap } from "../../../../utils/StatusMap";
-import { StatusBadge } from "../../../../components/UI";
+import { StatusBadge } from "../../../../components/ui";
 import { formatOrderCurrency, formatOrderDate } from "../hooks/useAdminOrders";
 
 const CANCELLABLE_STATUSES = ["pending", "confirmed", "processing", "shipped"];

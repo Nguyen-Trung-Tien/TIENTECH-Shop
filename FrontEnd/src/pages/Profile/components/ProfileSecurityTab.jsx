@@ -13,7 +13,7 @@ import {
   Copy,
   RefreshCw,
 } from "lucide-react";
-import { Button, Input } from "../../../components/UI";
+import { Button, Input } from "../../../components/ui";
 import {
   setup2faApi,
   enable2faApi,

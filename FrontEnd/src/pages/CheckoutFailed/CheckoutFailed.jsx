@@ -5,7 +5,7 @@ import { m as Motion } from "framer-motion";
 import { getOrderById, changePaymentMethod } from "../../api/orderApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
-import { Button } from "../../components/UI";
+import { Button } from "../../components/ui";
 
 const CheckoutFailed = () => {
   const navigate = useNavigate();

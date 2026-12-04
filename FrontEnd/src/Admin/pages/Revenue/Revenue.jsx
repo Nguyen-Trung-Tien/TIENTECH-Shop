@@ -8,7 +8,7 @@ import ChartCard from "../../components/ChartCardComponent/ChartCard";
 import { Link } from "react-router-dom";
 import RevenueForecastWidget from "../../components/RevenueForecastWidget/RevenueForecastWidget";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Button } from "../../../components/UI";
+import { Button } from "../../../components/ui";
 
 const Revenue = () => {
   const [period, setPagePeriod] = useState("month");

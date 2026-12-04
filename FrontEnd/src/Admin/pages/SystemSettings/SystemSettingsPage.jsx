@@ -26,7 +26,7 @@ import { useTheme } from "../../../context/useTheme";
 import { useSystemSettings } from "../../../context/useSystemSettings";
 import { showErrorToast, showSuccessToast, showInfoToast } from "../../../utils/toastHelper";
 import AdminPageShell from "../../components/AdminPageShell";
-import { ConfirmModal } from "../../../components/UI";
+import { ConfirmModal } from "../../../components/ui";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { SETTING_CATEGORY_TABS } from "./components/settingsConstants";
 import SystemSettingsStats from "./components/SystemSettingsStats";

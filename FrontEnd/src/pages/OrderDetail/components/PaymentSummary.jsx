@@ -1,9 +1,9 @@
 import { CreditCard as FiCreditCard, RefreshCcw as FiRefreshCcw, Truck as FiTruck } from "lucide-react";
 import React from "react";
-import { StatusBadge } from "../../../components/UI";
+import { StatusBadge } from "../../../components/ui";
 import { paymentStatusMap } from "../../../utils/constants";
 import { formatCurrency } from "../../../utils/format";
-import { Button } from "../../../components/UI";
+import { Button } from "../../../components/ui";
 
 const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false }) => {
   if (!order) return null;

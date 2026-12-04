@@ -1,8 +1,8 @@
 import { Eye as FiEye, EyeOff as FiEyeOff, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState } from "react";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
-import Button from "../../components/UI/Button";
-import Modal from "../../components/UI/Modal";
+import Button from "../../components/ui/Button";
+import Modal from "../../components/ui/Modal";
 import { updatePasswordApi } from "../../api/userApi";
 
 const ChangePasswordModal = ({ show, onHide, userId: _userId }) => {

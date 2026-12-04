@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { AlertBanner, PageShell } from "../../components/UI";
+import { AlertBanner, PageShell } from "../../components/ui";
 import { getWishlistApi } from "../../api/wishlistApi";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton as SkeletonCard } from "../../components/Loading";

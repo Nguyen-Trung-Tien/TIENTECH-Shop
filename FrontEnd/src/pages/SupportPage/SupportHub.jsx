@@ -2,7 +2,7 @@ import { HelpCircle as FiHelpCircle, Shield as FiShield, Truck as FiTruck, Credi
 import React, { useState } from "react";
 import { m } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { PageShell } from "../../components/UI";
+import { PageShell } from "../../components/ui";
 
 const SupportHub = () => {
   const [searchQuery, setSearchQuery] = useState("");

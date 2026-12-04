@@ -9,7 +9,7 @@ import { clearCart } from "../../../redux/cartSlice";
 import { showSuccessToast } from "../../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
 
-import Logo from "../../../components/UI/Logo";
+import Logo from "../../../components/ui/Logo";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 
 const MENU_SECTIONS = [

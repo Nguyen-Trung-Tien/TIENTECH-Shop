@@ -8,7 +8,7 @@ import {
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Button } from "../../../components/UI";
+import { Button } from "../../../components/ui";
 import { exportPaymentsCsv } from "./components/paymentConstants";
 import PaymentSummaryCards from "./components/PaymentSummaryCards";
 import PaymentFiltersBar from "./components/PaymentFiltersBar";

@@ -9,7 +9,7 @@ import {
   Calendar,
   User,
 } from "lucide-react";
-import { Button } from "../../../components/UI";
+import { Button } from "../../../components/ui";
 import { getTierProgress, LOYALTY_TIERS } from "../../../utils/loyaltyHelper";
 import { getRankConfig } from "./profileConstants";
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { Users, UserCheck, AlertCircle, UserX, Shield } from "lucide-react";
-import { StatCard } from "../../../../components/UI";
+import { StatCard } from "../../../../components/ui";
 
 const UserMetricsCards = ({ metrics, loadingMetrics, totalItems }) => {
   const cards = [

@@ -5,7 +5,7 @@ import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 
 import { CheckCircle, XCircle, Mail } from "lucide-react";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
-import { AuthShell, Button } from "../../components/UI";
+import { AuthShell, Button } from "../../components/ui";
 
 const VerifyEmail = () => {
   const [searchParams] = useSearchParams();

@@ -12,7 +12,7 @@ import {
   METHOD_BADGE,
   formatPaymentTxnCode,
 } from "./paymentConstants";
-import { Badge, EmptyState } from "../../../../components/UI";
+import { Badge, EmptyState } from "../../../../components/ui";
 import UnifiedSpinner from "../../../../components/Loading/UnifiedSpinner";
 
 const PaymentTable = ({

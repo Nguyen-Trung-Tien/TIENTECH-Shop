@@ -11,7 +11,7 @@ import { createReplyApi, deleteReplyApi } from "../../../api/reviewReplyApi";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { m as Motion } from "framer-motion";
-import { ConfirmModal } from "../../../components/UI";
+import { ConfirmModal } from "../../../components/ui";
 import { useModalState } from "../../../features/shared/hooks/useModalState";
 import AdminPageShell from "../../components/AdminPageShell";
 

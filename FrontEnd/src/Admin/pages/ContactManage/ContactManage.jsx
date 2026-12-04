@@ -9,7 +9,7 @@ import {
   Input,
   Textarea,
   Select,
-} from "../../../components/UI";
+} from "../../../components/ui";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";

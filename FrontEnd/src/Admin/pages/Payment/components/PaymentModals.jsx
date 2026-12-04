@@ -12,7 +12,7 @@ import {
   Textarea,
   Input,
   Badge,
-} from "../../../../components/UI";
+} from "../../../../components/ui";
 
 const PaymentModals = ({
   selectedPayment,

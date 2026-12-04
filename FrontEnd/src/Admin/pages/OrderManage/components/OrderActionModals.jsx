@@ -1,6 +1,6 @@
 import React from "react";
 import { Trash2, CheckCircle2, XCircle, Ban } from "lucide-react";
-import { Modal, Button, ConfirmModal } from "../../../../components/UI";
+import { Modal, Button, ConfirmModal } from "../../../../components/ui";
 import { formatOrderCurrency } from "../hooks/useAdminOrders";
 
 const OrderActionModals = ({

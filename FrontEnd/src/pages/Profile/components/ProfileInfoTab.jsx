@@ -1,7 +1,7 @@
 import React from "react";
 import { m as Motion } from "framer-motion";
 import { User, Mail, Phone, MapPin, Check, X, Save } from "lucide-react";
-import { Button } from "../../../components/UI";
+import { Button } from "../../../components/ui";
 import { PROFILE_FORM_FIELDS } from "./profileConstants";
 
 const FieldIcon = ({ iconType }) => {

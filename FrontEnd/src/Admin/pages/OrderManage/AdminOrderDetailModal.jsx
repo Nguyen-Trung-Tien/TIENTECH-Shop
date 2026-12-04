@@ -1,12 +1,12 @@
 import { Printer as FiPrinter, CheckCircle2 as FiCheckCircle, XCircle as FiXCircle, AlertCircle as FiAlertCircle, Calendar as FiCalendar, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, Package as FiPackage, Clock as FiClock } from "lucide-react";
 import React, { useState } from "react";
-import { StatusBadge } from "../../../components/UI";
+import { StatusBadge } from "../../../components/ui";
 import { statusMap, paymentStatusMap } from "../../../utils/StatusMap";
 import { printInvoice } from "../../../pages/OrderDetail/printInvoice";
 import { processReturn } from "../../../api/orderItemApi";
 import { updateOrderStatus } from "../../../api/orderApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
-import { Modal, Button } from "../../../components/UI";
+import { Modal, Button } from "../../../components/ui";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 
 const formatCurrency = (amount) =>

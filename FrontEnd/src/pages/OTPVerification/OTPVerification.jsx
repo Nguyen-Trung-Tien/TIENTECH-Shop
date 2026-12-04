@@ -7,7 +7,7 @@ import {
   showWarningToast,
 } from "../../utils/toastHelper";
 import { Mail } from "lucide-react";
-import { AuthShell, Button } from "../../components/UI";
+import { AuthShell, Button } from "../../components/ui";
 
 const OTPVerification = () => {
   const [searchParams] = useSearchParams();

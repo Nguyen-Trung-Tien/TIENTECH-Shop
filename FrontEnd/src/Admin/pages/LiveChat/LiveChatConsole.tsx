@@ -12,7 +12,7 @@ import {
   LiveChatSessionItem,
   LiveChatMessageItem,
 } from "../../../features/live-chat/liveChatApi";
-import { Button, Input } from "../../../components/UI";
+import { Button, Input } from "../../../components/ui";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { useDialog } from "../../../context/useDialog";
 import { getSocket } from "../../../utils/socket";

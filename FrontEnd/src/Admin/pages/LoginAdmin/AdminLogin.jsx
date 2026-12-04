@@ -1,12 +1,12 @@
 import { Lock as FiLock, Mail as FiMail, CheckCircle2 as FiCheckCircle } from "lucide-react";
-import { FcGoogle } from "../../../components/UI/BrandIcons";
+import { FcGoogle } from "../../../components/ui/BrandIcons";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import { loginUser, verify2faLoginApi } from "../../../api/userApi";
 import { setUser } from "../../../redux/userSlice";
-import { AuthShell, Button, Input } from "../../../components/UI";
+import { AuthShell, Button, Input } from "../../../components/ui";
 import ForgotPasswordModal from "../../../components/ForgotPasswordModal/ForgotPasswordModal";
 import { appConfig } from "../../../config/runtimeConfig";
 

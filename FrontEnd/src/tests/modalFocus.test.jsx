@@ -1,11 +1,11 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import React, { useState } from "react";
-import Modal, { ConfirmModal, AlertModal } from "../components/UI/Modal";
-import Input from "../components/UI/Input";
-import Textarea from "../components/UI/Textarea";
-import Select from "../components/UI/Select";
-import AlertPopup from "../components/UI/AlertPopup";
+import Modal, { ConfirmModal, AlertModal } from "../components/ui/Modal";
+import Input from "../components/ui/Input";
+import Textarea from "../components/ui/Textarea";
+import Select from "../components/ui/Select";
+import AlertPopup from "../components/ui/AlertPopup";
 
 function AddressModalTestComponent() {
   const [showModal, setShowModal] = useState(true);
