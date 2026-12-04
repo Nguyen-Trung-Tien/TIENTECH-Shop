@@ -254,8 +254,9 @@ describe("Phase 4: Checkout Loyalty, VisualSearchModal & Admin ERP Fixes", () =>
     );
     await waitFor(() => {
       expect(
-        screen.getByText(/Chưa có dữ liệu doanh thu trong giai đoạn này/i),
-      ).toBeInTheDocument();
+        screen.getAllByText(/Chưa có dữ liệu doanh thu trong giai đoạn này/i)
+          .length,
+      ).toBeGreaterThan(0);
     });
   });
 
