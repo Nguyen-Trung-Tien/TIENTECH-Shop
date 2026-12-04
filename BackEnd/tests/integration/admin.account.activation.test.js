@@ -93,8 +93,9 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
         .set("Authorization", `Bearer ${adminToken}`)
         .send({ userId: adminUser.id, status: "inactive" });
 
-      expect(res.body.errCode).toBe(1);
-      expect(res.body.errMessage).toContain("không thể tự thay đổi trạng thái của chính mình");
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe("VALIDATION_ERROR");
     });
   });
 
@@ -110,7 +111,7 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
         });
 
       expect(res.status).toBe(200);
-      expect(res.body.errCode).toBe(0);
+      expect(res.body.success).toBe(true);
       expect(res.body.data.isActive).toBe(true);
       expect(res.body.data.accountStatus).toBe("active");
 
@@ -135,8 +136,9 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
         .send({ userId: normalUser.id, status: "active" });
 
       expect(res.status).toBe(200);
-      expect(res.body.errCode).toBe(0);
-      expect(res.body.errMessage).toContain("đã ở trạng thái hoạt động");
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.isActive).toBe(true);
+      expect(res.body.data.accountStatus).toBe("active");
     });
 
     it("should successfully suspend an active customer account and evict session", async () => {
@@ -153,7 +155,7 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
         });
 
       expect(res.status).toBe(200);
-      expect(res.body.errCode).toBe(0);
+      expect(res.body.success).toBe(true);
       expect(res.body.data.isActive).toBe(false);
       expect(res.body.data.accountStatus).toBe("suspended");
 
@@ -211,7 +213,7 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
         });
 
       expect(res.status).toBe(200);
-      expect(res.body.errCode).toBe(0);
+      expect(res.body.success).toBe(true);
       expect(res.body.data.successCount).toBe(2);
       expect(res.body.data.failureCount).toBe(1); // admin self skipped
 
@@ -227,7 +229,7 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
         .set("Authorization", `Bearer ${adminToken}`);
 
       expect(res.status).toBe(200);
-      expect(res.body.errCode).toBe(0);
+      expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveProperty("totalUsers");
       expect(res.body.data).toHaveProperty("activeUsers");
       expect(res.body.data).toHaveProperty("suspendedUsers");
@@ -241,10 +243,12 @@ describe("Admin Account Activation & Status Management Integration Tests", () =>
         .set("Authorization", `Bearer ${adminToken}`);
 
       expect(res.status).toBe(200);
-      expect(res.body.errCode).toBe(0);
+      expect(res.body.success).toBe(true);
       expect(Array.isArray(res.body.data)).toBe(true);
       expect(res.body.data.length).toBeGreaterThanOrEqual(1);
-      expect(res.body.pagination).toBeDefined();
+      expect(res.body.meta).toBeDefined();
+      expect(res.body.meta.totalItems).toBeGreaterThanOrEqual(1);
+      expect(res.body.meta.limit).toBe(5);
     });
   });
 });

@@ -158,7 +158,8 @@ describe("Targeted Security Vulnerability Fixes & Hardening Tests", () => {
         .send({ username: "attacker_change" });
 
       expect(res.status).toBe(403);
-      expect(res.body.errMessage).toContain("CSRF");
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe("CSRF_TOKEN_INVALID");
     });
   });
 
