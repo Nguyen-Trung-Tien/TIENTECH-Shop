@@ -23,14 +23,14 @@ export const EmptyState = ({
       <div
         className={`${
           isCompact ? "size-12 sm:size-14 mb-3" : "size-16 sm:size-20 mb-4"
-        } rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-400 dark:text-slate-500 shadow-inner`}
+        } rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-inner`}
       >
         {React.isValidElement(Icon) ? (
           Icon
         ) : typeof Icon === "function" || Icon?.$$typeof ? (
-          <Icon size={isCompact ? 24 : 32} className="stroke-[1.5]" />
+          <Icon className={isCompact ? "size-6" : "size-10"} strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <FiInbox size={isCompact ? 24 : 32} className="stroke-[1.5]" />
+          <FiInbox className={isCompact ? "size-6" : "size-10"} strokeWidth={1.75} aria-hidden="true" />
         )}
       </div>
       <h3
@@ -41,7 +41,7 @@ export const EmptyState = ({
         {title}
       </h3>
       {description && (
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed mb-4 break-words">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-sm leading-relaxed mb-4 break-words">
           {description}
         </p>
       )}
@@ -75,14 +75,14 @@ export const ErrorState = ({
     <div
       className={`w-full flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-3xl border border-rose-200/80 dark:border-rose-950/50 bg-rose-50/30 dark:bg-rose-950/10 ${className}`}
     >
-      <div className="size-16 sm:size-20 rounded-2xl bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-500 dark:text-rose-400 mb-4">
-        <Icon size={32} className="stroke-[1.5]" />
+      <div className="size-16 sm:size-20 rounded-2xl bg-rose-100/80 dark:bg-rose-900/30 border border-rose-200/70 dark:border-rose-800/50 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4">
+        <Icon className="size-10" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight mb-1">
         {title}
       </h3>
       {description && (
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed mb-5">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-sm leading-relaxed mb-5">
           {description}
         </p>
       )}

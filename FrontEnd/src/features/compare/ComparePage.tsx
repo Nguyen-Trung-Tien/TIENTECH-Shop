@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   AlertTriangle,
   ArrowLeftRight,
+  ArrowRight,
   Plus,
   RotateCcw,
   Sparkles,
@@ -261,9 +262,10 @@ const ComparePage: React.FC = () => {
               </h2>
               <Link
                 to="/products"
-                className="text-xs font-bold text-primary hover:underline shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0"
               >
-                Khám phá kho hàng →
+                <span>Khám phá kho hàng</span>
+                <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
               </Link>
             </div>
 

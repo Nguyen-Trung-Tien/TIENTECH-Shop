@@ -5,6 +5,8 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import { Button } from "./Button";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import AlertPopup from "./AlertPopup";
+import Tooltip from "./Tooltip";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 
 const Modal = ({
   isOpen,
@@ -28,6 +30,8 @@ const Modal = ({
   const modalRef = useRef(null);
   const previousFocusRef = useRef(null);
   const optionsRef = useRef({ onClose, closeOnEscape, loading });
+
+  useFocusTrap(modalRef, isModalOpen);
 
   useEffect(() => {
     optionsRef.current = { onClose, closeOnEscape, loading };
@@ -177,28 +181,34 @@ const Modal = ({
                   )}
                 </div>
                 {showClose && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    disabled={loading}
-                    aria-label="Đóng hộp thoại"
-                    className="size-8 sm:size-9 bg-slate-100 dark:bg-dark-card hover:bg-slate-200 dark:hover:bg-dark-border rounded-xl flex items-center justify-center text-slate-400 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-transparent dark:border-dark-border disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                  >
-                    <FiX size={18} />
-                  </button>
+                  <Tooltip content="Đóng (Esc)" side="bottom">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      disabled={loading}
+                      aria-label="Đóng hộp thoại"
+                      className="size-10 sm:size-9 bg-slate-100 dark:bg-dark-card hover:bg-slate-200 dark:hover:bg-dark-border rounded-xl flex items-center justify-center text-slate-500 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-transparent dark:border-dark-border disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                    >
+                      <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </Tooltip>
                 )}
               </div>
             ) : (
               showClose && (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  disabled={loading}
-                  aria-label="Đóng hộp thoại"
-                  className="absolute top-4 right-4 z-10 size-8 sm:size-9 bg-slate-100/90 dark:bg-dark-card/90 hover:bg-slate-200 dark:hover:bg-dark-border rounded-xl flex items-center justify-center text-slate-400 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-transparent dark:border-dark-border disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <FiX size={18} />
-                </button>
+                <div className="absolute top-4 right-4 z-10">
+                  <Tooltip content="Đóng (Esc)" side="bottom">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      disabled={loading}
+                      aria-label="Đóng hộp thoại"
+                      className="size-10 sm:size-9 bg-slate-100/90 dark:bg-dark-card/90 hover:bg-slate-200 dark:hover:bg-dark-border rounded-xl flex items-center justify-center text-slate-500 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-transparent dark:border-dark-border disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </Tooltip>
+                </div>
               )
             )}
 

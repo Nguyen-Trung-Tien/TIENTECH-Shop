@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
+import Tooltip from "./Tooltip";
 
 const WIDTH_MAP = {
   sm: "max-w-sm",
@@ -27,6 +29,8 @@ const Drawer = ({
   const { t } = useTranslation("common");
   const drawerRef = useRef(null);
   const previousFocusRef = useRef(null);
+
+  useFocusTrap(drawerRef, isOpen);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -101,14 +105,16 @@ const Drawer = ({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t("actions.close")}
-                className="size-8 rounded-xl border border-slate-200 dark:border-dark-border text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
+              <Tooltip content={t("actions.close")} side="bottom">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={t("actions.close")}
+                  className="size-10 sm:size-9 rounded-xl border border-slate-200 dark:border-dark-border text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                >
+                  <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </Tooltip>
             </div>
 
             <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">

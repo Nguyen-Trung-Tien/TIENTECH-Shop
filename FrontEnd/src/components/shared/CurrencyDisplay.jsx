@@ -7,7 +7,7 @@ import { formatCurrency } from "../../utils/format";
  */
 const CurrencyDisplay = ({ amount, className = "" }) => {
   const { i18n } = useTranslation();
-  return <span className={className}>{formatCurrency(amount, i18n.language)}</span>;
+  return <span className={`tabular-nums ${className}`}>{formatCurrency(amount, i18n.language)}</span>;
 };
 
 export default CurrencyDisplay;

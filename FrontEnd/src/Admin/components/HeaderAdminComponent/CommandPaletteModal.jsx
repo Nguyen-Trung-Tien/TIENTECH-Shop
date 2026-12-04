@@ -1,116 +1,64 @@
-import { Search as FiSearch, Home as FiHome, Box as FiBox, ShoppingCart as FiShoppingCart, BarChart2 as FiBarChart2, Users as FiUsers, Tag as FiTag, Layers as FiLayers, Settings as FiSettings, DollarSign as FiDollarSign, X as FiX, ArrowRight as FiArrowRight, Sun as FiSun, Moon as FiMoon, FileText as FiFileText, CornerDownLeft as FiCornerDownLeft, Package as FiPackage, User as FiUser, ShoppingBag as FiShoppingBag } from "lucide-react";
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { createPortal } from "react-dom";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import {
+  LayoutDashboard,
+  Box,
+  Layers,
+  ClipboardList,
+  Users,
+  Warehouse,
+  History,
+  TicketPercent,
+  BarChart2,
+  DollarSign,
+  Settings,
+  Sun,
+  Moon,
+  Globe,
+  FileText,
+  ShoppingBag,
+  Package,
+  User,
+  Tag,
+} from "lucide-react";
+import CommandPalette, {
+  CommandGroup,
+  CommandItem,
+} from "../../../components/ui/CommandPalette";
 import { globalSearchApi, exportRevenue } from "../../../api/adminApi";
 import { showInfoToast, showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import debounce from "../../../utils/debounce";
-import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
+import { formatCurrency } from "../../../utils/format";
 
-const formatCurrency = (amount) =>
-  new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  }).format(amount || 0);
-
-const NAV_ITEMS = [
-  {
-    label: "Bảng điều khiển (Dashboard)",
-    path: "/admin/dashboard",
-    icon: FiHome,
-    section: "Điều hướng",
-  },
-  {
-    label: "Tất cả đơn hàng",
-    path: "/admin/orders",
-    icon: FiShoppingCart,
-    section: "Điều hướng",
-  },
-  {
-    label: "Duyệt yêu cầu hủy đơn",
-    path: "/admin/orders?tab=cancel_requested",
-    icon: FiShoppingCart,
-    section: "Điều hướng",
-  },
-  {
-    label: "Duyệt yêu cầu trả hàng",
-    path: "/admin/orders?tab=return_requested",
-    icon: FiShoppingCart,
-    section: "Điều hướng",
-  },
-  {
-    label: "Danh sách sản phẩm",
-    path: "/admin/products",
-    icon: FiBox,
-    section: "Điều hướng",
-  },
-  {
-    label: "Báo cáo doanh thu & Dòng tiền",
-    path: "/admin/revenue",
-    icon: FiBarChart2,
-    section: "Điều hướng",
-  },
-  {
-    label: "Quản lý khách hàng & Tài khoản",
-    path: "/admin/users",
-    icon: FiUsers,
-    section: "Điều hướng",
-  },
-  {
-    label: "Danh mục sản phẩm",
-    path: "/admin/categories",
-    icon: FiLayers,
-    section: "Điều hướng",
-  },
-  {
-    label: "Thương hiệu đối tác",
-    path: "/admin/brands",
-    icon: FiTag,
-    section: "Điều hướng",
-  },
-  {
-    label: "Mã giảm giá (Vouchers)",
-    path: "/admin/vouchers",
-    icon: FiTag,
-    section: "Điều hướng",
-  },
-  {
-    label: "Giao dịch thanh toán",
-    path: "/admin/payment",
-    icon: FiDollarSign,
-    section: "Điều hướng",
-  },
-  {
-    label: "Cài đặt & Vận hành hệ thống",
-    path: "/admin/settings",
-    icon: FiSettings,
-    section: "Điều hướng",
-  },
+const ADMIN_NAV_ITEMS = [
+  { key: "dashboard", label: "Bảng điều khiển (Dashboard)", path: "/admin/dashboard", icon: LayoutDashboard },
+  { key: "products", label: "Quản lý sản phẩm", path: "/admin/products", icon: Box },
+  { key: "orders", label: "Quản lý đơn hàng", path: "/admin/orders", icon: ClipboardList },
+  { key: "inventory", label: "Kho hàng & Tồn kho", path: "/admin/inventory", icon: Warehouse },
+  { key: "users", label: "Khách hàng & Tài khoản", path: "/admin/users", icon: Users },
+  { key: "vouchers", label: "Mã giảm giá (Vouchers)", path: "/admin/vouchers", icon: TicketPercent },
+  { key: "categories", label: "Danh mục sản phẩm", path: "/admin/categories", icon: Layers },
+  { key: "brands", label: "Thương hiệu đối tác", path: "/admin/brands", icon: Tag },
+  { key: "revenue", label: "Báo cáo doanh thu & Dòng tiền", path: "/admin/revenue", icon: BarChart2 },
+  { key: "payment", label: "Giao dịch thanh toán", path: "/admin/payment", icon: DollarSign },
+  { key: "audit", label: "Nhật ký kiểm toán (Audit Logs)", path: "/admin/audit-logs", icon: History },
+  { key: "settings", label: "Cài đặt & Vận hành hệ thống", path: "/admin/settings", icon: Settings },
 ];
 
 const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
+  const { t, i18n } = useTranslation("common");
   const navigate = useNavigate();
-  const inputRef = useRef(null);
+
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState({
-    products: [],
-    orders: [],
-    users: [],
-  });
+  const [results, setResults] = useState({ products: [], orders: [], users: [] });
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
-    let timer;
-    if (isOpen) {
-      setQuery("");
-      setResults({ products: [], orders: [], users: [] });
-      setSelectedIndex(0);
-      timer = setTimeout(() => inputRef.current?.focus(), 50);
-    }
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
+    if (!isOpen) return;
+    setQuery("");
+    setResults({ products: [], orders: [], users: [] });
+    setIsLoading(false);
   }, [isOpen]);
 
   const debouncedSearch = useMemo(
@@ -122,7 +70,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
           return;
         }
         try {
-          const res = await globalSearchApi(val);
+          const res = await globalSearchApi(val.trim());
           if (res?.errCode === 0) {
             setResults({
               products: res.data?.products || [],
@@ -130,17 +78,16 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
               users: res.data?.users || [],
             });
           }
-        } catch (err) {
-          console.error("Global search error:", err);
+        } catch {
+          setResults({ products: [], orders: [], users: [] });
         } finally {
           setIsLoading(false);
         }
-      }, 300),
+      }, 280),
     [],
   );
 
-  const handleInputChange = (e) => {
-    const val = e.target.value;
+  const handleSearchChange = (val) => {
     setQuery(val);
     if (val.trim()) {
       setIsLoading(true);
@@ -151,9 +98,9 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
     }
   };
 
-  const handleSelectNav = (path) => {
-    navigate(path);
-    onClose();
+  const runAndClose = (fn) => {
+    fn();
+    onClose?.();
   };
 
   const handleExportExcel = async () => {
@@ -169,306 +116,145 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       );
       document.body.appendChild(link);
       link.click();
-      link.parentNode.removeChild(link);
+      link.remove();
       window.URL.revokeObjectURL(url);
-      showSuccessToast("Xuất file báo cáo thành công!");
-      onClose();
-    } catch (err) {
-      showErrorToast(err, "Lỗi xuất file Excel");
+      showSuccessToast("Xuất báo cáo doanh thu thành công!");
+    } catch {
+      showErrorToast("Không thể xuất báo cáo doanh thu!");
     }
   };
 
-  const filteredNav = useMemo(() => {
-    if (!query.trim()) return NAV_ITEMS;
-    const lower = query.toLowerCase();
-    return NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(lower));
-  }, [query]);
+  const toggleLanguage = () => {
+    const nextLang = i18n.language?.startsWith("vi") ? "en" : "vi";
+    i18n.changeLanguage(nextLang);
+    localStorage.setItem("lang", nextLang);
+  };
 
-  // Keyboard navigation & Esc handling + Body Scroll Lock
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen || typeof document === "undefined") return null;
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[9999] flex items-start justify-center pt-16 sm:pt-24 md:pt-28 px-3 sm:px-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
+  return (
+    <CommandPalette
+      isOpen={isOpen}
+      onClose={onClose}
+      searchValue={query}
+      onSearchChange={handleSearchChange}
+      placeholder={t("commandPalette.adminPlaceholder")}
+      loading={isLoading}
+      shouldFilter={!query.trim()}
+      emptyMessage={t("commandPalette.empty")}
+      footerHint="Admin Ctrl+K"
+      ariaLabel={t("commandPalette.title")}
     >
-      <div
-        className="w-full max-w-2xl bg-white dark:bg-dark-surface rounded-3xl border border-slate-200 dark:border-dark-border shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Search Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-dark-border flex items-center gap-3 bg-slate-50/70 dark:bg-dark-bg/60">
-          <FiSearch className="text-xl text-primary shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            placeholder="Tìm tính năng, sản phẩm, đơn hàng, khách hàng... (Esc để đóng)"
-            value={query}
-            onChange={handleInputChange}
-            className="w-full bg-transparent text-sm sm:text-base font-bold text-slate-900 dark:text-white outline-none border-none shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-slate-400 placeholder:font-normal"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setResults({ products: [], orders: [], users: [] });
-              }}
-              className="size-7 rounded-lg bg-slate-200/60 dark:bg-dark-card border border-transparent dark:border-dark-border text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-xs shrink-0 cursor-pointer"
-              title="Xóa nội dung tìm kiếm"
+      {results.products.length > 0 && (
+        <CommandGroup heading="Sản phẩm">
+          {results.products.map((p) => (
+            <CommandItem
+              key={`admin-prod-${p.id}`}
+              value={`prod-${p.id}-${p.name}`}
+              icon={ShoppingBag}
+              badge={formatCurrency(p.basePrice, i18n.language)}
+              onSelect={() => runAndClose(() => navigate(`/admin/products?search=${encodeURIComponent(p.name)}`))}
             >
-              <FiX />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200/60 hover:bg-slate-300/80 dark:bg-dark-card dark:hover:bg-slate-800 border border-slate-300/60 dark:border-dark-border text-[11px] font-mono font-extrabold text-slate-600 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-            title="Đóng hộp thoại (Esc hoặc Click ra ngoài)"
-          >
-            <FiX className="text-xs sm:hidden" />
-            <span className="hidden sm:inline">ESC</span>
-            <span className="sm:hidden">ĐÓNG</span>
-          </button>
-        </div>
-
-        {/* Command Body */}
-        <div className="overflow-y-auto p-3 sm:p-4 space-y-4 custom-scrollbar">
-          {isLoading && (
-            <div className="py-8 flex flex-col items-center justify-center gap-2">
-              <UnifiedSpinner size="sm" variant="primary" />
-              <p className="text-xs text-slate-400 italic">
-                Đang tra cứu dữ liệu...
-              </p>
-            </div>
-          )}
-
-          {/* Quick Actions (when no query or matches query) */}
-          {(!query ||
-            query.toLowerCase().includes("thao tác") ||
-            query.toLowerCase().includes("sáng") ||
-            query.toLowerCase().includes("tối") ||
-            query.toLowerCase().includes("xuất")) && (
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary px-3 mb-1.5">
-                Thao tác nhanh
-              </p>
-              <div className="space-y-1">
-                <button
-                  onClick={() => {
-                    toggleTheme();
-                    onClose();
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-dark-bg transition-colors text-left group cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shrink-0">
-                      {theme === "dark" ? <FiSun /> : <FiMoon />}
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-white">
-                        Chuyển sang giao diện{" "}
-                        {theme === "dark" ? "Sáng (Light)" : "Tối (Dark)"}
-                      </p>
-                      <p className="text-[10px] text-slate-400">
-                        Thay đổi bảng màu hệ thống
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-bold text-slate-400 group-hover:text-primary transition-colors flex items-center gap-1">
-                    Thực hiện <FiArrowRight />
-                  </span>
-                </button>
-
-                <button
-                  onClick={handleExportExcel}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-dark-bg transition-colors text-left group cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm shrink-0">
-                      <FiFileText />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-white">
-                        Xuất báo cáo doanh thu Excel
-                      </p>
-                      <p className="text-[10px] text-slate-400">
-                        Tải về file thống kê đơn hàng hoàn tất
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-bold text-slate-400 group-hover:text-primary transition-colors flex items-center gap-1">
-                    Tải về <FiArrowRight />
-                  </span>
-                </button>
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                  {p.name}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2 tabular-nums">
+                  <span>SKU: {p.sku || "N/A"}</span>
+                  <span aria-hidden="true">/</span>
+                  <span>Tồn kho: {p.totalStock ?? 0}</span>
+                </p>
               </div>
-            </div>
-          )}
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
 
-          {/* Live Search Results (Products, Orders, Users) */}
-          {query.trim() && (
-            <>
-              {/* Products */}
-              {results.products?.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary px-3 mb-1.5 flex items-center gap-1.5">
-                    <FiPackage className="text-primary" /> Sản phẩm (
-                    {results.products.length})
-                  </p>
-                  <div className="space-y-1">
-                    {results.products.map((p) => (
-                      <button
-                        key={p.id}
-                        onClick={() => handleSelectNav(`/admin/products`)}
-                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-dark-bg transition-colors text-left cursor-pointer group"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {p.name}
-                          </p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">
-                            SKU: {p.sku || "N/A"} • Giá:{" "}
-                            {formatCurrency(p.basePrice)} • Tồn kho:{" "}
-                            {p.totalStock}
-                          </p>
-                        </div>
-                        <FiCornerDownLeft className="text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity ml-2" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+      {results.orders.length > 0 && (
+        <CommandGroup heading="Đơn hàng">
+          {results.orders.map((o) => (
+            <CommandItem
+              key={`admin-order-${o.id}`}
+              value={`order-${o.id}-${o.orderCode || ""}`}
+              icon={Package}
+              badge={formatCurrency(o.totalPrice, i18n.language)}
+              onSelect={() => runAndClose(() => navigate(`/admin/orders?search=${encodeURIComponent(o.orderCode || o.id)}`))}
+            >
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                  #{o.orderCode || o.id}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
+                  {o.status}
+                </p>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
 
-              {/* Orders */}
-              {results.orders?.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary px-3 mb-1.5 flex items-center gap-1.5">
-                    <FiShoppingBag className="text-primary" /> Đơn hàng (
-                    {results.orders.length})
-                  </p>
-                  <div className="space-y-1">
-                    {results.orders.map((o) => (
-                      <button
-                        key={o.id}
-                        onClick={() => handleSelectNav(`/admin/orders`)}
-                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-dark-bg transition-colors text-left cursor-pointer group"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-black text-primary uppercase">
-                            #{o.orderCode}
-                          </p>
-                          <p className="text-[10px] text-slate-400 mt-0.5 truncate">
-                            Khách: {o.receiverName || o.user?.username || "N/A"}{" "}
-                            • {formatCurrency(o.totalPrice)} • TT: {o.status}
-                          </p>
-                        </div>
-                        <FiCornerDownLeft className="text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity ml-2" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+      {results.users.length > 0 && (
+        <CommandGroup heading="Khách hàng & Tài khoản">
+          {results.users.map((u) => (
+            <CommandItem
+              key={`admin-user-${u.id}`}
+              value={`user-${u.id}-${u.email}`}
+              icon={User}
+              badge={u.role}
+              onSelect={() => runAndClose(() => navigate(`/admin/users?search=${encodeURIComponent(u.email || u.username)}`))}
+            >
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                  {u.username || u.email}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
+                  {u.email}
+                </p>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
 
-              {/* Users */}
-              {results.users?.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary px-3 mb-1.5 flex items-center gap-1.5">
-                    <FiUser className="text-primary" /> Khách hàng & Người dùng
-                    ({results.users.length})
-                  </p>
-                  <div className="space-y-1">
-                    {results.users.map((u) => (
-                      <button
-                        key={u.id}
-                        onClick={() => handleSelectNav(`/admin/users`)}
-                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-dark-bg transition-colors text-left cursor-pointer group"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {u.username || u.email}
-                          </p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">
-                            {u.email} • Quyền: {u.role}
-                          </p>
-                        </div>
-                        <FiCornerDownLeft className="text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity ml-2" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
+      <CommandGroup heading={t("commandPalette.groups.navigation")}>
+        {ADMIN_NAV_ITEMS.map((item) => (
+          <CommandItem
+            key={item.key}
+            value={`nav-${item.key}-${item.label}`}
+            icon={item.icon}
+            onSelect={() => runAndClose(() => navigate(item.path))}
+          >
+            <span>{item.label}</span>
+          </CommandItem>
+        ))}
+      </CommandGroup>
 
-          {/* Navigation Items */}
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary px-3 mb-1.5">
-              Tính năng & Phân hệ ({filteredNav.length})
-            </p>
-            <div className="space-y-1">
-              {filteredNav.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <button
-                    key={item.path}
-                    onClick={() => handleSelectNav(item.path)}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-dark-bg transition-colors text-left cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-8 rounded-lg bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary group-hover:text-primary group-hover:bg-primary/10 transition-colors flex items-center justify-center text-sm shrink-0">
-                        <IconComponent />
-                      </div>
-                      <span className="text-xs font-bold text-slate-800 dark:text-white truncate">
-                        {item.label}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-400 group-hover:text-primary transition-colors flex items-center gap-1 shrink-0">
-                      Truy cập <FiArrowRight />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="px-4 py-3 border-t border-slate-100 dark:border-dark-border bg-slate-50/70 dark:bg-dark-bg/60 flex items-center justify-between text-[11px] text-slate-400">
-          <div className="flex items-center gap-3">
-            <span>
-              <kbd className="px-1.5 py-0.5 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded text-[9px] font-mono">
-                ↑↓
-              </kbd>{" "}
-              để cuộn
-            </span>
-            <span>
-              <kbd className="px-1.5 py-0.5 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded text-[9px] font-mono">
-                ↵
-              </kbd>{" "}
-              để chọn
-            </span>
-          </div>
-          <span className="font-mono text-[10px]">TienTech Spotlight</span>
-        </div>
-      </div>
-    </div>,
-    document.body
+      <CommandGroup heading={t("commandPalette.groups.quickActions")}>
+        <CommandItem
+          value="admin-action-theme"
+          keywords={["theme", "dark", "light"]}
+          icon={theme === "dark" ? Sun : Moon}
+          onSelect={() => runAndClose(() => toggleTheme?.())}
+        >
+          <span>{theme === "dark" ? t("theme.light") : t("theme.dark")}</span>
+        </CommandItem>
+        <CommandItem
+          value="admin-action-language"
+          keywords={["language", "vi", "en"]}
+          icon={Globe}
+          badge={i18n.language?.startsWith("vi") ? "VI / EN" : "EN / VI"}
+          onSelect={() => runAndClose(toggleLanguage)}
+        >
+          <span>{t("commandPalette.actions.switchLanguage")}</span>
+        </CommandItem>
+        <CommandItem
+          value="admin-action-export-revenue"
+          keywords={["export", "excel", "revenue"]}
+          icon={FileText}
+          onSelect={() => runAndClose(handleExportExcel)}
+        >
+          <span>Xuất báo cáo doanh thu (.xlsx)</span>
+        </CommandItem>
+      </CommandGroup>
+    </CommandPalette>
   );
 };
 

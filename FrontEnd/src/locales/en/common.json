@@ -63,6 +63,7 @@
     "cart": "Cart",
     "orders": "Orders",
     "profile": "Profile",
+    "account": "Account",
     "wishlist": "Wishlist",
     "admin": "Admin",
     "login": "Sign in",
@@ -107,5 +108,40 @@
   },
   "network": {
     "offline": "You are offline. Some features may be temporarily unavailable."
+  },
+  "commandPalette": {
+    "title": "Command Palette (Ctrl+K)",
+    "placeholder": "Type a command or search...",
+    "storefrontPlaceholder": "Search products, categories, toggle theme, switch language...",
+    "adminPlaceholder": "Search products, orders, users, or jump to admin pages...",
+    "empty": "No matching results or commands found.",
+    "navigate": "Navigate",
+    "select": "Select",
+    "close": "Close",
+    "closeEsc": "Close (Esc)",
+    "groups": {
+      "products": "Products",
+      "categories": "Categories",
+      "quickActions": "Quick Actions",
+      "navigation": "Quick Navigation"
+    },
+    "actions": {
+      "switchLanguage": "Switch language (VI / EN)",
+      "visualSearch": "AI Visual Image Search"
+    }
+  },
+  "notFound": {
+    "badge": "Page Not Found",
+    "title": "Oops! Page Not Found",
+    "description": "The page you are looking for does not exist or has been moved to a new address.",
+    "goHome": "Back to home",
+    "browseProducts": "Browse products"
+  },
+  "forbidden": {
+    "badge": "Access Denied",
+    "title": "You do not have permission",
+    "description": "Your current account does not have permission to access this admin page or resource.",
+    "goHome": "Back to home",
+    "browseProducts": "Browse products"
   }
 }

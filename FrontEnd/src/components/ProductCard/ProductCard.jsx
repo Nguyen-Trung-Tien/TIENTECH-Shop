@@ -1,4 +1,4 @@
-import { ShoppingCart as FiShoppingCart, Heart as FiHeart, Zap as FiZap, Star as FaStar, Heart as FaHeart } from "lucide-react";
+import { ShoppingCart as FiShoppingCart, Heart as FiHeart, Zap as FiZap, Star as FaStar, Heart as FaHeart, Check, ArrowLeftRight } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -10,7 +10,7 @@ import { getProductByIdApi, getProductBySlugApi } from "../../api/productApi";
 import { addCartItem, addGuestCartItem } from "../../redux/cartSlice";
 import { setBuyNowCheckout } from "../../redux/checkoutSlice";
 import { calculateFinalPrice } from "../../utils/priceHelper";
-import { ArrowLeftRight } from "lucide-react";
+import Tooltip from "../ui/Tooltip";
 import {
   toggleCompareItem,
   selectCompareItems,
@@ -35,6 +35,7 @@ const ProductCard = ({ product }) => {
   const token = user?.accessToken;
 
   const [loadingCart, setLoadingCart] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
   const [showQuickModal, setShowQuickModal] = useState(false);
   const [fullProduct, setFullProduct] = useState(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -227,6 +228,8 @@ const ProductCard = ({ product }) => {
       if (showToast) {
         showSuccessToast("Đã thêm vào giỏ hàng!");
       }
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1400);
       setShowQuickModal(false);
       return {
         id: `guest_${id}_${resolvedVariantId || "base"}`,
@@ -264,6 +267,8 @@ const ProductCard = ({ product }) => {
       if (showToast) {
         showSuccessToast("Đã thêm vào giỏ hàng!");
       }
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1400);
       setShowQuickModal(false);
       return cartItem; // Trả về để dùng cho Mua ngay
     } catch (err) {
@@ -362,60 +367,84 @@ const ProductCard = ({ product }) => {
 
           {/* Wishlist & Compare Buttons */}
           <div className="absolute top-3 right-3 z-20 flex flex-col gap-1.5">
-            <button
-              type="button"
-              onClick={handleWishlist}
-              aria-label={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")}
-              className="size-8.5 flex items-center justify-center bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs border border-slate-200/70 dark:border-slate-700/70 rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 group/heart cursor-pointer"
-            >
-              {isWishlisted ? (
-                <FaHeart className="text-rose-500" size={14} />
-              ) : (
-                <FiHeart
-                  className="text-slate-400 group-hover/heart:text-rose-500 transition-colors"
-                  size={14}
-                />
-              )}
-            </button>
+            <Tooltip content={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")} side="left">
+              <button
+                type="button"
+                onClick={handleWishlist}
+                aria-label={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")}
+                className="size-10 sm:size-8.5 flex items-center justify-center bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs border border-slate-200/70 dark:border-slate-700/70 rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 group/heart cursor-pointer"
+              >
+                {isWishlisted ? (
+                  <FaHeart className="size-3.5 text-rose-500 fill-current" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <FiHeart
+                    className="size-3.5 text-slate-600 dark:text-slate-300 group-hover/heart:text-rose-500 transition-colors"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </Tooltip>
 
-            <button
-              type="button"
-              onClick={handleToggleCompare}
-              aria-label={isInCompare ? t("products.removeFromCompare") : t("products.addToCompare")}
-              title={isInCompare ? t("products.inCompareTray") : t("products.addToCompare")}
-              className={`size-8.5 flex items-center justify-center backdrop-blur-xs border rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 cursor-pointer ${
-                isInCompare
-                  ? "bg-primary text-white border-primary"
-                  : "bg-white/90 dark:bg-slate-900/90 text-slate-400 border-slate-200/70 dark:border-slate-700/70 hover:text-primary"
-              }`}
-            >
-              <ArrowLeftRight size={14} />
-            </button>
+            <Tooltip content={isInCompare ? t("products.inCompareTray") : t("products.addToCompare")} side="left">
+              <button
+                type="button"
+                onClick={handleToggleCompare}
+                aria-label={isInCompare ? t("products.removeFromCompare") : t("products.addToCompare")}
+                className={`size-10 sm:size-8.5 flex items-center justify-center backdrop-blur-xs border rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 cursor-pointer ${
+                  isInCompare
+                    ? "bg-primary text-white border-primary"
+                    : "bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border-slate-200/70 dark:border-slate-700/70 hover:text-primary"
+                }`}
+              >
+                <ArrowLeftRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              </button>
+            </Tooltip>
           </div>
 
           {/* Mobile quick add button */}
           <div className="absolute bottom-3 right-3 lg:hidden">
-            <button
-              type="button"
-              onClick={handleAddToCartClick}
-              disabled={loadingCart || effectiveStock <= 0}
-              aria-label={effectiveStock <= 0 ? t("products.outOfStock") : t("products.addToCart")}
-              className="size-8.5 rounded-xl bg-primary text-white flex items-center justify-center shadow-md shadow-blue-500/25 active:scale-95 transition-all cursor-pointer disabled:bg-surface-400 disabled:shadow-none disabled:cursor-not-allowed"
-            >
-              <FiShoppingCart size={15} />
-            </button>
+            <Tooltip content={effectiveStock <= 0 ? t("products.outOfStock") : t("products.addToCart")} side="left">
+              <button
+                type="button"
+                onClick={handleAddToCartClick}
+                disabled={loadingCart || effectiveStock <= 0}
+                aria-label={effectiveStock <= 0 ? t("products.outOfStock") : t("products.addToCart")}
+                className={`size-10 min-h-[40px] min-w-[40px] rounded-xl text-white flex items-center justify-center shadow-md active:scale-95 transition-all cursor-pointer disabled:bg-surface-400 disabled:shadow-none disabled:cursor-not-allowed ${
+                  justAdded
+                    ? "bg-emerald-600 shadow-emerald-500/25"
+                    : "bg-primary shadow-blue-500/25"
+                }`}
+              >
+                {justAdded ? (
+                  <Check className="size-4" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <FiShoppingCart className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                )}
+              </button>
+            </Tooltip>
           </div>
 
           {/* Desktop hover action */}
           <div className="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-all duration-200 z-20 bg-white/95 dark:bg-dark-surface/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 hidden lg:block">
             <button
               type="button"
-              className="w-full py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-blue-500/20 active:scale-98 cursor-pointer flex items-center justify-center gap-1.5 disabled:bg-surface-400 disabled:shadow-none disabled:cursor-not-allowed"
+              className={`w-full py-2 text-white text-xs font-bold rounded-xl transition-all shadow-sm active:scale-98 cursor-pointer flex items-center justify-center gap-1.5 disabled:bg-surface-400 disabled:shadow-none disabled:cursor-not-allowed ${
+                justAdded
+                  ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20"
+                  : "bg-primary hover:bg-primary-hover shadow-blue-500/20"
+              }`}
               onClick={handleAddToCartClick}
               disabled={loadingCart || effectiveStock <= 0}
             >
-              <FiShoppingCart size={14} />
-              {effectiveStock <= 0
+              {justAdded ? (
+                <Check className="size-4" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <FiShoppingCart className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
+              {justAdded
+                ? t("products.addedToCart", "Đã thêm!")
+                : effectiveStock <= 0
                 ? t("products.outOfStock")
                 : loadingCart
                 ? t("products.adding")
@@ -476,15 +505,15 @@ const ProductCard = ({ product }) => {
                   />
                 ))}
               </div>
-              <span className="font-bold text-amber-500 dark:text-amber-400 font-mono text-[10px] leading-none">
+              <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums text-[10px] leading-none">
                 {Number(avgRating || 5).toFixed(1)}
               </span>
             </div>
-            <span className="font-mono text-slate-400 dark:text-slate-500 shrink-0">
+            <span className="tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
               ({reviewCount})
             </span>
             {sold > 0 && (
-              <span className="font-mono text-slate-400 dark:text-slate-500 ml-auto truncate">
+              <span className="tabular-nums text-slate-600 dark:text-slate-300 ml-auto truncate">
                 Đã bán {sold}
               </span>
             )}
@@ -492,11 +521,11 @@ const ProductCard = ({ product }) => {
 
           <div className="mt-auto pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1 min-w-0 min-h-[42px]">
             <div className="min-w-0 flex-1 flex flex-col justify-center">
-              <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-none font-mono truncate">
+              <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-none tabular-nums truncate">
                 {formatCurrency(finalPrice)}
               </p>
               {effectiveDiscountPct > 0 && productOriginalPrice > finalPrice ? (
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 line-through font-mono leading-none mt-1 truncate">
+                <p className="text-[10px] text-slate-600 dark:text-slate-400 line-through tabular-nums leading-none mt-1 truncate">
                   {formatCurrency(productOriginalPrice)}
                 </p>
               ) : (

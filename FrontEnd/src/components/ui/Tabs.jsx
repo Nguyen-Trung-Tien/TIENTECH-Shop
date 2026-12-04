@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useId } from "react";
+import { m as Motion } from "framer-motion";
 
 /**
  * Unified responsive Tabs component (pill or underline variant)
@@ -11,6 +12,7 @@ const Tabs = ({
   variant = "pill",
   className = "",
 }) => {
+  const indicatorId = useId();
   if (!items.length) return null;
 
   return (
@@ -27,19 +29,19 @@ const Tabs = ({
         const Icon = item.icon;
 
         const baseClasses =
-          "inline-flex items-center gap-2 whitespace-nowrap text-xs sm:text-sm font-semibold transition-all duration-200 shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
+          "relative inline-flex items-center gap-2 whitespace-nowrap text-xs sm:text-sm font-semibold transition-colors duration-200 shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
 
         const variantClasses =
           variant === "underline"
-            ? `px-1 py-3 border-b-2 -mb-px ${
+            ? `px-1 py-3 -mb-px ${
                 isActive
-                  ? "border-primary text-primary dark:text-primary-light"
-                  : "border-transparent text-surface-500 dark:text-dark-text-secondary hover:text-surface-900 dark:hover:text-white"
+                  ? "text-primary dark:text-primary-light"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
               }`
             : `px-3.5 py-2 rounded-xl ${
                 isActive
-                  ? "bg-white dark:bg-dark-surface text-primary dark:text-white shadow-sm border border-surface-200/60 dark:border-dark-border"
-                  : "text-surface-600 dark:text-dark-text-secondary hover:text-surface-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-dark-surface/50"
+                  ? "text-primary dark:text-white"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-dark-surface/50"
               }`;
 
         return (
@@ -54,19 +56,43 @@ const Tabs = ({
               item.disabled ? "opacity-50 cursor-not-allowed" : ""
             }`}
           >
-            {Icon && <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />}
-            <span>{item.label}</span>
-            {item.count !== undefined && item.count !== null && (
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none ${
-                  isActive
-                    ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light"
-                    : "bg-surface-200/80 dark:bg-dark-border text-surface-600 dark:text-dark-text-secondary"
-                }`}
-              >
-                {item.count}
-              </span>
+            {isActive && variant === "pill" && (
+              <Motion.span
+                layoutId={`tab-pill-${indicatorId}`}
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute inset-0 rounded-xl bg-white dark:bg-dark-surface shadow-sm border border-surface-200/70 dark:border-dark-border -z-0"
+                aria-hidden="true"
+              />
             )}
+            {isActive && variant === "underline" && (
+              <Motion.span
+                layoutId={`tab-underline-${indicatorId}`}
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary dark:bg-primary-light rounded-full"
+                aria-hidden="true"
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-2">
+              {Icon && (
+                <Icon
+                  className="size-4 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              )}
+              <span>{item.label}</span>
+              {item.count !== undefined && item.count !== null && (
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none tabular-nums ${
+                    isActive
+                      ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light"
+                      : "bg-surface-200/80 dark:bg-dark-border text-slate-700 dark:text-slate-300"
+                  }`}
+                >
+                  {item.count}
+                </span>
+              )}
+            </span>
           </button>
         );
       })}

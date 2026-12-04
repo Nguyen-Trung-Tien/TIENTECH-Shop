@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
-import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import BrandLoader from "../components/Loading/BrandLoader";
-import { ErrorState, PageShell } from "../components/UI";
+import ForbiddenPage from "../pages/Forbidden/ForbiddenPage";
 import { showErrorToast } from "../utils/toastHelper";
 
 const PrivateRoute = ({ requiredRole }) => {
@@ -10,7 +10,6 @@ const PrivateRoute = ({ requiredRole }) => {
     (state) => state.user,
   );
   const location = useLocation();
-  const navigate = useNavigate();
 
   const allowedRoles = Array.isArray(requiredRole)
     ? requiredRole
@@ -56,16 +55,7 @@ const PrivateRoute = ({ requiredRole }) => {
   }
 
   if (isForbidden) {
-    return (
-      <PageShell title="Không có quyền truy cập">
-        <ErrorState
-          title="403 - Truy cập bị từ chối"
-          description="Tài khoản hiện tại không có quyền truy cập vào trang quản trị hoặc tài nguyên này."
-          actionLabel="Về trang chủ"
-          onRetry={() => navigate("/", { replace: true })}
-        />
-      </PageShell>
-    );
+    return <ForbiddenPage />;
   }
 
   return <Outlet />;

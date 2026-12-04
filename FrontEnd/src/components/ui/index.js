@@ -21,4 +21,10 @@ export { default as Tabs } from "./Tabs";
 export { default as StatCard } from "./StatCard";
 export { default as FilterBar } from "./FilterBar";
 export { default as AlertBanner, default as Alert } from "./AlertBanner";
+export { default as Tooltip } from "./Tooltip";
+export {
+  default as CommandPalette,
+  CommandGroup,
+  CommandItem,
+} from "./CommandPalette";
 export { default as Toast } from "../../utils/toastHelper";

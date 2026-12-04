@@ -725,11 +725,11 @@ const ProductDetailPage = () => {
                     {product?.name}
                   </h4>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-500 truncate">
+                    <span className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400 tabular-nums truncate">
                       {formatCurrency(currentPrice)}
                     </span>
                     {discountPercent > 0 && (
-                      <span className="text-[10px] text-slate-400 line-through hidden sm:inline">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 line-through tabular-nums hidden sm:inline">
                         {formatCurrency(originalPrice)}
                       </span>
                     )}
@@ -743,9 +743,14 @@ const ProductDetailPage = () => {
                   type="button"
                   onClick={onAddToCart}
                   disabled={addingCart || activeStock <= 0 || (!selectedVariant && product?.variants?.length > 0)}
-                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs font-bold text-primary dark:text-primary-light bg-primary/10 hover:bg-primary hover:text-white rounded-xl transition border border-primary/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  aria-label={
+                    activeStock <= 0
+                      ? t("products.outOfStock", { defaultValue: "Hết hàng" })
+                      : t("products.addToCart", { defaultValue: "Thêm vào giỏ" })
+                  }
+                  className="flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-3 sm:px-4 py-2 text-xs font-bold text-primary dark:text-primary-light bg-primary/10 hover:bg-primary hover:text-white rounded-xl transition border border-primary/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <FiShoppingCart className="size-4" />
+                  <FiShoppingCart className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span className="hidden sm:inline">
                     {addingCart
                       ? t("products.adding", { defaultValue: "Đang xử lý..." })
@@ -759,7 +764,7 @@ const ProductDetailPage = () => {
                   type="button"
                   onClick={handleBuyNow}
                   disabled={addingCart || activeStock <= 0 || (!selectedVariant && product?.variants?.length > 0)}
-                  className="px-4 sm:px-6 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-primary via-indigo-600 to-primary hover:opacity-95 rounded-xl shadow-md shadow-primary/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-[40px] px-4 sm:px-6 py-2 text-xs font-extrabold text-white bg-gradient-to-r from-primary via-indigo-600 to-primary hover:opacity-95 rounded-xl shadow-md shadow-primary/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {t("products.buyNow", { defaultValue: "Mua ngay" })}
                 </button>

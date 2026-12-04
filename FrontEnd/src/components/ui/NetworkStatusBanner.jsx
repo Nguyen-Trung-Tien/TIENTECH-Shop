@@ -30,7 +30,7 @@ const NetworkStatusBanner = () => {
       className="sticky top-0 z-50 w-full bg-amber-500 text-slate-950 px-4 py-2 text-xs sm:text-sm font-semibold shadow-sm"
     >
       <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 min-w-0">
-        <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+        <WifiOff className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="truncate">{t("network.offline")}</span>
       </div>
     </div>

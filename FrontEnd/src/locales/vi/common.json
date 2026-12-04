@@ -63,6 +63,7 @@
     "cart": "Giỏ hàng",
     "orders": "Đơn hàng",
     "profile": "Tài khoản",
+    "account": "Tài khoản",
     "wishlist": "Yêu thích",
     "admin": "Quản trị",
     "login": "Đăng nhập",
@@ -107,5 +108,40 @@
   },
   "network": {
     "offline": "Mất kết nối mạng. Một số tính năng có thể tạm thời không hoạt động."
+  },
+  "commandPalette": {
+    "title": "Bảng lệnh nhanh (Ctrl+K)",
+    "placeholder": "Nhập lệnh hoặc tìm kiếm...",
+    "storefrontPlaceholder": "Tìm sản phẩm, danh mục, chuyển theme, đổi ngôn ngữ...",
+    "adminPlaceholder": "Tìm sản phẩm, đơn hàng, user hoặc nhảy nhanh trang quản trị...",
+    "empty": "Không tìm thấy kết quả hoặc lệnh phù hợp.",
+    "navigate": "Di chuyển",
+    "select": "Chọn",
+    "close": "Đóng",
+    "closeEsc": "Đóng (Esc)",
+    "groups": {
+      "products": "Sản phẩm",
+      "categories": "Danh mục",
+      "quickActions": "Thao tác nhanh",
+      "navigation": "Điều hướng nhanh"
+    },
+    "actions": {
+      "switchLanguage": "Đổi ngôn ngữ (VI / EN)",
+      "visualSearch": "Tìm kiếm bằng hình ảnh AI"
+    }
+  },
+  "notFound": {
+    "badge": "Không tìm thấy trang",
+    "title": "Oops! Không Tìm Thấy Trang",
+    "description": "Đường dẫn bạn truy cập không tồn tại hoặc đã được di chuyển sang địa chỉ mới.",
+    "goHome": "Quay về trang chủ",
+    "browseProducts": "Khám phá sản phẩm"
+  },
+  "forbidden": {
+    "badge": "Truy cập bị từ chối",
+    "title": "Bạn không có quyền truy cập",
+    "description": "Tài khoản hiện tại không đủ quyền để truy cập trang quản trị hoặc tài nguyên này.",
+    "goHome": "Quay về trang chủ",
+    "browseProducts": "Khám phá sản phẩm"
   }
 }

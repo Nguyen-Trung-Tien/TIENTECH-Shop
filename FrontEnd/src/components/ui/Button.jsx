@@ -107,7 +107,7 @@ const Button = ({
           }
         />
       )}
-      {!isLoading && Icon && (React.isValidElement(Icon) ? Icon : <Icon className="size-4 shrink-0" />)}
+      {!isLoading && Icon && (React.isValidElement(Icon) ? Icon : <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />)}
       {isLoading && loadingText ? loadingText : children}
     </Comp>
   );

@@ -48,7 +48,7 @@ const AppPagination = ({
     items.push(<span key="start-ellipsis" className="px-2 text-slate-400 dark:text-dark-text-secondary font-black">...</span>);
   }
 
-  // 🔢 Pages
+  // Pages
   for (let i = startPage; i <= endPage; i++) {
     const isActive = i === page;
     items.push(

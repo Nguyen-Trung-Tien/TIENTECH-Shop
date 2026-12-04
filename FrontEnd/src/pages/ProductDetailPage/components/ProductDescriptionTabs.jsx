@@ -123,29 +123,40 @@ const ProductDescriptionTabs = ({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => handleTabSelect(tab.id)}
-                className={`w-full h-11 sm:h-12 flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer min-w-0 ${
+                className={`relative w-full h-11 sm:h-12 flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 rounded-2xl text-xs sm:text-sm font-bold transition-colors cursor-pointer min-w-0 ${
                   isActive
-                    ? "bg-primary text-white shadow-md shadow-primary/25 ring-2 ring-primary/20"
-                    : "text-slate-600 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-dark-surface bg-white/60 dark:bg-dark-surface/60 border border-slate-200/60 dark:border-dark-border/60"
+                    ? "text-white"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-dark-surface bg-white/60 dark:bg-dark-surface/60 border border-slate-200/60 dark:border-dark-border/60"
                 }`}
               >
-                {tab.icon}
-                <span className="truncate hidden sm:inline">
-                  {tab.fullLabel}
-                </span>
-                <span className="truncate sm:hidden">{tab.label}</span>
-                {tab.badge && (
-                  <span
-                    className={`hidden xl:inline-block text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
+                {isActive && (
+                  <Motion.span
+                    layoutId="product-detail-active-tab"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-2xl bg-primary shadow-md shadow-primary/25 ring-2 ring-primary/20"
+                    aria-hidden="true"
+                  />
                 )}
+                <span className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 min-w-0">
+                  {tab.icon}
+                  <span className="truncate hidden sm:inline">
+                    {tab.fullLabel}
+                  </span>
+                  <span className="truncate sm:hidden">{tab.label}</span>
+                  {tab.badge && (
+                    <span
+                      className={`hidden xl:inline-block text-[10px] px-1.5 py-0.5 rounded-full font-semibold tabular-nums ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}

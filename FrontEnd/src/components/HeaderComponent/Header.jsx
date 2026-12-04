@@ -15,6 +15,8 @@ import { showSuccessToast } from "../../utils/toastHelper";
 import NotificationBell from "./NotificationBell";
 import VisualSearchModal from "./VisualSearchModal";
 import OmniSearchModal from "./OmniSearchModal";
+import StorefrontCommandPalette from "./StorefrontCommandPalette";
+import Tooltip from "../ui/Tooltip";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import { useTheme } from "../../context/useTheme";
 import { useTranslation } from "react-i18next";
@@ -27,6 +29,7 @@ function Header() {
 
   const [isVisualSearchOpen, setIsVisualSearchOpen] = useState(false);
   const [isOmniSearchOpen, setIsOmniSearchOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -79,7 +82,7 @@ function Header() {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setIsOmniSearchOpen((prev) => !prev);
+        setIsCommandPaletteOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setIsUserMenuOpen(false);
         setIsMobileMenuOpen(false);
@@ -177,21 +180,32 @@ function Header() {
               />
 
               <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-                <span className="px-1.5 py-0.5 bg-white dark:bg-[#131926] text-slate-500 dark:text-slate-400 text-[10px] font-semibold rounded-md border border-slate-200 dark:border-[#1e2638] hidden sm:inline-flex shadow-2xs">
-                  Ctrl K
-                </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsVisualSearchOpen(true);
-                  }}
-                  className="p-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white rounded-xl shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center justify-center"
-                  title="Tìm kiếm bằng ảnh AI Vision"
-                  aria-label="Tìm kiếm bằng ảnh AI Vision"
-                >
-                  <FiCamera size={14} />
-                </button>
+                <Tooltip content={t("commandPalette.title")} side="bottom">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsCommandPaletteOpen(true);
+                    }}
+                    aria-label={t("commandPalette.title")}
+                    className="px-1.5 py-0.5 bg-white dark:bg-[#131926] text-slate-600 dark:text-slate-300 text-[10px] font-semibold rounded-md border border-slate-200 dark:border-[#1e2638] hidden sm:inline-flex shadow-2xs hover:border-primary/50 hover:text-primary dark:hover:text-primary-light transition-colors cursor-pointer"
+                  >
+                    Ctrl K
+                  </button>
+                </Tooltip>
+                <Tooltip content="Tìm kiếm bằng ảnh AI Vision" side="bottom">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsVisualSearchOpen(true);
+                    }}
+                    className="p-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white rounded-xl shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center justify-center"
+                    aria-label="Tìm kiếm bằng ảnh AI Vision"
+                  >
+                    <FiCamera className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </div>
@@ -199,58 +213,72 @@ function Header() {
           {/* Action Buttons Header */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Quick Search Button for Mobile & Tablet */}
-            <button
-              type="button"
-              onClick={() => setIsOmniSearchOpen(true)}
-              className="lg:hidden size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center cursor-pointer active:scale-95 shadow-xs shrink-0"
-              title="Tìm kiếm AI"
-              aria-label="Tìm kiếm nhanh AI"
-            >
-              <FiSearch size={17} />
-            </button>
+            <Tooltip content="Tìm kiếm nhanh" side="bottom">
+              <button
+                type="button"
+                onClick={() => setIsOmniSearchOpen(true)}
+                className="lg:hidden size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center cursor-pointer active:scale-95 shadow-xs shrink-0"
+                aria-label="Tìm kiếm nhanh AI"
+              >
+                <FiSearch className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </Tooltip>
 
             {/* Language Switcher */}
             <LanguageSwitcher compact className="hidden sm:inline-flex" />
 
             {/* Theme Toggle (Desktop/Tablet) */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="hidden sm:flex size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-all items-center justify-center cursor-pointer active:scale-95 shadow-xs shrink-0"
-              title={theme === "light" ? t("theme.dark") : t("theme.light")}
-              aria-label={t("theme.toggle")}
-            >
-              {theme === "light" ? <FiMoon size={18} /> : <FiSun size={18} className="text-amber-400" />}
-            </button>
+            <Tooltip content={theme === "light" ? t("theme.dark") : t("theme.light")} side="bottom">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="hidden sm:flex size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-all items-center justify-center cursor-pointer active:scale-95 shadow-xs shrink-0"
+                aria-label={t("theme.toggle")}
+              >
+                {theme === "light" ? (
+                  <FiMoon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <FiSun className="size-5 text-amber-400" strokeWidth={1.75} aria-hidden="true" />
+                )}
+              </button>
+            </Tooltip>
 
             {/* Notification Bell */}
             <NotificationBell />
 
             {/* Wishlist Icon Button (Desktop/Tablet) */}
-            <Link
-              to="/wishlist"
-              className="hidden sm:flex size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 transition-all items-center justify-center active:scale-95 shadow-xs group shrink-0"
-              title="Danh sách yêu thích"
-              aria-label="Xem danh sách sản phẩm yêu thích"
-            >
-              <FiHeart className="text-lg group-hover:scale-110 transition-transform" />
-            </Link>
+            <Tooltip content={t("nav.wishlist")} side="bottom">
+              <Link
+                to="/wishlist"
+                className="hidden sm:flex size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 transition-all items-center justify-center active:scale-95 shadow-xs group shrink-0"
+                aria-label={t("nav.wishlist")}
+              >
+                <FiHeart className="size-5 group-hover:scale-110 transition-transform" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </Tooltip>
 
             {/* Cart Icon Button - Opens CartDrawer */}
-            <button
-              type="button"
-              onClick={() => dispatch(openCartDrawer())}
-              className="relative size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center active:scale-95 shadow-xs group shrink-0 cursor-pointer"
-              title={t("nav.cart")}
-              aria-label={`${t("nav.cart")} (${cartItemCount})`}
-            >
-              <FiShoppingCart className="text-lg group-hover:scale-110 transition-transform" />
-              {cartItemCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-lime-500 text-slate-950 text-[10px] font-black ring-2 ring-[#fbfbfa] dark:ring-[#090d16] shadow-xs">
-                  {cartItemCount > 99 ? "99+" : cartItemCount}
-                </span>
-              )}
-            </button>
+            <Tooltip content={t("nav.cart")} side="bottom">
+              <button
+                type="button"
+                onClick={() => dispatch(openCartDrawer())}
+                className="relative size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center active:scale-95 shadow-xs group shrink-0 cursor-pointer"
+                aria-label={`${t("nav.cart")} (${cartItemCount})`}
+              >
+                <FiShoppingCart className="size-5 group-hover:scale-110 transition-transform" strokeWidth={1.75} aria-hidden="true" />
+                {cartItemCount > 0 && (
+                  <Motion.span
+                    key={cartItemCount}
+                    initial={{ scale: 0.65 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 520, damping: 18 }}
+                    className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-lime-500 text-slate-950 text-[10px] font-black ring-2 ring-[#fbfbfa] dark:ring-[#090d16] shadow-xs tabular-nums"
+                  >
+                    {cartItemCount > 99 ? "99+" : cartItemCount}
+                  </Motion.span>
+                )}
+              </button>
+            </Tooltip>
 
             {/* User Profile Menu */}
             {user ? (
@@ -483,6 +511,12 @@ function Header() {
       <OmniSearchModal
         isOpen={isOmniSearchOpen}
         onClose={() => setIsOmniSearchOpen(false)}
+        onOpenVisualSearch={() => setIsVisualSearchOpen(true)}
+      />
+      <StorefrontCommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onOpenCart={() => dispatch(openCartDrawer())}
         onOpenVisualSearch={() => setIsVisualSearchOpen(true)}
       />
     </>
