@@ -13,7 +13,7 @@ import {
   Headset,
   Loader2,
 } from "lucide-react";
-import { ConfirmModal } from "../UI/Modal";
+import { ConfirmModal } from "../ui/Modal";
 import { useChatBotSession } from "./components/useChatBotSession";
 import {
   createHandoffApi,

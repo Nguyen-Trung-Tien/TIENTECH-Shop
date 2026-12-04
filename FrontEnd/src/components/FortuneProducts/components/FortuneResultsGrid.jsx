@@ -3,7 +3,7 @@ import { m as Motion } from "framer-motion";
 import { Layers, RefreshCw } from "lucide-react";
 import ProductCard from "../../ProductCard/ProductCard";
 import AppPagination from "../../Pagination/Pagination";
-import Button from "../../UI/Button";
+import Button from "../../ui/Button";
 import UnifiedSpinner from "../../Loading/UnifiedSpinner";
 import { FORTUNE_SORT_OPTIONS } from "./fortuneConstants";
 

@@ -1,8 +1,8 @@
 import { Mail as FiMail, Phone as FiPhone, MapPin as FiMapPin, ArrowUp as FiArrowUp, Shield as FiShield, CheckCircle2 as FiCheckCircle } from "lucide-react";
-import { FiFacebook, FiInstagram, FiYoutube } from "../UI/BrandIcons";
+import { FiFacebook, FiInstagram, FiYoutube } from "../ui/BrandIcons";
 import React from "react";
 import { Link } from "react-router-dom";
-import Logo from "../UI/Logo";
+import Logo from "../ui/Logo";
 import { useSystemSettings } from "../../context/useSystemSettings";
 
 const Footer = () => {

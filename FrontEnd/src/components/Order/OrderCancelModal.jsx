@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { AlertTriangle as FiAlertTriangle } from "lucide-react";
-import { ConfirmModal } from "../UI";
+import { ConfirmModal } from "../ui";
 
 const CANCEL_REASONS = [
   "Thay đổi ý định mua hàng",

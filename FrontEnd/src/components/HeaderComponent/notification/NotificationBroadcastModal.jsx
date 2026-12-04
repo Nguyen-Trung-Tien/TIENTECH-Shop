@@ -8,7 +8,7 @@ import {
   Check,
   X,
 } from "lucide-react";
-import { Modal, Button } from "../../UI";
+import { Modal, Button } from "../../ui";
 import { getAllUsersApi } from "../../../api/userApi";
 
 const NotificationBroadcastModal = ({

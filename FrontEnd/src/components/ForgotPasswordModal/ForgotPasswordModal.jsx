@@ -6,7 +6,7 @@ import {
   showWarningToast,
 } from "../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { Modal, Button } from "../UI";
+import { Modal, Button } from "../ui";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import {
   forgotPasswordApi,

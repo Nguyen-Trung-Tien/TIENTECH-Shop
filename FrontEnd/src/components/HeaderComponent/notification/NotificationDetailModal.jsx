@@ -1,6 +1,6 @@
 import React from "react";
 import { Package, Tag, Shield, Info, ExternalLink } from "lucide-react";
-import { Modal, Button } from "../../UI";
+import { Modal, Button } from "../../ui";
 import { getNotificationTypeMeta } from "./notificationBellMeta";
 
 const TypeIcon = ({ iconType }) => {

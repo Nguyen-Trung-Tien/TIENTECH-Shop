@@ -1,6 +1,6 @@
 import { CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import { Modal, Button } from "../UI";
+import { Modal, Button } from "../ui";
 import ReviewForm from "./ReviewForm";
 import { createReviewApi, getPendingReviewsApi } from "../../api/reviewApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";

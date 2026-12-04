@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { getActiveVouchersApi } from "../../api/voucherApi";
 import { showErrorToast } from "../../utils/toastHelper";
-import { Modal, Loader } from "../UI";
+import { Modal, Loader } from "../ui";
 
 const VoucherSelector = ({ subtotal, onApply, appliedVoucher, onRemove }) => {
   const [vouchers, setVouchers] = useState([]);

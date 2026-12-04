@@ -1,7 +1,7 @@
 import { Check as FiCheck, ShoppingCart as FiShoppingCart, CreditCard as FiCreditCard, AlertCircle as FiAlertCircle, Zap as FiZap } from "lucide-react";
 import React from "react";
 import { useProductVariants } from "../../hooks/useProductVariants";
-import { Modal, Button } from "../UI";
+import { Modal, Button } from "../ui";
 import {
   calculateDiscountPercent,
   calculateFinalPrice,

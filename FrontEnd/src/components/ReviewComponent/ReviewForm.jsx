@@ -1,6 +1,6 @@
 import { Star as FaStar, Camera as FaCamera, X as FaTimes } from "lucide-react";
 import React, { memo, useState } from "react";
-import Button from "../UI/Button";
+import Button from "../ui/Button";
 import { showWarningToast } from "../../utils/toastHelper";
 
 /**

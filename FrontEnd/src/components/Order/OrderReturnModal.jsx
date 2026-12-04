@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { RotateCcw as FiRotateCcw } from "lucide-react";
-import { ConfirmModal } from "../UI";
+import { ConfirmModal } from "../ui";
 import { formatCurrency } from "../../utils/format";
 
 const RETURN_REASONS = [

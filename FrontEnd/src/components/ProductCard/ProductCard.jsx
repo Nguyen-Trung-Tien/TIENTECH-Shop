@@ -17,8 +17,8 @@ import {
 import { addToWishlistApi, removeFromWishlistApi } from "../../api/wishlistApi";
 import { formatCurrency } from "../../utils/format";
 import { showErrorToast, showSuccessToast, showWarningToast, showInfoToast } from "../../utils/toastHelper";
-import { Button } from "../UI/Button";
-import { Badge } from "../UI/Badge";
+import { Button } from "../ui/Button";
+import { Badge } from "../ui/Badge";
 import QuickVariantModal from "./QuickVariantModal";
 
 const ProductCard = ({ product }) => {

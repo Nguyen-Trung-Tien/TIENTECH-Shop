@@ -1,6 +1,6 @@
 import React from "react";
 import { m as Motion } from "framer-motion";
-import Logo from "../UI/Logo";
+import Logo from "../ui/Logo";
 
 /**
  * BrandLoader - Loading component tích hợp Logo thương hiệu TIEN TECH

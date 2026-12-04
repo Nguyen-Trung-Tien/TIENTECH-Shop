@@ -1,7 +1,7 @@
 import { X as FiX, TrendingDown as FiTrendingDown, Shield as FiShield, AlertTriangle as FiAlertTriangle, ShoppingBag as FiShoppingBag, Clock as FiClock, CheckCircle2 as FiCheckCircle, Info as FiInfo, Activity as FiActivity } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { Button, Loader } from "../UI";
+import { Button, Loader } from "../ui";
 
 import {
   AreaChart,
