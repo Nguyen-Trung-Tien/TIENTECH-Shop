@@ -1,5 +1,6 @@
 import React from "react";
 import { CheckCircle2, Ban, X } from "lucide-react";
+import RoleGate from "../../../../components/shared/RoleGate";
 
 const UserBulkActionsBar = ({ selectedCount, onOpenBulkModal, onClearSelection }) => {
   if (selectedCount === 0) return null;
@@ -14,23 +15,25 @@ const UserBulkActionsBar = ({ selectedCount, onOpenBulkModal, onClearSelection }
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">
-        <button
-          type="button"
-          onClick={() => onOpenBulkModal("active")}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95"
-        >
-          <CheckCircle2 className="size-3.5" />
-          <span>Kích hoạt hàng loạt</span>
-        </button>
+        <RoleGate allowedRoles={["ADMIN", "ROOT"]}>
+          <button
+            type="button"
+            onClick={() => onOpenBulkModal("active")}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95"
+          >
+            <CheckCircle2 className="size-3.5" />
+            <span>Kích hoạt hàng loạt</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onOpenBulkModal("suspended")}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95"
-        >
-          <Ban className="size-3.5" />
-          <span>Khóa hàng loạt</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onOpenBulkModal("suspended")}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95"
+          >
+            <Ban className="size-3.5" />
+            <span>Khóa hàng loạt</span>
+          </button>
+        </RoleGate>
 
         <button
           type="button"

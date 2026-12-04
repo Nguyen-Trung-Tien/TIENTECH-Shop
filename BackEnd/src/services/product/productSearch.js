@@ -179,6 +179,7 @@ const filterProducts = async ({
   limit = 12,
   isFlashSale,
   isAdmin,
+  status,
 }) => {
   try {
     const conditions = {};
@@ -187,6 +188,10 @@ const filterProducts = async ({
     const isAdminBool = isAdmin === true || isAdmin === "true" || isAdmin === 1 || isAdmin === "1";
     if (!isAdminBool) {
       conditions.isActive = true;
+    } else if (status === "active") {
+      conditions.isActive = true;
+    } else if (status === "inactive") {
+      conditions.isActive = false;
     }
 
     const isInStockBool = inStock === true || inStock === "true" || inStock === 1 || inStock === "1";

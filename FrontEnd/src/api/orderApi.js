@@ -7,11 +7,14 @@ export const getAllOrders = async (
   status = "",
   isReturn = false,
   isCancelRequested = false,
+  startDate = "",
+  endDate = "",
 ) => {
   try {
-    const res = await axiosClient.get("/order/get-all-orders", {
-      params: { page, limit, searchTerm, status, isReturn, isCancelRequested },
-    });
+    const params = { page, limit, searchTerm, status, isReturn, isCancelRequested };
+    if (startDate) params.startDate = startDate;
+    if (endDate) params.endDate = endDate;
+    const res = await axiosClient.get("/order/get-all-orders", { params });
     return res;
   } catch (error) {
     console.error("Error getting all orders:", error);

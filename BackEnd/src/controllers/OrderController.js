@@ -22,6 +22,8 @@ const handleGetAllOrders = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const searchTerm = req.query.searchTerm || "";
     const status = req.query.status || "";
+    const startDate = req.query.startDate || "";
+    const endDate = req.query.endDate || "";
     const isReturn = req.query.isReturn === "true";
     const isCancelRequested = req.query.isCancelRequested === "true";
 
@@ -31,6 +33,8 @@ const handleGetAllOrders = async (req, res) => {
       search: searchTerm,
       searchTerm,
       status,
+      startDate,
+      endDate,
       hasReturn: isReturn,
       hasCancel: isCancelRequested,
     });

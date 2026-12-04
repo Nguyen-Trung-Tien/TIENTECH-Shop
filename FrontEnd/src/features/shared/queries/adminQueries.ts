@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getDashboard, getRevenueStats } from "../../../api/adminApi";
 
 export const adminQueryKeys = {
-  dashboard: ["admin", "dashboard"] as const,
+  dashboard: (period = "7d") => ["admin", "dashboard", period] as const,
   revenue: (range: string) => ["admin", "revenue", range] as const,
 };
 
@@ -12,12 +12,16 @@ interface ApiResult<T = unknown> {
   data?: T;
 }
 
-export const useAdminDashboardQuery = () =>
+export const useAdminDashboardQuery = (
+  period = "7d",
+  options?: { enabled?: boolean },
+) =>
   useQuery({
-    queryKey: adminQueryKeys.dashboard,
+    queryKey: adminQueryKeys.dashboard(period),
     staleTime: 60 * 1000,
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
-      const res = (await getDashboard()) as unknown as ApiResult;
+      const res = (await getDashboard(period)) as unknown as ApiResult;
       if (res?.errCode !== 0) {
         throw new Error(res?.errMessage || "Không thể tải thống kê Dashboard.");
       }

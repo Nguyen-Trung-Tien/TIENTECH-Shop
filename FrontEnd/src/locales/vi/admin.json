@@ -45,6 +45,65 @@
     "image": "Ảnh danh mục",
     "searchPlaceholder": "Tìm tên danh mục..."
   },
+  "dashboard": {
+    "greetingMorning": "Chào buổi sáng, Quản trị viên!",
+    "greetingAfternoon": "Chào buổi chiều, Quản trị viên!",
+    "greetingEvening": "Chào buổi tối, Quản trị viên!",
+    "subtitle": "Tổng quan vận hành kinh doanh, đơn hàng và tồn kho theo thời gian thực.",
+    "refresh": "Làm mới",
+    "exportReport": "Xuất báo cáo",
+    "exporting": "Đang xuất Excel...",
+    "exportSuccess": "Xuất báo cáo thành công!",
+    "exportError": "Lỗi khi xuất báo cáo.",
+    "addProduct": "Thêm sản phẩm",
+    "loadError": "Lỗi kết nối server. Vui lòng thử lại.",
+    "period": {
+      "label": "Khoảng thời gian",
+      "7d": "7 ngày",
+      "30d": "30 ngày",
+      "month": "Tháng này"
+    },
+    "kpi": {
+      "revenue": "Doanh thu",
+      "totalOrders": "Tổng đơn hàng",
+      "pendingOrders": "Đơn chờ xử lý",
+      "lowStockSku": "SKU sắp hết hàng",
+      "skuSuffix": "SKU"
+    },
+    "queue": {
+      "cancelRequests": "Yêu cầu hủy đơn",
+      "returnRequests": "Yêu cầu trả hàng",
+      "lowStockAlert": "Cảnh báo tồn kho",
+      "reviewNow": "Duyệt ngay",
+      "checkNow": "Kiểm tra",
+      "restockNow": "Nhập kho"
+    },
+    "chart": {
+      "title": "Dòng tiền & Hiệu suất",
+      "subtitle": "Biểu đồ phân tích doanh thu chi tiết",
+      "liveUpdates": "Cập nhật trực tiếp"
+    },
+    "recentOrders": {
+      "title": "Đơn hàng gần nhất",
+      "subtitle": "Theo dõi và xử lý nhanh đơn mới",
+      "viewAll": "Xem tất cả",
+      "orderCode": "Mã đơn",
+      "customer": "Khách hàng",
+      "total": "Tổng tiền",
+      "status": "Trạng thái",
+      "action": "Xử lý",
+      "processNow": "Xử lý ngay",
+      "empty": "Chưa có đơn hàng nào gần đây."
+    },
+    "lowStock": {
+      "title": "SKU tồn kho thấp",
+      "subtitle": "Các sản phẩm còn dưới 5 đơn vị cần nhập thêm",
+      "viewAll": "Kho hàng",
+      "stockLeft": "Còn {{count}}",
+      "restockAction": "Cập nhật kho",
+      "empty": "Tất cả SKU đều đang đủ tồn kho."
+    }
+  },
   "vouchers": {
     "title": "Mã giảm giá & Khuyến mãi",
     "subtitle": "Thiết lập chiến dịch giảm giá và hạn mức sử dụng",
@@ -53,8 +112,19 @@
     "discountType": "Loại giảm giá",
     "discountValue": "Giá trị giảm",
     "minOrderValue": "Đơn tối thiểu",
-    "usageLimit": "Giới hạn lượt",
-    "searchPlaceholder": "Tìm mã voucher..."
+    "usageLimit": "Lượt dùng / Giới hạn",
+    "searchPlaceholder": "Tìm mã voucher...",
+    "period": "Hạn sử dụng",
+    "statusLabel": "Trạng thái",
+    "unlimited": "Không giới hạn",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc",
+    "status": {
+      "active": "Đang chạy",
+      "expired": "Hết hạn",
+      "scheduled": "Sắp diễn ra",
+      "inactive": "Tạm dừng"
+    }
   },
   "products": {
     "title": "Quản lý sản phẩm",
@@ -69,6 +139,12 @@
     "category": "Danh mục",
     "brand": "Thương hiệu",
     "description": "Mô tả chi tiết",
+    "statusFilter": "Trạng thái",
+    "statusAll": "Tất cả trạng thái",
+    "statusActive": "Đang bán",
+    "statusInactive": "Ngừng bán",
+    "deleteConfirmTitle": "Xác nhận ẩn sản phẩm",
+    "deleteConfirmMessage": "Sản phẩm \"{{name}}\" sẽ được chuyển sang trạng thái ngừng bán (xóa mềm) và giữ nguyên lịch sử đơn hàng.",
     "validation": {
       "nameRequired": "Vui lòng nhập tên sản phẩm.",
       "priceMin": "Giá sản phẩm phải lớn hơn 0.",
@@ -79,11 +155,38 @@
   },
   "orders": {
     "title": "Quản lý đơn hàng",
-    "subtitle": "Xử lý đơn hàng, cập nhật trạng thái và hoàn tiền"
+    "subtitle": "Xử lý đơn hàng, cập nhật trạng thái và hoàn tiền",
+    "searchPlaceholder": "Tìm mã đơn, tên khách, SĐT...",
+    "refresh": "Làm mới dữ liệu",
+    "startDate": "Từ ngày",
+    "endDate": "Đến ngày",
+    "clearDateRange": "Xóa ngày",
+    "pageOf": "Trang {{page}} / {{totalPages}}"
   },
   "users": {
     "title": "Khách hàng & Người dùng",
-    "subtitle": "Quản lý tài khoản, phân quyền và trạng thái hoạt động"
+    "subtitle": "Quản lý tài khoản, phân quyền và trạng thái hoạt động",
+    "entity": "Người dùng",
+    "addUser": "Thêm người dùng",
+    "searchPlaceholder": "Tìm tên, email, SĐT...",
+    "columns": {
+      "member": "Thành viên",
+      "contact": "Liên hệ",
+      "rank": "Hạng TV",
+      "role": "Vai trò",
+      "status": "Trạng thái",
+      "you": "Bạn"
+    },
+    "actions": {
+      "activate": "Kích hoạt",
+      "lock": "Khóa",
+      "notify": "Gửi thông báo riêng",
+      "auditLog": "Nhật ký kích hoạt",
+      "edit": "Chỉnh sửa thông tin",
+      "delete": "Xóa tài khoản",
+      "cannotLockSelf": "Không thể khóa tài khoản của chính mình",
+      "cannotDeleteSelf": "Không thể tự xóa chính mình"
+    }
   },
   "liveChat": {
     "title": "Hỗ trợ trực tuyến",

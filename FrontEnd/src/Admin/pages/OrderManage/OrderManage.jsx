@@ -1,5 +1,6 @@
 import React from "react";
 import { ShoppingCart, Search, RefreshCw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import AppPagination from "../../../components/Pagination/Pagination";
 import AdminOrderDetailModal from "./AdminOrderDetailModal";
 import AdminPageShell from "../../components/AdminPageShell";
@@ -12,6 +13,7 @@ import OrderStatusModal from "./components/OrderStatusModal";
 import OrderActionModals from "./components/OrderActionModals";
 
 const OrderManage = () => {
+  const { t } = useTranslation("admin");
   const {
     orders,
     selectedDetailOrder,
@@ -29,8 +31,12 @@ const OrderManage = () => {
     searchTerm,
     setSearchTerm,
     activeTab,
+    startDate,
+    endDate,
     summaryStats,
     handleTabChange,
+    handleDateChange,
+    clearDateRange,
     fetchOrders,
     openStatusModal,
     closeStatusModal,
@@ -47,17 +53,17 @@ const OrderManage = () => {
           <span className="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <ShoppingCart className="size-4.5" />
           </span>
-          <span>Quản lý Đơn hàng</span>
+          <span>{t("orders.title")}</span>
         </span>
       }
-      subtitle="Theo dõi, xử lý và cập nhật trạng thái đơn hàng của hệ thống"
+      subtitle={t("orders.subtitle")}
       actions={
         <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-64 lg:w-72">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
             <input
               type="text"
-              placeholder="Tìm mã đơn, tên khách, SĐT..."
+              placeholder={t("orders.searchPlaceholder")}
               className="w-full h-10 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-xl pl-9 pr-3 text-xs font-semibold focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none dark:text-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -66,8 +72,8 @@ const OrderManage = () => {
           <button
             type="button"
             onClick={() => fetchOrders(1, searchTerm, activeTab)}
-            title="Làm mới dữ liệu"
-            aria-label="Làm mới dữ liệu đơn hàng"
+            title={t("orders.refresh")}
+            aria-label={t("orders.refresh")}
             className="size-10 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary rounded-xl flex items-center justify-center hover:text-primary hover:border-primary/50 transition-all cursor-pointer shrink-0 shadow-2xs"
           >
             <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -78,7 +84,14 @@ const OrderManage = () => {
     >
       <OrderStatsHeader summaryStats={summaryStats} />
 
-      <OrderFiltersBar activeTab={activeTab} onTabChange={handleTabChange} />
+      <OrderFiltersBar
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        startDate={startDate}
+        endDate={endDate}
+        onDateChange={handleDateChange}
+        onClearDateRange={clearDateRange}
+      />
 
       <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-100 dark:border-dark-border shadow-2xs overflow-hidden">
         <OrderDesktopTable
@@ -100,7 +113,7 @@ const OrderManage = () => {
 
         <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-dark-border bg-slate-50/50 dark:bg-dark-bg/40 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-xs font-bold text-slate-400 dark:text-dark-text-secondary">
-            Trang {page} / {totalPages}
+            {t("orders.pageOf", { page, totalPages })}
           </p>
           <AppPagination
             page={page}

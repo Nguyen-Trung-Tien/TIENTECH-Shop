@@ -165,6 +165,7 @@ const handleFilterProducts = async (req, res) => {
       flashSale,
       inStock,
       isAdmin,
+      status,
     } = req.query;
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 12));
@@ -191,6 +192,7 @@ const handleFilterProducts = async (req, res) => {
       isFlashSale: isFlashSale !== undefined ? isFlashSale : flashSale,
       inStock,
       isAdmin: effectiveIsAdmin,
+      status,
       page: Number(page),
       limit: Number(limit),
     };

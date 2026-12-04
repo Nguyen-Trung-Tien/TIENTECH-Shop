@@ -43,6 +43,8 @@ export const useAdminOrders = () => {
   const activeTab = searchParams.get("tab") || "all";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const urlSearch = searchParams.get("search") || "";
+  const startDate = searchParams.get("startDate") || "";
+  const endDate = searchParams.get("endDate") || "";
 
   const [selectedDetailOrderId, setSelectedDetailOrderId] = useState(null);
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM_MODAL);
@@ -78,8 +80,27 @@ export const useAdminOrders = () => {
     [searchParams, setSearchParams],
   );
 
+  const handleDateChange = useCallback(
+    (field, value) => {
+      const params = new URLSearchParams(searchParams);
+      if (value) params.set(field, value);
+      else params.delete(field);
+      params.delete("page");
+      setSearchParams(params, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const clearDateRange = useCallback(() => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("startDate");
+    params.delete("endDate");
+    params.delete("page");
+    setSearchParams(params, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const ordersQuery = useQuery({
-    queryKey: ["admin", "orders", page, limit, debouncedSearch, activeTab],
+    queryKey: ["admin", "orders", page, limit, debouncedSearch, activeTab, startDate, endDate],
     staleTime: 20 * 1000,
     queryFn: async () => {
       const filterStatus = activeTab === "all" ? "" : activeTab;
@@ -92,6 +113,8 @@ export const useAdminOrders = () => {
         isReturn || isCancelRequested ? "" : filterStatus,
         isReturn,
         isCancelRequested,
+        startDate,
+        endDate,
       );
       if (res?.errCode !== 0 && res?.success !== true) {
         throw new Error(res?.errMessage || "Lỗi tải danh sách đơn hàng");
@@ -345,8 +368,12 @@ export const useAdminOrders = () => {
     searchTerm,
     setSearchTerm,
     activeTab,
+    startDate,
+    endDate,
     summaryStats,
     handleTabChange,
+    handleDateChange,
+    clearDateRange,
     fetchOrders,
     openStatusModal,
     closeStatusModal,

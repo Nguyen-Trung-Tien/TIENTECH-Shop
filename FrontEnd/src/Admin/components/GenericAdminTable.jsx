@@ -2,7 +2,7 @@ import { Plus as FiPlus, Pencil as FiEdit2, Trash2 as FiTrash2 } from "lucide-re
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/ui";
-import { DataTable } from "../../components/shared";
+import { DataTable, RoleGate } from "../../components/shared";
 import AdminPageShell from "./AdminPageShell";
 import { BrandLoader } from "../../components/Loading";
 
@@ -36,31 +36,51 @@ const GenericAdminTable = ({
   headerExtra,
   extraControls,
   bulkActionsBar,
+  allowedMutationRoles,
 }) => {
   const { t } = useTranslation("common");
 
-  const defaultRenderActions = (item) => (
-    <div className="flex items-center justify-end gap-1.5 opacity-100 sm:opacity-75 sm:group-hover:opacity-100 transition-opacity">
-      <button
-        type="button"
-        onClick={() => onEditClick?.(item)}
-        className="size-8 text-primary dark:text-blue-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95"
-        title={t("actions.edit")}
-        aria-label={t("actions.edit")}
-      >
-        <FiEdit2 size={13} />
-      </button>
-      <button
-        type="button"
-        onClick={() => onDeleteClick?.(item)}
-        className="size-8 text-rose-600 dark:text-rose-400 bg-white dark:bg-dark-card border border-rose-200 dark:border-rose-900/50 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer flex items-center justify-center active:scale-95"
-        title={t("actions.delete")}
-        aria-label={t("actions.delete")}
-      >
-        <FiTrash2 size={13} />
-      </button>
-    </div>
-  );
+  const defaultRenderActions = (item) => {
+    const actionButtons = (
+      <div className="flex items-center justify-end gap-1.5 opacity-100 sm:opacity-75 sm:group-hover:opacity-100 transition-opacity">
+        <button
+          type="button"
+          onClick={() => onEditClick?.(item)}
+          className="size-8 text-primary dark:text-blue-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          title={t("actions.edit")}
+          aria-label={t("actions.edit")}
+        >
+          <FiEdit2 size={13} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onDeleteClick?.(item)}
+          className="size-8 text-rose-600 dark:text-rose-400 bg-white dark:bg-dark-card border border-rose-200 dark:border-rose-900/50 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          title={t("actions.delete")}
+          aria-label={t("actions.delete")}
+        >
+          <FiTrash2 size={13} />
+        </button>
+      </div>
+    );
+    return allowedMutationRoles ? (
+      <RoleGate allowedRoles={allowedMutationRoles}>{actionButtons}</RoleGate>
+    ) : (
+      actionButtons
+    );
+  };
+
+  const addButton = onAddClick ? (
+    <Button
+      type="button"
+      variant="primary"
+      onClick={onAddClick}
+      icon={FiPlus}
+      className="shrink-0 uppercase tracking-wider"
+    >
+      {addLabel || t("actions.add")}
+    </Button>
+  ) : null;
 
   return (
     <AdminPageShell
@@ -77,15 +97,11 @@ const GenericAdminTable = ({
       subtitle={subtitle}
       stats={headerExtra}
       actions={
-        <Button
-          type="button"
-          variant="primary"
-          onClick={onAddClick}
-          icon={FiPlus}
-          className="shrink-0 uppercase tracking-wider"
-        >
-          {addLabel || t("actions.add")}
-        </Button>
+        allowedMutationRoles && addButton ? (
+          <RoleGate allowedRoles={allowedMutationRoles}>{addButton}</RoleGate>
+        ) : (
+          addButton
+        )
       }
     >
       {actionLoading && (

@@ -40,10 +40,18 @@ const getDashboardData = async (period) => {
     startOfThisWeek.setDate(now.getDate() - now.getDay() + 1);
     startOfThisWeek.setHours(0, 0, 0, 0);
 
+    const startOf7DaysAgo = new Date(startOfToday);
+    startOf7DaysAgo.setDate(startOf7DaysAgo.getDate() - 6);
+
+    const startOf30DaysAgo = new Date(startOfToday);
+    startOf30DaysAgo.setDate(startOf30DaysAgo.getDate() - 29);
+
     const startOfThisYear = new Date(now.getFullYear(), 0, 1);
 
     let startDate;
     if (period === "today") startDate = startOfToday;
+    else if (period === "7d") startDate = startOf7DaysAgo;
+    else if (period === "30d") startDate = startOf30DaysAgo;
     else if (period === "week") startDate = startOfThisWeek;
     else if (period === "year") startDate = startOfThisYear;
     else if (period === "month") startDate = startOfThisMonth;
@@ -223,11 +231,13 @@ const getDashboardData = async (period) => {
     const revenueByMonth = groupByDate(29);
     const revenueByYear = groupByMonth();
 
-    // 6. Top selling products, pending requests and low stock (Parallelized)
+    // 6. Top selling products, pending requests, recent orders and low stock (Parallelized)
     const [
       topProductsRaw,
       cancelRequestedCount,
       returnRequestedCount,
+      pendingOrdersCount,
+      recentOrders,
       lowStockCount,
       lowStockProducts,
     ] = await Promise.all([
@@ -266,6 +276,23 @@ const getDashboardData = async (period) => {
         ],
         distinct: true,
       }),
+      db.Order.count({
+        where: { status: "pending" },
+      }),
+      db.Order.findAll({
+        attributes: [
+          "id",
+          "orderCode",
+          "receiverName",
+          "totalPrice",
+          "status",
+          "paymentStatus",
+          "createdAt",
+        ],
+        order: [["createdAt", "DESC"]],
+        limit: 6,
+        raw: true,
+      }),
       db.Product.count({
         where: {
           isActive: true,
@@ -278,7 +305,8 @@ const getDashboardData = async (period) => {
           totalStock: { [Op.lte]: 5 },
         },
         attributes: ["id", "name", "sku", "totalStock", "basePrice"],
-        limit: 5,
+        order: [["totalStock", "ASC"]],
+        limit: 6,
         raw: true,
       }),
     ]);
@@ -299,6 +327,8 @@ const getDashboardData = async (period) => {
       topProducts: topProductsRaw,
       cancelRequestedCount,
       returnRequestedCount,
+      pendingOrdersCount,
+      recentOrders,
       lowStockCount,
       lowStockProducts,
     };

@@ -1,4 +1,4 @@
-import { Box as FiBox, Plus as FiPlus, Cpu as FiCpu, Layers as FiLayers, Zap as FiZap, Monitor as FiMonitor, Battery as FiBattery, Settings as FiSettings, Tag as FiTag, Trash2 as FiTrash2 } from "lucide-react";
+import { Box as FiBox, Plus as FiPlus, Cpu as FiCpu, Layers as FiLayers, Zap as FiZap, Monitor as FiMonitor, Battery as FiBattery, Settings as FiSettings, Tag as FiTag } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
@@ -20,8 +20,8 @@ import {
 } from "../../../api/adminApi";
 import { getSocket } from "../../../utils/socket";
 
-import AppPagination from "../../../components/Pagination/Pagination";
-import { ConfirmModal } from "../../../components/UI/Modal";
+import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "../../../components/shared";
 
 import { useProductForm } from "./hooks/useProductForm";
 import ProductFilterBar from "./components/ProductFilterBar";
@@ -32,11 +32,13 @@ import AdminPageShell from "../../components/AdminPageShell";
 const INITIAL_PRODUCT_FILTERS = {
   categories: [],
   brands: [],
+  status: "all",
   flashSaleOnly: false,
   attrs: { ram: [], rom: [], os: [], refresh_rate: [] },
 };
 
 const ProductManage = () => {
+  const { t } = useTranslation(["admin", "common"]);
   const { id: editId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -90,14 +92,15 @@ const ProductManage = () => {
       search: debouncedSearch,
       categoryId: filterCategories.join(","),
       brandId: filterBrands.join(","),
+      status: filters.status !== "all" ? filters.status : undefined,
       isFlashSale: flashSaleOnly,
       isAdmin: true,
       ...Object.fromEntries(Object.entries(attrFilters).map(([k, v]) => [k, v.join(",")])),
     }),
-    [page, limit, debouncedSearch, filterCategories, filterBrands, flashSaleOnly, attrFilters]
+    [page, limit, debouncedSearch, filterCategories, filterBrands, filters.status, flashSaleOnly, attrFilters]
   );
 
-  const { data: productsRes, isLoading, isFetching, refetch } = useFilteredProductsQuery(productFilterParams);
+  const { data: productsRes, isLoading, isFetching, isError, refetch } = useFilteredProductsQuery(productFilterParams);
   const products = productsRes?.data || productsRes?.products || [];
   const totalPages = productsRes?.pagination?.totalPages || 1;
   const loadingTable = isLoading || isFetching;
@@ -398,6 +401,8 @@ const ProductManage = () => {
           onToggleCategory={onToggleCategory}
           filterBrands={filterBrands}
           onToggleBrand={onToggleBrand}
+          statusFilter={filters.status}
+          onStatusChange={(val) => setFilter("status", val)}
           categories={categories}
           brands={brands}
           attributes={attributes}
@@ -412,23 +417,17 @@ const ProductManage = () => {
         />
 
         {/* Products Data Table */}
-        <div className="bg-white dark:bg-dark-surface rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-dark-border overflow-hidden">
-          <ProductTable
-            products={products}
-            loadingTable={loadingTable}
-            limit={limit}
-            handleShowModal={handleShowModal}
-            setConfirmModal={setConfirmModal}
-          />
-
-          <div className="p-6 border-t border-slate-100 dark:border-dark-border bg-slate-50/30 dark:bg-dark-bg/30">
-            <AppPagination
-              page={page}
-              totalPages={totalPages}
-              onPageChange={(p) => fetchProducts(p)}
-            />
-          </div>
-        </div>
+        <ProductTable
+          products={products}
+          loadingTable={loadingTable}
+          isError={isError}
+          onRetry={() => refetch()}
+          page={page}
+          totalPages={totalPages}
+          onPageChange={(p) => fetchProducts(p)}
+          handleShowModal={handleShowModal}
+          setConfirmModal={setConfirmModal}
+        />
 
         {/* Product Creation / Edit Modal */}
         <ProductFormModal
@@ -441,20 +440,21 @@ const ProductManage = () => {
           attributes={attributes}
         />
 
-        {/* Delete Confirmation Modal */}
-        <ConfirmModal
+        {/* Soft-Delete Confirmation Dialog */}
+        <ConfirmDialog
           isOpen={confirmModal.show}
           onClose={() =>
             setConfirmModal({ show: false, productId: null, name: "" })
           }
           onConfirm={handleConfirmDelete}
-          title="Xác nhận xóa sản phẩm?"
-          message={`Bạn có chắc chắn muốn xóa "${confirmModal.name}"? Hành động này sẽ loại bỏ sản phẩm khỏi cửa hàng.`}
-          confirmText="Xóa sản phẩm"
+          title={t("admin:products.deleteConfirmTitle")}
+          message={t("admin:products.deleteConfirmMessage", {
+            name: confirmModal.name,
+          })}
+          confirmText={t("common:actions.delete")}
+          cancelText={t("common:actions.cancel")}
           variant="danger"
-          icon={FiTrash2}
           loading={isDeleting}
-          iconClassName="bg-rose-50 text-rose-500"
         />
       </AdminPageShell>
   );

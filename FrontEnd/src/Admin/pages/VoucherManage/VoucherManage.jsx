@@ -1,4 +1,4 @@
-import { Gift as FiGift, Percent as FiPercent, Calendar as FiCalendar, Users as FiUsers, Copy as FiCopy } from "lucide-react";
+import { Gift as FiGift, Percent as FiPercent, Calendar as FiCalendar, Users as FiUsers, Copy as FiCopy, ArrowRight, Infinity as InfinityIcon } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "../../../utils/toastHelper";
@@ -77,9 +77,14 @@ const VoucherManage = () => {
       header: t("admin:vouchers.usageLimit"),
       render: (item) => (
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-dark-text-secondary">
-            <FiUsers className="text-slate-400 dark:text-slate-600" /> {item.usedCount || 0} /{" "}
-            {item.maxUsage || "∞"}
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 dark:text-dark-text-secondary">
+            <FiUsers className="size-3 text-slate-400 dark:text-slate-600" />
+            <span>{item.usedCount || 0} /</span>
+            {item.maxUsage ? (
+              <span>{item.maxUsage}</span>
+            ) : (
+              <InfinityIcon className="size-3.5" aria-label={t("admin:vouchers.unlimited")} />
+            )}
           </div>
           <div className="w-24 h-1.5 bg-slate-100 dark:bg-dark-bg rounded-full overflow-hidden">
             <div
@@ -93,37 +98,38 @@ const VoucherManage = () => {
       ),
     },
     {
-      header: "Period",
+      header: t("admin:vouchers.period"),
       render: (item) => (
         <div className="text-[11px] font-bold text-slate-500 dark:text-dark-text-secondary space-y-0.5">
           <div className="flex items-center gap-1">
-            <FiCalendar className="text-primary" />
+            <FiCalendar className="size-3 text-primary" />
             {item.startDate ? formatDate(item.startDate, i18n.language) : "N/A"}
           </div>
-          <div className="flex items-center gap-1 opacity-60">
-            → {item.endDate ? formatDate(item.endDate, i18n.language) : "N/A"}
+          <div className="flex items-center gap-1 opacity-70">
+            <ArrowRight className="size-3" />
+            <span>{item.endDate ? formatDate(item.endDate, i18n.language) : "N/A"}</span>
           </div>
         </div>
       ),
     },
     {
-      header: "Status",
+      header: t("admin:vouchers.statusLabel"),
       render: (item) => {
         const now = new Date();
         const isExpired = item.endDate && new Date(item.endDate) < now;
-        const isStarted = item.startDate && new Date(item.startDate) <= now;
+        const isStarted = !item.startDate || new Date(item.startDate) <= now;
 
-        let statusLabel = "Active";
+        let statusLabel = t("admin:vouchers.status.active");
         let statusColor = "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400";
 
         if (isExpired) {
-          statusLabel = "Expired";
+          statusLabel = t("admin:vouchers.status.expired");
           statusColor = "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400";
         } else if (!isStarted) {
-          statusLabel = "Scheduled";
+          statusLabel = t("admin:vouchers.status.scheduled");
           statusColor = "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400";
         } else if (!item.isActive) {
-          statusLabel = "Inactive";
+          statusLabel = t("admin:vouchers.status.inactive");
           statusColor = "bg-slate-100 dark:bg-dark-bg text-slate-400 dark:text-dark-text-secondary/50";
         }
 
@@ -156,10 +162,10 @@ const VoucherManage = () => {
     { name: "maxDiscount", label: "Max discount", type: "number" },
     { name: "maxUsage", label: t("admin:vouchers.usageLimit"), type: "number", defaultValue: 100 },
     { name: "perUserUsage", label: "Per user", type: "number", defaultValue: 1 },
-    { name: "startDate", label: "Start", type: "date", required: true },
-    { name: "endDate", label: "End", type: "date", required: true },
+    { name: "startDate", label: t("admin:vouchers.startDate"), type: "date", required: true },
+    { name: "endDate", label: t("admin:vouchers.endDate"), type: "date", required: true },
     { name: "description", label: t("admin:brands.description"), type: "textarea", fullWidth: true },
-    { name: "isActive", label: "Active", type: "checkbox" },
+    { name: "isActive", label: t("admin:vouchers.status.active"), type: "checkbox" },
   ];
 
   const onSave = async (formData) => {
@@ -196,6 +202,7 @@ const VoucherManage = () => {
         onPageChange={setPage}
         addLabel={t("common:actions.add")}
         searchPlaceholder={t("admin:vouchers.searchPlaceholder")}
+        allowedMutationRoles={["ADMIN", "ROOT"]}
       />
 
       <GenericAdminModal

@@ -1,8 +1,10 @@
 import axiosClient from "../utils/axiosClient";
 
-export const getDashboard = async () => {
+export const getDashboard = async (period) => {
   try {
-    const res = await axiosClient.get("/admin/dashboard");
+    const res = await axiosClient.get("/admin/dashboard", {
+      params: period ? { period } : undefined,
+    });
     return res;
   } catch (error) {
     console.error("Error getting dashboard:", error);

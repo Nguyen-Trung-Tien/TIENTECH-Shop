@@ -1,5 +1,6 @@
 import { Search as FiSearch, Trash2 as FiTrash2, RefreshCw as FiRefreshCw, Zap as FiZap, Tag as FiTag, Box as FiBox } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import MultiSelectDropdown from "./MultiSelectDropdown";
 
 const ProductFilterBar = ({
@@ -9,6 +10,8 @@ const ProductFilterBar = ({
   onToggleCategory,
   filterBrands,
   onToggleBrand,
+  statusFilter = "all",
+  onStatusChange,
   categories,
   brands,
   attributes,
@@ -21,6 +24,7 @@ const ProductFilterBar = ({
   loadingTable,
   getAttrIcon,
 }) => {
+  const { t } = useTranslation("admin");
   return (
     <div className="bg-white dark:bg-dark-surface rounded-3xl shadow-lg shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-dark-border relative z-20">
       <div className="p-3.5 sm:p-6 bg-slate-50/50 dark:bg-dark-bg/50 border-b border-slate-100 dark:border-dark-border space-y-3 sm:space-y-4">
@@ -85,6 +89,19 @@ const ProductFilterBar = ({
               icon={getAttrIcon(attr.code)}
             />
           ))}
+
+          {typeof onStatusChange === "function" && (
+            <select
+              aria-label={t("products.statusFilter")}
+              value={statusFilter}
+              onChange={(e) => onStatusChange(e.target.value)}
+              className="h-10 px-3.5 bg-white dark:bg-dark-bg rounded-2xl border border-slate-200 dark:border-dark-border text-xs font-bold text-slate-700 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
+            >
+              <option value="all">{t("products.statusAll")}</option>
+              <option value="active">{t("products.statusActive")}</option>
+              <option value="inactive">{t("products.statusInactive")}</option>
+            </select>
+          )}
 
           <label className="flex items-center gap-2 px-4 h-10 bg-white dark:bg-dark-bg rounded-2xl border border-slate-200 dark:border-dark-border cursor-pointer hover:bg-orange-50 dark:hover:bg-orange-950/20 transition-all group shrink-0">
             <input

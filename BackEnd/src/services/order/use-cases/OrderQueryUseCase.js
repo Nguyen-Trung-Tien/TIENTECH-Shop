@@ -85,14 +85,20 @@ const getAllOrders = async (params = {}, ...legacyArgs) => {
       where.paymentMethod = paymentMethod;
     }
 
-    if (startDate && endDate) {
+    const normalizedEndDate = endDate
+      ? /^\d{4}-\d{2}-\d{2}$/.test(String(endDate).trim())
+        ? new Date(`${String(endDate).trim()}T23:59:59.999Z`)
+        : new Date(endDate)
+      : null;
+
+    if (startDate && normalizedEndDate) {
       where.createdAt = {
-        [Op.between]: [new Date(startDate), new Date(endDate)],
+        [Op.between]: [new Date(startDate), normalizedEndDate],
       };
     } else if (startDate) {
       where.createdAt = { [Op.gte]: new Date(startDate) };
-    } else if (endDate) {
-      where.createdAt = { [Op.lte]: new Date(endDate) };
+    } else if (normalizedEndDate) {
+      where.createdAt = { [Op.lte]: normalizedEndDate };
     }
 
     const orderItemWhere = {};

@@ -1,8 +1,9 @@
 import React, { useMemo } from "react";
 import { User, Mail, Phone } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import GenericAdminTable from "../../components/GenericAdminTable";
 import GenericAdminModal from "../../components/GenericAdminModal";
-import { ConfirmModal } from "../../../components/UI/Modal";
+import { ConfirmModal } from "../../../components/ui/Modal";
 import { useAdminUsers } from "./hooks/useAdminUsers";
 import { getUserStatusDisplay, getUserFormFields } from "./userManageConstants";
 import UserMetricsCards from "./components/UserMetricsCards";
@@ -13,6 +14,7 @@ import UserStatusModals from "./components/UserStatusModals";
 import UserAuditLogsModal from "./components/UserAuditLogsModal";
 
 const UserManage = () => {
+  const { t } = useTranslation(["admin", "common"]);
   const {
     currentUser,
     data: users,
@@ -183,8 +185,8 @@ const UserManage = () => {
   return (
     <>
       <GenericAdminTable
-        title="Quản trị Thành viên & Kích hoạt"
-        subtitle="Quản lý tài khoản, Kích hoạt OTP, Phân quyền & Nhật ký Audit"
+        title={t("admin:users.title")}
+        subtitle={t("admin:users.subtitle")}
         icon={User}
         columns={columns}
         data={users}
@@ -197,7 +199,9 @@ const UserManage = () => {
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
-        addLabel="Thêm thành viên"
+        addLabel={t("admin:users.addUser")}
+        searchPlaceholder={t("admin:users.searchPlaceholder")}
+        allowedMutationRoles={["ADMIN", "ROOT"]}
         renderActions={(item) => (
           <UserActionButtons
             item={item}

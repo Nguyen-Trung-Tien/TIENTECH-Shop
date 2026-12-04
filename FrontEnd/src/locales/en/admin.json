@@ -45,6 +45,65 @@
     "image": "Category image",
     "searchPlaceholder": "Search category name..."
   },
+  "dashboard": {
+    "greetingMorning": "Good morning, Admin!",
+    "greetingAfternoon": "Good afternoon, Admin!",
+    "greetingEvening": "Good evening, Admin!",
+    "subtitle": "Real-time overview of business operations, orders, and inventory.",
+    "refresh": "Refresh",
+    "exportReport": "Export Report",
+    "exporting": "Exporting Excel...",
+    "exportSuccess": "Report exported successfully!",
+    "exportError": "Failed to export report.",
+    "addProduct": "Add Product",
+    "loadError": "Server connection error. Please try again.",
+    "period": {
+      "label": "Time Range",
+      "7d": "7 Days",
+      "30d": "30 Days",
+      "month": "This Month"
+    },
+    "kpi": {
+      "revenue": "Revenue",
+      "totalOrders": "Total Orders",
+      "pendingOrders": "Pending Orders",
+      "lowStockSku": "Low-Stock SKUs",
+      "skuSuffix": "SKUs"
+    },
+    "queue": {
+      "cancelRequests": "Cancel Requests",
+      "returnRequests": "Return Requests",
+      "lowStockAlert": "Low Stock Alert",
+      "reviewNow": "Review now",
+      "checkNow": "Inspect",
+      "restockNow": "Restock"
+    },
+    "chart": {
+      "title": "Cash Flow & Performance",
+      "subtitle": "Detailed revenue analytics chart",
+      "liveUpdates": "Live Updates"
+    },
+    "recentOrders": {
+      "title": "Recent Orders",
+      "subtitle": "Monitor and process incoming orders quickly",
+      "viewAll": "View all",
+      "orderCode": "Order Code",
+      "customer": "Customer",
+      "total": "Total",
+      "status": "Status",
+      "action": "Action",
+      "processNow": "Process",
+      "empty": "No recent orders found."
+    },
+    "lowStock": {
+      "title": "Low-Stock SKUs",
+      "subtitle": "Products with 5 or fewer units left",
+      "viewAll": "Inventory",
+      "stockLeft": "{{count}} left",
+      "restockAction": "Restock",
+      "empty": "All SKUs have healthy stock levels."
+    }
+  },
   "vouchers": {
     "title": "Vouchers & Promotions",
     "subtitle": "Configure discount campaigns and usage quotas",
@@ -53,8 +112,19 @@
     "discountType": "Discount type",
     "discountValue": "Discount value",
     "minOrderValue": "Min order value",
-    "usageLimit": "Usage limit",
-    "searchPlaceholder": "Search voucher code..."
+    "usageLimit": "Used / Limit",
+    "searchPlaceholder": "Search voucher code...",
+    "period": "Validity Period",
+    "statusLabel": "Status",
+    "unlimited": "Unlimited",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "scheduled": "Scheduled",
+      "inactive": "Inactive"
+    }
   },
   "products": {
     "title": "Product Management",
@@ -69,6 +139,12 @@
     "category": "Category",
     "brand": "Brand",
     "description": "Detailed description",
+    "statusFilter": "Status",
+    "statusAll": "All statuses",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "deleteConfirmTitle": "Confirm Archive Product",
+    "deleteConfirmMessage": "Product \"{{name}}\" will be soft-deleted (inactive) while preserving order history.",
     "validation": {
       "nameRequired": "Please enter the product name.",
       "priceMin": "Product price must be greater than 0.",
@@ -79,11 +155,38 @@
   },
   "orders": {
     "title": "Order Management",
-    "subtitle": "Process orders, update statuses, and manage refunds"
+    "subtitle": "Process orders, update statuses, and manage refunds",
+    "searchPlaceholder": "Search order code, customer, phone...",
+    "refresh": "Refresh data",
+    "startDate": "From date",
+    "endDate": "To date",
+    "clearDateRange": "Clear dates",
+    "pageOf": "Page {{page}} / {{totalPages}}"
   },
   "users": {
     "title": "Customers & Users",
-    "subtitle": "Manage accounts, roles, and active status"
+    "subtitle": "Manage accounts, roles, and active status",
+    "entity": "User",
+    "addUser": "Add User",
+    "searchPlaceholder": "Search name, email, phone...",
+    "columns": {
+      "member": "Member",
+      "contact": "Contact",
+      "rank": "Tier",
+      "role": "Role",
+      "status": "Status",
+      "you": "You"
+    },
+    "actions": {
+      "activate": "Activate",
+      "lock": "Lock",
+      "notify": "Send direct notification",
+      "auditLog": "Activation audit log",
+      "edit": "Edit user",
+      "delete": "Delete user",
+      "cannotLockSelf": "Cannot lock your own account",
+      "cannotDeleteSelf": "Cannot delete your own account"
+    }
   },
   "liveChat": {
     "title": "Live Chat Support",

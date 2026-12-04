@@ -247,7 +247,11 @@ describe("Phase 4: Checkout Loyalty, VisualSearchModal & Admin ERP Fixes", () =>
     });
     expect(screen.queryByText("+12.5%")).not.toBeInTheDocument();
 
-    render(<ChartCard />);
+    render(
+      <QueryClientProvider client={qc}>
+        <ChartCard />
+      </QueryClientProvider>,
+    );
     await waitFor(() => {
       expect(
         screen.getByText(/Chưa có dữ liệu doanh thu trong giai đoạn này/i),

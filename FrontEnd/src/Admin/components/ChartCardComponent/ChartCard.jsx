@@ -1,5 +1,5 @@
 import { RefreshCw as FiRefreshCw } from "lucide-react";
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useMemo } from "react";
 import {
   LineChart,
   Line,
@@ -10,7 +10,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { m as Motion } from "framer-motion";
-import { getDashboard } from "../../../api/adminApi";
+import { useAdminDashboardQuery } from "../../../features/shared/queries/adminQueries";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import { useOptionalTheme } from "../../../context/useTheme";
 
@@ -29,60 +29,46 @@ const formatCurrency = (value) => {
   return value.toLocaleString("vi-VN");
 };
 
-const ChartCard = ({ token, embedded = false }) => {
+const ChartCard = ({
+  embedded = false,
+  externalData = null,
+  externalLoading = false,
+  onRefresh,
+}) => {
   const { isDark } = useOptionalTheme();
   const [type, setType] = useState(PERIOD.WEEK);
-  const [loading, setLoading] = useState(false);
-  const [dashboardData, setDashboardData] = useState({
-    totalRevenue: 0,
-    revenueByWeek: [],
-    revenueByMonth: [],
-    revenueByYear: [],
-  });
 
-  // Tracks the latest request so stale responses never overwrite newer state
-  const requestIdRef = useRef(0);
+  const {
+    data: queriedData,
+    isLoading,
+    isFetching,
+    refetch,
+  } = useAdminDashboardQuery("30d", { enabled: !externalData });
 
-  const fetchDashboard = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    try {
-      setLoading(true);
-      const res = await getDashboard(token);
-      if (requestId !== requestIdRef.current) return;
-      if (res?.errCode === 0 && res.data) {
-        setDashboardData({
-          totalRevenue: parseFloat(res.data.totalRevenue) || 0,
-          revenueByWeek: convertRevenueData(
-            res.data.revenueByWeek,
-            "date",
-            "revenue",
-          ),
-          revenueByMonth: convertRevenueData(
-            res.data.revenueByMonth,
-            "date",
-            "revenue",
-          ),
-          revenueByYear: convertRevenueData(
-            res.data.revenueByYear,
-            "date",
-            "revenue",
-          ),
-        });
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      if (requestId === requestIdRef.current) setLoading(false);
-    }
-  }, [token]);
+  const loading = externalData ? externalLoading : isLoading || isFetching;
+  const fetchDashboard = onRefresh || refetch;
 
-  useEffect(() => {
-    fetchDashboard();
-    return () => {
-      // Invalidate in-flight request on token change / unmount
-      requestIdRef.current += 1;
+  const dashboardData = useMemo(() => {
+    const resolvedRaw = externalData || queriedData || {};
+    return {
+      totalRevenue: parseFloat(resolvedRaw?.totalRevenue) || 0,
+      revenueByWeek: convertRevenueData(
+        resolvedRaw?.revenueByWeek,
+        "date",
+        "revenue",
+      ),
+      revenueByMonth: convertRevenueData(
+        resolvedRaw?.revenueByMonth,
+        "date",
+        "revenue",
+      ),
+      revenueByYear: convertRevenueData(
+        resolvedRaw?.revenueByYear,
+        "date",
+        "revenue",
+      ),
     };
-  }, [fetchDashboard]);
+  }, [externalData, queriedData]);
 
   const selectedData = useMemo(() => {
     const data = type === PERIOD.WEEK
