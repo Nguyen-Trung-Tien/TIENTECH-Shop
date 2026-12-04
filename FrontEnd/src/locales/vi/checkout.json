@@ -1,0 +1,42 @@
+{
+  "title": "Thanh toán đơn hàng",
+  "shippingInfo": "Thông tin giao hàng",
+  "savedAddresses": "Địa chỉ đã lưu",
+  "addNewAddress": "Thêm địa chỉ mới",
+  "fullName": "Họ và tên người nhận",
+  "fullNamePlaceholder": "Nguyễn Văn A",
+  "phone": "Số điện thoại",
+  "phonePlaceholder": "0909xxxxxx",
+  "address": "Địa chỉ giao hàng",
+  "addressPlaceholder": "Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành...",
+  "note": "Ghi chú đơn hàng",
+  "notePlaceholder": "Ghi chú cho người giao hàng (không bắt buộc)...",
+  "paymentMethod": "Phương thức thanh toán",
+  "cod": "Thanh toán khi nhận hàng (COD)",
+  "vnpay": "Thanh toán qua VNPAY",
+  "paypal": "Thanh toán qua PayPal",
+  "summary": "Tóm tắt đơn hàng",
+  "subtotal": "Tạm tính",
+  "shippingFee": "Phí vận chuyển",
+  "freeShipping": "Miễn phí",
+  "discount": "Giảm giá",
+  "total": "Tổng cộng",
+  "placeOrder": "Đặt hàng ngay",
+  "placingOrder": "Đang xử lý đơn hàng...",
+  "addressModal": {
+    "title": "Thêm địa chỉ giao hàng mới",
+    "label": "Nhãn địa chỉ (VD: Nhà riêng, Công ty)",
+    "province": "Tỉnh / Thành phố",
+    "district": "Quận / Huyện",
+    "ward": "Phường / Xã",
+    "street": "Địa chỉ chi tiết",
+    "setDefault": "Đặt làm địa chỉ mặc định",
+    "saveSuccess": "Đã thêm địa chỉ giao hàng mới!"
+  },
+  "validation": {
+    "fullNameRequired": "Vui lòng nhập họ tên người nhận.",
+    "phoneRequired": "Vui lòng nhập số điện thoại.",
+    "phoneInvalid": "Số điện thoại không hợp lệ.",
+    "addressRequired": "Vui lòng nhập địa chỉ giao hàng chi tiết."
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "shell": {
+    "brandSubtitle": "Quản trị hệ thống TienTech",
+    "searchShortcut": "Tìm nhanh...",
+    "routes": {
+      "/admin": "Bảng điều khiển",
+      "/admin/dashboard": "Bảng điều khiển",
+      "/admin/orders": "Quản lý đơn hàng",
+      "/admin/products": "Quản lý sản phẩm",
+      "/admin/revenue": "Báo cáo doanh thu",
+      "/admin/categories": "Danh mục sản phẩm",
+      "/admin/brands": "Thương hiệu đối tác",
+      "/admin/users": "Khách hàng & Người dùng",
+      "/admin/vouchers": "Mã giảm giá & Khuyến mãi",
+      "/admin/reviews": "Đánh giá & Phản hồi",
+      "/admin/payment": "Giao dịch thanh toán",
+      "/admin/settings": "Cài đặt & Vận hành",
+      "/admin/search": "Tìm kiếm toàn cục",
+      "/admin/live-chat": "Hỗ trợ trực tuyến"
+    }
+  },
+  "crud": {
+    "createTitle": "Thêm mới {{entity}}",
+    "editTitle": "Chỉnh sửa {{entity}}",
+    "createSubmit": "Tạo Mới Ngay",
+    "updateSubmit": "Cập Nhật Ngay",
+    "deleteConfirmTitle": "Xác nhận xóa {{entity}}",
+    "deleteConfirmMessage": "Bạn có chắc chắn muốn xóa mục này? Dữ liệu sẽ bị ẩn khỏi hệ thống."
+  },
+  "brands": {
+    "title": "Thương hiệu đối tác",
+    "subtitle": "Quản lý danh sách thương hiệu sản phẩm",
+    "entity": "Thương hiệu",
+    "name": "Tên thương hiệu",
+    "description": "Mô tả",
+    "logo": "Logo thương hiệu",
+    "searchPlaceholder": "Tìm tên thương hiệu..."
+  },
+  "categories": {
+    "title": "Danh mục sản phẩm",
+    "subtitle": "Quản lý cây danh mục và phân loại thiết bị",
+    "entity": "Danh mục",
+    "name": "Tên danh mục",
+    "description": "Mô tả",
+    "image": "Ảnh danh mục",
+    "searchPlaceholder": "Tìm tên danh mục..."
+  },
+  "vouchers": {
+    "title": "Mã giảm giá & Khuyến mãi",
+    "subtitle": "Thiết lập chiến dịch giảm giá và hạn mức sử dụng",
+    "entity": "Mã giảm giá",
+    "code": "Mã voucher",
+    "discountType": "Loại giảm giá",
+    "discountValue": "Giá trị giảm",
+    "minOrderValue": "Đơn tối thiểu",
+    "usageLimit": "Giới hạn lượt",
+    "searchPlaceholder": "Tìm mã voucher..."
+  },
+  "products": {
+    "title": "Quản lý sản phẩm",
+    "subtitle": "Quản lý kho hàng, biến thể và giá bán",
+    "entity": "Sản phẩm",
+    "addProduct": "Thêm sản phẩm",
+    "editProduct": "Chỉnh sửa sản phẩm",
+    "name": "Tên sản phẩm",
+    "sku": "Mã SKU",
+    "basePrice": "Giá gốc (VND)",
+    "stock": "Tồn kho",
+    "category": "Danh mục",
+    "brand": "Thương hiệu",
+    "description": "Mô tả chi tiết",
+    "validation": {
+      "nameRequired": "Vui lòng nhập tên sản phẩm.",
+      "priceMin": "Giá sản phẩm phải lớn hơn 0.",
+      "stockMin": "Tồn kho không được âm.",
+      "categoryRequired": "Vui lòng chọn danh mục.",
+      "brandRequired": "Vui lòng chọn thương hiệu."
+    }
+  },
+  "orders": {
+    "title": "Quản lý đơn hàng",
+    "subtitle": "Xử lý đơn hàng, cập nhật trạng thái và hoàn tiền"
+  },
+  "users": {
+    "title": "Khách hàng & Người dùng",
+    "subtitle": "Quản lý tài khoản, phân quyền và trạng thái hoạt động"
+  },
+  "liveChat": {
+    "title": "Hỗ trợ trực tuyến",
+    "subtitle": "Phản hồi tin nhắn khách hàng theo thời gian thực",
+    "emptyQueue": "Chưa có phiên chat nào đang chờ"
+  }
+}

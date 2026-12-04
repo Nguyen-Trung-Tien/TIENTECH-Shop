@@ -1,13 +1,15 @@
 import { Tag as FiTag } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { brandApi } from "../../../api/brandApi";
 import { useAdminCrud } from "../../../hooks/useAdminCrud";
 import GenericAdminTable from "../../components/GenericAdminTable";
 import GenericAdminModal from "../../components/GenericAdminModal";
-import { ConfirmModal } from "../../../components/UI/Modal";
+import { ConfirmDialog } from "../../../components/shared";
 import { generateSlug } from "../../../utils/slugHelper";
 
 const BrandManage = () => {
+  const { t } = useTranslation(["admin", "common"]);
   const {
     data: brands,
     loading,
@@ -28,7 +30,7 @@ const BrandManage = () => {
     deletingItem,
     confirmDelete,
     setPage,
-  } = useAdminCrud(brandApi, { itemName: "Thương hiệu" });
+  } = useAdminCrud(brandApi, { itemName: t("admin:brands.entity") });
 
   const columns = [
     {
@@ -46,7 +48,7 @@ const BrandManage = () => {
       ),
     },
     {
-      header: "Tên Thương Hiệu",
+      header: t("admin:brands.name"),
       render: (item) => (
         <div>
           <p className="text-sm font-black text-slate-900 dark:text-white leading-tight">{item.name}</p>
@@ -57,15 +59,15 @@ const BrandManage = () => {
       ),
     },
     {
-      header: "Mô tả",
+      header: t("admin:brands.description"),
       render: (item) => (
         <p className="text-xs font-medium text-slate-500 dark:text-dark-text-secondary max-w-xs line-clamp-2">
-          {item.description || "Chưa có mô tả"}
+          {item.description || "-"}
         </p>
       ),
     },
     {
-      header: "Sản phẩm",
+      header: t("common:nav.products"),
       render: (item) => (
         <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/5 dark:bg-primary/10 text-primary dark:text-primary-light text-[11px] font-black">
           {item.productCount || 0} ITEMS
@@ -75,9 +77,9 @@ const BrandManage = () => {
   ];
 
   const formFields = [
-    { name: "name", label: "Tên thương hiệu", placeholder: "Nhập tên nhãn hàng...", required: true },
-    { name: "description", label: "Mô tả chi tiết", type: "textarea", placeholder: "Thông tin về thương hiệu...", fullWidth: true },
-    { name: "image", label: "Logo thương hiệu", type: "image", fullWidth: true },
+    { name: "name", label: t("admin:brands.name"), placeholder: t("admin:brands.searchPlaceholder"), required: true },
+    { name: "description", label: t("admin:brands.description"), type: "textarea", fullWidth: true },
+    { name: "image", label: t("admin:brands.logo"), type: "image", fullWidth: true },
   ];
 
   const onSave = async (formData) => {
@@ -94,8 +96,8 @@ const BrandManage = () => {
   return (
     <>
       <GenericAdminTable
-        title="Quản lý Thương hiệu"
-        subtitle="Đối tác & Nhãn hàng liên kết"
+        title={t("admin:brands.title")}
+        subtitle={t("admin:brands.subtitle")}
         icon={FiTag}
         columns={columns}
         data={brands}
@@ -108,28 +110,28 @@ const BrandManage = () => {
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
-        addLabel="Thêm Brand"
-        searchPlaceholder="Tìm thương hiệu..."
+        addLabel={t("common:actions.add")}
+        searchPlaceholder={t("admin:brands.searchPlaceholder")}
       />
 
       <GenericAdminModal
         show={showModal}
         onClose={handleCloseModal}
-        title="Thương hiệu"
+        title={t("admin:brands.entity")}
         editingItem={editingBrand}
         fields={formFields}
         onSave={onSave}
         saving={saving}
       />
 
-      <ConfirmModal
-        show={showDeleteModal}
+      <ConfirmDialog
+        isOpen={Boolean(showDeleteModal)}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={confirmDelete}
-        title="Xác nhận xóa"
+        title={t("admin:crud.deleteConfirmTitle", { entity: t("admin:brands.entity") })}
         variant="danger"
         loading={deleting}
-        message={`Bạn có chắc chắn muốn xóa thương hiệu "${deletingItem?.name}"? Hành động này không thể hoàn tác.`}
+        message={`${t("admin:crud.deleteConfirmMessage")} (${deletingItem?.name || ""})`}
       />
     </>
   );

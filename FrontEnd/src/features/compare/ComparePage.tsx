@@ -25,14 +25,13 @@ import BenchmarkCharts from "./components/BenchmarkCharts";
 import AiVerdictPanel from "./components/AiVerdictPanel";
 import CompareSpecMatrix from "./components/CompareSpecMatrix";
 import AddCompareDrawer from "./components/AddCompareDrawer";
-import { formatCurrency } from "../../utils/format";
 import {
   showErrorToast,
   showInfoToast,
   showSuccessToast,
 } from "../../utils/toastHelper";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
-import { EmptyState } from "../../components/UI";
+import { EmptyState, CurrencyDisplay } from "../../components/shared";
 import { useDocumentMeta } from "../shared/hooks/useDocumentMeta";
 import { useCompareProductsQuery } from "../shared/queries/catalogQueries";
 
@@ -290,7 +289,7 @@ const ComparePage: React.FC = () => {
                           {item.name}
                         </p>
                         <p className="text-xs font-extrabold text-primary mt-1">
-                          {formatCurrency(item.price || 0)}
+                          <CurrencyDisplay amount={item.price || 0} />
                         </p>
                       </div>
                     </div>
@@ -373,7 +372,7 @@ const ComparePage: React.FC = () => {
 
                     <div className="flex items-center justify-between gap-2 pt-1">
                       <span className="text-sm font-black text-primary">
-                        {formatCurrency(prod.displayPrice)}
+                        <CurrencyDisplay amount={prod.displayPrice} />
                       </span>
                       {prod.reviewCount > 0 && (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-500">

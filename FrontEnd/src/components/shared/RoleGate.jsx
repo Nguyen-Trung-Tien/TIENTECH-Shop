@@ -1,0 +1,33 @@
+import React from "react";
+import { useSelector } from "react-redux";
+
+/**
+ * Declarative Role-Based Access Control gate.
+ * Renders children only when the active user's role is included in allowedRoles.
+ */
+const RoleGate = ({
+  allowedRoles = [],
+  user: explicitUser,
+  fallback = null,
+  children,
+}) => {
+  const reduxUser = useSelector((state) => state?.user?.user);
+  const currentUser = explicitUser !== undefined ? explicitUser : reduxUser;
+
+  if (!currentUser) return fallback;
+
+  if (!Array.isArray(allowedRoles) || allowedRoles.length === 0) {
+    return children;
+  }
+
+  const userRole = String(currentUser.role || "").toLowerCase();
+  const normalizedAllowed = allowedRoles.map((r) => String(r).toLowerCase());
+
+  if (!normalizedAllowed.includes(userRole)) {
+    return fallback;
+  }
+
+  return children;
+};
+
+export default RoleGate;

@@ -7,279 +7,192 @@ import {
   Lock as FiLock,
   UserPlus as FiUserPlus,
 } from "lucide-react";
-import { FcGoogle } from "../../components/UI/BrandIcons";
-import React, { useState } from "react";
+import { FcGoogle } from "../../components/ui/BrandIcons";
+import React, { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 
 import { registerUser } from "../../api/userApi";
 import BrandLoader from "../../components/Loading/BrandLoader";
-import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
-import { AuthShell } from "../../components/UI";
+import { AuthShell, Button, Input } from "../../components/ui";
 import { appConfig } from "../../config/runtimeConfig";
-import {
-  showErrorToast,
-  showSuccessToast,
-  showWarningToast,
-} from "../../utils/toastHelper";
-
-const FloatingInput = ({
-  id,
-  name,
-  type,
-  label,
-  icon: Icon,
-  required,
-  toggleIcon: ToggleIcon,
-  onToggle,
-  value,
-  onChange,
-}) => (
-  <div className="relative group">
-    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-600 dark:group-focus-within:text-blue-400 transition-colors duration-200 z-10 pointer-events-none">
-      {Icon &&
-        (React.isValidElement(Icon) ? (
-          Icon
-        ) : typeof Icon === "function" || Icon?.$$typeof ? (
-          <Icon size={18} />
-        ) : null)}
-    </div>
-    <input
-      id={id}
-      name={name}
-      type={type}
-      required={required}
-      value={value}
-      onChange={onChange}
-      placeholder=" "
-      className="peer w-full h-14 pl-12 pr-12 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl text-[14px] font-bold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600 dark:focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all placeholder-transparent"
-    />
-    <label
-      htmlFor={id}
-      className="absolute left-12 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-400 text-[14px] font-medium pointer-events-none transition-all duration-200 
-                 peer-focus:top-0 peer-focus:left-4 peer-focus:text-[11px] peer-focus:font-extrabold peer-focus:text-blue-600 dark:peer-focus:text-blue-400 peer-focus:bg-white dark:peer-focus:bg-slate-900 peer-focus:px-2 rounded
-                 peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:left-4 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-extrabold peer-[:not(:placeholder-shown)]:text-blue-600 dark:peer-[:not(:placeholder-shown)]:text-blue-400 peer-[:not(:placeholder-shown)]:bg-white dark:peer-[:not(:placeholder-shown)]:bg-slate-900 peer-[:not(:placeholder-shown)]:px-2"
-    >
-      {label}
-    </label>
-    {ToggleIcon && (
-      <button
-        type="button"
-        onClick={onToggle}
-        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors z-10 cursor-pointer"
-      >
-        <ToggleIcon size={18} />
-      </button>
-    )}
-  </div>
-);
+import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
+import { createRegisterSchema } from "../../features/auth/schemas";
 
 const RegisterPage = () => {
-  const [loading, setLoading] = useState(false);
+  const { t } = useTranslation(["auth", "common"]);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    phone: "",
-    password: "",
-    confirmPassword: "",
-  });
-
   const navigate = useNavigate();
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  const schema = useMemo(() => createRegisterSchema((k) => t(`auth:${k}`)), [t]);
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      username: "",
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
 
-    if (!formData.username || formData.username.trim().length < 3) {
-      showWarningToast("Tên người dùng phải có ít nhất 3 ký tự!");
-      return;
-    }
-
-    if (formData.password.length < 8) {
-      showWarningToast("Mật khẩu phải có ít nhất 8 ký tự!");
-      return;
-    }
-    if (!/[A-Z]/.test(formData.password)) {
-      showWarningToast("Mật khẩu phải có ít nhất 1 chữ cái in hoa (A-Z)!");
-      return;
-    }
-    if (!/[0-9]/.test(formData.password)) {
-      showWarningToast("Mật khẩu phải có ít nhất 1 chữ số (0-9)!");
-      return;
-    }
-    if (!/[!@#$%^&*(),.?":{}|<>]/.test(formData.password)) {
-      showWarningToast(
-        "Mật khẩu phải có ít nhất 1 ký tự đặc biệt (!@#$%^&*...)!",
-      );
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      showErrorToast("Mật khẩu xác nhận không khớp!");
-      return;
-    }
-
-    setLoading(true);
+  const onSubmit = async ({ username, email, phone, password }) => {
     try {
-      const { username, email, phone, password } = formData;
       const data = await registerUser({ username, email, phone, password });
       if (data.errCode === 0) {
         if (data.requireOtp === false) {
-          showSuccessToast(
-            data.errMessage ||
-              "Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.",
-          );
+          showSuccessToast(data.errMessage, t("auth:register.success"));
           navigate("/login");
         } else {
-          showSuccessToast(
-            data.errMessage || "Đăng ký thành công! Vui lòng nhập mã OTP.",
-          );
+          showSuccessToast(data.errMessage, t("auth:register.success"));
           navigate(`/verify-account?email=${encodeURIComponent(email)}`);
         }
       } else {
-        showErrorToast(data.errMessage || "Đăng ký thất bại!");
+        showErrorToast(data);
       }
     } catch (err) {
-      console.error("Registration error:", err);
-      showErrorToast(
-        err,
-        "Đăng ký không thành công. Vui lòng kiểm tra lại thông tin!",
-      );
-    } finally {
-      setLoading(false);
+      showErrorToast(err);
     }
   };
 
   return (
     <>
-      {loading && <BrandLoader fullScreen size="lg"  />}
+      {isSubmitting && <BrandLoader fullScreen size="lg" />}
       <AuthShell
         variant="user"
-        bannerTitle="Trải nghiệm công nghệ"
-        bannerHighlight="đỉnh cao"
-        bannerSubtitle="Tham gia cộng đồng hàng nghìn khách hàng tin dùng TienTech Shop mỗi ngày."
-        title="Tạo Tài Khoản"
-        subtitle="Bắt đầu hành trình mua sắm thiết bị đỉnh cao ngay hôm nay."
+        bannerTitle={t("auth:register.title")}
+        bannerHighlight=""
+        bannerSubtitle={t("auth:register.subtitle")}
+        title={t("auth:register.title")}
+        subtitle={t("auth:register.subtitle")}
         formMaxWidth="max-w-[440px]"
       >
-        <form onSubmit={handleRegister} className="space-y-3">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <FloatingInput
+            <Input
               id="username"
-              name="username"
               type="text"
-              label="Họ và tên"
+              label={t("auth:register.usernameLabel")}
               icon={FiUser}
+              error={errors.username?.message}
               required
-              value={formData.username}
-              onChange={handleInputChange}
+              {...register("username")}
             />
-            <FloatingInput
+            <Input
               id="email"
-              name="email"
               type="email"
-              label="Địa chỉ Email"
+              label={t("auth:register.emailLabel")}
               icon={FiMail}
+              error={errors.email?.message}
               required
-              value={formData.email}
-              onChange={handleInputChange}
+              {...register("email")}
             />
           </div>
 
-          <FloatingInput
+          <Input
             id="phone"
-            name="phone"
             type="text"
-            label="Số điện thoại"
+            label={t("auth:register.phoneLabel")}
             icon={FiPhone}
+            error={errors.phone?.message}
             required
-            value={formData.phone}
-            onChange={handleInputChange}
+            {...register("phone")}
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <FloatingInput
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              label="Mật khẩu"
-              icon={FiLock}
-              required
-              value={formData.password}
-              onChange={handleInputChange}
-              toggleIcon={showPassword ? FiEyeOff : FiEye}
-              onToggle={() => setShowPassword(!showPassword)}
-            />
-            <FloatingInput
-              id="confirmPassword"
-              name="confirmPassword"
-              type={showConfirm ? "text" : "password"}
-              label="Xác nhận mật khẩu"
-              icon={FiLock}
-              required
-              value={formData.confirmPassword}
-              onChange={handleInputChange}
-              toggleIcon={showConfirm ? FiEyeOff : FiEye}
-              onToggle={() => setShowConfirm(!showConfirm)}
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                label={t("auth:register.passwordLabel")}
+                icon={FiLock}
+                error={errors.password?.message}
+                required
+                {...register("password")}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={t("auth:register.passwordLabel")}
+                className="absolute right-3 top-9 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+              >
+                {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+              </button>
+            </div>
+            <div className="relative">
+              <Input
+                id="confirmPassword"
+                type={showConfirm ? "text" : "password"}
+                label={t("auth:register.confirmPasswordLabel")}
+                icon={FiLock}
+                error={errors.confirmPassword?.message}
+                required
+                {...register("confirmPassword")}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((prev) => !prev)}
+                aria-label={t("auth:register.confirmPasswordLabel")}
+                className="absolute right-3 top-9 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+              >
+                {showConfirm ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+              </button>
+            </div>
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={loading}
-            className="w-full h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-blue-500/25 transition-all active:scale-[0.98] disabled:opacity-70 mt-2 cursor-pointer flex items-center justify-center gap-2"
+            variant="primary"
+            size="xl"
+            loading={isSubmitting}
+            disabled={isSubmitting}
+            loadingText={t("auth:register.submitting")}
+            icon={FiUserPlus}
+            className="w-full mt-2"
           >
-            {loading ? (
-              <>
-                <UnifiedSpinner size="xs" variant="white" />
-                <span>ĐANG KHỞI TẠO TÀI KHOẢN...</span>
-              </>
-            ) : (
-              <>
-                <FiUserPlus className="text-base" />
-                <span>ĐĂNG KÝ NGAY</span>
-              </>
-            )}
-          </button>
+            {t("auth:register.submit")}
+          </Button>
 
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200 dark:border-slate-800"></div>
+              <div className="w-full border-t border-slate-200 dark:border-slate-800" />
             </div>
             <div className="relative flex justify-center text-[10px]">
               <span className="px-3 bg-white dark:bg-slate-900 text-slate-400 font-extrabold uppercase tracking-wider">
-                Hoặc tiếp tục với
+                {t("auth:register.orContinueWith")}
               </span>
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="lg"
             onClick={() => {
               window.location.href = `${appConfig.apiUrl}/user/auth/google`;
             }}
-            className="w-full h-12 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold rounded-2xl flex items-center justify-center gap-2 text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] cursor-pointer"
+            className="w-full h-12 rounded-2xl gap-2 text-xs font-bold normal-case tracking-normal"
           >
             <FcGoogle size={18} />
-            <span>Đăng ký với Google</span>
-          </button>
+            <span>{t("auth:register.googleSignUp")}</span>
+          </Button>
         </form>
 
         <p className="text-center mt-6 text-slate-500 dark:text-slate-400 text-xs font-medium">
-          Đã có tài khoản?{" "}
+          {t("auth:register.hasAccount")}{" "}
           <Link
             to="/login"
             className="text-blue-600 dark:text-blue-400 font-bold hover:underline underline-offset-4"
           >
-            Đăng nhập
+            {t("auth:register.loginNow")}
           </Link>
         </p>
       </AuthShell>

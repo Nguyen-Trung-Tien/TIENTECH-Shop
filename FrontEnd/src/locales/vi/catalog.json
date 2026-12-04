@@ -1,0 +1,46 @@
+{
+  "products": {
+    "title": "Danh sách sản phẩm",
+    "subtitle": "Khám phá thiết bị công nghệ chính hãng",
+    "filter": "Bộ lọc",
+    "sortBy": "Sắp xếp theo",
+    "inStock": "Còn hàng",
+    "outOfStock": "Hết hàng",
+    "addToCart": "Thêm vào giỏ",
+    "buyNow": "Mua ngay",
+    "reviews": "Đánh giá",
+    "specifications": "Thông số kỹ thuật",
+    "description": "Mô tả sản phẩm",
+    "emptyTitle": "Không tìm thấy sản phẩm",
+    "emptyDescription": "Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm của bạn."
+  },
+  "compare": {
+    "title": "So sánh sản phẩm",
+    "subtitle": "Đặt các cấu hình cạnh nhau để chọn thiết bị phù hợp nhất",
+    "addProduct": "Thêm sản phẩm so sánh",
+    "emptyTitle": "Chưa có sản phẩm nào để so sánh",
+    "emptyDescription": "Chọn tối đa 4 sản phẩm từ cửa hàng để đối chiếu thông số kỹ thuật.",
+    "browseProducts": "Khám phá sản phẩm",
+    "clearAll": "Xóa tất cả"
+  },
+  "tradeIn": {
+    "title": "Thu cũ đổi mới",
+    "subtitle": "Định giá thiết bị cũ nhanh chóng và minh bạch",
+    "estimateBtn": "Định giá ngay",
+    "estimating": "Đang định giá...",
+    "estimatedValue": "Giá thu dự kiến"
+  },
+  "warranty": {
+    "title": "Tra cứu bảo hành điện tử",
+    "subtitle": "Kiểm tra thời hạn bảo hành chính hãng theo số Serial / IMEI",
+    "serialPlaceholder": "Nhập số Serial hoặc IMEI...",
+    "lookupBtn": "Tra cứu",
+    "searching": "Đang tra cứu...",
+    "notFound": "Không tìm thấy thông tin bảo hành cho mã này."
+  },
+  "alerts": {
+    "priceAlert": "Báo giá giảm",
+    "stockAlert": "Báo khi có hàng",
+    "subscribed": "Đã đăng ký nhận thông báo!"
+  }
+}

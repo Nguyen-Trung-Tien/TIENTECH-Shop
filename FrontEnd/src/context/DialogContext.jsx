@@ -1,9 +1,10 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import { DialogContext } from "./dialogContextObject";
-import { AlertPopup } from "../components/UI/AlertPopup";
-import { ConfirmModal } from "../components/UI/Modal";
-import Textarea from "../components/UI/Textarea";
+import { AlertPopup } from "../components/ui/AlertPopup";
+import { ConfirmModal } from "../components/ui/Modal";
+import Textarea from "../components/ui/Textarea";
+import i18n from "../i18n";
 
 export const DialogProvider = ({ children }) => {
   const [queue, setQueue] = useState([]);
@@ -58,9 +59,9 @@ export const DialogProvider = ({ children }) => {
         typeof options === "string" ? { message: options } : options;
       return enqueueDialog({
         type: "alert",
-        title: normalized.title ?? "Thông báo",
+        title: normalized.title ?? i18n.t("common:confirm.defaultTitle"),
         message: normalized.message ?? "",
-        confirmText: normalized.confirmText ?? "Đã hiểu",
+        confirmText: normalized.confirmText ?? i18n.t("common:actions.understood"),
         variant: normalized.variant ?? "info",
         autoClose: normalized.autoClose ?? 0,
         icon: normalized.icon,
@@ -75,18 +76,18 @@ export const DialogProvider = ({ children }) => {
         typeof options === "string" ? { message: options } : options;
       return enqueueDialog({
         type: "confirm",
-        title: normalized.title ?? "Xác nhận",
+        title: normalized.title ?? i18n.t("common:confirm.defaultTitle"),
         message: normalized.message ?? "",
-        confirmText: normalized.confirmText ?? "Xác nhận",
-        cancelText: normalized.cancelText ?? "Hủy bỏ",
+        confirmText: normalized.confirmText ?? i18n.t("common:actions.confirm"),
+        cancelText: normalized.cancelText ?? i18n.t("common:actions.cancel"),
         variant: normalized.variant ?? "primary",
         icon: normalized.icon,
         onConfirm: normalized.onConfirm,
         requireInput: Boolean(normalized.requireInput),
-        inputLabel: normalized.inputLabel ?? "Nội dung",
-        inputPlaceholder: normalized.inputPlaceholder ?? "Nhập nội dung...",
+        inputLabel: normalized.inputLabel ?? i18n.t("common:confirm.defaultInputLabel"),
+        inputPlaceholder: normalized.inputPlaceholder ?? i18n.t("common:confirm.defaultInputPlaceholder"),
         inputRequiredMessage:
-          normalized.inputRequiredMessage ?? "Vui lòng nhập thông tin này.",
+          normalized.inputRequiredMessage ?? i18n.t("common:confirm.defaultInputRequired"),
         initialValue: normalized.initialValue ?? "",
       });
     },

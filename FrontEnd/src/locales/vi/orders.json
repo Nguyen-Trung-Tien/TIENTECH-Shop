@@ -1,0 +1,32 @@
+{
+  "title": "Đơn hàng của tôi",
+  "subtitle": "Theo dõi trạng thái giao hàng và lịch sử mua sắm",
+  "orderCode": "Mã đơn hàng",
+  "orderDate": "Ngày đặt",
+  "totalAmount": "Tổng tiền",
+  "status": {
+    "ALL": "Tất cả",
+    "PENDING": "Chờ xác nhận",
+    "CONFIRMED": "Đã xác nhận",
+    "PROCESSING": "Đang xử lý",
+    "SHIPPED": "Đang giao hàng",
+    "DELIVERED": "Đã giao hàng",
+    "CANCELLED": "Đã hủy",
+    "RETURN_REQUESTED": "Yêu cầu trả hàng",
+    "RETURNED": "Đã hoàn trả"
+  },
+  "actions": {
+    "cancelOrder": "Hủy đơn hàng",
+    "cancelTitle": "Xác nhận hủy đơn hàng",
+    "cancelMessage": "Vui lòng nhập lý do bạn muốn hủy đơn hàng này.",
+    "cancelReasonLabel": "Lý do hủy đơn",
+    "cancelReasonPlaceholder": "VD: Đổi ý, đặt nhầm sản phẩm...",
+    "cancelReasonRequired": "Vui lòng nhập lý do hủy đơn.",
+    "cancelSuccess": "Đã hủy đơn hàng thành công!",
+    "viewDetail": "Xem chi tiết",
+    "reorder": "Mua lại",
+    "printInvoice": "In hóa đơn"
+  },
+  "emptyTitle": "Chưa có đơn hàng nào",
+  "emptyDescription": "Hãy khám phá các sản phẩm công nghệ mới nhất tại TienTech Shop!"
+}

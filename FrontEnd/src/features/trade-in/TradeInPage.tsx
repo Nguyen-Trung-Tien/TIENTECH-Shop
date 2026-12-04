@@ -6,14 +6,16 @@ import {
   ConditionGrade,
   TradeInEstimateResult,
 } from "./tradeInApi";
-import { PageShell, Button, Input, Select, Textarea } from "../../components/UI";
+import { useTranslation } from "react-i18next";
+import { PageShell, Button, Input, Select, Textarea } from "../../components/ui";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 import { useDocumentMeta } from "../shared/hooks/useDocumentMeta";
 
 export const TradeInPage: React.FC = () => {
+  const { t } = useTranslation("catalog");
   useDocumentMeta({
-    title: "Thu cũ đổi mới AI",
-    description: "Định giá thiết bị công nghệ cũ tức thì bằng AI và lên đời sản phẩm mới tại TIENTECH Shop.",
+    title: t("tradeIn.title"),
+    description: t("tradeIn.subtitle"),
     canonicalPath: "/trade-in",
   });
 

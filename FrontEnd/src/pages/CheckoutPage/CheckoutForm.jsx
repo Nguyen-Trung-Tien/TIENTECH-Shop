@@ -1,11 +1,16 @@
 import { Truck as FiTruck, CreditCard as FiCreditCard, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, SquarePen as FiEdit3, DollarSign as FiDollarSign, Plus as FiPlus, Home as FiHome, X as FiX, Check as FiCheck } from "lucide-react";
-import { FaPaypal } from "../../components/UI/BrandIcons";
-import React, { useEffect, useState } from "react";
+import { FaPaypal } from "../../components/ui/BrandIcons";
+import React, { useEffect, useState, useMemo } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 import { getAddressesApi, createAddressApi } from "../../api/addressApi";
 import { showErrorToast, showInfoToast, showSuccessToast } from "../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useSystemSettings } from "../../context/useSystemSettings";
-import { Modal, Button } from "../../components/UI";
+import { Input } from "../../components/ui";
+import { FormModal } from "../../components/shared";
+import { createAddressSchema } from "../../features/checkout/schemas";
 
 const InputField = React.memo(
   ({
@@ -70,18 +75,32 @@ const InputField = React.memo(
 );
 
 const CheckoutForm = ({ formData, setFormData, user }) => {
+  const { t } = useTranslation(["checkout", "common"]);
   const [addresses, setAddresses] = useState([]);
   const [showManual, setShowManual] = useState(false);
   const [showAddAddressModal, setShowAddAddressModal] = useState(false);
-  const [savingAddress, setSavingAddress] = useState(false);
 
-  const [newAddressData, setNewAddressData] = useState({
-    fullName: "",
-    phone: "",
-    province: "",
-    ward: "",
-    detailAddress: "",
-    isDefault: false,
+  const addressZodSchema = useMemo(
+    () => createAddressSchema((k) => t(`checkout:${k}`)),
+    [t],
+  );
+
+  const {
+    register: registerAddr,
+    handleSubmit: handleSubmitAddr,
+    reset: resetAddrForm,
+    formState: { errors: addrErrors, isSubmitting: savingAddress },
+  } = useForm({
+    resolver: zodResolver(addressZodSchema),
+    defaultValues: {
+      receiverName: "",
+      receiverPhone: "",
+      province: "",
+      district: "",
+      ward: "",
+      detailAddress: "",
+      isDefault: false,
+    },
   });
 
   // Tự động gán thông tin user khi vào trang payment
@@ -164,10 +183,11 @@ const CheckoutForm = ({ formData, setFormData, user }) => {
   };
 
   const handleOpenAddAddressModal = () => {
-    setNewAddressData({
-      fullName: formData.fullName || user?.username || user?.fullName || "",
-      phone: formData.phone || user?.phone || "",
+    resetAddrForm({
+      receiverName: formData.fullName || user?.username || user?.fullName || "",
+      receiverPhone: formData.phone || user?.phone || "",
       province: "",
+      district: "N/A",
       ward: "",
       detailAddress: "",
       isDefault: addresses.length === 0,
@@ -175,25 +195,26 @@ const CheckoutForm = ({ formData, setFormData, user }) => {
     setShowAddAddressModal(true);
   };
 
-  const handleSaveNewAddress = async (e) => {
-    e.preventDefault();
-    if (!newAddressData.detailAddress || !newAddressData.province) {
-      return showErrorToast("Vui lòng điền đầy đủ Tỉnh/Thành và Địa chỉ chi tiết");
-    }
-
-    setSavingAddress(true);
+  const onSaveNewAddress = async (values) => {
     try {
-      const res = await createAddressApi(newAddressData);
+      const payload = {
+        fullName: values.receiverName,
+        phone: values.receiverPhone,
+        province: values.province,
+        ward: values.ward,
+        detailAddress: values.detailAddress,
+        isDefault: Boolean(values.isDefault),
+      };
+      const res = await createAddressApi(payload);
       if (res.errCode === 0) {
-        showSuccessToast("Thêm địa chỉ mới thành công!");
+        showSuccessToast(res.errMessage, t("checkout:addressModal.saveSuccess"));
         setShowAddAddressModal(false);
         await fetchAddresses();
 
-        // Tự động chọn địa chỉ mới vừa tạo
         const fullAddrStr = [
-          newAddressData.detailAddress,
-          newAddressData.ward,
-          newAddressData.province,
+          payload.detailAddress,
+          payload.ward,
+          payload.province,
         ]
           .filter((part) => part && part !== "undefined")
           .join(", ");
@@ -201,18 +222,15 @@ const CheckoutForm = ({ formData, setFormData, user }) => {
         setFormData((prev) => ({
           ...prev,
           shippingAddress: fullAddrStr,
-          phone: newAddressData.phone || prev.phone,
-          fullName: newAddressData.fullName || prev.fullName,
+          phone: payload.phone || prev.phone,
+          fullName: payload.fullName || prev.fullName,
         }));
         setShowManual(false);
       } else {
-        showErrorToast(res?.errMessage || "Không thể lưu địa chỉ mới");
+        showErrorToast(res);
       }
     } catch (err) {
-      console.error(err);
-      showErrorToast(err, "Lỗi khi thêm địa chỉ mới");
-    } finally {
-      setSavingAddress(false);
+      showErrorToast(err);
     }
   };
 
@@ -481,153 +499,68 @@ const CheckoutForm = ({ formData, setFormData, user }) => {
         </div>
       </section>
 
-      {/* Modal Thêm Địa Chỉ Mới (Unified UI Modal & Button) */}
-      <Modal
+      {/* Modal Thêm Địa Chỉ Mới (FormModal + react-hook-form + Zod) */}
+      <FormModal
         isOpen={showAddAddressModal}
         onClose={() => setShowAddAddressModal(false)}
-        title="Thêm Địa Chỉ Giao Hàng Mới"
+        title={t("checkout:addressModal.title")}
+        formId="checkout-add-address-form"
+        onSubmit={handleSubmitAddr(onSaveNewAddress)}
+        isSubmitting={savingAddress}
+        submitLabel={t("common:actions.save")}
+        submittingLabel={t("common:actions.saving")}
         size="lg"
-        loading={savingAddress}
       >
-        <form onSubmit={handleSaveNewAddress} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1 block">
-                Họ và tên *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Nguyễn Văn A"
-                value={newAddressData.fullName}
-                onChange={(e) =>
-                  setNewAddressData({
-                    ...newAddressData,
-                    fullName: e.target.value,
-                  })
-                }
-                className="w-full h-11 px-4 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl text-sm font-medium outline-none focus:border-primary text-slate-900 dark:text-white"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1 block">
-                Số điện thoại *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="0901234567"
-                value={newAddressData.phone}
-                onChange={(e) =>
-                  setNewAddressData({
-                    ...newAddressData,
-                    phone: e.target.value,
-                  })
-                }
-                className="w-full h-11 px-4 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl text-sm font-medium outline-none focus:border-primary text-slate-900 dark:text-white"
-              />
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            label={t("checkout:fullName")}
+            placeholder={t("checkout:fullNamePlaceholder")}
+            required
+            error={addrErrors.receiverName?.message}
+            {...registerAddr("receiverName")}
+          />
+          <Input
+            label={t("checkout:phone")}
+            placeholder={t("checkout:phonePlaceholder")}
+            required
+            error={addrErrors.receiverPhone?.message}
+            {...registerAddr("receiverPhone")}
+          />
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1 block">
-                Tỉnh / Thành phố *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="TP. Hồ Chí Minh / Hà Nội..."
-                value={newAddressData.province}
-                onChange={(e) =>
-                  setNewAddressData({
-                    ...newAddressData,
-                    province: e.target.value,
-                  })
-                }
-                className="w-full h-11 px-4 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl text-sm font-medium outline-none focus:border-primary text-slate-900 dark:text-white"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1 block">
-                Quận / Huyện / Phường / Xã
-              </label>
-              <input
-                type="text"
-                placeholder="Phường Tân Định, Quận 1..."
-                value={newAddressData.ward}
-                onChange={(e) =>
-                  setNewAddressData({
-                    ...newAddressData,
-                    ward: e.target.value,
-                  })
-                }
-                className="w-full h-11 px-4 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl text-sm font-medium outline-none focus:border-primary text-slate-900 dark:text-white"
-              />
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            label={t("checkout:addressModal.province")}
+            required
+            error={addrErrors.province?.message}
+            {...registerAddr("province")}
+          />
+          <Input
+            label={t("checkout:addressModal.ward")}
+            required
+            error={addrErrors.ward?.message}
+            {...registerAddr("ward")}
+          />
+        </div>
 
-          <div>
-            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1 block">
-              Địa chỉ chi tiết (Số nhà, Tên đường) *
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="VD: 123 Nguyễn Thị Minh Khai"
-              value={newAddressData.detailAddress}
-              onChange={(e) =>
-                setNewAddressData({
-                  ...newAddressData,
-                  detailAddress: e.target.value,
-                })
-              }
-              className="w-full h-11 px-4 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl text-sm font-medium outline-none focus:border-primary text-slate-900 dark:text-white"
-            />
-          </div>
+        <Input
+          label={t("checkout:addressModal.street")}
+          required
+          error={addrErrors.detailAddress?.message}
+          {...registerAddr("detailAddress")}
+        />
 
-          <div className="flex items-center gap-2 pt-2">
-            <input
-              type="checkbox"
-              id="isDefaultNew"
-              checked={newAddressData.isDefault}
-              onChange={(e) =>
-                setNewAddressData({
-                  ...newAddressData,
-                  isDefault: e.target.checked,
-                })
-              }
-              className="size-4 rounded text-primary border-slate-300 focus:ring-primary"
-            />
-            <label
-              htmlFor="isDefaultNew"
-              className="text-xs font-bold text-slate-700 dark:text-slate-300"
-            >
-              Đặt làm địa chỉ mặc định
-            </label>
-          </div>
-
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-dark-border">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setShowAddAddressModal(false)}
-              disabled={savingAddress}
-            >
-              Hủy
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              loading={savingAddress}
-              loadingText="Đang lưu..."
-              icon={FiCheck}
-            >
-              Lưu Địa Chỉ
-            </Button>
-          </div>
-        </form>
-      </Modal>
+        <label className="flex items-center gap-2 pt-1 cursor-pointer">
+          <input
+            type="checkbox"
+            className="size-4 rounded text-primary border-slate-300 focus:ring-primary"
+            {...registerAddr("isDefault")}
+          />
+          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            {t("checkout:addressModal.setDefault")}
+          </span>
+        </label>
+      </FormModal>
     </div>
   );
 };

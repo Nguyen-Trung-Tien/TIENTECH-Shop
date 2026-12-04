@@ -1,0 +1,93 @@
+{
+  "shell": {
+    "brandSubtitle": "TienTech Admin Console",
+    "searchShortcut": "Quick search...",
+    "routes": {
+      "/admin": "Dashboard",
+      "/admin/dashboard": "Dashboard",
+      "/admin/orders": "Order Management",
+      "/admin/products": "Product Management",
+      "/admin/revenue": "Revenue Analytics",
+      "/admin/categories": "Product Categories",
+      "/admin/brands": "Partner Brands",
+      "/admin/users": "Customers & Users",
+      "/admin/vouchers": "Vouchers & Promotions",
+      "/admin/reviews": "Reviews & Feedback",
+      "/admin/payment": "Payment Transactions",
+      "/admin/settings": "System Settings",
+      "/admin/search": "Global Search",
+      "/admin/live-chat": "Live Chat Support"
+    }
+  },
+  "crud": {
+    "createTitle": "Create {{entity}}",
+    "editTitle": "Edit {{entity}}",
+    "createSubmit": "Create Now",
+    "updateSubmit": "Update Now",
+    "deleteConfirmTitle": "Delete {{entity}}",
+    "deleteConfirmMessage": "Are you sure you want to delete this item? It will be archived from the system."
+  },
+  "brands": {
+    "title": "Partner Brands",
+    "subtitle": "Manage product brand catalog",
+    "entity": "Brand",
+    "name": "Brand name",
+    "description": "Description",
+    "logo": "Brand logo",
+    "searchPlaceholder": "Search brand name..."
+  },
+  "categories": {
+    "title": "Product Categories",
+    "subtitle": "Manage category hierarchy and device taxonomy",
+    "entity": "Category",
+    "name": "Category name",
+    "description": "Description",
+    "image": "Category image",
+    "searchPlaceholder": "Search category name..."
+  },
+  "vouchers": {
+    "title": "Vouchers & Promotions",
+    "subtitle": "Configure discount campaigns and usage quotas",
+    "entity": "Voucher",
+    "code": "Voucher code",
+    "discountType": "Discount type",
+    "discountValue": "Discount value",
+    "minOrderValue": "Min order value",
+    "usageLimit": "Usage limit",
+    "searchPlaceholder": "Search voucher code..."
+  },
+  "products": {
+    "title": "Product Management",
+    "subtitle": "Manage inventory, variants, and pricing",
+    "entity": "Product",
+    "addProduct": "Add Product",
+    "editProduct": "Edit Product",
+    "name": "Product name",
+    "sku": "SKU",
+    "basePrice": "Base price (VND)",
+    "stock": "Stock",
+    "category": "Category",
+    "brand": "Brand",
+    "description": "Detailed description",
+    "validation": {
+      "nameRequired": "Please enter the product name.",
+      "priceMin": "Product price must be greater than 0.",
+      "stockMin": "Stock cannot be negative.",
+      "categoryRequired": "Please select a category.",
+      "brandRequired": "Please select a brand."
+    }
+  },
+  "orders": {
+    "title": "Order Management",
+    "subtitle": "Process orders, update statuses, and manage refunds"
+  },
+  "users": {
+    "title": "Customers & Users",
+    "subtitle": "Manage accounts, roles, and active status"
+  },
+  "liveChat": {
+    "title": "Live Chat Support",
+    "subtitle": "Respond to customer conversations in real time",
+    "emptyQueue": "No active chat sessions waiting"
+  }
+}

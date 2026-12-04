@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import { ShieldCheck, Search, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
 import { lookupWarrantyApi, WarrantyLookupResult } from "./warrantyApi";
-import { PageShell, Button, Input } from "../../components/UI";
+import { useTranslation } from "react-i18next";
+import { PageShell, Button, Input } from "../../components/ui";
 import { useDocumentMeta } from "../shared/hooks/useDocumentMeta";
 
 export const WarrantyLookupPage: React.FC = () => {
+  const { t } = useTranslation("catalog");
   useDocumentMeta({
-    title: "Tra cứu bảo hành điện tử",
-    description: "Kiểm tra thời hạn bảo hành chính hãng theo số Serial hoặc IMEI tại TIENTECH Shop.",
+    title: t("warranty.title"),
+    description: t("warranty.subtitle"),
     canonicalPath: "/warranty-lookup",
   });
 
@@ -45,8 +47,8 @@ export const WarrantyLookupPage: React.FC = () => {
 
   return (
     <PageShell
-      title="Tra cứu bảo hành điện tử"
-      subtitle="Nhập mã IMEI hoặc Serial trên thân máy / hóa đơn để kiểm tra thời hạn bảo hành chính hãng."
+      title={t("warranty.title")}
+      subtitle={t("warranty.subtitle")}
       backTo="/"
     >
       <div className="max-w-2xl mx-auto space-y-6">

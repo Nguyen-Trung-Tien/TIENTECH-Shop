@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import AccountLockedModal from "./components/UI/AccountLockedModal";
+import { useTranslation } from "react-i18next";
+import AccountLockedModal from "./components/ui/AccountLockedModal";
 import { initUserSocket, disconnectSocket } from "./utils/socket";
 import UserRoutes from "./routes/UserRoutes";
 import AdminRoutes from "./routes/AdminRoutes";
@@ -19,10 +20,11 @@ import {
 import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import RouteProgressBar from "./components/Loading/RouteProgressBar";
 import ScrollToTop from "./components/LayoutComponent/ScrollToTop";
-import ErrorBoundary from "./components/UI/ErrorBoundary";
+import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { useTheme } from "./context/useTheme";
 
 const App = () => {
+  const { t } = useTranslation("common");
   const dispatch = useDispatch();
   const { theme } = useTheme();
   const user = useSelector((state) => state.user.user);
@@ -121,7 +123,7 @@ const App = () => {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-white focus:font-semibold focus:shadow-lg"
       >
-        Chuyển đến nội dung chính
+        {t("app.skipToContent")}
       </a>
       <RouteProgressBar />
       <ScrollToTop />

@@ -9,6 +9,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { DialogProvider } from "./context/DialogContext";
 import { SystemSettingsProvider } from "./context/SystemSettingsContext";
 import App from "./App";
+import "./i18n";
 import "./tailwind.css";
 import { store, persistor } from "./redux/store";
 import { appConfig } from "./config/runtimeConfig";

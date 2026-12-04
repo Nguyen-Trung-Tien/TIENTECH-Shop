@@ -74,3 +74,24 @@ export interface EmptyStateProps {
 
 export const EmptyState: React.FC<EmptyStateProps>;
 export const ErrorState: React.FC<EmptyStateProps>;
+
+export interface DrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
+  side?: "left" | "right";
+  size?: "sm" | "md" | "lg" | "xl";
+  closeOnOverlayClick?: boolean;
+  closeOnEscape?: boolean;
+  className?: string;
+}
+
+export const Drawer: React.FC<DrawerProps>;
+export const Skeleton: React.FC<{ className?: string; rounded?: string }>;
+export const SkeletonText: React.FC<{ lines?: number; className?: string }>;
+export const SkeletonTableRows: React.FC<{ rows?: number; cols?: number }>;
+export const Alert: React.FC<Record<string, unknown>>;
+export const Dialog: React.FC<Record<string, unknown>>;

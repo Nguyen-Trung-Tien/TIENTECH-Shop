@@ -9,15 +9,18 @@ import { removeUser } from "../../redux/userSlice";
 import { clearCart } from "../../redux/cartSlice";
 import { logoutUserApi } from "../../api/userApi";
 import { useCurrentUser } from "../../hooks/useUser";
-import Logo from "../UI/Logo";
+import Logo from "../ui/Logo";
+import { LanguageSwitcher } from "../shared";
 import { showSuccessToast } from "../../utils/toastHelper";
 import NotificationBell from "./NotificationBell";
 import VisualSearchModal from "./VisualSearchModal";
 import OmniSearchModal from "./OmniSearchModal";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import { useTheme } from "../../context/useTheme";
+import { useTranslation } from "react-i18next";
 
 function Header() {
+  const { t } = useTranslation("common");
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -206,13 +209,16 @@ function Header() {
               <FiSearch size={17} />
             </button>
 
+            {/* Language Switcher */}
+            <LanguageSwitcher compact className="hidden sm:inline-flex" />
+
             {/* Theme Toggle (Desktop/Tablet) */}
             <button
               type="button"
               onClick={toggleTheme}
               className="hidden sm:flex size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-all items-center justify-center cursor-pointer active:scale-95 shadow-xs shrink-0"
-              title={theme === "light" ? "Bật chế độ tối" : "Bật chế độ sáng"}
-              aria-label={theme === "light" ? "Chuyển sang chế độ tối" : "Chuyển sang chế độ sáng"}
+              title={theme === "light" ? t("theme.dark") : t("theme.light")}
+              aria-label={t("theme.toggle")}
             >
               {theme === "light" ? <FiMoon size={18} /> : <FiSun size={18} className="text-amber-400" />}
             </button>

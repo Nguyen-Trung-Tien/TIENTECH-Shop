@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "TienTech Shop",
+    "skipToContent": "Skip to main content",
+    "tagline": "Peak Technology - Superior Experience"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "understood": "Got it",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add new",
+    "create": "Create",
+    "update": "Update",
+    "search": "Search...",
+    "clearSearch": "Clear search keyword",
+    "retry": "Retry",
+    "back": "Go back",
+    "close": "Close",
+    "view": "View details",
+    "submit": "Submit",
+    "apply": "Apply",
+    "reset": "Reset",
+    "refresh": "Refresh"
+  },
+  "status": {
+    "loading": "Loading data...",
+    "processing": "Processing...",
+    "success": "Operation successful!",
+    "error": "Something went wrong!",
+    "emptyTitle": "No data available",
+    "emptyDescription": "There is currently no content or data matching your request.",
+    "errorTitle": "Unable to load data",
+    "errorDescription": "A connection issue or system error occurred. Please try again later."
+  },
+  "table": {
+    "actions": "Actions",
+    "mobileScrollHint": "← Scroll horizontally for more",
+    "dataTableBadge": "Data table"
+  },
+  "confirm": {
+    "defaultTitle": "Confirm",
+    "defaultInputLabel": "Details",
+    "defaultInputPlaceholder": "Enter details...",
+    "defaultInputRequired": "Please enter this information.",
+    "deleteTitle": "Confirm deletion",
+    "deleteMessage": "Are you sure you want to delete this item? This action cannot be undone."
+  },
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "flashSale": "Flash Sale",
+    "compare": "Compare",
+    "tradeIn": "Trade-In",
+    "warranty": "Warranty Lookup",
+    "contact": "Contact",
+    "cart": "Cart",
+    "orders": "Orders",
+    "profile": "Profile",
+    "wishlist": "Wishlist",
+    "admin": "Admin",
+    "login": "Sign in",
+    "register": "Sign up",
+    "logout": "Sign out"
+  },
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "toggle": "Toggle light/dark theme"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "switchLabel": "Switch language"
+  },
+  "rbac": {
+    "unauthorizedTitle": "Access denied",
+    "unauthorizedMessage": "You do not have permission to view this content."
+  },
+  "footer": {
+    "about": "About TienTech",
+    "support": "Customer Support",
+    "policies": "Policies",
+    "connect": "Connect with us",
+    "copyright": "All rights reserved by TienTech Shop."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "TienTech Shop",
+    "skipToContent": "Chuyển đến nội dung chính",
+    "tagline": "Công nghệ đỉnh cao - Trải nghiệm vượt trội"
+  },
+  "actions": {
+    "save": "Lưu",
+    "saving": "Đang lưu...",
+    "cancel": "Hủy bỏ",
+    "confirm": "Xác nhận",
+    "understood": "Đã hiểu",
+    "delete": "Xóa",
+    "edit": "Chỉnh sửa",
+    "add": "Thêm mới",
+    "create": "Tạo mới",
+    "update": "Cập nhật",
+    "search": "Tìm kiếm...",
+    "clearSearch": "Xóa từ khóa tìm kiếm",
+    "retry": "Thử lại",
+    "back": "Quay lại",
+    "close": "Đóng",
+    "view": "Xem chi tiết",
+    "submit": "Gửi",
+    "apply": "Áp dụng",
+    "reset": "Đặt lại",
+    "refresh": "Làm mới"
+  },
+  "status": {
+    "loading": "Đang tải dữ liệu...",
+    "processing": "Đang xử lý...",
+    "success": "Thao tác thành công!",
+    "error": "Đã có lỗi xảy ra!",
+    "emptyTitle": "Không có dữ liệu",
+    "emptyDescription": "Hiện tại chưa có nội dung hoặc dữ liệu phù hợp với yêu cầu của bạn.",
+    "errorTitle": "Không thể tải dữ liệu",
+    "errorDescription": "Đã xảy ra sự cố kết nối hoặc lỗi hệ thống. Vui lòng thử lại sau."
+  },
+  "table": {
+    "actions": "Thao tác",
+    "mobileScrollHint": "← Cuộn ngang xem thêm",
+    "dataTableBadge": "Bảng dữ liệu"
+  },
+  "confirm": {
+    "defaultTitle": "Xác nhận",
+    "defaultInputLabel": "Nội dung",
+    "defaultInputPlaceholder": "Nhập nội dung...",
+    "defaultInputRequired": "Vui lòng nhập thông tin này.",
+    "deleteTitle": "Xác nhận xóa",
+    "deleteMessage": "Bạn có chắc chắn muốn xóa mục này? Hành động này không thể hoàn tác."
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "products": "Sản phẩm",
+    "flashSale": "Flash Sale",
+    "compare": "So sánh",
+    "tradeIn": "Thu cũ đổi mới",
+    "warranty": "Tra cứu bảo hành",
+    "contact": "Liên hệ",
+    "cart": "Giỏ hàng",
+    "orders": "Đơn hàng",
+    "profile": "Tài khoản",
+    "wishlist": "Yêu thích",
+    "admin": "Quản trị",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "logout": "Đăng xuất"
+  },
+  "theme": {
+    "light": "Chế độ sáng",
+    "dark": "Chế độ tối",
+    "toggle": "Chuyển đổi giao diện sáng/tối"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "switchLabel": "Chuyển đổi ngôn ngữ"
+  },
+  "rbac": {
+    "unauthorizedTitle": "Không có quyền truy cập",
+    "unauthorizedMessage": "Bạn không có quyền xem nội dung này."
+  },
+  "footer": {
+    "about": "Về TienTech",
+    "support": "Hỗ trợ khách hàng",
+    "policies": "Chính sách",
+    "connect": "Kết nối với chúng tôi",
+    "copyright": "Bản quyền thuộc về TienTech Shop."
+  }
+}

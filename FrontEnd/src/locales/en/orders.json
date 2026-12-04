@@ -1,0 +1,32 @@
+{
+  "title": "My Orders",
+  "subtitle": "Track delivery status and purchase history",
+  "orderCode": "Order Code",
+  "orderDate": "Order Date",
+  "totalAmount": "Total",
+  "status": {
+    "ALL": "All",
+    "PENDING": "Pending",
+    "CONFIRMED": "Confirmed",
+    "PROCESSING": "Processing",
+    "SHIPPED": "Shipping",
+    "DELIVERED": "Delivered",
+    "CANCELLED": "Cancelled",
+    "RETURN_REQUESTED": "Return Requested",
+    "RETURNED": "Returned"
+  },
+  "actions": {
+    "cancelOrder": "Cancel Order",
+    "cancelTitle": "Confirm Order Cancellation",
+    "cancelMessage": "Please provide a reason for cancelling this order.",
+    "cancelReasonLabel": "Cancellation reason",
+    "cancelReasonPlaceholder": "e.g., Changed my mind, wrong item...",
+    "cancelReasonRequired": "Please enter a cancellation reason.",
+    "cancelSuccess": "Order cancelled successfully!",
+    "viewDetail": "View Details",
+    "reorder": "Buy Again",
+    "printInvoice": "Print Invoice"
+  },
+  "emptyTitle": "No orders yet",
+  "emptyDescription": "Explore the latest tech devices at TienTech Shop!"
+}

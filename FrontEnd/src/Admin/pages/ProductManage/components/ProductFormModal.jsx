@@ -1,6 +1,8 @@
 import { X as FiX, Info as FiInfo, Layers as FiLayers, Package as FiPackage, Zap as FiZap, Check as FiCheck, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import { Button } from "../../../../components/ui";
 import TabBasicInfo from "./tabs/TabBasicInfo";
 import TabSpecifications from "./tabs/TabSpecifications";
 import TabVariants from "./tabs/TabVariants";
@@ -35,6 +37,7 @@ const ProductFormModal = ({
     handleSubmit,
   } = formHook || {};
 
+  const { t } = useTranslation(["admin", "common"]);
   const isBasicValid = Boolean(formData?.name?.trim() && formData?.price);
 
   return (
@@ -67,7 +70,7 @@ const ProductFormModal = ({
           <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-dark-border flex items-center justify-between bg-white dark:bg-dark-bg/60">
             <div className="min-w-0">
               <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5 flex-wrap">
-                <span>{editProduct ? "Chỉnh sửa sản phẩm" : "Đăng bán sản phẩm mới"}</span>
+                <span>{editProduct ? t("admin:products.editProduct") : t("admin:products.addProduct")}</span>
                 {isBasicValid && (
                   <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                     <FiCheck /> Sẵn sàng đăng
@@ -206,34 +209,25 @@ const ProductFormModal = ({
 
           {/* Sticky Bottom Action Footer */}
           <div className="px-6 sm:px-10 py-4 sm:py-5 border-t border-slate-200 dark:border-dark-border bg-white dark:bg-dark-bg flex items-center justify-between shadow-lg">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              disabled={saving}
               onClick={handleCloseModal}
-              className="px-6 py-3 rounded-2xl font-bold text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-surface transition-all text-xs cursor-pointer"
             >
-              Hủy / Đóng
-            </button>
+              {t("common:actions.cancel")}
+            </Button>
             <div className="flex items-center gap-4">
-              <span className="text-[11px] font-bold text-slate-400 dark:text-dark-text-secondary hidden sm:inline">
-                {editProduct ? "Kiểm tra kỹ trước khi cập nhật" : "Sẵn sàng đăng bán sản phẩm"}
-              </span>
-              <button
+              <Button
                 type="submit"
                 form="product-form"
+                variant="primary"
+                loading={saving}
                 disabled={saving}
-                className="h-11 px-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-xs font-black uppercase tracking-wider shadow-lg shadow-indigo-200 dark:shadow-none active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                loadingText={t("common:actions.saving")}
               >
-                {saving ? (
-                  <>
-                    <div className="size-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    <span>Đang lưu...</span>
-                  </>
-                ) : editProduct ? (
-                  "Cập nhật sản phẩm"
-                ) : (
-                  "Đăng bán sản phẩm"
-                )}
-              </button>
+                {editProduct ? t("admin:crud.updateSubmit") : t("admin:crud.createSubmit")}
+              </Button>
             </div>
           </div>
         </Motion.div>

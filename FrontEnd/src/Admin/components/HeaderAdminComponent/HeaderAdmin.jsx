@@ -7,7 +7,9 @@ import { clearCart } from "../../../redux/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { showSuccessToast } from "../../../utils/toastHelper";
 import { useCurrentUser } from "../../../hooks/useUser";
-import Logo from "../../../components/UI/Logo";
+import { useTranslation } from "react-i18next";
+import Logo from "../../../components/ui/Logo";
+import { LanguageSwitcher } from "../../../components/shared";
 import NotificationBell from "../../../components/HeaderComponent/NotificationBell";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import CommandPaletteModal from "./CommandPaletteModal";
@@ -29,6 +31,7 @@ const ROUTE_LABELS = {
 };
 
 const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
+  const { t } = useTranslation(["admin", "common"]);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -196,6 +199,9 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           <FiPlus className="text-sm" />
           <span>Thêm hàng</span>
         </Link>
+
+        {/* Language Switcher */}
+        <LanguageSwitcher compact className="hidden sm:inline-flex" />
 
         {/* Theme Toggle Button */}
         <button

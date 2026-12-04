@@ -1,0 +1,46 @@
+{
+  "products": {
+    "title": "All Products",
+    "subtitle": "Explore genuine flagship tech devices",
+    "filter": "Filters",
+    "sortBy": "Sort by",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "addToCart": "Add to cart",
+    "buyNow": "Buy now",
+    "reviews": "Reviews",
+    "specifications": "Specifications",
+    "description": "Description",
+    "emptyTitle": "No products found",
+    "emptyDescription": "Try adjusting your filters or search keyword."
+  },
+  "compare": {
+    "title": "Compare Products",
+    "subtitle": "Compare specifications side by side to choose the right device",
+    "addProduct": "Add product to compare",
+    "emptyTitle": "No products to compare yet",
+    "emptyDescription": "Select up to 4 products from the store to compare technical specs.",
+    "browseProducts": "Browse products",
+    "clearAll": "Clear all"
+  },
+  "tradeIn": {
+    "title": "Trade-In Program",
+    "subtitle": "Fast and transparent valuation for your current device",
+    "estimateBtn": "Get Estimate",
+    "estimating": "Estimating...",
+    "estimatedValue": "Estimated Trade-In Value"
+  },
+  "warranty": {
+    "title": "Warranty Lookup",
+    "subtitle": "Check official warranty coverage by Serial / IMEI",
+    "serialPlaceholder": "Enter Serial or IMEI number...",
+    "lookupBtn": "Check Warranty",
+    "searching": "Checking...",
+    "notFound": "No warranty record found for this serial number."
+  },
+  "alerts": {
+    "priceAlert": "Price drop alert",
+    "stockAlert": "Back-in-stock alert",
+    "subscribed": "Alert subscription saved!"
+  }
+}
