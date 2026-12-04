@@ -65,7 +65,7 @@ module.exports = {
     await addIndexIfNotExists(queryInterface, "ReviewLikes", ["reviewId", "userId"], {
       name: "idx_review_likes_review_user",
     });
-    await addIndexIfNotExists(queryInterface, "WarrantyRecords", ["userId", "serialNumber"], {
+    await addIndexIfNotExists(queryInterface, "WarrantyRecords", ["userId", "serialOrImei"], {
       name: "idx_warranty_records_user_serial",
     });
     await addIndexIfNotExists(queryInterface, "TradeInRequests", ["userId"], {
