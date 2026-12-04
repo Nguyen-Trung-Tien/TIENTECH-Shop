@@ -5,11 +5,17 @@ import { showErrorToast, showSuccessToast, showWarningToast } from "../utils/toa
 import {
   getProductBySlugApi,
   getSmartRecommendationsApi,
+  filterProductsApi,
 } from "../api/productApi";
 import { addCart } from "../api/cartApi";
 import { addCartItem, addGuestCartItem } from "../redux/cartSlice";
 import { buildGuestCartItem } from "../utils/guestCart";
-import { getReviewsByProductApi, createReviewApi } from "../api/reviewApi";
+import {
+  getReviewsByProductApi,
+  createReviewApi,
+  checkReviewEligibilityApi,
+} from "../api/reviewApi";
+import { getVariantStock } from "./useProductVariants";
 
 const DEFAULT_REVIEWS_SUMMARY = {
   totalReviews: 0,
@@ -40,13 +46,24 @@ export const useProductDetail = (slug) => {
     queryFn: async () => {
       const res = await getProductBySlugApi(slug);
       if (res?.errCode !== 0 && res?.success !== true) {
-        throw new Error(res?.errMessage || "Không tìm thấy sản phẩm!");
+        const notFoundErr = new Error(res?.errMessage || "Không tìm thấy sản phẩm!");
+        notFoundErr.status = res?.errCode === 2 ? 404 : 500;
+        notFoundErr.isNotFound = res?.errCode === 2 || res?.error?.code === "PRODUCT_NOT_FOUND";
+        throw notFoundErr;
       }
       const productData = res.product || res.data;
       if (!productData) {
-        throw new Error("Không tìm thấy sản phẩm!");
+        const notFoundErr = new Error("Không tìm thấy sản phẩm!");
+        notFoundErr.status = 404;
+        notFoundErr.isNotFound = true;
+        throw notFoundErr;
       }
       return productData;
+    },
+    retry: (failureCount, err) => {
+      const status = err?.response?.status ?? err?.status;
+      if (status === 404 || err?.isNotFound) return false;
+      return failureCount < 1;
     },
   });
 
@@ -89,6 +106,36 @@ export const useProductDetail = (slug) => {
     },
   });
 
+  const categoryId = product?.categoryId ?? product?.category?.id;
+  const fallbackRelatedQuery = useQuery({
+    queryKey: ["product", "related-fallback", productId, categoryId],
+    enabled:
+      Boolean(productId && categoryId) &&
+      smartRecsQuery.isSuccess &&
+      (smartRecsQuery.data?.length ?? 0) === 0,
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      const res = await filterProductsApi({ categoryId, limit: 5 });
+      const items = res?.products || res?.data || [];
+      return items.filter((item) => Number(item.id) !== Number(productId)).slice(0, 4);
+    },
+  });
+
+  const reviewEligibilityQuery = useQuery({
+    queryKey: ["product", "review-eligibility", productId, userId],
+    enabled: Boolean(userId && productId),
+    staleTime: 60 * 1000,
+    queryFn: async () => {
+      const res = await checkReviewEligibilityApi(productId);
+      const payload = res?.data ?? res;
+      return {
+        eligible: Boolean(payload?.eligible),
+        reasonCode: payload?.reasonCode ?? 0,
+        message: payload?.message || null,
+      };
+    },
+  });
+
   const addToCartMutation = useMutation({
     mutationFn: async ({ variantId, quantity }) => {
       const res = await addCart({
@@ -119,6 +166,7 @@ export const useProductDetail = (slug) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["product", "reviews", productId] });
+      queryClient.invalidateQueries({ queryKey: ["product", "review-eligibility", productId] });
     },
   });
 
@@ -155,6 +203,20 @@ export const useProductDetail = (slug) => {
     const selectedVariant = variantId
       ? product?.variants?.find((v) => Number(v.id) === Number(variantId)) || null
       : null;
+
+    const maxStock = selectedVariant
+      ? getVariantStock(selectedVariant)
+      : Number(product?.totalStock ?? product?.stock ?? product?.stock_quantity ?? 0);
+
+    if (maxStock <= 0) {
+      showWarningToast("Sản phẩm hoặc phiên bản này hiện đã hết hàng!");
+      return null;
+    }
+
+    if (quantity > maxStock) {
+      showWarningToast(`Số lượng vượt quá tồn kho hiện có (${maxStock} sản phẩm)!`);
+      return null;
+    }
 
     if (!userId) {
       const guestItem = buildGuestCartItem({
@@ -201,19 +263,38 @@ export const useProductDetail = (slug) => {
     }
   };
 
+  const errorStatus = productQuery.error?.response?.status ?? productQuery.error?.status;
+  const isNotFound =
+    Boolean(productQuery.error?.isNotFound) || errorStatus === 404;
+
+  const smartRecs =
+    (smartRecsQuery.data?.length ?? 0) > 0
+      ? smartRecsQuery.data
+      : (fallbackRelatedQuery.data ?? []);
+
   return {
     product,
     loading: productQuery.isLoading,
+    isError: productQuery.isError,
+    isNotFound,
+    error: productQuery.error,
+    refetchProduct: productQuery.refetch,
     reviews: reviewsQuery.data?.reviews ?? [],
     reviewsSummary: reviewsQuery.data?.summary ?? DEFAULT_REVIEWS_SUMMARY,
     reviewPage,
     ratingFilter,
     hasImageFilter,
     pagination: reviewsQuery.data?.pagination ?? DEFAULT_PAGINATION,
+    reviewEligibility: {
+      eligible: reviewEligibilityQuery.data?.eligible ?? true,
+      reasonCode: reviewEligibilityQuery.data?.reasonCode ?? 0,
+      message: reviewEligibilityQuery.data?.message ?? null,
+      isLoading: reviewEligibilityQuery.isLoading,
+    },
     changeReviewPage,
     changeReviewFilter,
     fetchReviews,
-    smartRecs: smartRecsQuery.data ?? [],
+    smartRecs,
     addingCart: addToCartMutation.isPending,
     submittingReview: createReviewMutation.isPending,
     handleAddToCart,

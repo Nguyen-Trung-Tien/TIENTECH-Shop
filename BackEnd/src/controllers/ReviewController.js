@@ -175,6 +175,32 @@ const handleGetPendingReviewProducts = async (req, res) => {
   }
 };
 
+const handleCheckReviewEligibility = async (req, res) => {
+  try {
+    const productId = Number(req.params.productId);
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return sendError(res, "VALIDATION_ERROR", 400, [
+        { field: "productId", issue: "INVALID_ID" },
+      ]);
+    }
+    const result = await ReviewService.checkReviewEligibility(req.user.id, productId);
+    return handleResponse(
+      res,
+      {
+        errCode: 0,
+        data: {
+          eligible: result.errCode === 0,
+          reasonCode: result.errCode,
+          message: result.errMessage || null,
+        },
+      },
+      200
+    );
+  } catch (e) {
+    return handleError(res, e, "handleCheckReviewEligibility");
+  }
+};
+
 module.exports = {
   handleGetReviewsByProduct,
   handleCreateReview,
@@ -184,4 +210,5 @@ module.exports = {
   handleGetReviewsByUser,
   handleToggleLikeReview,
   handleGetPendingReviewProducts,
+  handleCheckReviewEligibility,
 };

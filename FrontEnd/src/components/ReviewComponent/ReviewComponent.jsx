@@ -22,6 +22,8 @@ const ReviewComponent = ({
   onFilterChange,
   onSubmitReview,
   submittingReview = false,
+  reviewEligibility = { eligible: true, reasonCode: 0, message: null, isLoading: false },
+  embedded = false,
 }) => {
   const [newReview, setNewReview] = useState({
     rating: 0,
@@ -62,7 +64,14 @@ const ReviewComponent = ({
   };
 
   return (
-    <section id="reviews-section" className="bg-white dark:bg-dark-surface rounded-[40px] border border-slate-100 dark:border-dark-border p-8 md:p-14 shadow-soft transition-all duration-300">
+    <section
+      id="reviews-section"
+      className={
+        embedded
+          ? "transition-all duration-300"
+          : "bg-white dark:bg-dark-surface rounded-[40px] border border-slate-100 dark:border-dark-border p-8 md:p-14 shadow-soft transition-all duration-300"
+      }
+    >
       {/* Header */}
       <div className="mb-10 pb-6 border-b border-slate-100 dark:border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -234,7 +243,7 @@ const ReviewComponent = ({
               {user ? "Chia sẻ trải nghiệm thực tế của bạn với sản phẩm này" : "Đăng nhập để gửi đánh giá"}
             </p>
           </div>
-          {user && (
+          {user && reviewEligibility?.eligible !== false && (
             <button
               onClick={() => setShowForm(!showForm)}
               className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
@@ -261,6 +270,19 @@ const ReviewComponent = ({
             >
               Đăng nhập ngay
             </Link>
+          </div>
+        ) : reviewEligibility?.eligible === false ? (
+          <div
+            data-testid="review-ineligible-notice"
+            className="flex flex-col items-center justify-center py-8 px-4 text-center bg-slate-50 dark:bg-dark-bg/40 rounded-[28px] border border-dashed border-slate-200 dark:border-dark-border"
+          >
+            <div className="size-12 bg-white dark:bg-dark-surface rounded-2xl flex items-center justify-center mb-3 shadow-sm border border-slate-100 dark:border-dark-border">
+              <FiLock className="text-slate-400 dark:text-slate-500" size={20} />
+            </div>
+            <p className="text-slate-600 dark:text-dark-text-secondary font-semibold text-sm max-w-md">
+              {reviewEligibility.message ||
+                "Bạn chỉ có thể gửi đánh giá sau khi đã mua và nhận thành công sản phẩm này."}
+            </p>
           </div>
         ) : showForm ? (
           <Motion.div

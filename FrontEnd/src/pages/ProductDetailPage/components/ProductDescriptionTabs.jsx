@@ -1,12 +1,39 @@
-import { BookOpen as FiBookOpen, Cpu as FiCpu, Compass as FiCompass, Shield as FiShield, CheckCircle2 as FiCheckCircle, Star as FiStar, Award as FiAward, Layers as FiLayers, HelpCircle as FiHelpCircle, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp } from "lucide-react";
+import { BookOpen as FiBookOpen, Cpu as FiCpu, Compass as FiCompass, Shield as FiShield, CheckCircle2 as FiCheckCircle, Star as FiStar, Award as FiAward, Layers as FiLayers, HelpCircle as FiHelpCircle, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp, MessageSquare } from "lucide-react";
 import React, { useState, useEffect, useCallback } from "react";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
 import { Palette, Sparkles, Lightbulb, Monitor, Leaf } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { getFengShuiDetailApi } from "../../../api/chatApi";
+import ReviewComponent from "../../../components/ReviewComponent/ReviewComponent";
 
-const ProductDescriptionTabs = ({ product, mergedSpecs, displayVariant }) => {
-  const [activeTab, setActiveTab] = useState("description");
+const ProductDescriptionTabs = ({
+  product,
+  mergedSpecs,
+  displayVariant,
+  activeTab: controlledTab,
+  onTabChange,
+  reviews = [],
+  reviewsSummary,
+  user,
+  pagination,
+  reviewPage,
+  ratingFilter,
+  hasImageFilter,
+  onPageChange,
+  onFilterChange,
+  onSubmitReview,
+  submittingReview,
+  reviewEligibility,
+}) => {
+  const [internalTab, setInternalTab] = useState("description");
+  const activeTab = controlledTab || internalTab;
+  const handleTabSelect = (tabId) => {
+    if (onTabChange) {
+      onTabChange(tabId);
+    } else {
+      setInternalTab(tabId);
+    }
+  };
 
   // Collapse / Expand States for optimal readability
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
@@ -37,6 +64,8 @@ const ProductDescriptionTabs = ({ product, mergedSpecs, displayVariant }) => {
     fetchTabFengShui(fengShuiYear);
   }, [activeTab, fengShuiYear, fetchTabFengShui]);
 
+  const totalReviews = reviewsSummary?.totalReviews ?? 0;
+
   const tabs = [
     {
       id: "description",
@@ -51,6 +80,13 @@ const ProductDescriptionTabs = ({ product, mergedSpecs, displayVariant }) => {
       fullLabel: "Thông Số Kỹ Thuật",
       icon: <FiCpu className="size-4 shrink-0" />,
       badge: `${mergedSpecs.length} mục`,
+    },
+    {
+      id: "reviews",
+      label: `Đánh Giá (${totalReviews})`,
+      fullLabel: "Đánh Giá (Reviews)",
+      icon: <MessageSquare className="size-4 shrink-0" />,
+      badge: `${totalReviews}`,
     },
     {
       id: "fengshui",
@@ -78,16 +114,16 @@ const ProductDescriptionTabs = ({ product, mergedSpecs, displayVariant }) => {
 
   return (
     <div className="bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border rounded-3xl shadow-sm overflow-hidden">
-      {/* Tab Navigation Header - Cân đối tuyệt đối 4 cột, triệt tiêu lỗi bị thọt */}
+      {/* Tab Navigation Header */}
       <div className="p-2 sm:p-2.5 border-b border-slate-100 dark:border-dark-border bg-slate-50/70 dark:bg-dark-card/50">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabSelect(tab.id)}
                 className={`w-full h-11 sm:h-12 flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer min-w-0 ${
                   isActive
                     ? "bg-primary text-white shadow-md shadow-primary/25 ring-2 ring-primary/20"
@@ -282,30 +318,39 @@ const ProductDescriptionTabs = ({ product, mergedSpecs, displayVariant }) => {
 
               {mergedSpecs.length > 0 ? (
                 <div className="space-y-4">
-                  <div className="rounded-2xl border border-slate-200/80 dark:border-dark-border overflow-hidden divide-y divide-slate-100 dark:divide-dark-border">
-                    {(isSpecsExpanded
-                      ? mergedSpecs
-                      : mergedSpecs.slice(0, 8)
-                    ).map((spec, idx) => (
-                      <div
-                        key={idx}
-                        className={`flex flex-col sm:flex-row sm:items-center justify-between py-3.5 px-4 sm:px-6 text-xs sm:text-sm gap-1.5 sm:gap-4 transition-colors ${
-                          idx % 2 === 0
-                            ? "bg-slate-50/50 dark:bg-dark-card/30"
-                            : "bg-white dark:bg-dark-surface"
-                        } hover:bg-primary/5`}
-                      >
-                        <div className="flex items-center gap-2.5 text-slate-600 dark:text-dark-text-secondary font-medium min-w-0 sm:w-1/3">
-                          <span className="p-1 rounded-lg bg-slate-100 dark:bg-dark-card text-slate-500 dark:text-slate-300 text-xs shrink-0">
-                            {spec.icon}
-                          </span>
-                          <span className="truncate">{spec.name}</span>
-                        </div>
-                        <div className="font-semibold text-slate-900 dark:text-white sm:text-right break-words [overflow-wrap:anywhere] sm:w-2/3">
-                          {spec.value}
-                        </div>
-                      </div>
-                    ))}
+                  <div className="w-full overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-dark-border">
+                    <table className="w-full border-collapse text-xs sm:text-sm" data-testid="specs-table">
+                      <tbody>
+                        {(isSpecsExpanded
+                          ? mergedSpecs
+                          : mergedSpecs.slice(0, 8)
+                        ).map((spec, idx) => (
+                          <tr
+                            key={idx}
+                            className={`border-b border-slate-100 dark:border-dark-border last:border-b-0 transition-colors ${
+                              idx % 2 === 0
+                                ? "bg-slate-50/50 dark:bg-dark-card/30"
+                                : "bg-white dark:bg-dark-surface"
+                            } hover:bg-primary/5`}
+                          >
+                            <th
+                              scope="row"
+                              className="py-3.5 px-4 sm:px-6 text-left font-medium text-slate-600 dark:text-dark-text-secondary w-2/5 sm:w-1/3 align-top"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="p-1 rounded-lg bg-slate-100 dark:bg-dark-card text-slate-500 dark:text-slate-300 text-xs shrink-0">
+                                  {spec.icon}
+                                </span>
+                                <span className="break-words">{spec.name}</span>
+                              </div>
+                            </th>
+                            <td className="py-3.5 px-4 sm:px-6 font-semibold text-slate-900 dark:text-white sm:text-right break-words [overflow-wrap:anywhere]">
+                              {spec.value}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
 
                   {/* Nút Xem Tất Cả Thông Số / Thu Gọn */}
@@ -335,6 +380,32 @@ const ProductDescriptionTabs = ({ product, mergedSpecs, displayVariant }) => {
                   Thông số chi tiết đang được cập nhật cho sản phẩm này.
                 </div>
               )}
+            </Motion.div>
+          )}
+
+          {activeTab === "reviews" && (
+            <Motion.div
+              key="reviews"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+            >
+              <ReviewComponent
+                reviews={reviews}
+                reviewsSummary={reviewsSummary}
+                user={user}
+                pagination={pagination}
+                reviewPage={reviewPage}
+                ratingFilter={ratingFilter}
+                hasImageFilter={hasImageFilter}
+                onPageChange={onPageChange}
+                onFilterChange={onFilterChange}
+                onSubmitReview={onSubmitReview}
+                submittingReview={submittingReview}
+                reviewEligibility={reviewEligibility}
+                embedded
+              />
             </Motion.div>
           )}
 

@@ -12,6 +12,12 @@ const { reviewSchema, updateReviewSchema, idParamSchema } = require("../utils/zo
 const { reviewMutationLimiter } = require("../middleware/rateLimiter");
 
 router.get("/product/:productId", optionalAuthenticateToken, ReviewController.handleGetReviewsByProduct);
+router.get(
+  "/eligibility/:productId",
+  authenticateToken,
+  authorizeRole(["admin", "customer"]),
+  ReviewController.handleCheckReviewEligibility
+);
 router.post(
   "/create",
   authenticateToken,

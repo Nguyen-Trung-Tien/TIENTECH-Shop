@@ -17,6 +17,14 @@ const CANONICAL_ATTR_NAMES = {
   memory: "RAM",
 };
 
+export const getVariantStock = (v) => {
+  if (!v) return 0;
+  const raw = v.stock ?? v.stock_quantity ?? v.quantity;
+  if (raw === undefined || raw === null) return 0;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+};
+
 export const getCanonicalAttributeName = (rawName) => {
   if (!rawName) return "Thuộc tính";
   const trimmed = String(rawName).trim();
@@ -216,7 +224,7 @@ export const useProductVariants = (product, syncUrl = true) => {
 
     // Tự động chọn biến thể khả dụng đầu tiên
     const firstActiveVariant =
-      variants.find((v) => v.isActive !== false && (Number(v.stock) > 0 || v.stock == null)) ||
+      variants.find((v) => v.isActive !== false && (getVariantStock(v) > 0 || (v.stock == null && v.stock_quantity == null))) ||
       variants[0];
 
     if (firstActiveVariant) {
@@ -266,23 +274,21 @@ export const useProductVariants = (product, syncUrl = true) => {
     );
   }, [selectedVariant, selectedAttributes, variants]);
 
-  // 4. Kiểm tra xem một giá trị thuộc tính có khả dụng để chọn không
+  // 4. Kiểm tra xem một giá trị thuộc tính có khả dụng để chọn không (tồn tại biến thể active)
   const checkAttributeAvailability = (attrName, attrValue) => {
-    const hasAnyVariantWithStock = variants.some((v) => Number(v.stock) > 0);
-
-    return variants.some((v) => {
+    const hasExactActiveMatch = variants.some((v) => {
       if (v.isActive === false) return false;
-      if (hasAnyVariantWithStock && Number(v.stock) <= 0) return false;
-
-      // Kiểm tra xem biến thể có chứa thuộc tính đang xét không
       if (!matchVariantAttribute(v, attrName, attrValue)) return false;
 
-      // Kiểm tra xem biến thể có tương thích với các thuộc tính KHÁC đã chọn không
       return Object.entries(selectedAttributes).every(([name, value]) => {
         if (!value || name === attrName) return true;
         return matchVariantAttribute(v, name, value);
       });
     });
+
+    if (hasExactActiveMatch) return true;
+    // Cho phép chọn nếu có ít nhất 1 biến thể active chứa thuộc tính này (sẽ auto-adjust các thuộc tính khác)
+    return variants.some((v) => v.isActive !== false && matchVariantAttribute(v, attrName, attrValue));
   };
 
   const onSelectAttribute = (attrName, attrValue) => {
@@ -293,21 +299,18 @@ export const useProductVariants = (product, syncUrl = true) => {
     } else {
       newSelection[attrName] = attrValue;
 
-      // Nếu tổ hợp mới không có hàng, thử tìm biến thể chứa option này để auto-fill các option khác
-      const hasAnyVariantWithStock = variants.some((v) => Number(v.stock) > 0);
       const isAvailableWithCurrentOther = variants.some((v) => {
         if (v.isActive === false) return false;
-        if (hasAnyVariantWithStock && Number(v.stock) <= 0) return false;
         return Object.entries(newSelection).every(([k, val]) => matchVariantAttribute(v, k, val));
       });
 
       if (!isAvailableWithCurrentOther) {
-        // Tìm biến thể có thuộc tính này để cập nhật tổ hợp phù hợp tránh Deadlock
-        const fallbackVariant = variants.find((v) => {
-          if (v.isActive === false) return false;
-          if (hasAnyVariantWithStock && Number(v.stock) <= 0) return false;
-          return matchVariantAttribute(v, attrName, attrValue);
-        });
+        // Tìm biến thể active có thuộc tính này (ưu tiên còn hàng trước) để cập nhật tổ hợp phù hợp tránh Deadlock
+        const matchingActive = variants.filter(
+          (v) => v.isActive !== false && matchVariantAttribute(v, attrName, attrValue)
+        );
+        const fallbackVariant =
+          matchingActive.find((v) => getVariantStock(v) > 0) || matchingActive[0];
 
         if (fallbackVariant) {
           const fallbackAttrs = extractVariantAttributes(fallbackVariant);

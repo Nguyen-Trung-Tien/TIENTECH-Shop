@@ -1,6 +1,7 @@
 import { Maximize2 as FiMaximize2, X as FiX, ChevronLeft as FiChevronLeft, ChevronRight as FiChevronRight, Shield as FiShield, Package as FiPackage, CheckCircle2 as FiCheckCircle, Zap as FiZap } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError } from "../../../utils/imageHelper";
 
 const ImageGallery = ({
   mainImage,
@@ -54,9 +55,10 @@ const ImageGallery = ({
         <div className="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent opacity-70 pointer-events-none" />
 
         <img
-          src={mainImage || "/images/no-image.png"}
+          src={mainImage || DEFAULT_PRODUCT_IMAGE}
           alt={productName}
           fetchPriority="high"
+          onError={handleImageError}
           className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 p-3 mix-blend-multiply dark:mix-blend-normal cursor-pointer z-10"
           onClick={() => setIsLightboxOpen(true)}
         />
@@ -73,6 +75,7 @@ const ImageGallery = ({
         <button
           type="button"
           onClick={() => setIsLightboxOpen(true)}
+          aria-label="Xem ảnh phóng to toàn cảnh"
           className="absolute bottom-4 right-4 z-20 size-10 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-md rounded-2xl flex items-center justify-center text-slate-700 dark:text-slate-200 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-md border border-slate-200/60 dark:border-dark-border cursor-pointer"
           title="Xem ảnh phóng to toàn cảnh"
         >
@@ -85,6 +88,7 @@ const ImageGallery = ({
             <button
               type="button"
               onClick={handlePrevImage}
+              aria-label="Ảnh trước"
               className="absolute left-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xs text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
             >
               <FiChevronLeft size={20} />
@@ -92,6 +96,7 @@ const ImageGallery = ({
             <button
               type="button"
               onClick={handleNextImage}
+              aria-label="Ảnh tiếp theo"
               className="absolute right-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xs text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
             >
               <FiChevronRight size={20} />
@@ -117,8 +122,9 @@ const ImageGallery = ({
                 }`}
               >
                 <img
-                  src={img.imageUrl}
+                  src={img.imageUrl || DEFAULT_PRODUCT_IMAGE}
                   alt={`Thumbnail ${idx + 1}`}
+                  onError={handleImageError}
                   className="w-full h-full object-contain rounded-xl mix-blend-multiply dark:mix-blend-normal"
                 />
               </button>
@@ -169,6 +175,7 @@ const ImageGallery = ({
                 e.stopPropagation();
                 setIsLightboxOpen(false);
               }}
+              aria-label="Đóng xem ảnh"
               className="absolute top-5 right-5 z-[100000] size-12 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20 shadow-2xl"
               title="Đóng (Esc)"
             >
@@ -181,6 +188,7 @@ const ImageGallery = ({
                 <button
                   type="button"
                   onClick={handlePrevImage}
+                  aria-label="Ảnh trước"
                   className="absolute left-4 sm:left-8 z-[100000] size-12 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20"
                   title="Ảnh trước"
                 >
@@ -189,6 +197,7 @@ const ImageGallery = ({
                 <button
                   type="button"
                   onClick={handleNextImage}
+                  aria-label="Ảnh tiếp"
                   className="absolute right-4 sm:right-8 z-[100000] size-12 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20"
                   title="Ảnh tiếp"
                 >
@@ -207,8 +216,9 @@ const ImageGallery = ({
               onClick={(e) => e.stopPropagation()}
             >
               <img
-                src={mainImage || "/images/no-image.png"}
+                src={mainImage || DEFAULT_PRODUCT_IMAGE}
                 alt={productName}
+                onError={handleImageError}
                 className="max-w-full max-h-[80vh] object-contain drop-shadow-2xl"
               />
             </Motion.div>

@@ -128,5 +128,27 @@
     "priceAlert": "Price drop alert",
     "stockAlert": "Back-in-stock alert",
     "subscribed": "Alert subscription saved!"
+  },
+  "productDetail": {
+    "skuLabel": "SKU",
+    "soldLabel": "Sold",
+    "trustedReviews": "Verified ratings",
+    "reviewCountLabel": "{{count}} reviews",
+    "savings": "Save {{amount}} ({{percent}}%)",
+    "stockIn": "In stock ({{count}} available)",
+    "stockLow": "Low stock (Only {{count}} left)",
+    "stockOut": "Out of stock",
+    "transparentPrice": "Transparent pricing guarantee",
+    "quantityLabel": "Quantity",
+    "quantityInput": "Purchase quantity",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "maxAvailable": "Max {{count}}",
+    "notFoundTitle": "Product not found",
+    "notFoundDescription": "This product may have been removed, discontinued, or the URL is incorrect.",
+    "backHome": "Back to home",
+    "browseCatalog": "Browse all products",
+    "errorTitle": "Unable to load product",
+    "errorDescription": "A server connection error occurred. Please try again later."
   }
 }

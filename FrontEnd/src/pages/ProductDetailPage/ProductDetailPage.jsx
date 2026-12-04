@@ -1,6 +1,7 @@
 import { Zap as FiZap, Info as FiInfo, Cpu as FiCpu, Monitor as FiMonitor, Battery as FiBattery, Smartphone as FiSmartphone, Maximize as FiMaximize, MoreHorizontal as FiMoreHorizontal, Settings as FiSettings, ChevronRight as FiChevronRight, ShoppingCart as FiShoppingCart, Shield as FiShield, Gift as FiGift, PhoneCall as FiPhoneCall, CheckCircle2 as FiCheckCircle, Star } from "lucide-react";
-import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { Link, useParams, useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { setBuyNowCheckout } from "../../redux/checkoutSlice";
@@ -9,8 +10,10 @@ import {
   calculateFinalPrice,
   calculateOriginalPrice,
 } from "../../utils/priceHelper";
+import { formatCurrency } from "../../utils/format";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError } from "../../utils/imageHelper";
 import { useProductDetail } from "../../hooks/useProductDetail";
-import { useProductVariants } from "../../hooks/useProductVariants";
+import { useProductVariants, getVariantStock } from "../../hooks/useProductVariants";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 import { showErrorToast, showSuccessToast, showWarningToast, showInfoToast } from "../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -19,7 +22,7 @@ import {
   removeFromWishlistApi,
   checkWishlistStatusApi,
 } from "../../api/wishlistApi";
-import ReviewComponent from "../../components/ReviewComponent/ReviewComponent";
+import { EmptyState, ErrorState } from "../../components/ui/EmptyState";
 
 const PricePredictionModal = React.lazy(
   () => import("../../components/PricePredictionModal/PricePredictionModal")
@@ -54,21 +57,29 @@ const specLabelMap = {
   connectivity: "Kết nối",
 };
 
+const VALID_TABS = new Set(["description", "specs", "reviews", "fengshui", "warranty"]);
+
 const ProductDetailPage = () => {
+  const { t } = useTranslation("catalog");
   const { slug } = useParams();
   const navigate = useNavigate();
   const { hash } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const dispatch = useDispatch();
   const initialScrollResetRef = useRef("");
   const {
     product,
     loading,
+    isError,
+    isNotFound,
+    refetchProduct,
     reviews,
     reviewsSummary,
     reviewPage,
     ratingFilter,
     hasImageFilter,
     pagination,
+    reviewEligibility,
     changeReviewPage,
     changeReviewFilter,
     smartRecs,
@@ -78,6 +89,29 @@ const ProductDetailPage = () => {
     handleReviewSubmit,
     submittingReview,
   } = useProductDetail(slug);
+
+  const rawTab = searchParams.get("tab");
+  const activeTab = VALID_TABS.has(rawTab) ? rawTab : "description";
+
+  const handleTabChange = useCallback(
+    (nextTab) => {
+      const next = new URLSearchParams(searchParams);
+      if (nextTab === "description") {
+        next.delete("tab");
+      } else {
+        next.set("tab", nextTab);
+      }
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const handleOpenReviewsTab = useCallback(() => {
+    handleTabChange("reviews");
+    document
+      .getElementById("product-tabs-section")
+      ?.scrollIntoView({ behavior: "smooth" });
+  }, [handleTabChange]);
 
   useDocumentMeta({
     title: product?.name ? product.name : "Chi tiết sản phẩm",
@@ -125,9 +159,40 @@ const ProductDetailPage = () => {
   } = useProductVariants(product);
 
   const [mainImage, setMainImage] = useState("");
+  const [quantity, setQuantity] = useState(1);
   const [timeLeft, setTimeLeft] = useState(0);
   const [showPrediction, setShowPrediction] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
+
+  const activeStock = useMemo(() => {
+    if (!product) return 0;
+    if (product.variants?.length > 0) {
+      const target = selectedVariant || displayVariant;
+      return target ? getVariantStock(target) : 0;
+    }
+    return Number(product.totalStock ?? product.stock ?? product.stock_quantity ?? 0);
+  }, [product, selectedVariant, displayVariant]);
+
+  const prevVariantIdRef = useRef(null);
+  useEffect(() => {
+    const currentId = selectedVariant?.id ?? null;
+    if (prevVariantIdRef.current !== null && currentId !== null && prevVariantIdRef.current !== currentId) {
+      setQuantity(1);
+    }
+    if (currentId !== null) {
+      prevVariantIdRef.current = currentId;
+    }
+  }, [selectedVariant?.id]);
+
+  useEffect(() => {
+    setQuantity(1);
+  }, [slug]);
+
+  useEffect(() => {
+    if (activeStock > 0 && quantity > activeStock) {
+      setQuantity(activeStock);
+    }
+  }, [activeStock, quantity]);
 
   const queryClient = useQueryClient();
   const wishlistQuery = useQuery({
@@ -218,8 +283,8 @@ const ProductDetailPage = () => {
       });
     }
 
-    // 2. Product Specifications (JSON field)
-    const mainSpecsObj = parseSpecsObj(product.specifications);
+    // 2. Product Specifications (JSON field: specs or specifications)
+    const mainSpecsObj = parseSpecsObj(product.specs ?? product.specifications);
     Object.entries(mainSpecsObj).forEach(([key, value]) => {
       if (!value || String(value).trim() === "") return;
       const normalizedKey = key.toLowerCase();
@@ -319,19 +384,38 @@ const ProductDetailPage = () => {
     return <ProductDetailSkeleton />;
   }
 
-  if (!product)
+  if (isError && !isNotFound) {
     return (
-      <div className="text-center mt-20 text-slate-500 dark:text-dark-text-secondary font-medium p-8 border border-slate-100 dark:border-dark-border rounded-3xl bg-slate-50 dark:bg-dark-surface max-w-md mx-auto shadow-sm">
-        <FiInfo className="mx-auto text-4xl mb-4 text-slate-300 dark:text-slate-600" />
-        <p>Sản phẩm không tồn tại hoặc đã bị ẩn!</p>
-        <button
-          onClick={() => navigate("/")}
-          className="mt-6 text-primary dark:text-primary-light hover:underline font-bold cursor-pointer"
-        >
-          Quay lại trang chủ
-        </button>
+      <div className="container-custom py-12 md:py-20 max-w-xl mx-auto">
+        <ErrorState
+          title={t("productDetail.errorTitle", { defaultValue: "Không thể tải thông tin sản phẩm" })}
+          description={t("productDetail.errorDescription", {
+            defaultValue: "Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại sau.",
+          })}
+          retryText={t("products.retry", { defaultValue: "Thử lại" })}
+          onRetry={() => refetchProduct()}
+        />
       </div>
     );
+  }
+
+  if (!product || isNotFound) {
+    return (
+      <div className="container-custom py-12 md:py-20 max-w-xl mx-auto">
+        <EmptyState
+          icon={FiInfo}
+          title={t("productDetail.notFoundTitle", { defaultValue: "Sản phẩm không tồn tại" })}
+          description={t("productDetail.notFoundDescription", {
+            defaultValue: "Sản phẩm này có thể đã bị gỡ, hết kinh doanh hoặc đường dẫn không chính xác.",
+          })}
+          actionText={t("productDetail.backHome", { defaultValue: "Quay lại trang chủ" })}
+          onAction={() => navigate("/")}
+          secondaryActionText={t("productDetail.browseCatalog", { defaultValue: "Xem tất cả sản phẩm" })}
+          onSecondaryAction={() => navigate("/products")}
+        />
+      </div>
+    );
+  }
 
   const handleWishlist = async () => {
     if (!user) return showWarningToast("Vui lòng đăng nhập để lưu sản phẩm!");
@@ -343,13 +427,18 @@ const ProductDetailPage = () => {
       showErrorToast("Vui lòng chọn loại sản phẩm (Màu sắc, kích thước...)");
       return;
     }
+    if (activeStock <= 0) {
+      showWarningToast("Sản phẩm hiện đã hết hàng!");
+      return;
+    }
 
+    const safeQty = Math.max(1, Math.min(activeStock, quantity));
     const activeVariant = selectedVariant || null;
     const buyNowItem = {
       id: `buynow_${product.id}_${activeVariant?.id || "base"}`,
       productId: product.id,
       variantId: activeVariant?.id || null,
-      quantity: 1,
+      quantity: safeQty,
       product,
       variant: activeVariant,
       finalPrice: currentPrice,
@@ -368,13 +457,18 @@ const ProductDetailPage = () => {
   };
 
   const onAddToCart = (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
     if (product?.variants?.length > 0 && !selectedVariant) {
       showErrorToast("Vui lòng chọn loại sản phẩm (Màu sắc, kích thước...)");
       return;
     }
+    if (activeStock <= 0) {
+      showWarningToast("Sản phẩm hiện đã hết hàng!");
+      return;
+    }
+    const safeQty = Math.max(1, Math.min(activeStock, quantity));
     const itemId = product?.variants?.length > 0 ? selectedVariant?.id : null;
-    handleAddToCart(itemId);
+    handleAddToCart(itemId, safeQty);
   };
 
   const isFlashSale = Boolean(
@@ -495,18 +589,38 @@ const ProductDetailPage = () => {
           loadingWishlist={loadingWishlist}
           setShowPrediction={setShowPrediction}
           selectedVariant={selectedVariant}
+          displayVariant={displayVariant}
           addingCart={addingCart}
+          activeStock={activeStock}
+          quantity={quantity}
+          onQuantityChange={setQuantity}
+          onOpenReviewsTab={handleOpenReviewsTab}
+          reviewsTotal={reviewsSummary?.totalReviews ?? 0}
         />
       </div>
 
       {/* Tier 2: Interactive Content Tabs & Trust Sidebar (8 : 4 Grid Layout) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 mt-12 items-start">
+      <div id="product-tabs-section" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 mt-12 items-start">
         {/* Main Content Sanctuary (8 cols) */}
         <div className="lg:col-span-8 min-w-0">
           <ProductDescriptionTabs
             product={product}
             mergedSpecs={mergedSpecs}
             displayVariant={displayVariant}
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            reviews={reviews}
+            reviewsSummary={reviewsSummary}
+            user={user}
+            pagination={pagination}
+            reviewPage={reviewPage}
+            ratingFilter={ratingFilter}
+            hasImageFilter={hasImageFilter}
+            onPageChange={changeReviewPage}
+            onFilterChange={changeReviewFilter}
+            onSubmitReview={handleReviewSubmit}
+            submittingReview={submittingReview}
+            reviewEligibility={reviewEligibility}
           />
         </div>
 
@@ -573,25 +687,8 @@ const ProductDetailPage = () => {
         </div>
       </div>
 
-      {/* Tier 3: AI Recommendations Ecosystem */}
+      {/* Tier 3: Related Products & AI Recommendations */}
       <SmartRecommendations smartRecs={smartRecs} />
-
-      {/* Customer Reviews Section */}
-      <div id="reviews-section" className="mt-16 space-y-12">
-        <ReviewComponent
-          reviews={reviews}
-          reviewsSummary={reviewsSummary}
-          user={user}
-          pagination={pagination}
-          reviewPage={reviewPage}
-          ratingFilter={ratingFilter}
-          hasImageFilter={hasImageFilter}
-          onPageChange={changeReviewPage}
-          onFilterChange={changeReviewFilter}
-          onSubmitReview={handleReviewSubmit}
-          submittingReview={submittingReview}
-        />
-      </div>
 
       {/* AI Price Prediction Modal */}
       {showPrediction && (
@@ -618,8 +715,9 @@ const ProductDetailPage = () => {
               {/* Product Short Info */}
               <div className="flex items-center gap-3 min-w-0">
                 <img
-                  src={mainImage || product?.thumbnail || "/images/no-image.png"}
+                  src={mainImage || product?.thumbnail || DEFAULT_PRODUCT_IMAGE}
                   alt={product?.name}
+                  onError={handleImageError}
                   className="size-11 object-cover rounded-xl bg-slate-100 dark:bg-dark-card shrink-0 border border-slate-200/80 dark:border-dark-border"
                 />
                 <div className="min-w-0">
@@ -628,11 +726,11 @@ const ProductDetailPage = () => {
                   </h4>
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-500 truncate">
-                      {Number(currentPrice).toLocaleString("vi-VN")}₫
+                      {formatCurrency(currentPrice)}
                     </span>
                     {discountPercent > 0 && (
                       <span className="text-[10px] text-slate-400 line-through hidden sm:inline">
-                        {Number(originalPrice).toLocaleString("vi-VN")}₫
+                        {formatCurrency(originalPrice)}
                       </span>
                     )}
                   </div>
@@ -644,21 +742,26 @@ const ProductDetailPage = () => {
                 <button
                   type="button"
                   onClick={onAddToCart}
-                  disabled={addingCart}
-                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs font-bold text-primary dark:text-primary-light bg-primary/10 hover:bg-primary hover:text-white rounded-xl transition border border-primary/20 cursor-pointer"
+                  disabled={addingCart || activeStock <= 0 || (!selectedVariant && product?.variants?.length > 0)}
+                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs font-bold text-primary dark:text-primary-light bg-primary/10 hover:bg-primary hover:text-white rounded-xl transition border border-primary/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <FiShoppingCart className="size-4" />
                   <span className="hidden sm:inline">
-                    {addingCart ? "Đang thêm..." : "Thêm vào giỏ"}
+                    {addingCart
+                      ? t("products.adding", { defaultValue: "Đang xử lý..." })
+                      : activeStock <= 0
+                        ? t("products.outOfStock", { defaultValue: "Hết hàng" })
+                        : t("products.addToCart", { defaultValue: "Thêm vào giỏ" })}
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleBuyNow}
-                  className="px-4 sm:px-6 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-primary via-indigo-600 to-primary hover:opacity-95 rounded-xl shadow-md shadow-primary/25 transition cursor-pointer"
+                  disabled={addingCart || activeStock <= 0 || (!selectedVariant && product?.variants?.length > 0)}
+                  className="px-4 sm:px-6 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-primary via-indigo-600 to-primary hover:opacity-95 rounded-xl shadow-md shadow-primary/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Mua ngay
+                  {t("products.buyNow", { defaultValue: "Mua ngay" })}
                 </button>
               </div>
             </div>

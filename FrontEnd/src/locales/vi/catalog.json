@@ -128,5 +128,27 @@
     "priceAlert": "Báo giá giảm",
     "stockAlert": "Báo khi có hàng",
     "subscribed": "Đã đăng ký nhận thông báo!"
+  },
+  "productDetail": {
+    "skuLabel": "SKU",
+    "soldLabel": "Đã bán",
+    "trustedReviews": "Đánh giá tin cậy",
+    "reviewCountLabel": "{{count}} đánh giá",
+    "savings": "Tiết kiệm {{amount}} ({{percent}}%)",
+    "stockIn": "Còn hàng (Còn {{count}} sản phẩm)",
+    "stockLow": "Sắp hết (Chỉ còn {{count}} sản phẩm)",
+    "stockOut": "Hết hàng",
+    "transparentPrice": "Cam kết giá minh bạch",
+    "quantityLabel": "Số lượng",
+    "quantityInput": "Số lượng mua",
+    "decreaseQuantity": "Giảm số lượng",
+    "increaseQuantity": "Tăng số lượng",
+    "maxAvailable": "Tối đa {{count}}",
+    "notFoundTitle": "Sản phẩm không tồn tại",
+    "notFoundDescription": "Sản phẩm này có thể đã bị gỡ, hết kinh doanh hoặc đường dẫn không chính xác.",
+    "backHome": "Quay lại trang chủ",
+    "browseCatalog": "Xem tất cả sản phẩm",
+    "errorTitle": "Không thể tải thông tin sản phẩm",
+    "errorDescription": "Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại sau."
   }
 }

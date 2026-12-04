@@ -82,6 +82,16 @@ export const getPendingReviewsApi = async () => {
   }
 };
 
+export const checkReviewEligibilityApi = async (productId) => {
+  try {
+    const res = await axiosClient.get(`/review/eligibility/${productId}`);
+    return res;
+  } catch (err) {
+    console.error("Lỗi kiểm tra điều kiện đánh giá:", err);
+    return { errCode: 1, data: { eligible: false, reasonCode: 1 } };
+  }
+};
+
 export const toggleLikeReviewApi = async (reviewId) => {
   try {
     const res = await axiosClient.post(`/review/like/${reviewId}`);
