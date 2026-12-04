@@ -6,7 +6,7 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import { useSelector, useDispatch } from "react-redux";
 
 import { removeUser } from "../../redux/userSlice";
-import { clearCart } from "../../redux/cartSlice";
+import { clearCart, openCartDrawer } from "../../redux/cartSlice";
 import { logoutUserApi } from "../../api/userApi";
 import { useCurrentUser } from "../../hooks/useUser";
 import Logo from "../ui/Logo";
@@ -236,12 +236,13 @@ function Header() {
               <FiHeart className="text-lg group-hover:scale-110 transition-transform" />
             </Link>
 
-            {/* Cart Icon Button - Signal Lime Accent Badge */}
-            <Link
-              to="/cart"
-              className="relative size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center active:scale-95 shadow-xs group shrink-0"
-              title="Giỏ hàng"
-              aria-label={`Xem giỏ hàng, hiện có ${cartItemCount} sản phẩm`}
+            {/* Cart Icon Button - Opens CartDrawer */}
+            <button
+              type="button"
+              onClick={() => dispatch(openCartDrawer())}
+              className="relative size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center active:scale-95 shadow-xs group shrink-0 cursor-pointer"
+              title={t("nav.cart")}
+              aria-label={`${t("nav.cart")} (${cartItemCount})`}
             >
               <FiShoppingCart className="text-lg group-hover:scale-110 transition-transform" />
               {cartItemCount > 0 && (
@@ -249,7 +250,7 @@ function Header() {
                   {cartItemCount > 99 ? "99+" : cartItemCount}
                 </span>
               )}
-            </Link>
+            </button>
 
             {/* User Profile Menu */}
             {user ? (

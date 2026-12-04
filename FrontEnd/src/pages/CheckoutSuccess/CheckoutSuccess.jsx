@@ -1,10 +1,23 @@
-import { CheckCircle2 as FiCheckCircle, Home as FiHome, ShoppingBag as FiShoppingBag, ArrowRight as FiArrowRight, Copy as FiCopy, Check as FiCheck, Truck as FiTruck, Package as FiPackage, CreditCard as FiCreditCard, Pause as FiPause } from "lucide-react";
+import {
+  CheckCircle2 as FiCheckCircle,
+  ShoppingBag as FiShoppingBag,
+  ArrowRight as FiArrowRight,
+  Copy as FiCopy,
+  Check as FiCheck,
+  Truck as FiTruck,
+  Package as FiPackage,
+  CreditCard as FiCreditCard,
+  Pause as FiPause,
+} from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { getOrderById } from "../../api/orderApi";
+import { formatCurrency } from "../../utils/format";
 
 const CheckoutSuccess = () => {
+  const { t } = useTranslation("checkout");
   const navigate = useNavigate();
   const { orderId } = useParams();
   const location = useLocation();
@@ -15,7 +28,9 @@ const CheckoutSuccess = () => {
 
   const order = location.state?.order || fetchedOrder;
   const displayOrderCode = order?.orderCode || orderId || "CHECKOUT";
-  const totalAmount = order?.totalPrice ?? order?.totalAmount ?? order?.finalAmount;
+  const totalAmount =
+    order?.totalPrice ?? order?.totalAmount ?? order?.finalAmount;
+  const orderItems = order?.orderItems || order?.items || [];
 
   useEffect(() => {
     if (!location.state?.order && orderId) {
@@ -42,7 +57,7 @@ const CheckoutSuccess = () => {
   }, [countdown, autoRedirect, navigate, order?.id]);
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(displayOrderCode);
+    navigator.clipboard?.writeText(displayOrderCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -51,7 +66,6 @@ const CheckoutSuccess = () => {
 
   return (
     <div className="flex-1 bg-surface-50 dark:bg-dark-bg flex items-center justify-center p-4 md:p-6 relative overflow-hidden transition-colors duration-300">
-      {/* Background Decorative Gradient Orbs */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-1/4 right-1/4 w-[450px] h-[450px] bg-emerald-500/10 dark:bg-emerald-600/15 rounded-full blur-[130px]"></div>
         <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-blue-500/10 dark:bg-blue-600/15 rounded-full blur-[110px]"></div>
@@ -61,9 +75,8 @@ const CheckoutSuccess = () => {
         initial={{ opacity: 0, scale: 0.94, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative z-10 w-full max-w-lg bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 text-center"
+        className="relative z-10 w-full max-w-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 text-center"
       >
-        {/* SUCCESS ANIMATED ICON */}
         <Motion.div
           initial={{ scale: 0, rotate: -35 }}
           animate={{ scale: 1, rotate: 0 }}
@@ -73,13 +86,12 @@ const CheckoutSuccess = () => {
           <FiCheckCircle size={36} />
         </Motion.div>
 
-        {/* TITLE */}
         <div className="space-y-1.5 mb-3">
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            Đặt Hàng Thành Công!
+            {t("success.title")}
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm mx-auto">
-            Cảm ơn bạn đã mua sắm tại <span className="font-bold text-slate-800 dark:text-slate-200">TienTech Shop</span>. Đơn hàng đang được chuẩn bị và giao đến bạn sớm nhất.
+          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-md mx-auto">
+            {t("success.subtitle")}
           </p>
         </div>
 
@@ -89,7 +101,7 @@ const CheckoutSuccess = () => {
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-              <FiPackage className="text-emerald-500" /> Mã đơn hàng
+              <FiPackage className="text-emerald-500" /> {t("success.orderCode")}
             </span>
             <button
               type="button"
@@ -97,18 +109,20 @@ const CheckoutSuccess = () => {
               className="flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
               {copied ? <FiCheck className="text-emerald-500" /> : <FiCopy />}
-              <span>{copied ? "Đã sao chép" : "Sao chép"}</span>
+              <span>{copied ? t("success.copied") : t("success.copy")}</span>
             </button>
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-2 min-w-0">
             <strong className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono tracking-wide break-all min-w-0">
-              {displayOrderCode.startsWith("#") ? displayOrderCode : `#${displayOrderCode}`}
+              {displayOrderCode.startsWith("#")
+                ? displayOrderCode
+                : `#${displayOrderCode}`}
             </strong>
 
-            {totalAmount > 0 && (
+            {Number(totalAmount) > 0 && (
               <span className="text-base font-black text-emerald-600 dark:text-emerald-400 shrink-0 font-mono">
-                {Number(totalAmount).toLocaleString("vi-VN")}₫
+                {formatCurrency(Number(totalAmount))}
               </span>
             )}
           </div>
@@ -116,68 +130,101 @@ const CheckoutSuccess = () => {
           <div className="pt-2.5 border-t border-slate-200/60 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5 font-medium">
               <FiTruck className="text-blue-500 shrink-0" />
-              Dự kiến: <strong className="text-slate-800 dark:text-slate-200">1 - 3 ngày</strong>
+              {t("success.estimatedDelivery")}
             </span>
             {order?.paymentMethod && (
               <span className="flex items-center gap-1.5 font-medium uppercase">
                 <FiCreditCard className="text-emerald-500 shrink-0" />
-                <strong className="text-slate-800 dark:text-slate-200">{order.paymentMethod}</strong>
+                <strong className="text-slate-800 dark:text-slate-200">
+                  {order.paymentMethod}
+                </strong>
               </span>
             )}
           </div>
         </div>
+
+        {/* ORDERED ITEMS SUMMARY */}
+        {Array.isArray(orderItems) && orderItems.length > 0 && (
+          <div className="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 mb-5 border border-slate-200/80 dark:border-slate-800 text-left space-y-2.5">
+            <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              {t("success.itemsSummary")} ({orderItems.length})
+            </p>
+            <div className="divide-y divide-slate-200/60 dark:divide-slate-800 max-h-48 overflow-y-auto pr-1">
+              {orderItems.map((item, idx) => {
+                const name =
+                  item.productName || item.product?.name || `Item #${idx + 1}`;
+                const img =
+                  item.productImage ||
+                  item.variant?.imageUrl ||
+                  item.variant?.image ||
+                  item.product?.image;
+                const price = Number(item.price || item.finalPrice || 0);
+                return (
+                  <div
+                    key={item.id || idx}
+                    className="py-2 flex items-center gap-3 min-w-0"
+                  >
+                    {img && (
+                      <img
+                        src={img}
+                        alt={name}
+                        className="size-10 rounded-lg object-contain bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 p-1 shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        x{item.quantity}
+                      </p>
+                    </div>
+                    {price > 0 && (
+                      <span className="text-xs font-bold text-slate-900 dark:text-white font-mono shrink-0">
+                        {formatCurrency(price * (item.quantity || 1))}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* ACTION BUTTONS */}
         <div className="flex flex-col sm:flex-row items-center gap-3 mb-5">
           <button
             type="button"
             onClick={() => navigate(targetOrderUrl)}
-            className="w-full sm:flex-1 py-3 px-5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            className="w-full sm:flex-1 py-3 px-5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <FiShoppingBag className="text-base" />
-            Xem chi tiết đơn
+            <FiShoppingBag className="text-base shrink-0" />
+            <span>{t("success.viewOrderDetail")}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => navigate("/")}
-            className="w-full sm:flex-1 py-3 px-5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            onClick={() => navigate("/products")}
+            className="w-full sm:flex-1 py-3 px-5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <FiHome className="text-base" />
-            Trang chủ
+            <span>{t("success.continueShopping")}</span>
+            <FiArrowRight className="text-base shrink-0" />
           </button>
         </div>
 
-        {/* AUTO REDIRECT COUNTDOWN */}
-        {autoRedirect ? (
-          <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <div className="flex items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500">
-              <span className="truncate">Chuyển trang sau {countdown}s</span>
-              <button
-                type="button"
-                onClick={() => setAutoRedirect(false)}
-                className="font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer shrink-0"
-              >
-                <FiPause size={12} /> Ở lại trang
-              </button>
-            </div>
-            <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <Motion.div
-                initial={{ width: "100%" }}
-                animate={{ width: "0%" }}
-                transition={{ duration: 12, ease: "linear" }}
-                className="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full"
-              />
-            </div>
+        {/* AUTO REDIRECT */}
+        {autoRedirect && (
+          <div className="flex items-center justify-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
+            <span>{t("success.autoRedirect", { seconds: countdown })}</span>
+            <button
+              type="button"
+              onClick={() => setAutoRedirect(false)}
+              className="inline-flex items-center gap-1 font-bold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer"
+            >
+              <FiPause size={12} />
+              {t("success.stayHere")}
+            </button>
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => navigate(targetOrderUrl)}
-            className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-          >
-            Đi tới đơn hàng của tôi <FiArrowRight size={12} />
-          </button>
         )}
       </Motion.div>
     </div>

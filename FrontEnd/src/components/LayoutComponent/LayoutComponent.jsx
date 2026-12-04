@@ -5,6 +5,7 @@ import Header from "../HeaderComponent/Header";
 import Footer from "../FooterComponent/Footer";
 import MobileBottomNav from "./MobileBottomNav";
 import FloatingCompareBar from "../../features/compare/components/FloatingCompareBar";
+import CartDrawer from "../Cart/CartDrawer";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useSystemSettings } from "../../context/useSystemSettings";
@@ -123,6 +124,7 @@ const LayoutComponent = ({
         </Suspense>
       )}
       {isShowHeader && <MobileBottomNav />}
+      <CartDrawer />
     </div>
   );
 };

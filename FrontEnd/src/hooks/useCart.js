@@ -1,5 +1,6 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast } from "../utils/toastHelper";
 import {
   setCartItems,
@@ -18,10 +19,27 @@ import {
 import { loadGuestCart } from "../utils/guestCart";
 import { calculateFinalPrice } from "../utils/priceHelper";
 
+const QTY_DEBOUNCE_MS = 300;
+
 export const useCart = () => {
+  const { t } = useTranslation(["checkout", "errors"]);
   const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.cartItems);
   const userId = useSelector((state) => state.user.user?.id);
+
+  const cartItemsRef = useRef(cartItems);
+  cartItemsRef.current = cartItems;
+
+  const debounceTimersRef = useRef(new Map());
+  const rollbackQtyRef = useRef(new Map());
+
+  useEffect(() => {
+    const timers = debounceTimersRef.current;
+    return () => {
+      timers.forEach((timerId) => clearTimeout(timerId));
+      timers.clear();
+    };
+  }, []);
 
   const fetchCart = useCallback(
     async (page = 1, limit = 100) => {
@@ -49,47 +67,92 @@ export const useCart = () => {
 
   const handleUpdateQty = useCallback(
     async (id, quantity) => {
-      if (quantity < 1) return;
+      const nextQuantity = Math.floor(Number(quantity));
+      if (!Number.isFinite(nextQuantity) || nextQuantity < 1) return;
+
+      const currentItem = cartItemsRef.current.find((i) => i.id === id);
+
       if (!userId || String(id).startsWith("guest_")) {
-        dispatch(updateGuestCartQuantity({ id, quantity }));
-        return;
-      }
-      try {
-        const res = await updateCartItemApi(id, quantity);
-        if (res && res.errCode !== undefined && res.errCode !== 0) {
-          showErrorToast(res.errMessage, "Cập nhật số lượng thất bại!");
+        const maxStock = Number(
+          currentItem?.variant?.stock ?? currentItem?.product?.stock ?? 0,
+        );
+        if (maxStock > 0 && nextQuantity > maxStock) {
+          showErrorToast(t("errors:INVENTORY_OUT_OF_STOCK"));
           return;
         }
-        dispatch(updateCartItemQuantity({ id, quantity }));
-      } catch (err) {
-        showErrorToast(err, "Cập nhật số lượng thất bại!");
-        throw err;
+        dispatch(updateGuestCartQuantity({ id, quantity: nextQuantity }));
+        return;
       }
+
+      if (!rollbackQtyRef.current.has(id) && currentItem) {
+        rollbackQtyRef.current.set(id, currentItem.quantity);
+      }
+
+      // Optimistic update immediately for responsive UI
+      dispatch(updateCartItemQuantity({ id, quantity: nextQuantity }));
+
+      const existingTimer = debounceTimersRef.current.get(id);
+      if (existingTimer) {
+        clearTimeout(existingTimer);
+      }
+
+      const timerId = setTimeout(async () => {
+        debounceTimersRef.current.delete(id);
+        const rollbackQty = rollbackQtyRef.current.get(id);
+
+        try {
+          const res = await updateCartItemApi(id, nextQuantity);
+          if (res && res.errCode !== undefined && res.errCode !== 0) {
+            if (rollbackQty != null) {
+              dispatch(updateCartItemQuantity({ id, quantity: rollbackQty }));
+            }
+            rollbackQtyRef.current.delete(id);
+            showErrorToast(res.error?.code || res.errMessage, t("errors:INVENTORY_OUT_OF_STOCK"));
+            return;
+          }
+          rollbackQtyRef.current.delete(id);
+        } catch (err) {
+          if (rollbackQty != null) {
+            dispatch(updateCartItemQuantity({ id, quantity: rollbackQty }));
+          }
+          rollbackQtyRef.current.delete(id);
+          showErrorToast(err, t("errors:INVENTORY_OUT_OF_STOCK"));
+        }
+      }, QTY_DEBOUNCE_MS);
+
+      debounceTimersRef.current.set(id, timerId);
     },
-    [dispatch, userId],
+    [dispatch, userId, t],
   );
 
   const handleRemoveItem = useCallback(
     async (id) => {
+      const pendingTimer = debounceTimersRef.current.get(id);
+      if (pendingTimer) {
+        clearTimeout(pendingTimer);
+        debounceTimersRef.current.delete(id);
+      }
+      rollbackQtyRef.current.delete(id);
+
       if (!userId || String(id).startsWith("guest_")) {
         dispatch(removeGuestCartItem(id));
-        showSuccessToast("Đã xóa sản phẩm khỏi giỏ hàng!");
+        showSuccessToast(t("checkout:cart.removeSuccess"));
         return;
       }
       try {
         const res = await removeCartItemApi(id);
         if (res && res.errCode !== undefined && res.errCode !== 0) {
-          showErrorToast(res.errMessage, "Xóa sản phẩm thất bại!");
+          showErrorToast(res.error?.code || res.errMessage);
           return;
         }
         dispatch(removeCartItemAction(id));
-        showSuccessToast("Đã xóa sản phẩm khỏi giỏ hàng!");
+        showSuccessToast(t("checkout:cart.removeSuccess"));
       } catch (err) {
-        showErrorToast(err, "Xóa sản phẩm thất bại!");
+        showErrorToast(err);
         throw err;
       }
     },
-    [dispatch, userId],
+    [dispatch, userId, t],
   );
 
   const calculateSubtotal = useCallback(

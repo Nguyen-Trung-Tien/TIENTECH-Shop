@@ -45,13 +45,19 @@ const validateVoucher = async (code, orderTotal, userId = null) => {
       if (notYetActive) {
         return {
           errCode: 1,
-          errMessage: `Mã giảm giá chỉ có hiệu lực từ ngày ${new Date(notYetActive.startDate).toLocaleDateString("vi-VN")}.`,
+          code: "VOUCHER_NOT_STARTED",
+          statusCode: 422,
+          details: [{ startDate: notYetActive.startDate }],
+          errMessage: "VOUCHER_NOT_STARTED",
           data: null,
         };
       }
       return {
         errCode: 1,
-        errMessage: "Mã giảm giá không hợp lệ hoặc đã hết hạn.",
+        code: "VOUCHER_INVALID_OR_EXPIRED",
+        statusCode: 422,
+        details: [],
+        errMessage: "VOUCHER_INVALID_OR_EXPIRED",
         data: null,
       };
     }
@@ -59,7 +65,10 @@ const validateVoucher = async (code, orderTotal, userId = null) => {
     if (voucher.usedCount >= voucher.maxUsage) {
       return {
         errCode: 2,
-        errMessage: "Mã giảm giá đã hết lượt sử dụng.",
+        code: "VOUCHER_USAGE_EXCEEDED",
+        statusCode: 409,
+        details: [],
+        errMessage: "VOUCHER_USAGE_EXCEEDED",
         data: null,
       };
     }
@@ -76,7 +85,10 @@ const validateVoucher = async (code, orderTotal, userId = null) => {
       if (userUsageCount >= (voucher.perUserUsage || 1)) {
         return {
           errCode: 4,
-          errMessage: "Bạn đã sử dụng mã này rồi.",
+          code: "VOUCHER_ALREADY_USED",
+          statusCode: 409,
+          details: [],
+          errMessage: "VOUCHER_ALREADY_USED",
           data: null,
         };
       }
@@ -85,7 +97,10 @@ const validateVoucher = async (code, orderTotal, userId = null) => {
     if (orderTotal < voucher.minOrderValue) {
       return {
         errCode: 3,
-        errMessage: `Đơn hàng tối thiểu ${parseFloat(voucher.minOrderValue).toLocaleString()}₫ để dùng mã này.`,
+        code: "VOUCHER_MIN_ORDER_NOT_MET",
+        statusCode: 422,
+        details: [{ minOrderValue: Number(voucher.minOrderValue) }],
+        errMessage: "VOUCHER_MIN_ORDER_NOT_MET",
         data: null,
       };
     }

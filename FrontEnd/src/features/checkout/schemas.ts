@@ -11,6 +11,7 @@ export const createCheckoutSchema = (t: (k: string) => string = (k) => i18n.t(`c
       .regex(/^[0-9+\-\s]{9,15}$/, t("validation.phoneInvalid")),
     address: z.string().trim().min(1, t("validation.addressRequired")),
     note: z.string().optional(),
+    paymentMethod: z.enum(["COD", "VNPAY", "PAYPAL"]).default("COD"),
   });
 
 export const createAddressSchema = (t: (k: string) => string = (k) => i18n.t(`checkout:${k}`)) =>

@@ -179,11 +179,16 @@ describe("Phase 4: Checkout Loyalty, VisualSearchModal & Admin ERP Fixes", () =>
       ]),
     );
 
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
     render(
       <Provider store={store}>
-        <MemoryRouter initialEntries={["/checkout"]}>
-          <CheckoutPage />
-        </MemoryRouter>
+        <QueryClientProvider client={qc}>
+          <MemoryRouter initialEntries={["/checkout"]}>
+            <CheckoutPage />
+          </MemoryRouter>
+        </QueryClientProvider>
       </Provider>,
     );
 
@@ -192,11 +197,11 @@ describe("Phase 4: Checkout Loyalty, VisualSearchModal & Admin ERP Fixes", () =>
     ).toBeInTheDocument();
 
     // Toggle max points (1,000 or 1.000 depending on Node locale)
-    const maxBtn = await screen.findByRole("button", { name: /Dùng tối đa/i });
+    const maxBtn = await screen.findByRole("button", { name: /1[.,]000 pts/i });
     fireEvent.click(maxBtn);
 
     // Fill manual shipping address
-    const addressInput = screen.getByLabelText(/Nhập địa chỉ nhận hàng/i);
+    const addressInput = await screen.findByLabelText(/Địa chỉ giao hàng/i);
     fireEvent.change(addressInput, {
       target: { value: "123 Nguyễn Huệ, Q.1, TP.HCM" },
     });

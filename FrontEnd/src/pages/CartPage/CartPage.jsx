@@ -13,7 +13,9 @@ import { setCartCheckout } from "../../redux/checkoutSlice";
 import { validateCart } from "../../api/cartApi";
 import { showErrorToast, showWarningToast, showInfoToast } from "../../utils/toastHelper";
 import { useSystemSettings } from "../../context/useSystemSettings";
-import { AlertBanner, PageShell, EmptyState } from "../../components/UI";
+import { useTranslation } from "react-i18next";
+import { AlertBanner, PageShell, EmptyState } from "../../components/ui";
+import { ConfirmDialog } from "../../components/shared";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 
 const CartPage = () => {
@@ -22,6 +24,7 @@ const CartPage = () => {
     description: "Quản lý sản phẩm đã chọn, áp dụng voucher và tiến hành thanh toán tại TIENTECH Shop.",
     canonicalPath: "/cart",
   });
+  const { t } = useTranslation(["checkout", "common"]);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { freeshipMinOrder } = useSystemSettings();
@@ -39,6 +42,8 @@ const CartPage = () => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [isValidating, setIsValidating] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [itemToRemove, setItemToRemove] = useState(null);
+  const [removing, setRemoving] = useState(false);
 
   const {
     isLoading: cartQueryLoading,
@@ -87,12 +92,25 @@ const CartPage = () => {
     );
   };
 
-  const handleRemove = async (id) => {
+  const handleRemove = (itemOrId) => {
+    const found =
+      typeof itemOrId === "object" && itemOrId !== null
+        ? itemOrId
+        : cartItems.find((i) => i.id === itemOrId) || { id: itemOrId };
+    setItemToRemove(found);
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!itemToRemove) return;
+    setRemoving(true);
     try {
-      await handleRemoveItem(id);
-      setSelectedItems((prev) => prev.filter((itemId) => itemId !== id));
+      await handleRemoveItem(itemToRemove.id);
+      setSelectedItems((prev) => prev.filter((itemId) => itemId !== itemToRemove.id));
+      setItemToRemove(null);
     } catch {
       // Error handled in useCart
+    } finally {
+      setRemoving(false);
     }
   };
 
@@ -101,7 +119,15 @@ const CartPage = () => {
       selectedItems.includes(i.id),
     );
     if (itemsToCheckout.length === 0) {
-      return showWarningToast("Vui lòng chọn ít nhất một sản phẩm để thanh toán!");
+      return showWarningToast(t("checkout:cart.selectAtLeastOne"));
+    }
+
+    const hasOutOfStockSelected = itemsToCheckout.some((item) => {
+      const stock = item.variant?.stock ?? item.product?.stock;
+      return stock !== undefined && stock !== null && (Number(stock) <= 0 || item.quantity > Number(stock));
+    });
+    if (hasOutOfStockSelected) {
+      return showWarningToast(t("checkout:cart.removeOutOfStockNotice"));
     }
 
     // Khách vãng lai: lưu chọn lựa vào checkoutSlice (sessionStorage) và điều hướng đăng nhập -> checkout
@@ -289,6 +315,18 @@ const CartPage = () => {
             </aside>
           </div>
         )}
+      <ConfirmDialog
+        isOpen={Boolean(itemToRemove)}
+        onClose={() => setItemToRemove(null)}
+        onConfirm={handleConfirmRemove}
+        title={t("checkout:cart.removeConfirmTitle")}
+        message={t("checkout:cart.removeConfirmMessage", {
+          name: itemToRemove?.product?.name || "",
+        })}
+        confirmText={t("checkout:cart.removeConfirmButton")}
+        variant="danger"
+        loading={removing}
+      />
     </PageShell>
   );
 };

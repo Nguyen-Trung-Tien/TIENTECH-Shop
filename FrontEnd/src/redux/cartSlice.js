@@ -9,6 +9,7 @@ import {
 const initialState = {
   cartItems: [],
   appliedVoucher: null,
+  isDrawerOpen: false,
 };
 
 const cartSlice = createSlice({
@@ -106,7 +107,19 @@ const cartSlice = createSlice({
 
     removeVoucher: (state) => {
       state.appliedVoucher = null;
-    }
+    },
+
+    openCartDrawer: (state) => {
+      state.isDrawerOpen = true;
+    },
+
+    closeCartDrawer: (state) => {
+      state.isDrawerOpen = false;
+    },
+
+    toggleCartDrawer: (state) => {
+      state.isDrawerOpen = !state.isDrawerOpen;
+    },
   },
 });
 
@@ -125,6 +138,9 @@ export const {
   removePurchasedGuestItems,
   applyVoucher,
   removeVoucher,
+  openCartDrawer,
+  closeCartDrawer,
+  toggleCartDrawer,
 } = cartSlice.actions;
 
 export default cartSlice.reducer;
