@@ -1,146 +1,158 @@
 import { useCallback, useMemo } from "react";
 import { useSearchParams, useParams, useLocation } from "react-router-dom";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { filterProductsApi } from "../api/productApi";
 
-// Định nghĩa danh sách các thuộc tính lọc hỗ trợ
 const ATTRIBUTE_KEYS = ["ram", "rom", "os", "screen", "battery", "refresh_rate"];
+const NUMERIC_LIST_REGEX = /^\d+(,\d+)*$/;
 
 /**
- * Hook quản lý danh sách sản phẩm với bộ lọc nâng cao (TanStack Query + URL State Sync)
+ * Hook quản lý danh sách sản phẩm với bộ lọc đa chiều,
+ * đồng bộ URL SearchParams và TanStack Query (keepPreviousData).
  */
 export const useProductList = (limit = 12) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { slug } = useParams();
   const location = useLocation();
 
-  // Xác định type từ URL path
-  const isCategory = location.pathname.includes("/category/");
-  const isBrand = location.pathname.includes("/brand/");
+  const isCategoryRoute = location.pathname.includes("/category/");
+  const isBrandRoute = location.pathname.includes("/brand/");
 
-  const initialUrlPage = useMemo(() => {
+  const currentPage = useMemo(() => {
     const parsed = Number(searchParams.get("page"));
     return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
   }, [searchParams]);
 
-  // Lấy các filter từ URL
-  const filtersFromUrl = useMemo(() => {
+  const filters = useMemo(() => {
+    const q = searchParams.get("q") ?? searchParams.get("search") ?? "";
+    const categoryParam =
+      searchParams.get("category") ??
+      searchParams.get("categoryId") ??
+      (isCategoryRoute && slug ? slug : "");
+    const brandParam =
+      searchParams.get("brand") ??
+      searchParams.get("brandId") ??
+      (isBrandRoute && slug ? slug : "");
+
     const isFlashSaleVal =
       searchParams.get("isFlashSale") ||
       searchParams.get("flashSale") ||
       searchParams.get("sale") ||
       "";
+    const inStockVal = searchParams.get("inStock") || "";
 
-    const filters = {
-      search: searchParams.get("search") || "",
+    const nextFilters = {
+      q,
+      search: q,
+      category: categoryParam,
+      brand: brandParam,
+      categoryId: NUMERIC_LIST_REGEX.test(categoryParam) ? categoryParam : "",
+      brandId: NUMERIC_LIST_REGEX.test(brandParam) ? brandParam : "",
       minPrice: searchParams.get("minPrice") || "",
       maxPrice: searchParams.get("maxPrice") || "",
-      sort: searchParams.get("sort") || "",
-      // Luôn lấy từ SearchParams trước để ủng hộ việc đa chọn
-      brandId: searchParams.get("brandId") || "",
-      categoryId: searchParams.get("categoryId") || "",
-      isFlashSale: isFlashSaleVal,
-      flashSale: isFlashSaleVal,
-      flashSaleOnly: isFlashSaleVal === "true" || isFlashSaleVal === true,
+      inStock: inStockVal === "true" || inStockVal === "1" ? "true" : "",
+      sort: searchParams.get("sort") || "newest",
+      isFlashSale: isFlashSaleVal === "true" ? "true" : "",
+      flashSale: isFlashSaleVal === "true" ? "true" : "",
+      flashSaleOnly: isFlashSaleVal === "true",
     };
 
-    // Hỗ trợ fallback cho tham số 'price' dạng 'min,max' nếu có
     const priceRange = searchParams.get("price");
     if (priceRange && priceRange.includes(",")) {
       const [min, max] = priceRange.split(",");
-      if (!filters.minPrice) filters.minPrice = min;
-      if (!filters.maxPrice) filters.maxPrice = max;
+      if (!nextFilters.minPrice) nextFilters.minPrice = min;
+      if (!nextFilters.maxPrice) nextFilters.maxPrice = max;
     }
 
-    // Nếu không có trong SearchParams nhưng có trong URL slug (trang Brand/Category) hoặc ?category= / ?brand=
-    const brandQuery = searchParams.get("brand");
-    const categoryQuery = searchParams.get("category");
-    if (!filters.brandId) {
-      if (isBrand && slug) filters.brand = slug;
-      else if (brandQuery) filters.brand = brandQuery;
-    }
-    if (!filters.categoryId) {
-      if (isCategory && slug) filters.category = slug;
-      else if (categoryQuery) filters.category = categoryQuery;
-    }
-
-    // Thêm các thuộc tính động
     ATTRIBUTE_KEYS.forEach((key) => {
       const val = searchParams.get(key);
-      if (val) filters[key] = val;
+      if (val) nextFilters[key] = val;
     });
 
-    return filters;
-  }, [searchParams, slug, isCategory, isBrand]);
+    return nextFilters;
+  }, [searchParams, slug, isCategoryRoute, isBrandRoute]);
 
-  const isFlashSaleActive =
-    filtersFromUrl.isFlashSale === "true" ||
-    filtersFromUrl.flashSale === "true" ||
-    filtersFromUrl.flashSaleOnly === true;
+  const apiParams = useMemo(() => {
+    const params = {
+      search: filters.q,
+      minPrice: filters.minPrice,
+      maxPrice: filters.maxPrice,
+      sort: filters.sort || "newest",
+      inStock: filters.inStock === "true",
+      isFlashSale: filters.flashSaleOnly,
+      page: currentPage,
+      limit,
+    };
+
+    if (filters.categoryId) params.categoryId = filters.categoryId;
+    else if (filters.category) params.category = filters.category;
+
+    if (filters.brandId) params.brandId = filters.brandId;
+    else if (filters.brand) params.brand = filters.brand;
+
+    ATTRIBUTE_KEYS.forEach((key) => {
+      if (filters[key]) params[key] = filters[key];
+    });
+
+    return params;
+  }, [filters, currentPage, limit]);
 
   const queryKey = useMemo(
-    () => ["products", "list", { ...filtersFromUrl, isFlashSale: isFlashSaleActive, limit }],
-    [filtersFromUrl, isFlashSaleActive, limit],
+    () => ["products", "catalog", apiParams],
+    [apiParams],
   );
 
   const {
     data,
     isLoading,
-    isFetchingNextPage,
+    isFetching,
+    isPlaceholderData,
     error: queryError,
-    fetchNextPage,
-    hasNextPage,
-  } = useInfiniteQuery({
+    refetch,
+  } = useQuery({
     queryKey,
-    initialPageParam: initialUrlPage,
-    staleTime: 60 * 1000,
-    queryFn: async ({ pageParam = 1 }) => {
-      const res = await filterProductsApi({
-        ...filtersFromUrl,
-        isFlashSale: isFlashSaleActive,
-        page: pageParam,
-        limit,
-      });
-
+    staleTime: 30 * 1000,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const res = await filterProductsApi(apiParams);
       if (res?.errCode !== 0 && res?.success !== true) {
-        throw new Error(res?.errMessage || "Lỗi tải sản phẩm");
+        throw new Error(res?.errMessage || "CATALOG_LOAD_ERROR");
       }
 
       const items = res.products || res.data || [];
       const pagination = res.pagination || res.meta?.pagination || {};
       return {
         items,
-        currentPage: Number(pagination.currentPage) || pageParam,
-        totalPages: Number(pagination.totalPages) || 1,
+        total: Number(pagination.totalItems ?? pagination.total ?? items.length),
+        currentPage: Number(pagination.currentPage) || currentPage,
+        totalPages: Math.max(1, Number(pagination.totalPages) || 1),
       };
     },
-    getNextPageParam: (lastPage) => {
-      if (lastPage.currentPage < lastPage.totalPages) {
-        return lastPage.currentPage + 1;
-      }
-      return undefined;
-    },
   });
-
-  const products = useMemo(
-    () => (data?.pages ? data.pages.flatMap((page) => page.items) : []),
-    [data],
-  );
-
-  const lastPage = data?.pages?.[data.pages.length - 1];
-  const currentPage = lastPage?.currentPage ?? initialUrlPage;
-  const totalPages = lastPage?.totalPages ?? 1;
 
   const handleUpdateFilters = useCallback(
     (newFilters) => {
       const params = new URLSearchParams(searchParams);
       params.delete("page");
+      params.delete("search");
+      params.delete("categoryId");
+      params.delete("brandId");
+      params.delete("flashSale");
+      params.delete("sale");
 
       Object.entries(newFilters).forEach(([key, value]) => {
         const paramKey =
-          key === "brand" ? "brandId" : key === "category" ? "categoryId" : key;
+          key === "search"
+            ? "q"
+            : key === "brandId"
+              ? "brand"
+              : key === "categoryId"
+                ? "category"
+                : key === "flashSale"
+                  ? "isFlashSale"
+                  : key;
 
-        if (value && (Array.isArray(value) ? value.length > 0 : true)) {
+        if (value && (Array.isArray(value) ? value.length > 0 : String(value).trim() !== "")) {
           if (Array.isArray(value)) params.set(paramKey, value.join(","));
           else params.set(paramKey, String(value));
         } else {
@@ -153,25 +165,39 @@ export const useProductList = (limit = 12) => {
     [searchParams, setSearchParams],
   );
 
-  const handleLoadMore = useCallback(async () => {
-    if (hasNextPage && !isFetchingNextPage) {
-      const nextPage = currentPage + 1;
+  const handlePageChange = useCallback(
+    (nextPage) => {
       const params = new URLSearchParams(searchParams);
-      params.set("page", String(nextPage));
-      setSearchParams(params, { replace: true });
-      await fetchNextPage();
-    }
-  }, [hasNextPage, isFetchingNextPage, currentPage, searchParams, setSearchParams, fetchNextPage]);
+      if (nextPage > 1) {
+        params.set("page", String(nextPage));
+      } else {
+        params.delete("page");
+      }
+      setSearchParams(params);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const handleClearFilters = useCallback(() => {
+    setSearchParams(new URLSearchParams());
+  }, [setSearchParams]);
 
   return {
-    products,
+    products: data?.items || [],
+    total: data?.total ?? 0,
     loading: isLoading,
-    loadingMore: isFetchingNextPage,
-    currentPage,
-    totalPages,
-    error: queryError ? "Không thể kết nối máy chủ. Vui lòng thử lại." : "",
-    filters: filtersFromUrl,
+    isFetching,
+    isPlaceholderData,
+    currentPage: data?.currentPage ?? currentPage,
+    totalPages: data?.totalPages ?? 1,
+    error: queryError ? queryError.message : null,
+    filters,
     handleUpdateFilters,
-    handleLoadMore,
+    handlePageChange,
+    handleClearFilters,
+    refetch,
   };
 };

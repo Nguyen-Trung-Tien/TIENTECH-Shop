@@ -1,6 +1,7 @@
-import { ArrowRight as FiArrowRight, LayoutGrid as FiGrid, SlidersHorizontal as FiSliders, Cpu as FiCpu } from "lucide-react";
+import { ArrowRight as FiArrowRight, LayoutGrid as FiGrid, SlidersHorizontal as FiSliders } from "lucide-react";
 import { Link } from "react-router-dom";
-import { AlertBanner } from "../../components/UI";
+import { useTranslation } from "react-i18next";
+import { AlertBanner } from "../../components/ui";
 import HeroSection from "../../components/HomePageComponent/HeroSection";
 import CategorySection from "../../components/HomePageComponent/CategorySection";
 import ProductSection from "../../components/HomePageComponent/ProductSection";
@@ -15,10 +16,11 @@ import {
 } from "../../features/shared/queries/catalogQueries";
 
 const HomePage = () => {
+  const { t } = useTranslation("catalog");
+
   useDocumentMeta({
-    title: "Trang chủ",
-    description:
-      "Khám phá laptop, smartphone, gaming gear chính hãng cùng trợ lý AI Vector Search, so sánh hiệu năng và tư vấn cấu hình tại TIENTECH Shop.",
+    title: t("home.metaTitle"),
+    description: t("home.metaDescription"),
     canonicalPath: "/",
   });
 
@@ -33,9 +35,9 @@ const HomePage = () => {
   const homeError = homeQueryError ? homeQueryError.message : null;
 
   return (
-    <div className="bg-slate-50 dark:bg-dark-bg transition-colors duration-300 flex-1">
-      {/* Futuristic Hero Section */}
-      <HeroSection />
+    <div className="bg-slate-50 dark:bg-dark-bg transition-colors duration-300 flex-1 overflow-x-clip">
+      {/* Bento Hero Grid */}
+      <HeroSection homeData={homeData} loading={homeLoading} />
 
       <div className="min-w-0">
         {homeError && (
@@ -44,43 +46,43 @@ const HomePage = () => {
           </div>
         )}
 
-        {/* Brand Showcase Carousel */}
-        <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />
-
-        {/* High-energy Flash Sale Countdown */}
-        <FlashSale products={homeData?.flashSale} parentLoading={homeLoading} />
-
-        {/* Interactive Categories */}
+        {/* Quick Categories */}
         <CategorySection
           categories={homeData?.categories}
           parentLoading={homeLoading}
         />
 
-        {/* AI Smart Recommendations */}
-        {personalizedRecs.length > 0 && (
-          <AISmartPicks
-            products={personalizedRecs}
-            title="Dành Riêng Cho Bạn"
-          />
-        )}
-
-        {/* Curated Featured Products */}
+        {/* Featured & Newest Products Grid */}
         <ProductSection
           products={homeData?.products}
           categories={homeData?.categories}
           parentLoading={homeLoading}
         />
 
-        {/* Redesigned Catalog & Tools Gateway (Replaces heavy inline AllProducts) */}
+        {/* Flash Sale Countdown */}
+        <FlashSale products={homeData?.flashSale} parentLoading={homeLoading} />
+
+        {/* Brand Showcase */}
+        <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />
+
+        {/* AI Smart Recommendations */}
+        {personalizedRecs.length > 0 && (
+          <AISmartPicks
+            products={personalizedRecs}
+            title={t("home.personalizedTitle")}
+          />
+        )}
+
+        {/* Catalog & Tools Gateway */}
         <section className="container-custom py-8">
           <div className="rounded-3xl bg-gradient-to-br from-surface-900 via-primary-dark to-surface-950 text-white p-6 sm:p-10 shadow-xl border border-surface-800/80 overflow-hidden relative">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl min-w-0">
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Khám phá toàn bộ danh mục & công cụ chọn cấu hình
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight break-words">
+                  {t("home.gateway.title")}
                 </h2>
                 <p className="text-sm text-surface-300 leading-relaxed">
-                  Lọc chuyên sâu theo RAM, CPU, tần số quét hoặc so sánh trực tiếp thông số kỹ thuật giữa các thiết bị.
+                  {t("home.gateway.subtitle")}
                 </p>
               </div>
 
@@ -90,7 +92,7 @@ const HomePage = () => {
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-light text-white text-sm font-bold shadow-lg shadow-primary/30 transition-all"
                 >
                   <FiGrid className="w-4 h-4" aria-hidden="true" />
-                  Xem tất cả sản phẩm
+                  {t("home.gateway.viewCatalog")}
                   <FiArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <Link
@@ -98,7 +100,7 @@ const HomePage = () => {
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 backdrop-blur-sm transition-all"
                 >
                   <FiSliders className="w-4 h-4" aria-hidden="true" />
-                  So sánh cấu hình
+                  {t("home.gateway.compareSpecs")}
                 </Link>
               </div>
             </div>

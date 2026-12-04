@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
+import { useParams, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import AllProducts from "../../components/AllProducts/AllProduct";
 import Breadcrumbs from "../../components/Breadcrumbs/Breadcrumbs";
-import { useParams, useLocation } from "react-router-dom";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 
 const ProductListPage = () => {
+  const { t } = useTranslation("catalog");
   const { slug } = useParams();
   const location = useLocation();
 
@@ -13,43 +15,38 @@ const ProductListPage = () => {
 
   const pageTitle = useMemo(() => {
     if (isCategory && slug) return slug.replace(/-/g, " ").toUpperCase();
-    if (isBrand && slug)
-      return `THƯƠNG HIỆU: ${slug.replace(/-/g, " ").toUpperCase()}`;
-    return "TẤT CẢ SẢN PHẨM";
-  }, [isCategory, isBrand, slug]);
+    if (isBrand && slug) {
+      return `${t("products.brandPrefix")}: ${slug.replace(/-/g, " ").toUpperCase()}`;
+    }
+    return t("products.allProductsTitle");
+  }, [isCategory, isBrand, slug, t]);
 
   useDocumentMeta({
     title: pageTitle,
-    description: `Danh mục ${pageTitle.toLowerCase()} chính hãng với bộ lọc thông số kỹ thuật chuyên sâu tại TIENTECH Shop.`,
+    description: t("products.subtitle"),
     canonicalPath: location.pathname,
   });
 
   return (
-    <div className="flex-1 bg-surface-50 dark:bg-dark-bg transition-colors duration-300">
-
-      {/* Page Header Banner */}
-      <section className="bg-gradient-to-r from-blue-50/80 via-indigo-50/40 to-slate-100/60 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 text-slate-900 dark:text-white pt-10 pb-12 overflow-hidden relative border-b border-slate-200/80 dark:border-slate-800 shadow-xs dark:shadow-lg transition-colors duration-300">
-        <div className="absolute inset-0 pointer-events-none opacity-10 dark:opacity-20">
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-500 rounded-full blur-[100px]"></div>
-          <div className="absolute bottom-0 left-10 w-80 h-80 bg-indigo-500 rounded-full blur-[80px]"></div>
-        </div>
-
-        <div className="container-custom relative z-10">
-          <div className="max-w-3xl">
+    <div className="flex-1 bg-surface-50 dark:bg-dark-bg transition-colors duration-300 overflow-x-clip">
+      {/* Page Header */}
+      <section className="bg-white dark:bg-dark-surface text-slate-900 dark:text-white pt-6 pb-8 border-b border-slate-200/80 dark:border-dark-border transition-colors duration-300">
+        <div className="container-custom">
+          <div className="max-w-3xl min-w-0">
             <div className="mb-3 text-slate-500 dark:text-slate-300">
               <Breadcrumbs />
             </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-3 uppercase">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-2 uppercase break-words">
               {pageTitle}
             </h1>
-            <p className="text-slate-600 dark:text-slate-300 font-medium text-xs md:text-sm leading-relaxed max-w-xl">
-              Hệ thống phân phối linh kiện máy tính, smartphone, laptop & giải pháp công nghệ hàng đầu Việt Nam. Cam kết hàng chính hãng 100%.
+            <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-xl">
+              {t("products.subtitle")}
             </p>
           </div>
         </div>
       </section>
 
-      <div className="py-6 md:py-10">
+      <div className="py-6 md:py-8">
         <AllProducts />
       </div>
     </div>
@@ -57,4 +54,3 @@ const ProductListPage = () => {
 };
 
 export default ProductListPage;
-

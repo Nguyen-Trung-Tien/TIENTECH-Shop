@@ -18,6 +18,7 @@ export const getAllProductApi = async (
   page = 1,
   limit = 10,
   search = "",
+  q = "",
   isFlashSale = false,
   isAdmin = false,
 ) => {
@@ -149,6 +150,7 @@ export const filterProductsApi = async ({
   minPrice = "",
   maxPrice = "",
   search = "",
+  q = "",
   ram = "",
   rom = "",
   screen = "",
@@ -161,6 +163,7 @@ export const filterProductsApi = async ({
   isAdmin = false,
   isFlashSale = false,
   flashSale = false,
+  inStock = false,
 } = {}) => {
   try {
     const params = {
@@ -168,7 +171,7 @@ export const filterProductsApi = async ({
       categoryId,
       brand,
       category,
-      search,
+      search: search || q,
       ram,
       rom,
       screen,
@@ -188,6 +191,10 @@ export const filterProductsApi = async ({
       flashSale === "true"
     ) {
       params.isFlashSale = true;
+    }
+
+    if (inStock === true || inStock === "true" || inStock === "1") {
+      params.inStock = true;
     }
 
     if (minPrice !== "" && minPrice !== undefined && minPrice !== null) {

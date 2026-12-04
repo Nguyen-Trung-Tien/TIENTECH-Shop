@@ -153,6 +153,7 @@ const handleFilterProducts = async (req, res) => {
       minPrice,
       maxPrice,
       search,
+      q,
       sort,
       ram,
       rom,
@@ -162,6 +163,7 @@ const handleFilterProducts = async (req, res) => {
       refresh_rate,
       isFlashSale,
       flashSale,
+      inStock,
       isAdmin,
     } = req.query;
     const page = Math.max(1, Number(req.query.page) || 1);
@@ -178,7 +180,7 @@ const handleFilterProducts = async (req, res) => {
       category,
       minPrice,
       maxPrice,
-      search,
+      search: search !== undefined && search !== "" ? search : q,
       sort,
       ram,
       rom,
@@ -187,6 +189,7 @@ const handleFilterProducts = async (req, res) => {
       os,
       refresh_rate,
       isFlashSale: isFlashSale !== undefined ? isFlashSale : flashSale,
+      inStock,
       isAdmin: effectiveIsAdmin,
       page: Number(page),
       limit: Number(limit),

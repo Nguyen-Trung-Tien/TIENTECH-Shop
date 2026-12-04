@@ -2,6 +2,7 @@ import { ShoppingCart as FiShoppingCart, Heart as FiHeart, Zap as FiZap, Star as
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { addCart } from "../../api/cartApi";
 import { getProductByIdApi } from "../../api/productApi";
@@ -22,6 +23,7 @@ import { Badge } from "../ui/Badge";
 import QuickVariantModal from "./QuickVariantModal";
 
 const ProductCard = ({ product }) => {
+  const { t } = useTranslation("catalog");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.user);
@@ -323,6 +325,11 @@ const ProductCard = ({ product }) => {
 
           {/* Badges */}
           <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+            {effectiveStock <= 0 && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-800/90 dark:bg-slate-700 text-white text-[10px] font-bold shadow-sm">
+                {t("products.outOfStock")}
+              </span>
+            )}
             {flashSaleActive && effectiveDiscountPct > 0 ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold shadow-sm shadow-red-500/30">
                 <FiZap className="size-3 fill-current" aria-hidden="true" />
@@ -340,7 +347,7 @@ const ProductCard = ({ product }) => {
             <button
               type="button"
               onClick={handleWishlist}
-              aria-label={isWishlisted ? "Xóa khỏi danh sách yêu thích" : "Thêm vào danh sách yêu thích"}
+              aria-label={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")}
               className="size-8.5 flex items-center justify-center bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs border border-slate-200/70 dark:border-slate-700/70 rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 group/heart cursor-pointer"
             >
               {isWishlisted ? (
@@ -356,8 +363,8 @@ const ProductCard = ({ product }) => {
             <button
               type="button"
               onClick={handleToggleCompare}
-              aria-label={isInCompare ? "Bỏ khỏi so sánh" : "Thêm vào so sánh"}
-              title={isInCompare ? "Đang trong khay so sánh" : "So sánh"}
+              aria-label={isInCompare ? t("products.removeFromCompare") : t("products.addToCompare")}
+              title={isInCompare ? t("products.inCompareTray") : t("products.addToCompare")}
               className={`size-8.5 flex items-center justify-center backdrop-blur-xs border rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 cursor-pointer ${
                 isInCompare
                   ? "bg-primary text-white border-primary"
@@ -374,7 +381,7 @@ const ProductCard = ({ product }) => {
               type="button"
               onClick={handleAddToCartClick}
               disabled={loadingCart || effectiveStock <= 0}
-              aria-label={effectiveStock <= 0 ? "Sản phẩm tạm hết hàng" : "Thêm vào giỏ hàng"}
+              aria-label={effectiveStock <= 0 ? t("products.outOfStock") : t("products.addToCart")}
               className="size-8.5 rounded-xl bg-primary text-white flex items-center justify-center shadow-md shadow-blue-500/25 active:scale-95 transition-all cursor-pointer disabled:bg-surface-400 disabled:shadow-none disabled:cursor-not-allowed"
             >
               <FiShoppingCart size={15} />
@@ -391,10 +398,10 @@ const ProductCard = ({ product }) => {
             >
               <FiShoppingCart size={14} />
               {effectiveStock <= 0
-                ? "Tạm hết hàng"
+                ? t("products.outOfStock")
                 : loadingCart
-                ? "Đang xử lý..."
-                : "Thêm vào giỏ"}
+                ? t("products.adding")
+                : t("products.addToCart")}
             </button>
           </div>
         </div>
@@ -408,7 +415,7 @@ const ProductCard = ({ product }) => {
             {/* Stock indicator */}
             <span className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 font-medium shrink-0 whitespace-nowrap">
               <span className={`size-1.5 rounded-full ${effectiveStock > 0 ? "bg-emerald-500" : "bg-red-500"}`}></span>
-              {effectiveStock > 0 ? "Còn hàng" : "Tạm hết"}
+              {effectiveStock > 0 ? t("products.inStock") : t("products.outOfStockShort")}
             </span>
           </div>
 

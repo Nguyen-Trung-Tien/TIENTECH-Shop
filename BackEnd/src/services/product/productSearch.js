@@ -174,6 +174,7 @@ const filterProducts = async ({
   battery,
   os,
   refresh_rate,
+  inStock,
   page = 1,
   limit = 12,
   isFlashSale,
@@ -186,6 +187,11 @@ const filterProducts = async ({
     const isAdminBool = isAdmin === true || isAdmin === "true" || isAdmin === 1 || isAdmin === "1";
     if (!isAdminBool) {
       conditions.isActive = true;
+    }
+
+    const isInStockBool = inStock === true || inStock === "true" || inStock === 1 || inStock === "1";
+    if (isInStockBool) {
+      conditions.totalStock = { [Op.gt]: 0 };
     }
 
     const isFlashSaleBool = isFlashSale === true || isFlashSale === "true" || isFlashSale === 1 || isFlashSale === "1";
@@ -372,7 +378,7 @@ const filterProducts = async ({
       order = [["basePrice", "ASC"]];
     } else if (sort === "price_desc" || sort === "price-desc") {
       order = [["basePrice", "DESC"]];
-    } else if (sort === "best-seller" || sort === "bestseller" || sort === "best_seller") {
+    } else if (sort === "best-seller" || sort === "bestseller" || sort === "best_seller" || sort === "best_selling") {
       order = [["sold", "DESC"], ["id", "DESC"]];
     } else if (sort === "rating") {
       order = [[db.sequelize.literal("avgRating"), "DESC"], [db.sequelize.literal("reviewCount"), "DESC"], ["id", "DESC"]];
