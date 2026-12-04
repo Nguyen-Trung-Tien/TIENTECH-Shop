@@ -113,7 +113,12 @@ describe("Auth & Security Hardening Unit Tests", () => {
     await authenticateToken(req, res, next);
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: "TOKEN_REVOKED" }));
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: false,
+        error: expect.objectContaining({ code: "AUTH_TOKEN_REVOKED" }),
+      })
+    );
   });
 
   test("authenticateToken rejects token missing ver claim when userStatus has tokenVersion", async () => {
@@ -131,6 +136,11 @@ describe("Auth & Security Hardening Unit Tests", () => {
     await authenticateToken(req, res, next);
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: "TOKEN_REVOKED" }));
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: false,
+        error: expect.objectContaining({ code: "AUTH_TOKEN_REVOKED" }),
+      })
+    );
   });
 });

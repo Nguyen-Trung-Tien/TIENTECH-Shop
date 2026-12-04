@@ -1,11 +1,21 @@
 const express = require("express");
+const { z } = require("zod");
 const router = express.Router();
 const AttributeController = require("../controllers/AttributeController");
+const { validate } = require("../middleware/zodMiddleware");
 
-// Lấy toàn bộ thuộc tính và giá trị (dùng cho Admin dropdown hoặc Filter sidebar)
+const attributeCodeParamSchema = z.object({
+  params: z.object({
+    code: z.string().trim().min(1).max(64),
+  }),
+});
+
 router.get("/get-all", AttributeController.handleGetAllAttributes);
 
-// Lấy thuộc tính theo mã code (ví dụ: /api/v1/attribute/get-by-code/ram)
-router.get("/get-by-code/:code", AttributeController.handleGetAttributeByCode);
+router.get(
+  "/get-by-code/:code",
+  validate(attributeCodeParamSchema),
+  AttributeController.handleGetAttributeByCode,
+);
 
 module.exports = router;

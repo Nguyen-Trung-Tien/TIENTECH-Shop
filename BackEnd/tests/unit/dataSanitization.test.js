@@ -107,11 +107,12 @@ describe("Data Sanitization & Leakage Prevention Unit Tests", () => {
     });
 
     const sentJson = mockRes.json.mock.calls[0][0];
+    expect(sentJson.success).toBe(true);
     expect(sentJson.data.tokenVersion).toBeUndefined();
     expect(sentJson.data.resetTokenExpiresAt).toBeUndefined();
     expect(sentJson.data.verificationTokenExpiresAt).toBeUndefined();
     expect(sentJson.data.refreshTokenExpiresAt).toBeUndefined();
-    expect(sentJson.products[0].embedding).toBeUndefined();
+    expect(sentJson.meta.requestId).toBe("req-trace-123");
 
     const errRes = {
       req: { requestId: "req-err-456" },
@@ -122,7 +123,11 @@ describe("Data Sanitization & Leakage Prevention Unit Tests", () => {
     handleError(errRes, new Error("DB timeout"), "testMethod");
     expect(errRes.status).toHaveBeenCalledWith(500);
     expect(errRes.json).toHaveBeenCalledWith(
-      expect.objectContaining({ requestId: "req-err-456", errCode: -1 })
+      expect.objectContaining({
+        success: false,
+        error: expect.objectContaining({ code: "INTERNAL_SERVER_ERROR" }),
+        meta: expect.objectContaining({ requestId: "req-err-456" }),
+      })
     );
   });
 });

@@ -3,8 +3,12 @@ const router = express.Router();
 const OrderController = require("../controllers/OrderController");
 const {
   authenticateToken,
-  authorizeRole,
+  authorizeRoles,
 } = require("../middleware/authMiddleware");
+const {
+  checkResourceOwnership,
+  checkParamUserOwnership,
+} = require("../middleware/ownershipMiddleware");
 const { orderActionLimiter } = require("../middleware/rateLimiter");
 const { idempotencyGuard } = require("../middleware/idempotencyMiddleware");
 
@@ -23,25 +27,28 @@ const {
 router.get(
   "/get-all-orders",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizeRoles("admin"),
   OrderController.handleGetAllOrders
 );
 router.get(
   "/get-order/:id",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
+  validate(idParamSchema),
+  checkResourceOwnership("Order", "id", "userId"),
   OrderController.handleGetOrderById
 );
 router.get(
   "/user/:userId",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
+  checkParamUserOwnership("userId"),
   OrderController.handleGetOrdersByUserId
 );
 router.post(
   "/create-new-order",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
   orderActionLimiter,
   idempotencyGuard(),
   validate(orderSchema),
@@ -50,35 +57,37 @@ router.post(
 router.put(
   "/update-status-order/:id/status",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
   validate(updateOrderStatusSchema),
+  checkResourceOwnership("Order", "id", "userId"),
   OrderController.handleUpdateOrderStatus
 );
 router.delete(
   "/delete-order/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizeRoles("admin"),
   validate(idParamSchema),
   OrderController.handleDeleteOrder
 );
 router.put(
   "/update-payment-status/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizeRoles("admin"),
   validate(updateOrderPaymentStatusSchema),
   OrderController.handleUpdatePaymentStatus
 );
 router.get(
   "/active/:userId",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
+  checkParamUserOwnership("userId"),
   OrderController.getActiveOrdersByUserId
 );
 
 router.post(
   "/return-request",
   authenticateToken,
-  authorizeRole(["customer", "admin"]),
+  authorizeRoles("customer", "admin"),
   orderActionLimiter,
   validate(returnRequestSchema),
   OrderController.handleRequestReturn
@@ -87,7 +96,7 @@ router.post(
 router.post(
   "/return-action",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizeRoles("admin"),
   validate(returnActionSchema),
   OrderController.handleReturnAction
 );
@@ -95,9 +104,10 @@ router.post(
 router.put(
   ["/change-payment-method/:id", "/update-payment-method/:id"],
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
   orderActionLimiter,
   validate(changePaymentMethodSchema),
+  checkResourceOwnership("Order", "id", "userId"),
   OrderController.handleChangePaymentMethod
 );
 

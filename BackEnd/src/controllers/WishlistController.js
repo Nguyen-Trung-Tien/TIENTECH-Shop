@@ -1,17 +1,14 @@
 const WishlistService = require("../services/marketing/WishlistService");
-const { handleResponse, handleError } = require("../utils/controllerHelper");
+const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 
 const handleAddToWishlist = async (req, res) => {
   try {
     const userId = req.user.id;
     const { productId } = req.body;
     if (!productId) {
-      return res.status(400).json({
-        status: "BAD_REQUEST",
-        statusCode: 400,
-        errCode: 1,
-        errMessage: "productId là bắt buộc",
-      });
+      return sendError(res, "VALIDATION_ERROR", 400, [
+        { field: "productId", issue: "REQUIRED" },
+      ]);
     }
     const result = await WishlistService.addToWishlist(userId, productId);
     return handleResponse(res, result, 201);
@@ -25,12 +22,9 @@ const handleRemoveFromWishlist = async (req, res) => {
     const userId = req.user.id;
     const { productId } = req.params;
     if (!productId) {
-      return res.status(400).json({
-        status: "BAD_REQUEST",
-        statusCode: 400,
-        errCode: 1,
-        errMessage: "productId là bắt buộc",
-      });
+      return sendError(res, "VALIDATION_ERROR", 400, [
+        { field: "productId", issue: "REQUIRED" },
+      ]);
     }
     const result = await WishlistService.removeFromWishlist(userId, productId);
     return handleResponse(res, result, 200);

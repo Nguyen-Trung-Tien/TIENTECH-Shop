@@ -29,12 +29,12 @@ if (isProduction && (!googleClientId || !googleClientSecret)) {
   logger.error("[SECURITY] GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is missing in production; Google OAuth disabled.");
 }
 
-if (!isProduction || (googleClientId && googleClientSecret)) {
+if ((googleClientId && googleClientSecret) || process.env.NODE_ENV === "test") {
   passport.use(
     new GoogleStrategy(
       {
-        clientID: googleClientId || "dummy_google_client_id",
-        clientSecret: googleClientSecret || "dummy_google_client_secret",
+        clientID: googleClientId || "test_google_client_id",
+        clientSecret: googleClientSecret || "test_google_client_secret",
         callbackURL: process.env.GOOGLE_CALLBACK_URL || "/api/v1/user/auth/google/callback",
         proxy: true,
       },

@@ -6,6 +6,7 @@ const {
   authorizeRole,
 } = require("../middleware/authMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
+const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const {
   generateDescriptionSchema,
   syncEmbeddingsSchema,
@@ -44,6 +45,7 @@ router.post(
   "/generate-description",
   authenticateToken,
   authorizeRole(["admin"]),
+  adminMutationLimiter,
   validate(generateDescriptionSchema),
   AdminController.handleGenerateDescription
 );
@@ -73,6 +75,7 @@ router.post(
   "/sync-embeddings",
   authenticateToken,
   authorizeRole(["admin"]),
+  adminMutationLimiter,
   validate(syncEmbeddingsSchema),
   AdminController.handleSyncEmbeddings
 );
@@ -81,6 +84,7 @@ router.post(
   "/vector-reload",
   authenticateToken,
   authorizeRole(["admin"]),
+  adminMutationLimiter,
   validate(emptyActionSchema),
   AdminController.handleReloadVectorIndex
 );

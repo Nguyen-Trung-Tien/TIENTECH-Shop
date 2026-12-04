@@ -2,8 +2,11 @@ const logger = require("../utils/logger");
 const { GoogleGenAI } = require("@google/genai");
 require("dotenv").config();
 
-const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY || "dummy_key";
-const genAI = new GoogleGenAI({ apiKey });
+const apiKey =
+  process.env.GEMINI_API_KEY ||
+  process.env.API_KEY ||
+  (process.env.NODE_ENV === "test" ? "test_gemini_key" : "");
+const genAI = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];

@@ -24,7 +24,8 @@ describe("Security Hardening & Middleware Integration Tests", () => {
       });
 
     expect(res.status).toBe(403);
-    expect(res.body.errMessage).toMatch(/CSRF Origin\/Referer check failed/i);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.code).toBe("CSRF_TOKEN_INVALID");
   });
 
   test("CSRF Protection permits mutation requests without cookies (e.g. bearer/API clients)", async () => {
@@ -47,6 +48,7 @@ describe("Security Hardening & Middleware Integration Tests", () => {
       .send({ items: [] });
 
     expect(res.status).toBe(403);
-    expect(res.body.errMessage).toMatch(/Invalid CSRF token/i);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.code).toBe("CSRF_TOKEN_INVALID");
   });
 });

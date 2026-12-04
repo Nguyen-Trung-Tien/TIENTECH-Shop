@@ -91,7 +91,7 @@ describe("Gemini @google/genai Upgrade & ChatBot Standard Contract", () => {
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({
-        errCode: 0,
+        success: true,
         data: expect.objectContaining({
           reply: "Mời bạn tham khảo Laptop Pro 16!",
           recommendedProducts: [expect.objectContaining({ id: 10, slug: "laptop-pro-16" })],
@@ -110,7 +110,7 @@ describe("Gemini @google/genai Upgrade & ChatBot Standard Contract", () => {
     expect(resFallback.status).toHaveBeenCalledWith(200);
     expect(resFallback.json).toHaveBeenCalledWith(
       expect.objectContaining({
-        errCode: 0,
+        success: true,
         data: expect.objectContaining({
           reply: expect.any(String),
           recommendedProducts: [expect.objectContaining({ id: 10 })],

@@ -24,7 +24,8 @@ describe("Security Hardening Verification", () => {
       .send({ orderCode: "ORD123456" });
 
     expect(res.status).toBe(401);
-    expect(res.body.code).toBe("NO_TOKEN");
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.code).toBe("AUTH_TOKEN_REVOKED");
   });
 
   it("registerSchema rejects missing or empty password instead of defaulting to 123456", () => {

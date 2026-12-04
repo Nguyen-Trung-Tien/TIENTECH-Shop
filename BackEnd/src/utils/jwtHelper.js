@@ -13,10 +13,10 @@ const JWT_VERIFY_OPTIONS = {
 const getAccessSecret = () => {
   const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("FATAL CONFIG ERROR: JWT_ACCESS_SECRET is required in production environment!");
+    if (process.env.NODE_ENV === "test") {
+      return "test_access_secret_for_jest_suite_only_32c";
     }
-    return "dev_local_access_secret_do_not_use_in_prod";
+    throw new Error("FATAL CONFIG ERROR: JWT_ACCESS_SECRET or JWT_SECRET is required!");
   }
   return secret;
 };
@@ -24,10 +24,10 @@ const getAccessSecret = () => {
 const getRefreshSecret = () => {
   const secret = process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("FATAL CONFIG ERROR: JWT_REFRESH_SECRET is required in production environment!");
+    if (process.env.NODE_ENV === "test") {
+      return "test_refresh_secret_for_jest_suite_only_32c";
     }
-    return "dev_local_refresh_secret_do_not_use_in_prod";
+    throw new Error("FATAL CONFIG ERROR: JWT_REFRESH_SECRET or JWT_SECRET is required!");
   }
   return secret;
 };

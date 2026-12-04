@@ -52,9 +52,8 @@ describe("Account Lock & Security Middleware Unit Tests", () => {
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({
-        errCode: 3,
-        code: "ACCOUNT_LOCKED",
-        errMessage: expect.stringContaining("bị khóa"),
+        success: false,
+        error: expect.objectContaining({ code: "AUTH_ACCOUNT_LOCKED" }),
       })
     );
   });

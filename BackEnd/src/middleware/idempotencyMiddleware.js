@@ -1,5 +1,6 @@
 const logger = require("../utils/logger");
 const redis = require("../config/redis");
+const { sendError } = require("../utils/controllerHelper");
 
 // Fallback in-memory store ONLY when Redis is unavailable (bounded with TTL eviction)
 const memoryStore = new Map();
@@ -84,10 +85,15 @@ const claimIdempotencyInProgress = async (cacheKey, lockTtlSeconds = 30) => {
  * Protects critical POST/PUT endpoints against duplicate submissions or network retries
  * when the client sends `X-Idempotency-Key`.
  */
-const idempotencyGuard = ({ ttlSeconds = 300 } = {}) => {
+const idempotencyGuard = ({ ttlSeconds = 300, required = false } = {}) => {
   return async (req, res, next) => {
     const rawKey = req.headers["x-idempotency-key"];
     if (!rawKey || typeof rawKey !== "string" || !rawKey.trim()) {
+      if (required) {
+        return sendError(res, "IDEMPOTENCY_KEY_REQUIRED", 400, [
+          { field: "X-Idempotency-Key", issue: "REQUIRED" },
+        ]);
+      }
       return next();
     }
 
@@ -103,14 +109,9 @@ const idempotencyGuard = ({ ttlSeconds = 300 } = {}) => {
           return res.status(existing.statusCode || 200).json(existing.body);
         }
 
-        return res.status(409).json({
-          status: "CONFLICT",
-          statusCode: 409,
-          errCode: 409,
-          code: "IDEMPOTENCY_IN_PROGRESS",
-          errMessage: "Yêu cầu đang được xử lý, vui lòng không thao tác lặp lại.",
-          message: "Duplicate request in progress",
-        });
+        return sendError(res, "IDEMPOTENCY_CONFLICT", 409, [
+          { issue: "DUPLICATE_REQUEST_IN_PROGRESS" },
+        ]);
       }
 
       let settled = false;

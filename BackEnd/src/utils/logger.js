@@ -7,6 +7,9 @@ const logger = pino({
   level: isTest ? "silent" : process.env.LOG_LEVEL || (isDev ? "debug" : "info"),
   redact: {
     paths: [
+      "password",
+      "authorization",
+      "cookie",
       "req.headers.authorization",
       "req.headers.cookie",
       "req.body.password",

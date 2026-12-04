@@ -1,5 +1,5 @@
 const CartService = require("../services/order/CartService");
-const { handleResponse, handleError } = require("../utils/controllerHelper");
+const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 
 const getAllCarts = async (req, res) => {
   try {
@@ -14,12 +14,9 @@ const getCartById = async (req, res) => {
   try {
     const cart = await CartService.getCartById(req.params.id, req.user.id);
     if (!cart) {
-      return res.status(404).json({
-        status: "NOT_FOUND",
-        statusCode: 404,
-        errCode: 1,
-        errMessage: "Không tìm thấy giỏ hàng",
-      });
+      return sendError(res, "RESOURCE_NOT_FOUND", 404, [
+        { resource: "Cart", id: req.params.id },
+      ]);
     }
     return handleResponse(res, { errCode: 0, data: cart }, 200);
   } catch (err) {

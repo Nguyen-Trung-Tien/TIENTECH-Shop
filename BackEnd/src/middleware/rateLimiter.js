@@ -123,14 +123,18 @@ class ResilientRedisStore {
   }
 }
 
-const buildRateLimitMessage = (errMessage) => ({
-  status: "TOO_MANY_REQUESTS",
-  statusCode: 429,
-  errCode: 429,
-  code: "RATE_LIMIT_EXCEEDED",
-  errMessage,
-  message: errMessage,
-});
+const rateLimitHandler = (req, res) => {
+  return res.status(429).json({
+    success: false,
+    error: {
+      code: "RATE_LIMIT_EXCEEDED",
+      details: [],
+    },
+    meta: {
+      requestId: req.requestId || null,
+    },
+  });
+};
 
 // 1. General API Rate Limiter
 const generalLimiter = rateLimit({
@@ -139,10 +143,7 @@ const generalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:general:"),
-  message: {
-    errCode: 429,
-    errMessage: "Quá nhiều yêu cầu từ IP này. Vui lòng thử lại sau 15 phút.",
-  },
+  handler: rateLimitHandler,
 });
 
 // 2. Strict Login / Auth Rate Limiter
@@ -152,10 +153,7 @@ const loginAuthLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:login:"),
-  message: {
-    errCode: 429,
-    errMessage: "Bạn đã thử đăng nhập quá nhiều lần sai. Vui lòng thử lại sau 15 phút để bảo vệ tài khoản.",
-  },
+  handler: rateLimitHandler,
 });
 
 // 3. Sensitive Action Limiter (Reset password / Register / Contact)
@@ -165,10 +163,7 @@ const sensitiveActionLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:sensitive:"),
-  message: {
-    errCode: 429,
-    errMessage: "Thao tác gửi yêu cầu quá nhanh. Vui lòng thử lại sau 15 phút.",
-  },
+  handler: rateLimitHandler,
 });
 
 // 4. AI Endpoint Limiter
@@ -178,10 +173,7 @@ const aiApiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:ai:"),
-  message: {
-    errCode: 429,
-    errMessage: "Bạn đã gửi quá nhiều yêu cầu tư vấn AI. Vui lòng thử lại sau 15 phút.",
-  },
+  handler: rateLimitHandler,
 });
 
 // 5. OTP Verification Limiter
@@ -191,10 +183,7 @@ const otpVerificationLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:otp:"),
-  message: {
-    errCode: 429,
-    errMessage: "Bạn đã thử nhập mã xác thực quá 5 lần. Vui lòng thử lại sau 15 phút.",
-  },
+  handler: rateLimitHandler,
 });
 
 // 6. Refresh Token Limiter
@@ -204,10 +193,7 @@ const refreshTokenLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:refresh:"),
-  message: {
-    errCode: 429,
-    errMessage: "Quá nhiều yêu cầu làm mới phiên đăng nhập. Vui lòng thử lại sau ít phút.",
-  },
+  handler: rateLimitHandler,
 });
 
 // 7. Order Action Limiter
@@ -217,9 +203,7 @@ const orderActionLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:order:"),
-  message: buildRateLimitMessage(
-    "Bạn thao tác đơn hàng quá nhanh. Vui lòng thử lại sau ít phút."
-  ),
+  handler: rateLimitHandler,
 });
 
 // 8. Payment Action Limiter
@@ -229,9 +213,7 @@ const paymentActionLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:payment:"),
-  message: buildRateLimitMessage(
-    "Bạn đã gửi quá nhiều yêu cầu thanh toán. Vui lòng thử lại sau ít phút."
-  ),
+  handler: rateLimitHandler,
 });
 
 // 9. Voucher Check Limiter
@@ -241,9 +223,7 @@ const voucherCheckLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:voucher:"),
-  message: buildRateLimitMessage(
-    "Bạn đã kiểm tra mã giảm giá quá nhiều lần. Vui lòng thử lại sau 15 phút."
-  ),
+  handler: rateLimitHandler,
 });
 
 // 10. Review Mutation Limiter
@@ -253,9 +233,7 @@ const reviewMutationLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:review:"),
-  message: buildRateLimitMessage(
-    "Bạn đã gửi quá nhiều thao tác đánh giá. Vui lòng thử lại sau ít phút."
-  ),
+  handler: rateLimitHandler,
 });
 
 // 11. Admin Mutation Limiter
@@ -265,9 +243,17 @@ const adminMutationLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: new ResilientRedisStore("rl:admin:"),
-  message: buildRateLimitMessage(
-    "Quá nhiều thao tác cấu hình hệ thống liên tiếp. Vui lòng thử lại sau ít phút."
-  ),
+  handler: rateLimitHandler,
+});
+
+// 12. Cart & Address Mutation Limiter
+const cartMutationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 60 : 500,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: new ResilientRedisStore("rl:cart:"),
+  handler: rateLimitHandler,
 });
 
 module.exports = {
@@ -283,4 +269,5 @@ module.exports = {
   voucherCheckLimiter,
   reviewMutationLimiter,
   adminMutationLimiter,
+  cartMutationLimiter,
 };

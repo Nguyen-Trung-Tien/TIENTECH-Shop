@@ -1,5 +1,5 @@
 const AttributeService = require("../services/catalog/AttributeService");
-const { handleResponse, handleError } = require("../utils/controllerHelper");
+const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 
 /**
  * Controller xử lý các yêu cầu liên quan đến Thuộc tính (Attribute)
@@ -17,10 +17,9 @@ const handleGetAttributeByCode = async (req, res) => {
   try {
     const { code } = req.params;
     if (!code) {
-      return res.status(400).json({
-        errCode: 1,
-        errMessage: "Thiếu tham số code",
-      });
+      return sendError(res, "VALIDATION_ERROR", 400, [
+        { field: "code", issue: "REQUIRED" },
+      ]);
     }
     const result = await AttributeService.getAttributeByCode(code);
     return handleResponse(res, result, 200);

@@ -1,6 +1,6 @@
 const ReviewService = require("../services/marketing/ReviewService");
 const { uploadToCloudinary } = require("../config/cloudinaryConfig");
-const { handleResponse, handleError } = require("../utils/controllerHelper");
+const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 const { validateImageBuffer } = require("../utils/imageValidator");
 
 const handleGetReviewsByProduct = async (req, res) => {
@@ -30,31 +30,22 @@ const handleCreateReview = async (req, res) => {
   try {
     const { productId, rating, comment, images } = req.body;
     if (productId === undefined || productId === null || productId === "") {
-      return res.status(400).json({
-        status: "BAD_REQUEST",
-        statusCode: 400,
-        errCode: 1,
-        errMessage: "productId là bắt buộc",
-      });
+      return sendError(res, "VALIDATION_ERROR", 400, [
+        { field: "productId", issue: "REQUIRED" },
+      ]);
     }
 
     const numRating = Number(rating);
     if (isNaN(numRating) || numRating < 1 || numRating > 5) {
-      return res.status(400).json({
-        status: "BAD_REQUEST",
-        statusCode: 400,
-        errCode: 1,
-        errMessage: "Điểm đánh giá phải từ 1 đến 5 sao",
-      });
+      return sendError(res, "VALIDATION_ERROR", 400, [
+        { field: "rating", issue: "OUT_OF_RANGE_1_TO_5" },
+      ]);
     }
 
     if (!comment || !comment.trim()) {
-      return res.status(400).json({
-        status: "BAD_REQUEST",
-        statusCode: 400,
-        errCode: 1,
-        errMessage: "Nội dung đánh giá không được để trống",
-      });
+      return sendError(res, "VALIDATION_ERROR", 400, [
+        { field: "comment", issue: "REQUIRED" },
+      ]);
     }
 
     const pendingImages = [];
@@ -65,12 +56,9 @@ const handleCreateReview = async (req, res) => {
           if (parts[1]) {
             const buffer = Buffer.from(parts[1], "base64");
             if (!validateImageBuffer(buffer)) {
-              return res.status(400).json({
-                status: "BAD_REQUEST",
-                statusCode: 400,
-                errCode: 2,
-                errMessage: "Hình ảnh đánh giá không hợp lệ (magic bytes mismatch).",
-              });
+              return sendError(res, "VALIDATION_ERROR", 400, [
+                { field: "images", issue: "INVALID_IMAGE_MAGIC_BYTES" },
+              ]);
             }
             pendingImages.push({ type: "buffer", buffer });
           }

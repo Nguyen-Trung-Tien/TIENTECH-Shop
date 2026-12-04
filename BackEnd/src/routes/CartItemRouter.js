@@ -3,8 +3,9 @@ const router = express.Router();
 const CartItemController = require("../controllers/CartItemController");
 const {
   authenticateToken,
-  authorizeRole,
+  authorizeRoles,
 } = require("../middleware/authMiddleware");
+const { cartMutationLimiter } = require("../middleware/rateLimiter");
 
 const { validate } = require("../middleware/zodMiddleware");
 const { cartItemSchema, updateCartItemSchema, idParamSchema } = require("../utils/zodSchemas");
@@ -12,33 +13,37 @@ const { cartItemSchema, updateCartItemSchema, idParamSchema } = require("../util
 router.get(
   "/get-all-cartItem",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
   CartItemController.getAllCartItems
 );
 router.get(
   "/get-cartItem/:id",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
+  validate(idParamSchema),
   CartItemController.getCartItemById
 );
 router.post(
   "/create-cartItem/",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
+  cartMutationLimiter,
   validate(cartItemSchema),
   CartItemController.createCartItem
 );
 router.put(
   "/update-cartItem/:id",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
+  cartMutationLimiter,
   validate(updateCartItemSchema),
   CartItemController.updateCartItem
 );
 router.delete(
   "/delete-cartItem/:id",
   authenticateToken,
-  authorizeRole(["admin", "customer"]),
+  authorizeRoles("admin", "customer"),
+  cartMutationLimiter,
   validate(idParamSchema),
   CartItemController.deleteCartItem
 );

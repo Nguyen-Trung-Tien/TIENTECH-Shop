@@ -1,6 +1,4 @@
-const dotenv = require("dotenv");
-dotenv.config();
-
+require("./config/env");
 const express = require("express");
 const crypto = require("crypto");
 const helmet = require("helmet");
@@ -13,6 +11,8 @@ const passport = require("passport");
 const logger = require("./utils/logger");
 const { generalLimiter } = require("./middleware/rateLimiter");
 const { getAllowedOrigins } = require("./config/corsConfig");
+const { sendSuccess, sendError } = require("./utils/controllerHelper");
+const AppError = require("./utils/AppError");
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -35,7 +35,8 @@ if (process.env.NODE_ENV !== "test") {
       logger,
       genReqId: (req) => req.requestId,
       autoLogging: {
-        ignore: (req) => req.url === "/healthz" || req.url === "/readyz",
+        ignore: (req) =>
+          req.url === "/health" || req.url === "/healthz" || req.url === "/readyz",
       },
     }),
   );
@@ -187,25 +188,14 @@ app.use((req, res, next) => {
         return requestOrigin.toLowerCase() === allowed.toLowerCase();
       });
       if (!isAllowed) {
-        return res.status(403).json({
-          status: "FORBIDDEN",
-          statusCode: 403,
-          errCode: 403,
-          code: "CSRF_ERROR",
-          errMessage: "Forbidden: CSRF Origin/Referer check failed",
-          message: "Forbidden: CSRF Origin/Referer check failed",
-        });
+        return sendError(res, "CSRF_TOKEN_INVALID", 403, [
+          { issue: "ORIGIN_NOT_ALLOWED" },
+        ]);
       }
     } else if (process.env.NODE_ENV !== "test") {
-      return res.status(403).json({
-        status: "FORBIDDEN",
-        statusCode: 403,
-        errCode: 403,
-        code: "CSRF_ERROR",
-        errMessage:
-          "Forbidden: CSRF verification missing required Origin header",
-        message: "Forbidden: CSRF verification missing required Origin header",
-      });
+      return sendError(res, "CSRF_TOKEN_INVALID", 403, [
+        { issue: "ORIGIN_HEADER_MISSING" },
+      ]);
     }
 
     const xsrfCookie = req.cookies["XSRF-TOKEN"];
@@ -217,24 +207,14 @@ app.use((req, res, next) => {
         cookieBuf.length !== headerBuf.length ||
         !crypto.timingSafeEqual(cookieBuf, headerBuf)
       ) {
-        return res.status(403).json({
-          status: "FORBIDDEN",
-          statusCode: 403,
-          errCode: 403,
-          code: "CSRF_ERROR",
-          errMessage: "Forbidden: Invalid CSRF token",
-          message: "Forbidden: Invalid CSRF token",
-        });
+        return sendError(res, "CSRF_TOKEN_INVALID", 403, [
+          { issue: "TOKEN_MISMATCH" },
+        ]);
       }
     } else if (process.env.NODE_ENV === "production") {
-      return res.status(403).json({
-        status: "FORBIDDEN",
-        statusCode: 403,
-        errCode: 403,
-        code: "CSRF_ERROR",
-        errMessage: "Forbidden: Missing CSRF token",
-        message: "Forbidden: Missing CSRF token",
-      });
+      return sendError(res, "CSRF_TOKEN_INVALID", 403, [
+        { issue: "TOKEN_MISSING" },
+      ]);
     }
   }
 
@@ -249,6 +229,29 @@ app.use("/api/", generalLimiter);
 /*
 HEALTH & READINESS CHECKS
 */
+app.get("/health", async (req, res) => {
+  const db = require("./models");
+  try {
+    await db.sequelize.authenticate();
+    return sendSuccess(
+      res,
+      {
+        status: "ok",
+        database: "connected",
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+      },
+      {},
+      200,
+    );
+  } catch (err) {
+    logger.error({ err, requestId: req.requestId }, "Health check DB failure");
+    return sendError(res, "SERVICE_UNAVAILABLE", 503, [
+      { component: "database", issue: "DISCONNECTED" },
+    ]);
+  }
+});
+
 app.get("/healthz", (req, res) => {
   res.status(200).json({
     status: "ok",
@@ -300,38 +303,51 @@ routes(app);
 GLOBAL ERROR HANDLER
 */
 app.use((err, req, res, _next) => {
-  err.statusCode = err.statusCode || (typeof err.status === "number" ? err.status : 500);
-  err.status = typeof err.status === "string" ? err.status : (err.statusCode >= 500 ? "error" : "fail");
-  err.errCode = err.errCode || -1;
-  const isClientOrOperational = Boolean(err.isOperational) || (err.statusCode >= 400 && err.statusCode < 500);
-
-  if (process.env.NODE_ENV === "development") {
-    res.status(err.statusCode).json({
-      status: err.status,
-      errCode: err.errCode,
-      errMessage: err.message,
-      requestId: req.requestId,
-      stack: err.stack,
-      error: err,
-    });
-  } else {
-    if (isClientOrOperational) {
-      res.status(err.statusCode).json({
-        status: err.status,
-        errCode: err.errCode,
-        errMessage: err.message,
-        requestId: req.requestId,
-      });
-    } else {
-      logger.error({ err, requestId: req.requestId }, "Unhandled server error");
-      res.status(500).json({
-        status: "error",
-        errCode: -1,
-        errMessage: "Something went very wrong!",
-        requestId: req.requestId,
-      });
-    }
+  if (err instanceof AppError || err?.isOperational) {
+    return sendError(
+      res,
+      err.code || "VALIDATION_ERROR",
+      err.statusCode || 400,
+      err.details || [],
+    );
   }
+
+  if (err?.name === "SequelizeUniqueConstraintError") {
+    const details = (err.errors || []).map((e) => ({
+      field: e.path || "unknown",
+      issue: "UNIQUE_VIOLATION",
+    }));
+    return sendError(res, "RESOURCE_CONFLICT", 409, details);
+  }
+
+  if (err?.name === "SequelizeValidationError") {
+    const details = (err.errors || []).map((e) => ({
+      field: e.path || "unknown",
+      issue: e.validatorKey || "VALIDATION_ERROR",
+    }));
+    return sendError(res, "VALIDATION_ERROR", 400, details);
+  }
+
+  const statusCode =
+    err.statusCode || (typeof err.status === "number" ? err.status : 500);
+  if (statusCode >= 400 && statusCode < 500) {
+    return sendError(
+      res,
+      err.code || "VALIDATION_ERROR",
+      statusCode,
+      err.details || [],
+    );
+  }
+
+  logger.error({ err, requestId: req.requestId }, "Unhandled server error");
+  return sendError(
+    res,
+    "INTERNAL_SERVER_ERROR",
+    500,
+    process.env.NODE_ENV === "development" && err?.message
+      ? [{ issue: err.message }]
+      : [],
+  );
 });
 
 module.exports = app;

@@ -43,7 +43,10 @@ describe("Phase 1 Security & Validation Fixes", () => {
       expect(badNext).not.toHaveBeenCalled();
       expect(badRes.status).toHaveBeenCalledWith(400);
       expect(badRes.json).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "VALIDATION_ERROR" })
+        expect.objectContaining({
+          success: false,
+          error: expect.objectContaining({ code: "VALIDATION_ERROR" }),
+        })
       );
 
       const goodReq = {
@@ -403,7 +406,7 @@ describe("Phase 1 Security & Validation Fixes", () => {
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          errCode: 0,
+          success: true,
           data: expect.objectContaining({ id: 99, ticketCode: "TK123456" }),
         })
       );

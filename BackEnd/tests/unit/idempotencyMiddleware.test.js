@@ -85,7 +85,8 @@ describe("idempotencyGuard middleware", () => {
 
     expect(next2).not.toHaveBeenCalled();
     expect(res2.statusCode).toBe(409);
-    expect(res2.body.code).toBe("IDEMPOTENCY_IN_PROGRESS");
+    expect(res2.body.success).toBe(false);
+    expect(res2.body.error.code).toBe("IDEMPOTENCY_CONFLICT");
   });
 
   it("prevents concurrent TOCTOU race condition and allows only one request through", async () => {
@@ -112,7 +113,8 @@ describe("idempotencyGuard middleware", () => {
     expect(nextA.mock.calls.length + nextB.mock.calls.length).toBe(1);
     const conflictRes = nextA.mock.calls.length === 0 ? resA : resB;
     expect(conflictRes.statusCode).toBe(409);
-    expect(conflictRes.body.code).toBe("IDEMPOTENCY_IN_PROGRESS");
+    expect(conflictRes.body.success).toBe(false);
+    expect(conflictRes.body.error.code).toBe("IDEMPOTENCY_CONFLICT");
   });
 
   it("clears IN_PROGRESS lock on finish when handler ends without res.json", async () => {

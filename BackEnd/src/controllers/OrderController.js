@@ -1,6 +1,6 @@
 const OrderService = require("../services/order/OrderService");
 const NotificationService = require("../services/notification/NotificationService");
-const { handleResponse, handleError } = require("../utils/controllerHelper");
+const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 
 const ORDER_STATUS_LABELS = {
   pending: "Chờ xác nhận",
@@ -198,13 +198,9 @@ const handleGetOrdersByUserId = async (req, res) => {
 
     const isElevated = req.user && ["admin", "root"].includes(req.user.role);
     if (!isElevated && String(req.user.id) !== String(userId)) {
-      return res.status(403).json({
-        status: "FORBIDDEN",
-        statusCode: 403,
-        errCode: 403,
-        errMessage: "Bạn không có quyền truy cập đơn hàng của người dùng khác.",
-        message: "Forbidden",
-      });
+      return sendError(res, "FORBIDDEN_RESOURCE_ACCESS", 403, [
+        { field: "userId", issue: "OWNERSHIP_MISMATCH" },
+      ]);
     }
 
     const result = await OrderService.getOrdersByUserId(
@@ -226,13 +222,9 @@ const getActiveOrdersByUserId = async (req, res) => {
 
     const isElevated = req.user && ["admin", "root"].includes(req.user.role);
     if (!isElevated && String(req.user.id) !== String(userId)) {
-      return res.status(403).json({
-        status: "FORBIDDEN",
-        statusCode: 403,
-        errCode: 403,
-        errMessage: "Bạn không có quyền truy cập đơn hàng của người dùng khác.",
-        message: "Forbidden",
-      });
+      return sendError(res, "FORBIDDEN_RESOURCE_ACCESS", 403, [
+        { field: "userId", issue: "OWNERSHIP_MISMATCH" },
+      ]);
     }
 
     const result = await OrderService.getActiveOrdersByUserId(

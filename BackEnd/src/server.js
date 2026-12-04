@@ -1,3 +1,4 @@
+require("./config/env");
 const logger = require("./utils/logger");
 const http = require("http");
 const { Server } = require("socket.io");

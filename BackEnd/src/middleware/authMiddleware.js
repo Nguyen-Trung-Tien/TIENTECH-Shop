@@ -3,6 +3,7 @@ const { verifyAccessTokenDetailed } = require("../utils/jwtHelper");
 const { getCache } = require("../config/redis");
 const { getTokenBlacklistKey } = require("../services/user/AuthHelper");
 const { resolveUserStatus, isTokenVersionStale } = require("../utils/authTokenValidator");
+const { sendError } = require("../utils/controllerHelper");
 
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -14,82 +15,54 @@ const authenticateToken = async (req, res, next) => {
   }
 
   if (!token) {
-    return res.status(401).json({
-      status: "UNAUTHORIZED",
-      statusCode: 401,
-      errCode: 1,
-      code: "NO_TOKEN",
-      errMessage: "Vui lòng đăng nhập để tiếp tục.",
-      message: "No token provided",
-    });
+    return sendError(res, "AUTH_TOKEN_REVOKED", 401, [{ issue: "NO_TOKEN" }]);
   }
 
   const result = verifyAccessTokenDetailed(token);
   if (!result.valid) {
     if (result.expired) {
-      return res.status(401).json({
-        status: "UNAUTHORIZED",
-        statusCode: 401,
-        errCode: 2,
-        code: "TOKEN_EXPIRED",
-        errMessage: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
-        message: "Access token has expired",
-      });
+      return sendError(res, "AUTH_TOKEN_EXPIRED", 401, [
+        { issue: "TOKEN_EXPIRED" },
+      ]);
     }
-    return res.status(401).json({
-      status: "UNAUTHORIZED",
-      statusCode: 401,
-      errCode: 2,
-      code: "INVALID_TOKEN",
-      errMessage: "Mã xác thực không hợp lệ.",
-      message: "Invalid token",
-    });
+    return sendError(res, "AUTH_TOKEN_REVOKED", 401, [
+      { issue: "INVALID_TOKEN" },
+    ]);
   }
 
   // Check Redis Token Blacklist after verifying JWT signature to prevent Redis amplification DoS
   const isBlacklisted = await getCache(getTokenBlacklistKey(token));
   if (isBlacklisted) {
-    return res.status(401).json({
-      status: "UNAUTHORIZED",
-      statusCode: 401,
-      errCode: 2,
-      code: "TOKEN_REVOKED",
-      errMessage: "Phiên đăng nhập đã bị hủy. Vui lòng đăng nhập lại.",
-      message: "Token has been revoked",
-    });
+    return sendError(res, "AUTH_TOKEN_REVOKED", 401, [
+      { issue: "TOKEN_BLACKLISTED" },
+    ]);
   }
 
   const userId = result.decoded?.id;
   if (userId) {
-    const { notFound, userStatus } = await resolveUserStatus(userId);
+    const { notFound, userStatus, dbError } = await resolveUserStatus(userId);
+    if (dbError) {
+      return sendError(res, "SERVICE_UNAVAILABLE", 503, [
+        { component: "auth_database" },
+      ]);
+    }
+
     if (notFound) {
-      return res.status(401).json({
-        errCode: 2,
-        code: "USER_NOT_FOUND",
-        errMessage: "Người dùng không tồn tại",
-      });
+      return sendError(res, "AUTH_TOKEN_REVOKED", 401, [
+        { issue: "USER_NOT_FOUND" },
+      ]);
     }
 
     if (userStatus && !userStatus.isActive) {
-      return res.status(403).json({
-        status: "FORBIDDEN",
-        statusCode: 403,
-        errCode: 3,
-        code: "ACCOUNT_LOCKED",
-        errMessage: "Tài khoản của bạn đã bị khóa hoặc tạm ngưng hoạt động. Vui lòng liên hệ quản trị viên.",
-        message: "Account locked",
-      });
+      return sendError(res, "AUTH_ACCOUNT_LOCKED", 403, [
+        { issue: "ACCOUNT_LOCKED" },
+      ]);
     }
 
     if (isTokenVersionStale(result.decoded, userStatus)) {
-      return res.status(401).json({
-        status: "UNAUTHORIZED",
-        statusCode: 401,
-        errCode: 2,
-        code: "TOKEN_REVOKED",
-        errMessage: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.",
-        message: "Token has been revoked",
-      });
+      return sendError(res, "AUTH_TOKEN_REVOKED", 401, [
+        { issue: "TOKEN_VERSION_STALE" },
+      ]);
     }
 
     req.user = {
@@ -130,36 +103,29 @@ const optionalAuthenticateToken = async (req, res, next) => {
   next();
 };
 
-const authorizeRole = (roles) => {
+const authorizeRoles = (...roles) => {
+  const allowedRoles = Array.isArray(roles[0]) ? roles[0] : roles;
   return (req, res, next) => {
     if (!req.user) {
-      return res.status(401).json({
-        status: "UNAUTHORIZED",
-        statusCode: 401,
-        errCode: 1,
-        code: "UNAUTHORIZED",
-        errMessage: "Phiên đăng nhập đã hết hạn hoặc chưa được xác thực.",
-        message: "Unauthorized",
-      });
+      return sendError(res, "AUTH_TOKEN_REVOKED", 401, [
+        { issue: "UNAUTHENTICATED" },
+      ]);
     }
     const userRole = req.user.role;
     const hasRole =
-      (roles && roles.includes(userRole)) ||
-      (userRole === "root" && roles && roles.includes("admin"));
+      (allowedRoles.length > 0 && allowedRoles.includes(userRole)) ||
+      (userRole === "root" && allowedRoles.includes("admin"));
 
-    if (!roles || !hasRole) {
-      return res.status(403).json({
-        status: "FORBIDDEN",
-        statusCode: 403,
-        errCode: 3,
-        code: "FORBIDDEN",
-        errMessage: "Bạn không có quyền truy cập tài nguyên này.",
-        message: "You are not allowed to access this resource",
-      });
+    if (!hasRole) {
+      return sendError(res, "FORBIDDEN_ROLE", 403, [
+        { requiredRoles: allowedRoles, currentRole: userRole },
+      ]);
     }
     next();
   };
 };
+
+const authorizeRole = authorizeRoles;
 
 const checkMaintenanceMode = async (req, res, next) => {
   const rawPath = req.originalUrl || req.path || "";
@@ -223,16 +189,9 @@ const checkMaintenanceMode = async (req, res, next) => {
         }
       }
 
-      const message = await SystemSettingService.getSetting(
-        "MAINTENANCE_MESSAGE",
-        "TIENTECH đang tiến hành bảo trì & nâng cấp hệ thống định kỳ. Quý khách vui lòng quay lại sau ít phút!"
-      );
-
-      return res.status(503).json({
-        errCode: 503,
-        isMaintenance: true,
-        errMessage: message,
-      });
+      return sendError(res, "SERVICE_UNAVAILABLE", 503, [
+        { component: "maintenance" },
+      ]);
     }
   } catch (err) {
     logger.error("Maintenance check error:", err);
@@ -243,8 +202,10 @@ const checkMaintenanceMode = async (req, res, next) => {
 
 module.exports = {
   authenticateToken,
+  authenticate: authenticateToken,
   optionalAuthenticateToken,
   authorizeRole,
+  authorizeRoles,
   checkMaintenanceMode,
 };
 
