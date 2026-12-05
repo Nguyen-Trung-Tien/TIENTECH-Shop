@@ -43,7 +43,7 @@ module.exports = {
       if (!(await tableExists(queryInterface, table))) continue;
       if (!(await columnExists(queryInterface, table, "activeFlag"))) {
         await queryInterface.sequelize.query(
-          `ALTER TABLE \`${table}\` ADD COLUMN \`activeFlag\` TINYINT GENERATED ALWAYS AS (IF(\`deletedAt\` IS NULL, 1, NULL)) STORED`,
+          `ALTER TABLE \`${table}\` ADD COLUMN \`activeFlag\` TINYINT GENERATED ALWAYS AS (IF(\`deletedAt\` IS NULL, 1, NULL)) VIRTUAL`,
         );
       }
       await addIndexIfNotExists(queryInterface, table, [column, "activeFlag"], {
