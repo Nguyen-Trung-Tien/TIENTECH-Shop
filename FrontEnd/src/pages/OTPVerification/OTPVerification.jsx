@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { useSearchParams, useNavigate, Link } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { verifyEmailApi, resendVerificationApi } from "../../api/userApi";
 import {
   showErrorToast,
@@ -10,6 +11,7 @@ import { Mail } from "lucide-react";
 import { AuthShell, Button } from "../../components/ui";
 
 const OTPVerification = () => {
+  const { t } = useTranslation("auth");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const email = searchParams.get("email");
@@ -22,10 +24,10 @@ const OTPVerification = () => {
 
   useEffect(() => {
     if (!email) {
-      showErrorToast("Thiếu thông tin email!");
+      showErrorToast(t("otp.missingEmail"));
       navigate("/register");
     }
-  }, [email, navigate]);
+  }, [email, navigate, t]);
 
   useEffect(() => {
     let interval;
@@ -65,7 +67,7 @@ const OTPVerification = () => {
     e.preventDefault();
     const otpCode = otp.join("");
     if (otpCode.length !== 6) {
-      showWarningToast("Vui lòng nhập đủ 6 chữ số");
+      showWarningToast(t("otp.enterSixDigits"));
       return;
     }
 
@@ -73,13 +75,13 @@ const OTPVerification = () => {
     try {
       const res = await verifyEmailApi(email, otpCode);
       if (res.errCode === 0) {
-        showSuccessToast("Xác thực tài khoản thành công!");
+        showSuccessToast(t("otp.verifySuccess"));
         navigate("/login");
       } else {
-        showErrorToast(res.errMessage || "Mã OTP không chính xác");
+        showErrorToast(res.errMessage || t("otp.invalidCode"));
       }
     } catch (error) {
-      showErrorToast(error, "Xác thực mã OTP thất bại");
+      showErrorToast(error, t("otp.verifyFailed"));
     } finally {
       setLoading(false);
     }
@@ -91,14 +93,14 @@ const OTPVerification = () => {
     try {
       const res = await resendVerificationApi(email);
       if (res.errCode === 0) {
-        showSuccessToast("Đã gửi mã OTP mới vào email của bạn!");
+        showSuccessToast(t("otp.resendSuccess"));
         setTimer(60);
         setOtp(["", "", "", "", "", ""]);
       } else {
-        showErrorToast(res.errMessage || "Không thể gửi lại mã OTP");
+        showErrorToast(res.errMessage || t("otp.resendFailed"));
       }
     } catch (error) {
-      showErrorToast(error, "Lỗi khi gửi lại mã OTP");
+      showErrorToast(error, t("otp.resendError"));
     } finally {
       setResending(false);
     }
@@ -106,14 +108,14 @@ const OTPVerification = () => {
 
   return (
     <AuthShell
-      badge="Xác thực OTP"
-      bannerTitle="Bảo mật tài khoản"
+      badge={t("otp.badge")}
+      bannerTitle={t("otp.bannerTitle")}
       bannerHighlight="TIEN TECH"
-      bannerSubtitle="Nhập mã xác thực 6 chữ số đã được gửi tới hộp thư của bạn."
-      title="Xác thực tài khoản"
-      subtitle={`Mã OTP đã được gửi đến ${email || ""}`}
+      bannerSubtitle={t("otp.bannerSubtitle")}
+      title={t("otp.title")}
+      subtitle={t("otp.subtitle", { email: email || "" })}
       backTo="/register"
-      backLabel="Quay lại đăng ký"
+      backLabel={t("otp.backToRegister")}
     >
       <div className="space-y-6">
         <div className="size-14 bg-primary/10 dark:bg-primary/20 rounded-2xl flex items-center justify-center mx-auto">
@@ -133,23 +135,23 @@ const OTPVerification = () => {
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 onPaste={index === 0 ? handlePaste : undefined}
-                aria-label={`Mã OTP số ${index + 1}`}
+                aria-label={t("otp.digitAriaLabel", { index: index + 1 })}
                 className="w-11 sm:w-12 h-13 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-surface-50 dark:bg-dark-bg border border-surface-200 dark:border-dark-border rounded-xl focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-surface-900 dark:text-white"
               />
             ))}
           </div>
 
           <Button type="submit" size="xl" loading={loading} className="w-full">
-            XÁC NHẬN
+            {t("otp.confirmButton")}
           </Button>
         </form>
 
         <div className="text-center space-y-3">
           <p className="text-surface-500 dark:text-dark-text-secondary text-sm">
-            Bạn không nhận được mã?{" "}
+            {t("otp.didNotReceive")}{" "}
             {timer > 0 ? (
               <span className="text-primary font-bold">
-                Gửi lại sau {timer}s
+                {t("otp.resendCountdown", { seconds: timer })}
               </span>
             ) : (
               <Button
@@ -160,7 +162,7 @@ const OTPVerification = () => {
                 loading={resending}
                 className="p-0 h-auto font-bold"
               >
-                Gửi lại ngay
+                {t("otp.resendNow")}
               </Button>
             )}
           </p>

@@ -1,6 +1,7 @@
 import { Heart as FiHeart, ShoppingBag as FiShoppingBag } from "lucide-react";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { AlertBanner, PageShell } from "../../components/ui";
@@ -10,6 +11,7 @@ import { ProductCardSkeleton as SkeletonCard } from "../../components/Loading";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
 
 const WishlistPage = () => {
+  const { t } = useTranslation("catalog");
   const [addingAll, setAddingAll] = useState(false);
 
   const {
@@ -23,7 +25,7 @@ const WishlistPage = () => {
     queryFn: async () => {
       const res = await getWishlistApi();
       if (res?.errCode !== 0 && res?.success !== true) {
-        throw new Error(res?.errMessage || "Không thể tải danh sách yêu thích.");
+        throw new Error(res?.errMessage || t("wishlist.loadError"));
       }
       return (res.data || [])
         .filter((item) => item?.product)
@@ -38,7 +40,7 @@ const WishlistPage = () => {
   });
 
   const error = queryError
-    ? queryError.message || "Không thể kết nối máy chủ. Vui lòng thử lại."
+    ? queryError.message || t("wishlist.networkError")
     : null;
 
   const wishlistActions = wishlist.length > 0 ? (
@@ -55,7 +57,7 @@ const WishlistPage = () => {
           try {
             const inStockItems = wishlist.filter((item) => (item.totalStock ?? item.stock ?? 1) > 0);
             if (inStockItems.length === 0) {
-              showWarningToast("Các sản phẩm yêu thích hiện đã tạm hết hàng.");
+              showWarningToast(t("wishlist.allOutOfStock"));
               return;
             }
             for (const item of inStockItems) {
@@ -72,29 +74,29 @@ const WishlistPage = () => {
                 store.dispatch(addCartItem(res.data));
               }
             }
-            showSuccessToast(`Đã thêm ${inStockItems.length} sản phẩm vào giỏ hàng!`);
+            showSuccessToast(t("wishlist.addedCount", { count: inStockItems.length }));
           } catch (err) {
-            showErrorToast(err, "Một số sản phẩm không thể thêm vào giỏ hàng");
+            showErrorToast(err, t("wishlist.addPartialError"));
           } finally {
             setAddingAll(false);
           }
         }}
         className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        <FiShoppingBag size={14} /> {addingAll ? "Đang thêm..." : "Thêm tất cả vào giỏ hàng"}
+        <FiShoppingBag size={14} /> {addingAll ? t("wishlist.addingAll") : t("wishlist.addAllToCart")}
       </button>
       <div className="flex items-center gap-2 px-4 py-2.5 bg-primary/10 border border-primary/20 rounded-2xl">
         <span className="text-primary dark:text-primary-light font-black text-sm">{wishlist.length}</span>
-        <span className="text-slate-500 dark:text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-none">Món đồ</span>
+        <span className="text-slate-500 dark:text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-none">{t("wishlist.itemsLabel")}</span>
       </div>
     </>
   ) : null;
 
   return (
     <PageShell
-      title="Sản phẩm yêu thích"
+      title={t("wishlist.title")}
       backTo="/"
-      backLabel="Quay lại trang chủ"
+      backLabel={t("wishlist.backHome")}
       actions={wishlistActions}
     >
       <AlertBanner variant="error" message={error} onRetry={fetchWishlist} className="mb-6" />
@@ -142,15 +144,15 @@ const WishlistPage = () => {
                     </div>
                 </div>
                 
-                <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight">Danh sách đang trống</h2>
+                <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight">{t("wishlist.emptyTitle")}</h2>
                 <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base font-medium mb-10 max-w-sm mx-auto leading-relaxed">
-                    Đừng để những "siêu phẩm" lỡ mất! Hãy thêm các thiết bị bạn yêu thích vào đây để theo dõi giá và khuyến mãi.
+                    {t("wishlist.emptyDescription")}
                 </p>
                 
                 <Link to="/products" className="inline-block">
                     <button className="h-14 px-10 bg-primary text-white font-black text-sm rounded-2xl hover:bg-primary-hover shadow-xl shadow-primary/20 transition-all flex items-center gap-3 uppercase tracking-widest active:scale-95 cursor-pointer">
                         <FiShoppingBag size={18} />
-                        Khám phá sản phẩm ngay
+                        {t("wishlist.exploreNow")}
                     </button>
                 </Link>
             </Motion.div>

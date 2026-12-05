@@ -1,7 +1,8 @@
 import { Home as FiHome, ShoppingCart as FiShoppingCart, Box as FiBox, Users as FiUsers, Layers as FiLayers, LogOut as FiLogOut, BarChart as FiBarChart, DollarSign as FiDollarSign, MessageSquare as FiMessageSquare, MessageCircle as FiMessageCircle, Tag as FiTag, ChevronDown as FiChevronDown, X as FiX, Settings as FiSettings, Mail as FiMail } from "lucide-react";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { logoutUserApi } from "../../../api/userApi";
 import { getAdminCounters } from "../../../api/adminApi";
 import { removeUser } from "../../../redux/userSlice";
@@ -12,80 +13,83 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import Logo from "../../../components/ui/Logo";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 
-const MENU_SECTIONS = [
+const getMenuSections = (t) => [
   {
-    title: "TỔNG QUAN",
+    title: t("sidebar.sections.overview"),
     items: [
-      { to: "/admin/dashboard", icon: <FiHome className="size-4.5" />, label: "Dashboard" },
-      { to: "/admin/revenue", icon: <FiBarChart className="size-4.5" />, label: "Doanh thu" },
+      { to: "/admin/dashboard", icon: <FiHome className="size-4.5" />, label: t("sidebar.items.dashboard") },
+      { to: "/admin/revenue", icon: <FiBarChart className="size-4.5" />, label: t("sidebar.items.revenue") },
     ],
   },
   {
-    title: "BÁN HÀNG",
+    title: t("sidebar.sections.sales"),
     items: [
       {
-        label: "Đơn hàng",
+        id: "orders",
+        label: t("sidebar.items.orders"),
         icon: <FiShoppingCart className="size-4.5" />,
         subItems: [
-          { to: "/admin/orders", label: "Tất cả đơn hàng" },
+          { to: "/admin/orders", label: t("sidebar.items.allOrders") },
           {
             to: "/admin/orders?tab=cancel_requested",
-            label: "Duyệt hủy đơn",
+            label: t("sidebar.items.cancelRequests"),
             badgeKey: "cancelRequestedCount",
           },
           {
             to: "/admin/orders?tab=return_requested",
-            label: "Duyệt trả hàng",
+            label: t("sidebar.items.returnRequests"),
             badgeKey: "returnRequestedCount",
           },
         ],
       },
-      { to: "/admin/payment", icon: <FiDollarSign className="size-4.5" />, label: "Thanh toán" },
+      { to: "/admin/payment", icon: <FiDollarSign className="size-4.5" />, label: t("sidebar.items.payment") },
     ],
   },
   {
-    title: "SẢN PHẨM & KHO",
+    title: t("sidebar.sections.catalog"),
     items: [
       {
         to: "/admin/products",
         icon: <FiBox className="size-4.5" />,
-        label: "Sản phẩm",
+        label: t("sidebar.items.products"),
         badgeKey: "lowStockCount",
       },
-      { to: "/admin/categories", icon: <FiLayers className="size-4.5" />, label: "Danh mục" },
-      { to: "/admin/brands", icon: <FiTag className="size-4.5" />, label: "Thương hiệu" },
+      { to: "/admin/categories", icon: <FiLayers className="size-4.5" />, label: t("sidebar.items.categories") },
+      { to: "/admin/brands", icon: <FiTag className="size-4.5" />, label: t("sidebar.items.brands") },
     ],
   },
   {
-    title: "KHÁCH HÀNG & MKT",
+    title: t("sidebar.sections.customers"),
     items: [
-      { to: "/admin/users", icon: <FiUsers className="size-4.5" />, label: "Người dùng" },
-      { to: "/admin/vouchers", icon: <FiTag className="size-4.5" />, label: "Mã giảm giá" },
-      { to: "/admin/reviews", icon: <FiMessageSquare className="size-4.5" />, label: "Đánh giá" },
-      { to: "/admin/contacts", icon: <FiMail className="size-4.5" />, label: "Liên hệ & Hỗ trợ" },
-      { to: "/admin/live-chat", icon: <FiMessageCircle className="size-4.5" />, label: "Live Chat CSKH" },
+      { to: "/admin/users", icon: <FiUsers className="size-4.5" />, label: t("sidebar.items.users") },
+      { to: "/admin/vouchers", icon: <FiTag className="size-4.5" />, label: t("sidebar.items.vouchers") },
+      { to: "/admin/reviews", icon: <FiMessageSquare className="size-4.5" />, label: t("sidebar.items.reviews") },
+      { to: "/admin/contacts", icon: <FiMail className="size-4.5" />, label: t("sidebar.items.contacts") },
+      { to: "/admin/live-chat", icon: <FiMessageCircle className="size-4.5" />, label: t("sidebar.items.liveChat") },
     ],
   },
   {
-    title: "CẤU HÌNH",
+    title: t("sidebar.sections.config"),
     items: [
       {
         to: "/admin/settings",
         icon: <FiSettings className="size-4.5" />,
-        label: "Cài đặt hệ thống",
+        label: t("sidebar.items.settings"),
       },
     ],
   },
 ];
 
 const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
+  const { t } = useTranslation("admin");
+  const menuSections = useMemo(() => getMenuSections(t), [t]);
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.user);
 
   const [loggingOut, setLoggingOut] = useState(false);
-  const [expandedMenus, setExpandedMenus] = useState(["Đơn hàng"]);
+  const [expandedMenus, setExpandedMenus] = useState(["orders"]);
   const [counters, setCounters] = useState({
     cancelRequestedCount: 0,
     returnRequestedCount: 0,
@@ -204,7 +208,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
 
         {/* Navigation Menu (Grouped by Category) */}
         <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto custom-scrollbar">
-          {MENU_SECTIONS.map((section, sIdx) => (
+          {menuSections.map((section, sIdx) => (
             <div key={sIdx} className="space-y-1">
               {(mobileOpen || !collapsed) && (
                 <div className="px-3 mb-1.5 flex items-center justify-between">
@@ -220,7 +224,8 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
               {section.items.map((item) => {
                 // Sub-menu logic
                 if (item.subItems) {
-                  const isExpanded = expandedMenus.includes(item.label);
+                  const menuKey = item.id || item.label;
+                  const isExpanded = expandedMenus.includes(menuKey);
                   const currentFullPath = location.pathname + location.search;
                   const isSubActive = item.subItems.some((sub) =>
                     sub.to.includes("?")
@@ -233,11 +238,11 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
                     counters.returnRequestedCount;
 
                   return (
-                    <div key={item.label} className="space-y-1 relative group">
+                    <div key={menuKey} className="space-y-1 relative group">
                       <button
                         type="button"
-                        onClick={() => toggleMenu(item.label)}
-                        aria-label={`Mục menu ${item.label}`}
+                        onClick={() => toggleMenu(menuKey)}
+                        aria-label={item.label}
                         aria-expanded={isExpanded}
                         className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all duration-150 cursor-pointer ${
                           isSubActive

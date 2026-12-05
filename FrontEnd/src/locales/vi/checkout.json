@@ -112,5 +112,29 @@
     "phoneRequired": "Vui lòng nhập số điện thoại.",
     "phoneInvalid": "Số điện thoại không hợp lệ.",
     "addressRequired": "Vui lòng nhập địa chỉ giao hàng chi tiết."
+  },
+  "failed": {
+    "documentTitle": "Thanh toán thất bại - TienTech Shop",
+    "title": "Thanh Toán Chưa Thành Công",
+    "subtitle": "Giao dịch bị gián đoạn hoặc đã bị hủy. Đơn hàng của bạn vẫn được giữ an toàn, bạn có thể đổi phương thức hoặc thử lại bên dưới.",
+    "orderCode": "Mã Đơn Hàng",
+    "loadingOrder": "Đang tải thông tin...",
+    "totalAmount": "Tổng Tiền",
+    "chooseAnotherMethod": "Chọn Phương Thức Thanh Toán Khác:",
+    "codTitle": "Khi nhận hàng (COD)",
+    "codDesc": "Thanh toán tiền mặt khi giao",
+    "vnpayTitle": "Cổng VNPAY (Thử lại)",
+    "vnpayDesc": "Thẻ ATM / QR / Mobile",
+    "confirmCod": "Đổi sang COD & Xác nhận",
+    "retryVnpay": "Thử lại qua VNPAY",
+    "backToCart": "Quay lại giỏ hàng",
+    "viewMyOrder": "Xem đơn hàng của tôi",
+    "backHome": "Quay về Trang chủ",
+    "orderNotFound": "Không tìm thấy thông tin đơn hàng để xử lý",
+    "alreadyPaid": "Đơn hàng này đã được thanh toán thành công!",
+    "switchedToCod": "Đã chuyển sang phương thức Thanh toán khi nhận hàng (COD)!",
+    "cannotSwitchMethod": "Không thể đổi phương thức thanh toán",
+    "cannotCreateVnpay": "Không thể tạo lại liên kết thanh toán VNPAY",
+    "processError": "Có lỗi xảy ra khi xử lý đơn hàng"
   }
 }

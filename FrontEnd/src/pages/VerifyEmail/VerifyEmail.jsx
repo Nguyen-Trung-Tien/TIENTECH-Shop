@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { verifyEmailApi, resendVerificationApi } from "../../api/userApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 
@@ -8,6 +9,7 @@ import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { AuthShell, Button } from "../../components/ui";
 
 const VerifyEmail = () => {
+  const { t } = useTranslation("auth");
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState("verifying"); // verifying, success, error
   const [message, setMessage] = useState("");
@@ -20,9 +22,7 @@ const VerifyEmail = () => {
     const verify = async () => {
       if (!email || !token) {
         setStatus("error");
-        setMessage(
-          "Thiếu thông tin xác thực. Vui lòng kiểm tra lại link trong email.",
-        );
+        setMessage(t("verifyEmail.missingParams"));
         return;
       }
 
@@ -30,28 +30,28 @@ const VerifyEmail = () => {
         const res = await verifyEmailApi(email, token);
         if (res.errCode === 0) {
           setStatus("success");
-          setMessage(res.errMessage || "Xác nhận tài khoản thành công!");
-          showSuccessToast("Xác nhận tài khoản thành công!");
+          setMessage(res.errMessage || t("verifyEmail.verifySuccess"));
+          showSuccessToast(t("verifyEmail.verifySuccess"));
         } else {
           setStatus("error");
-          setMessage(res.errMessage || "Xác nhận tài khoản thất bại.");
+          setMessage(res.errMessage || t("verifyEmail.verifyFailed"));
         }
       } catch (error) {
         setStatus("error");
         setMessage(
           error.response?.data?.errMessage ||
           error.response?.data?.message ||
-          "Có lỗi xảy ra trong quá trình xác thực.",
+          t("verifyEmail.verifyError"),
         );
       }
     };
 
     verify();
-  }, [email, token]);
+  }, [email, token, t]);
 
   const handleResend = async () => {
     if (!email) {
-      showErrorToast("Không tìm thấy email để gửi lại.");
+      showErrorToast(t("verifyEmail.missingEmailForResend"));
       return;
     }
 
@@ -59,14 +59,12 @@ const VerifyEmail = () => {
     try {
       const res = await resendVerificationApi(email);
       if (res.errCode === 0) {
-        showSuccessToast(
-          "Đã gửi lại email xác nhận. Vui lòng kiểm tra hộp thư của bạn.",
-        );
+        showSuccessToast(t("verifyEmail.resendSuccess"));
       } else {
-        showErrorToast(res.errMessage || "Gửi lại email thất bại.");
+        showErrorToast(res.errMessage || t("verifyEmail.resendFailed"));
       }
     } catch (error) {
-      showErrorToast(error, "Lỗi khi gửi lại email.");
+      showErrorToast(error, t("verifyEmail.resendError"));
     } finally {
       setIsResending(false);
     }
@@ -74,19 +72,19 @@ const VerifyEmail = () => {
 
   return (
     <AuthShell
-      badge="Xác thực Email"
-      bannerTitle="Kích hoạt tài khoản"
+      badge={t("verifyEmail.badge")}
+      bannerTitle={t("verifyEmail.bannerTitle")}
       bannerHighlight="TIEN TECH"
-      bannerSubtitle="Hoàn tất bước xác thực email để mở khóa toàn bộ tính năng mua sắm và ưu đãi."
+      bannerSubtitle={t("verifyEmail.bannerSubtitle")}
       title={
         status === "verifying"
-          ? "Đang xác thực tài khoản..."
+          ? t("verifyEmail.verifyingTitle")
           : status === "success"
-          ? "Xác nhận thành công!"
-          : "Xác nhận thất bại"
+          ? t("verifyEmail.successTitle")
+          : t("verifyEmail.errorTitle")
       }
       backTo="/login"
-      backLabel="Quay lại đăng nhập"
+      backLabel={t("verifyEmail.backToLogin")}
     >
       <div className="text-center space-y-6">
         <div className="flex justify-center">
@@ -107,7 +105,7 @@ const VerifyEmail = () => {
           {status === "success" && (
             <Link to="/login" className="block">
               <Button size="lg" className="w-full">
-                Đăng nhập ngay
+                {t("verifyEmail.loginNow")}
               </Button>
             </Link>
           )}
@@ -122,20 +120,20 @@ const VerifyEmail = () => {
                 className="w-full"
               >
                 <Mail className="size-4" />
-                Gửi lại email xác nhận
+                {t("verifyEmail.resendButton")}
               </Button>
               <Link
                 to="/register"
                 className="block w-full text-primary dark:text-primary-light hover:underline text-sm font-medium text-center pt-1"
               >
-                Quay lại trang đăng ký
+                {t("verifyEmail.backToRegister")}
               </Link>
             </>
           )}
 
           {status === "verifying" && (
             <p className="text-xs text-surface-500 dark:text-dark-text-secondary">
-              Vui lòng đợi trong giây lát...
+              {t("verifyEmail.pleaseWait")}
             </p>
           )}
         </div>

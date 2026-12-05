@@ -127,7 +127,7 @@ const SupportHub = () => {
       </div>
 
       {/* Main Support Grid */}
-      <div className="container-custom mb-16">
+      <div className="mb-12">
         <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 text-center uppercase tracking-wide">
           Danh Mục Hỗ Trợ Chính
         </h2>
@@ -171,7 +171,7 @@ const SupportHub = () => {
       </div>
 
       {/* Quick Articles & Direct Contact Banner */}
-      <div className="container-custom">
+      <div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Quick Helpful Articles */}
           <div className="lg:col-span-7 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">

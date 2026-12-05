@@ -172,9 +172,11 @@ axiosClient.interceptors.response.use(
 
     // Self-heal cross-origin XSRF token mismatch once if backend exposed fresh token
     const errData = error.response?.data;
+    const envelopeCode = errData?.error?.code || errData?.code;
     const isCsrfError =
       error.response?.status === 403 &&
-      (errData?.code === "CSRF_ERROR" ||
+      (envelopeCode === "CSRF_TOKEN_INVALID" ||
+        envelopeCode === "CSRF_ERROR" ||
         (typeof errData?.errMessage === "string" &&
           errData.errMessage.includes("CSRF")));
 
@@ -197,10 +199,11 @@ axiosClient.interceptors.response.use(
         return axiosClient(originalRequest);
       }
     }
-    // Intercept Account Locked error (403 with code ACCOUNT_LOCKED or lock message)
+    // Intercept Account Locked error (403 with code AUTH_ACCOUNT_LOCKED / ACCOUNT_LOCKED or lock message)
     const isLockedError =
       error.response?.status === 403 &&
-      (errData?.code === "ACCOUNT_LOCKED" ||
+      (envelopeCode === "AUTH_ACCOUNT_LOCKED" ||
+        envelopeCode === "ACCOUNT_LOCKED" ||
         (typeof errData?.errMessage === "string" &&
           errData.errMessage.toLowerCase().includes("khóa")));
 

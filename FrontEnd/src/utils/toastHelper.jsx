@@ -114,6 +114,22 @@ export const extractErrorMessage = (error, defaultFallback) => {
     if (envelopeCode === "ECONNABORTED") {
       return i18n.t("errors:TIMEOUT");
     }
+    if (envelopeCode === "VALIDATION_ERROR") {
+      const details =
+        error.response?.data?.error?.details ||
+        error.details ||
+        [];
+      if (Array.isArray(details) && details.length > 0) {
+        const firstIssue = details[0]?.issue;
+        if (typeof firstIssue === "string" && firstIssue.trim()) {
+          const translatedIssue = translateErrorCode(firstIssue);
+          if (translatedIssue) return translatedIssue;
+          if (!/^[A-Z0-9_]+$/.test(firstIssue.trim())) {
+            return firstIssue.trim();
+          }
+        }
+      }
+    }
     const translated = translateErrorCode(envelopeCode);
     if (translated) return translated;
   }

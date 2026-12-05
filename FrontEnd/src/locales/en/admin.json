@@ -192,5 +192,47 @@
     "title": "Live Chat Support",
     "subtitle": "Respond to customer conversations in real time",
     "emptyQueue": "No active chat sessions waiting"
+  },
+  "layout": {
+    "loadingModule": "Loading admin module...",
+    "consoleName": "TIENTECH Admin Console"
+  },
+  "sidebar": {
+    "sections": {
+      "overview": "OVERVIEW",
+      "sales": "SALES",
+      "catalog": "PRODUCTS & INVENTORY",
+      "customers": "CUSTOMERS & MKT",
+      "config": "CONFIGURATION"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "revenue": "Revenue",
+      "orders": "Orders",
+      "allOrders": "All Orders",
+      "cancelRequests": "Cancel Requests",
+      "returnRequests": "Return Requests",
+      "payment": "Payments",
+      "products": "Products",
+      "categories": "Categories",
+      "brands": "Brands",
+      "users": "Users",
+      "vouchers": "Vouchers",
+      "reviews": "Reviews",
+      "contacts": "Contacts & Support",
+      "liveChat": "Live Chat Support",
+      "settings": "System Settings"
+    }
+  },
+  "login": {
+    "notAdminGoogle": "This Google account does not have administrator privileges!",
+    "accountLocked": "Your account has been locked!",
+    "googleFailed": "Google sign-in failed!",
+    "googleServerError": "Server error occurred during Google sign-in!",
+    "noAdminRole": "You do not have administrator privileges!",
+    "enter2fa": "Please enter your 6-digit 2FA verification code.",
+    "success": "Admin sign-in successful!",
+    "failed": "Sign-in failed",
+    "error": "An error occurred while signing in"
   }
 }

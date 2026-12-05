@@ -1,7 +1,8 @@
 import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Truck as FiTruck, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck } from "lucide-react";
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 
 import { EmptyState, Tabs } from "../../components/ui";
@@ -26,16 +27,17 @@ import {
   useCancelOrderMutation,
 } from "../../features/shared/queries/orderQueries";
 
-const STATUS_TABS = [
-  { key: "all", label: "Tất cả", icon: FiList },
-  { key: "pending", label: "Chờ xác nhận", icon: FiClock },
-  { key: "shipped", label: "Đang giao", icon: FiTruck },
-  { key: "completed", label: "Hoàn thành", icon: FiCheckCircle },
-  { key: "cancelled", label: "Đã hủy", icon: FiXCircle },
-];
-
 const OrderPage = () => {
+  const { t, i18n } = useTranslation("orders");
   const navigate = useNavigate();
+
+  const statusTabs = useMemo(() => [
+    { key: "all", label: t("status.ALL"), icon: FiList },
+    { key: "pending", label: t("status.PENDING"), icon: FiClock },
+    { key: "shipped", label: t("status.SHIPPED"), icon: FiTruck },
+    { key: "completed", label: t("list.stepper.completed"), icon: FiCheckCircle },
+    { key: "cancelled", label: t("status.CANCELLED"), icon: FiXCircle },
+  ], [t]);
   const [searchParams, setSearchParams] = useSearchParams();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.user);
@@ -89,13 +91,13 @@ const OrderPage = () => {
     try {
       const res = await updateOrderStatus(id, "completed");
       if (res?.errCode === 0) {
-        showSuccessToast(res?.errMessage, "Xác nhận đã nhận hàng thành công!");
+        showSuccessToast(res?.errMessage, t("list.receiveSuccess"));
         fetchOrders(page, activeTab);
       } else {
-        showErrorToast(res?.errMessage, "Không thể xác nhận nhận hàng");
+        showErrorToast(res?.errMessage, t("list.receiveFailed"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi xác nhận nhận hàng");
+      showErrorToast(err, t("list.receiveError"));
     } finally {
       setReceivingId(null);
     }
@@ -104,7 +106,7 @@ const OrderPage = () => {
   const handleReorder = async (order) => {
     const items = Array.isArray(order?.orderItems) ? order.orderItems : [];
     if (items.length === 0) {
-      showWarningToast("Đơn hàng này không có sản phẩm để mua lại.");
+      showWarningToast(t("list.reorderNoItems"));
       return;
     }
 
@@ -131,16 +133,14 @@ const OrderPage = () => {
           dispatch(setCartItems(cartRes.data));
         }
         showSuccessToast(
-          `Đã thêm ${addedCount}/${items.length} sản phẩm vào giỏ hàng!`
+          t("list.reorderSuccess", { added: addedCount, total: items.length })
         );
         navigate("/cart");
       } else {
-        showWarningToast(
-          "Các sản phẩm trong đơn này hiện đã hết hàng hoặc ngừng kinh doanh."
-        );
+        showWarningToast(t("list.reorderAllUnavailable"));
       }
     } catch (err) {
-      showErrorToast(err, "Không thể thêm sản phẩm vào giỏ hàng");
+      showErrorToast(err, t("list.reorderError"));
     } finally {
       setReorderingId(null);
     }
@@ -154,27 +154,27 @@ const OrderPage = () => {
         orderId: orderToCancel.id,
         reason: cancelReason.trim(),
       });
-      showSuccessToast("Đã hủy đơn hàng thành công!");
+      showSuccessToast(t("actions.cancelSuccess"));
       setCancelReason("");
       modal.close();
     } catch (err) {
-      showErrorToast(err, "Không thể hủy đơn hàng");
+      showErrorToast(err, t("list.cancelError"));
     }
   };
 
   const handleReturnOrder = async ({ selectedItems, returnReason }) => {
     const orderToReturn = modal.payload;
     if (!orderToReturn) return;
-    if (!returnReason?.trim()) return showWarningToast("Vui lòng nhập lý do trả hàng");
-    if (!selectedItems?.length) return showWarningToast("Vui lòng chọn sản phẩm");
+    if (!returnReason?.trim()) return showWarningToast(t("list.returnReasonRequired"));
+    if (!selectedItems?.length) return showWarningToast(t("list.returnItemsRequired"));
     setSubmitting(true);
     try {
       const { requestReturn } = await import("../../api/orderItemApi");
       await Promise.all(selectedItems.map((itemId) => requestReturn(itemId, returnReason)));
-      showSuccessToast("Đã gửi yêu cầu trả hàng thành công!");
+      showSuccessToast(t("list.returnSuccess"));
       fetchOrders();
     } catch (err) {
-      showErrorToast(err, "Không thể gửi yêu cầu trả hàng");
+      showErrorToast(err, t("list.returnError"));
     } finally {
       modal.close();
       setSubmitting(false);
@@ -183,19 +183,20 @@ const OrderPage = () => {
 
   const openReviewModal = (order) => modal.open("review", order);
 
-  const formatCurrency = (v) => (Number(v) || 0).toLocaleString("vi-VN") + " ₫";
+  const formatCurrency = (v) =>
+    (Number(v) || 0).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN") + " ₫";
 
   return (
     <AccountLayout
-      title="Đơn hàng của tôi"
-      subtitle="Theo dõi và quản lý lịch sử mua hàng của bạn."
+      title={t("list.title")}
+      subtitle={t("list.subtitle")}
     >
       <div className="flex flex-wrap items-center justify-end gap-2.5 mb-4">
         <Link
           to="/support-tickets"
           className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary/5 dark:bg-brand/10 border border-primary/15 dark:border-brand/20 rounded-xl text-xs font-bold text-primary dark:text-brand hover:bg-primary/10 transition-all"
         >
-          <FiHelpCircle size={14} /> Hỗ trợ & Phản hồi
+          <FiHelpCircle size={14} /> {t("list.supportBtn")}
         </Link>
         <button
           type="button"
@@ -208,13 +209,13 @@ const OrderPage = () => {
           ) : (
             <FiRefreshCw className="group-hover:rotate-180 transition-transform duration-500" />
           )}
-          <span>Làm mới</span>
+          <span>{t("list.refreshBtn")}</span>
         </button>
       </div>
 
         {/* Compact Tabs */}
         <Tabs
-          items={STATUS_TABS}
+          items={statusTabs}
           activeKey={activeTab}
           onChange={handleTabSelect}
           className="mb-6"
@@ -225,9 +226,9 @@ const OrderPage = () => {
         ) : orders.length === 0 ? (
           <EmptyState
             icon={FiBox}
-            title="Không có đơn hàng"
-            description="Danh sách hiện đang trống ở trạng thái này."
-            actionLabel="Tiếp tục mua sắm"
+            title={t("list.emptyTitle")}
+            description={t("list.emptyDescription")}
+            actionLabel={t("list.continueShopping")}
             onAction={() => navigate("/products")}
           />
         ) : (
@@ -248,7 +249,7 @@ const OrderPage = () => {
                     </span>
                     <span className="text-[11px] text-slate-400 dark:text-dark-text-secondary font-medium flex items-center gap-1.5">
                       <FiClock />{" "}
-                      {new Date(o.createdAt).toLocaleDateString("vi-VN")}
+                      {new Date(o.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -270,10 +271,10 @@ const OrderPage = () => {
                   <div className="px-5 py-3 bg-slate-50/80 dark:bg-dark-bg/40 border-b border-slate-100 dark:border-dark-border">
                     <div className="flex items-center justify-between max-w-xl mx-auto">
                       {[
-                        { key: "pending", label: "Chờ xử lý" },
-                        { key: "confirmed", label: "Đã xác nhận" },
-                        { key: "shipped", label: "Đang giao" },
-                        { key: "completed", label: "Hoàn thành" },
+                        { key: "pending", label: t("list.stepper.pending") },
+                        { key: "confirmed", label: t("list.stepper.confirmed") },
+                        { key: "shipped", label: t("list.stepper.shipped") },
+                        { key: "completed", label: t("list.stepper.completed") },
                       ].map((step, idx, arr) => {
                         const stepOrder = ["pending", "confirmed", "processing", "shipped", "delivered", "completed"];
                         const normalizedStatus = o.status === "shipping" ? "shipped" : o.status;
@@ -342,14 +343,14 @@ const OrderPage = () => {
                               </h4>
                               <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-[11px] font-medium text-slate-400 dark:text-dark-text-secondary">
                                 <span>
-                                  Số lượng:{" "}
+                                  {t("list.quantity")}{" "}
                                   <span className="text-slate-900 dark:text-white font-bold">
                                     {i.quantity}
                                   </span>
                                 </span>
                                 <div className="size-1 bg-slate-200 dark:bg-dark-border rounded-full hidden sm:block"></div>
                                 <span>
-                                  Đơn giá:{" "}
+                                  {t("list.unitPrice")}{" "}
                                   <span className="text-slate-900 dark:text-white font-bold">
                                     {formatCurrency(i.price)}
                                   </span>
@@ -360,7 +361,7 @@ const OrderPage = () => {
                           {i.returnStatus !== "none" && i.returnReason && (
                             <div className="sm:ml-20 p-3 bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/20 rounded-xl break-words [overflow-wrap:anywhere]">
                               <p className="text-[9px] font-black text-amber-600 dark:text-amber-500 uppercase tracking-widest mb-1 flex items-center gap-2">
-                                <FiRefreshCw size={10} /> Lý do trả hàng
+                                <FiRefreshCw size={10} /> {t("list.returnReason")}
                               </p>
                               <p className="text-xs text-amber-700 dark:text-amber-300 font-medium italic">
                                 "{i.returnReason}"
@@ -376,7 +377,7 @@ const OrderPage = () => {
                   <div className="mt-6 pt-5 border-t border-slate-100 dark:border-dark-border flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="text-center sm:text-left w-full sm:w-auto">
                       <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-wider mb-0.5">
-                        Tổng thanh toán
+                        {t("list.totalPayment")}
                       </p>
                       <span className="text-xl font-bold text-primary dark:text-brand">
                         {formatCurrency(o.totalPrice)}
@@ -388,7 +389,7 @@ const OrderPage = () => {
                         onClick={() => navigate(`/orders-detail/${o.id}`)}
                         className="flex-1 sm:flex-none h-10 px-5 bg-slate-100 dark:bg-dark-bg text-slate-600 dark:text-dark-text-secondary rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-dark-border transition-all flex items-center justify-center gap-2"
                       >
-                        <FiEye size={16} /> Chi tiết
+                        <FiEye size={16} /> {t("list.detailBtn")}
                       </button>
 
                       {o.status === "pending" && (
@@ -400,7 +401,7 @@ const OrderPage = () => {
                           }}
                           className="flex-1 sm:flex-none h-10 px-5 bg-rose-50 dark:bg-rose-900/10 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/20 transition-all flex items-center justify-center gap-2 border border-rose-100 dark:border-rose-900/30 cursor-pointer"
                         >
-                          <FiXCircle size={16} /> Hủy đơn
+                          <FiXCircle size={16} /> {t("list.cancelBtn")}
                         </button>
                       )}
 
@@ -415,7 +416,7 @@ const OrderPage = () => {
                           ) : (
                             <FiCheckCircle size={16} />
                           )}{" "}
-                          Nhận hàng
+                          {t("list.receiveBtn")}
                         </button>
                       )}
 
@@ -425,13 +426,13 @@ const OrderPage = () => {
                             type="button" onClick={() => modal.open("return", o)}
                             className="flex-1 sm:flex-none h-10 px-5 bg-warning text-white rounded-xl text-xs font-bold hover:bg-amber-600 transition-all shadow-md shadow-warning/20 dark:shadow-none flex items-center justify-center gap-2"
                           >
-                            <FiRotateCcw size={16} /> Trả hàng
+                            <FiRotateCcw size={16} /> {t("list.returnBtn")}
                           </button>
                           <button
                             onClick={() => openReviewModal(o)}
                             className="flex-1 sm:flex-none h-10 px-5 bg-emerald-500 dark:bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-600 dark:hover:bg-emerald-700 transition-all shadow-md shadow-emerald-500/20 dark:shadow-none flex items-center justify-center gap-2"
                           >
-                            <FiCheckCircle size={16} /> Đánh giá
+                            <FiCheckCircle size={16} /> {t("list.reviewBtn")}
                           </button>
                         </>
                       )}
@@ -444,7 +445,7 @@ const OrderPage = () => {
                           className="flex-1 sm:flex-none h-10 px-5 bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-bold hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-all border border-blue-200/70 dark:border-blue-800/60 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           <FiRefreshCw className={reorderingId === o.id ? "animate-spin" : ""} size={15} />
-                          Mua lại
+                          {t("list.reorderBtn")}
                         </button>
                       )}
                     </div>
@@ -453,7 +454,7 @@ const OrderPage = () => {
                   {o.cancelReason && (
                     <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20 rounded-xl">
                       <p className="text-[9px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest mb-1 flex items-center gap-2">
-                        <FiAlertTriangle size={10} /> Lý do hủy đơn
+                        <FiAlertTriangle size={10} /> {t("list.cancelReason")}
                       </p>
                       <p className="text-xs text-rose-700 dark:text-rose-300 font-medium italic break-words [overflow-wrap:anywhere]">
                         "{o.cancelReason}"
@@ -488,10 +489,10 @@ const OrderPage = () => {
         isOpen={modal.isOpen("cancel")}
         onClose={() => !cancelOrderMutation.isPending && modal.close()}
         onConfirm={handleCancelOrder}
-        title="Xác nhận hủy đơn hàng"
-        message={`Bạn có chắc chắn muốn hủy đơn hàng #${modal.payload?.orderCode || modal.payload?.id || ""}?`}
-        confirmText="Hủy đơn hàng"
-        cancelText="Đóng"
+        title={t("actions.cancelTitle")}
+        message={t("list.cancelConfirmMessage", { code: modal.payload?.orderCode || modal.payload?.id || "" })}
+        confirmText={t("actions.cancelOrder")}
+        cancelText={t("list.closeBtn")}
         variant="danger"
         loading={cancelOrderMutation.isPending}
       >
@@ -500,14 +501,14 @@ const OrderPage = () => {
             htmlFor="order-page-cancel-reason"
             className="block text-xs font-semibold text-surface-600 dark:text-dark-text-secondary mb-1.5"
           >
-            Lý do hủy đơn (tùy chọn)
+            {t("list.cancelReasonOptional")}
           </label>
           <textarea
             id="order-page-cancel-reason"
             rows={2}
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
-            placeholder="VD: Đổi ý, đặt nhầm sản phẩm..."
+            placeholder={t("actions.cancelReasonPlaceholder")}
             className="w-full rounded-xl border border-surface-200 dark:border-dark-border bg-surface-50 dark:bg-dark-bg px-3 py-2 text-sm text-surface-900 dark:text-white focus:border-primary outline-none resize-none"
           />
         </div>

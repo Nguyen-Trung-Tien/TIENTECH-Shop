@@ -1,12 +1,14 @@
 import React, { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { getMeApi } from "../../api/userApi";
 import { setUser } from "../../redux/userSlice";
 import BrandLoader from "../../components/Loading/BrandLoader";
 
 const LoginSuccess = () => {
+  const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
@@ -33,11 +35,11 @@ const LoginSuccess = () => {
 
           if (target === "admin" || ["admin", "root"].includes(user.role)) {
             if (!["admin", "root"].includes(user.role)) {
-              showErrorToast("Bạn không có quyền truy cập trang quản trị!");
+              showErrorToast(t("loginSuccess.noAdminAccess"));
               navigate("/admin/login");
               return;
             }
-            showSuccessToast("Đăng nhập Quản trị viên thành công!");
+            showSuccessToast(t("loginSuccess.adminLoginSuccess"));
             navigate("/admin/dashboard");
             return;
           }
@@ -60,26 +62,26 @@ const LoginSuccess = () => {
             // Ignore storage errors
           }
 
-          showSuccessToast("Đăng nhập Google thành công!");
+          showSuccessToast(t("loginSuccess.googleLoginSuccess"));
           navigate(postLoginRedirect, { replace: true });
         } else {
-          showErrorToast(res?.errMessage || "Không thể lấy thông tin người dùng!");
+          showErrorToast(res?.errMessage || t("loginSuccess.fetchUserFailed"));
           navigate(target === "admin" ? "/admin/login" : "/login");
         }
       } catch (error) {
-        showErrorToast(error, "Đã có lỗi xảy ra khi đăng nhập!");
+        showErrorToast(error, t("loginSuccess.loginError"));
         navigate(target === "admin" ? "/admin/login" : "/login");
       }
     };
 
     fetchUserData();
-  }, [dispatch, navigate, target]);
+  }, [dispatch, navigate, target, t]);
 
   return (
-    <div className="min-h-dvh flex items-center justify-center">
+    <div className="min-h-dvh flex flex-col items-center justify-center bg-surface-50 dark:bg-dark-bg">
       <BrandLoader fullScreen size="lg"  />
       <div className="text-center mt-4">
-        <p className="text-lg font-medium text-surface-600">Đang hoàn tất đăng nhập...</p>
+        <p className="text-lg font-medium text-surface-600 dark:text-dark-text-secondary">{t("loginSuccess.completing")}</p>
       </div>
     </div>
   );

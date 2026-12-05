@@ -150,5 +150,20 @@
     "browseCatalog": "Browse all products",
     "errorTitle": "Unable to load product",
     "errorDescription": "A server connection error occurred. Please try again later."
+  },
+  "wishlist": {
+    "title": "My Wishlist",
+    "backHome": "Back to home",
+    "loadError": "Unable to load your wishlist.",
+    "networkError": "Unable to connect to the server. Please try again.",
+    "allOutOfStock": "Your wishlist items are currently out of stock.",
+    "addedCount": "Added {{count}} items to your cart!",
+    "addPartialError": "Some items could not be added to your cart",
+    "addingAll": "Adding...",
+    "addAllToCart": "Add all to cart",
+    "itemsLabel": "Items",
+    "emptyTitle": "Your wishlist is empty",
+    "emptyDescription": "Don't miss out on your favorite gear! Save devices here to track prices and deals.",
+    "exploreNow": "Explore products now"
   }
 }

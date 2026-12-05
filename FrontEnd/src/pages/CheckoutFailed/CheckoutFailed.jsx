@@ -1,6 +1,7 @@
 import { XCircle as FiXCircle, Home as FiHome, RotateCw as FiRotateCw, CreditCard as FiCreditCard, Truck as FiTruck, Check as FiCheck, Package as FiPackage } from "lucide-react";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { getOrderById, changePaymentMethod } from "../../api/orderApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
@@ -8,6 +9,7 @@ import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { Button } from "../../components/ui";
 
 const CheckoutFailed = () => {
+  const { t, i18n } = useTranslation("checkout");
   const navigate = useNavigate();
   const { orderId } = useParams();
 
@@ -38,22 +40,22 @@ const CheckoutFailed = () => {
   }, []);
 
   useEffect(() => {
-    document.title = "Thanh toán thất bại - TienTech Shop";
+    document.title = t("failed.documentTitle");
     if (orderId) {
       fetchOrderInfo(orderId);
     }
-  }, [orderId, fetchOrderInfo]);
+  }, [orderId, fetchOrderInfo, t]);
 
   const handleChangeAndRetry = async () => {
     if (isSubmitting.current || submitting) return;
 
     if (!order) {
-      showErrorToast("Không tìm thấy thông tin đơn hàng để xử lý");
+      showErrorToast(t("failed.orderNotFound"));
       return;
     }
 
     if (order.paymentStatus === "paid") {
-      showSuccessToast("Đơn hàng này đã được thanh toán thành công!");
+      showSuccessToast(t("failed.alreadyPaid"));
       navigate(`/orders-detail/${order.id}`);
       return;
     }
@@ -66,14 +68,12 @@ const CheckoutFailed = () => {
       if (selectedMethod === "cod") {
         const changeRes = await changePaymentMethod(order.id, "cod");
         if (changeRes && changeRes.errCode === 0) {
-          showSuccessToast(
-            "Đã chuyển sang phương thức Thanh toán khi nhận hàng (COD)!",
-          );
+          showSuccessToast(t("failed.switchedToCod"));
           navigate("/checkout-success", { state: { order: changeRes.data } });
           return;
         } else {
           showErrorToast(
-            changeRes?.errMessage || "Không thể đổi phương thức thanh toán",
+            changeRes?.errMessage || t("failed.cannotSwitchMethod"),
           );
         }
       }
@@ -93,13 +93,12 @@ const CheckoutFailed = () => {
           return;
         } else {
           showErrorToast(
-            vnpayRes?.errMessage ||
-              "Không thể tạo lại liên kết thanh toán VNPAY",
+            vnpayRes?.errMessage || t("failed.cannotCreateVnpay"),
           );
         }
       }
     } catch (err) {
-      showErrorToast(err, "Có lỗi xảy ra khi xử lý đơn hàng");
+      showErrorToast(err, t("failed.processError"));
     } finally {
       isSubmitting.current = false;
       setSubmitting(false);
@@ -138,10 +137,10 @@ const CheckoutFailed = () => {
         {/* TITLE */}
         <div className="space-y-1.5 mb-3">
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            Thanh Toán Chưa Thành Công
+            {t("failed.title")}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-md mx-auto">
-            Giao dịch bị gián đoạn hoặc đã bị hủy. Đơn hàng của bạn vẫn được giữ an toàn, bạn có thể đổi phương thức hoặc thử lại bên dưới.
+            {t("failed.subtitle")}
           </p>
         </div>
 
@@ -151,7 +150,7 @@ const CheckoutFailed = () => {
             <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-rose-500 to-amber-500" />
             <div className="min-w-0 flex-1 pl-1">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-0.5">
-                Mã Đơn Hàng
+                {t("failed.orderCode")}
               </span>
               <strong className="text-sm font-black text-slate-800 dark:text-white font-mono tracking-wider break-all block">
                 #{order?.orderCode || orderId}
@@ -159,14 +158,14 @@ const CheckoutFailed = () => {
             </div>
 
             {fetchingOrder ? (
-              <span className="text-xs text-slate-400 animate-pulse pl-1 sm:pl-0">Đang tải thông tin...</span>
+              <span className="text-xs text-slate-400 animate-pulse pl-1 sm:pl-0">{t("failed.loadingOrder")}</span>
             ) : order ? (
               <div className="text-left sm:text-right flex-shrink-0 pl-1 sm:pl-0">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-0.5">
-                  Tổng Tiền
+                  {t("failed.totalAmount")}
                 </span>
                 <span className="text-base font-black text-primary font-mono">
-                  {Number(order.totalPrice || 0).toLocaleString("vi-VN")}₫
+                  {Number(order.totalPrice || 0).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")}₫
                 </span>
               </div>
             ) : null}
@@ -177,8 +176,7 @@ const CheckoutFailed = () => {
         {order && order.paymentStatus === "unpaid" && (
           <div className="mb-6 text-left space-y-3">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <FiCreditCard className="text-primary" /> Chọn Phương Thức Thanh
-              Toán Khác:
+              <FiCreditCard className="text-primary" /> {t("failed.chooseAnotherMethod")}
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -203,14 +201,14 @@ const CheckoutFailed = () => {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-black text-slate-900 dark:text-white">
-                      Khi nhận hàng (COD)
+                      {t("failed.codTitle")}
                     </h4>
                     {selectedMethod === "cod" && (
                       <FiCheck className="text-primary" />
                     )}
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    Thanh toán tiền mặt khi giao
+                    {t("failed.codDesc")}
                   </p>
                 </div>
               </div>
@@ -236,14 +234,14 @@ const CheckoutFailed = () => {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-black text-slate-900 dark:text-white">
-                      Cổng VNPAY (Thử lại)
+                      {t("failed.vnpayTitle")}
                     </h4>
                     {selectedMethod === "vnpay" && (
                       <FiCheck className="text-primary" />
                     )}
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    Thẻ ATM / QR / Mobile
+                    {t("failed.vnpayDesc")}
                   </p>
                 </div>
               </div>
@@ -263,8 +261,8 @@ const CheckoutFailed = () => {
               className="w-full sm:flex-1 py-3.5"
             >
               {selectedMethod === "cod"
-                ? "Đổi sang COD & Xác nhận"
-                : "Thử lại qua VNPAY"}
+                ? t("failed.confirmCod")
+                : t("failed.retryVnpay")}
             </Button>
           ) : (
             <Button
@@ -275,7 +273,7 @@ const CheckoutFailed = () => {
               icon={FiCreditCard}
               className="w-full sm:flex-1 py-3.5"
             >
-              Quay lại giỏ hàng
+              {t("failed.backToCart")}
             </Button>
           )}
 
@@ -288,7 +286,7 @@ const CheckoutFailed = () => {
             icon={FiPackage}
             className="w-full sm:flex-1 py-3.5"
           >
-            Xem đơn hàng của tôi
+            {t("failed.viewMyOrder")}
           </Button>
         </div>
 
@@ -300,7 +298,7 @@ const CheckoutFailed = () => {
             onClick={() => navigate("/")}
             icon={FiHome}
           >
-            Quay về Trang chủ
+            {t("failed.backHome")}
           </Button>
         </div>
       </Motion.div>

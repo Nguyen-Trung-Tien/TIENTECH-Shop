@@ -1,6 +1,7 @@
 import { Search as FiSearch, Package as FiPackage, Clock as FiClock, CheckCircle2 as FiCheckCircle, CreditCard as FiCreditCard, ShoppingBag as FiShoppingBag } from "lucide-react";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   PageShell,
   Card,
@@ -16,6 +17,7 @@ import { formatCurrency } from "../../utils/format";
 import { getProductImage, handleImageError } from "../../utils/imageHelper";
 
 const OrderTrackingPage = () => {
+  const { t, i18n } = useTranslation("orders");
   const [orderCode, setOrderCode] = useState("");
   const [contact, setContact] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,7 @@ const OrderTrackingPage = () => {
     const trimmedCode = orderCode.trim();
     const trimmedContact = contact.trim();
     if (!trimmedCode || !trimmedContact) {
-      setError("Vui lòng nhập đầy đủ mã đơn hàng và SĐT hoặc email đã đặt hàng.");
+      setError(t("tracking.missingFields"));
       return;
     }
 
@@ -42,13 +44,13 @@ const OrderTrackingPage = () => {
         setOrder(res.data);
       } else {
         setOrder(null);
-        setError(res?.errMessage || "Không tìm thấy đơn hàng phù hợp.");
+        setError(res?.errMessage || t("tracking.notFound"));
       }
     } catch (err) {
       setOrder(null);
       setError(
         err?.response?.data?.errMessage ||
-          "Không tìm thấy đơn hàng hoặc thông tin đối chiếu chưa chính xác."
+          t("tracking.mismatchError")
       );
     } finally {
       setLoading(false);
@@ -57,8 +59,8 @@ const OrderTrackingPage = () => {
 
   return (
     <PageShell
-      title="Tra cứu đơn hàng"
-      subtitle="Kiểm tra tiến độ xử lý và giao hàng nhanh chóng bằng mã đơn hàng cùng số điện thoại hoặc email đặt hàng."
+      title={t("tracking.title")}
+      subtitle={t("tracking.subtitle")}
       backTo="/"
     >
       <div className="max-w-3xl mx-auto space-y-6">
@@ -67,16 +69,16 @@ const OrderTrackingPage = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
-                  label="Mã đơn hàng"
+                  label={t("tracking.orderCodeLabel")}
                   required
-                  placeholder="Ví dụ: TT-20260101-1234"
+                  placeholder={t("tracking.orderCodePlaceholder")}
                   value={orderCode}
                   onChange={(e) => setOrderCode(e.target.value)}
                 />
                 <Input
-                  label="SĐT hoặc Email đặt hàng"
+                  label={t("tracking.contactLabel")}
                   required
-                  placeholder="09xx... hoặc email@domain.com"
+                  placeholder={t("tracking.contactPlaceholder")}
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                 />
@@ -91,7 +93,7 @@ const OrderTrackingPage = () => {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <p className="text-xs text-surface-500 dark:text-dark-text-secondary">
-                  Thông tin cá nhân nhạy cảm được ẩn tự động để bảo vệ quyền riêng tư.
+                  {t("tracking.privacyHint")}
                 </p>
                 <Button
                   type="submit"
@@ -99,7 +101,7 @@ const OrderTrackingPage = () => {
                   leftIcon={<FiSearch />}
                   className="w-full sm:w-auto"
                 >
-                  Tra cứu ngay
+                  {t("tracking.submit")}
                 </Button>
               </div>
             </form>
@@ -112,14 +114,14 @@ const OrderTrackingPage = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-surface-200 dark:border-dark-border">
                 <div className="min-w-0">
                   <p className="text-xs font-bold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary">
-                    Mã đơn hàng
+                    {t("tracking.orderCodeLabel")}
                   </p>
                   <h2 className="text-lg sm:text-xl font-black text-surface-900 dark:text-white break-words [overflow-wrap:anywhere]">
                     #{order.orderCode}
                   </h2>
                   {order.receiverName && (
                     <p className="text-xs text-surface-500 dark:text-dark-text-secondary mt-0.5">
-                      Người nhận: <span className="font-semibold text-surface-700 dark:text-slate-200">{order.receiverName}</span>
+                      {t("tracking.receiver")} <span className="font-semibold text-surface-700 dark:text-slate-200">{order.receiverName}</span>
                     </p>
                   )}
                 </div>
@@ -132,17 +134,17 @@ const OrderTrackingPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                 <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-dark-bg border border-surface-200/70 dark:border-dark-border">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                    <FiClock /> Ngày đặt
+                    <FiClock /> {t("orderDate")}
                   </p>
                   <p className="font-bold mt-1 text-surface-900 dark:text-white">
                     {order.createdAt
-                      ? new Date(order.createdAt).toLocaleString("vi-VN")
+                      ? new Date(order.createdAt).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")
                       : "—"}
                   </p>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-dark-bg border border-surface-200/70 dark:border-dark-border">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                    <FiCreditCard /> Phương thức
+                    <FiCreditCard /> {t("tracking.methodLabel")}
                   </p>
                   <p className="font-bold mt-1 uppercase text-surface-900 dark:text-white">
                     {order.paymentMethod || "COD"}
@@ -150,7 +152,7 @@ const OrderTrackingPage = () => {
                 </div>
                 <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-dark-bg border border-surface-200/70 dark:border-dark-border">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                    <FiPackage /> Tổng thanh toán
+                    <FiPackage /> {t("tracking.totalAmount")}
                   </p>
                   <p className="font-black mt-1 text-primary dark:text-primary-light">
                     {formatCurrency(order.totalPrice || 0)}
@@ -161,7 +163,7 @@ const OrderTrackingPage = () => {
               {Array.isArray(order.confirmationHistory) && order.confirmationHistory.length > 0 && (
                 <div className="space-y-3">
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary">
-                    Lịch sử trạng thái
+                    {t("tracking.statusHistory")}
                   </h3>
                   <div className="space-y-2.5">
                     {order.confirmationHistory.map((entry, idx) => (
@@ -181,7 +183,7 @@ const OrderTrackingPage = () => {
                           )}
                           {(entry.timestamp || entry.at) && (
                             <p className="text-[11px] text-surface-400 dark:text-slate-500 mt-0.5">
-                              {new Date(entry.timestamp || entry.at).toLocaleString("vi-VN")}
+                              {new Date(entry.timestamp || entry.at).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")}
                             </p>
                           )}
                         </div>
@@ -193,7 +195,7 @@ const OrderTrackingPage = () => {
 
               <div className="space-y-3">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                  <FiShoppingBag /> Sản phẩm trong đơn ({order.orderItems?.length || 0})
+                  <FiShoppingBag /> {t("tracking.itemsTitle", { count: order.orderItems?.length || 0 })}
                 </h3>
                 <div className="divide-y divide-surface-200 dark:divide-dark-border rounded-2xl border border-surface-200 dark:border-dark-border overflow-hidden">
                   {(order.orderItems || []).map((item) => (
@@ -222,7 +224,7 @@ const OrderTrackingPage = () => {
                             </p>
                           )}
                           <p className="text-xs text-surface-500 dark:text-dark-text-secondary mt-0.5">
-                            Số lượng: {item.quantity}
+                            {t("tracking.quantity", { count: item.quantity })}
                           </p>
                         </div>
                       </div>

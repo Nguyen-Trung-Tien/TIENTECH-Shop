@@ -330,12 +330,30 @@ app.use((err, req, res, _next) => {
     return sendError(res, "VALIDATION_ERROR", 400, details);
   }
 
+  if (err?.type === "entity.parse.failed" || err instanceof SyntaxError) {
+    return sendError(res, "BAD_REQUEST", 400, [
+      { field: "body", issue: "INVALID_JSON" },
+    ]);
+  }
+
+  if (err?.type === "entity.too.large" || err?.status === 413) {
+    return sendError(res, "PAYLOAD_TOO_LARGE", 413, [
+      { field: "body", issue: "PAYLOAD_TOO_LARGE" },
+    ]);
+  }
+
+  if (err?.name === "MulterError") {
+    return sendError(res, "VALIDATION_ERROR", 400, [
+      { field: err.field || "file", issue: err.code || "FILE_UPLOAD_ERROR" },
+    ]);
+  }
+
   const statusCode =
     err.statusCode || (typeof err.status === "number" ? err.status : 500);
   if (statusCode >= 400 && statusCode < 500) {
     return sendError(
       res,
-      err.code || "VALIDATION_ERROR",
+      err.code || (statusCode === 400 ? "BAD_REQUEST" : "VALIDATION_ERROR"),
       statusCode,
       err.details || [],
     );

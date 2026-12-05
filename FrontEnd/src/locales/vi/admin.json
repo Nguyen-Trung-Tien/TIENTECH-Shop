@@ -192,5 +192,47 @@
     "title": "Hỗ trợ trực tuyến",
     "subtitle": "Phản hồi tin nhắn khách hàng theo thời gian thực",
     "emptyQueue": "Chưa có phiên chat nào đang chờ"
+  },
+  "layout": {
+    "loadingModule": "Đang tải phân hệ quản trị...",
+    "consoleName": "TIENTECH Admin Console"
+  },
+  "sidebar": {
+    "sections": {
+      "overview": "TỔNG QUAN",
+      "sales": "BÁN HÀNG",
+      "catalog": "SẢN PHẨM & KHO",
+      "customers": "KHÁCH HÀNG & MKT",
+      "config": "CẤU HÌNH"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "revenue": "Doanh thu",
+      "orders": "Đơn hàng",
+      "allOrders": "Tất cả đơn hàng",
+      "cancelRequests": "Duyệt hủy đơn",
+      "returnRequests": "Duyệt trả hàng",
+      "payment": "Thanh toán",
+      "products": "Sản phẩm",
+      "categories": "Danh mục",
+      "brands": "Thương hiệu",
+      "users": "Người dùng",
+      "vouchers": "Mã giảm giá",
+      "reviews": "Đánh giá",
+      "contacts": "Liên hệ & Hỗ trợ",
+      "liveChat": "Live Chat CSKH",
+      "settings": "Cài đặt hệ thống"
+    }
+  },
+  "login": {
+    "notAdminGoogle": "Tài khoản Google này không có quyền quản trị viên!",
+    "accountLocked": "Tài khoản của bạn đã bị khóa!",
+    "googleFailed": "Đăng nhập Google thất bại!",
+    "googleServerError": "Đã xảy ra lỗi máy chủ khi đăng nhập Google!",
+    "noAdminRole": "Bạn không có quyền quản trị viên!",
+    "enter2fa": "Vui lòng nhập mã xác thực 2FA 6 số.",
+    "success": "Đăng nhập quản trị thành công!",
+    "failed": "Đăng nhập thất bại",
+    "error": "Đã xảy ra lỗi đăng nhập"
   }
 }

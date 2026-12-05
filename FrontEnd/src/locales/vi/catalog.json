@@ -150,5 +150,20 @@
     "browseCatalog": "Xem tất cả sản phẩm",
     "errorTitle": "Không thể tải thông tin sản phẩm",
     "errorDescription": "Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại sau."
+  },
+  "wishlist": {
+    "title": "Sản phẩm yêu thích",
+    "backHome": "Quay lại trang chủ",
+    "loadError": "Không thể tải danh sách yêu thích.",
+    "networkError": "Không thể kết nối máy chủ. Vui lòng thử lại.",
+    "allOutOfStock": "Các sản phẩm yêu thích hiện đã tạm hết hàng.",
+    "addedCount": "Đã thêm {{count}} sản phẩm vào giỏ hàng!",
+    "addPartialError": "Một số sản phẩm không thể thêm vào giỏ hàng",
+    "addingAll": "Đang thêm...",
+    "addAllToCart": "Thêm tất cả vào giỏ hàng",
+    "itemsLabel": "Món đồ",
+    "emptyTitle": "Danh sách đang trống",
+    "emptyDescription": "Đừng để những \"siêu phẩm\" lỡ mất! Hãy thêm các thiết bị bạn yêu thích vào đây để theo dõi giá và khuyến mãi.",
+    "exploreNow": "Khám phá sản phẩm ngay"
   }
 }

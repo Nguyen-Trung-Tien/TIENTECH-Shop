@@ -1,6 +1,7 @@
 import { XCircle as FiXCircle } from "lucide-react";
 import React, { useState, useCallback } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 // Unified notifications via toastHelper
 import { Button, PageShell, EmptyState } from "../../components/ui";
 import { updateOrderStatus, changePaymentMethod } from "../../api/orderApi";
@@ -29,6 +30,7 @@ import {
 import OrderDetailSkeleton from "./components/OrderDetailSkeleton";
 
 const OrderDetail = () => {
+  const { t } = useTranslation("orders");
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -51,11 +53,11 @@ const OrderDetail = () => {
         orderId: id,
         reason: cancelReason.trim(),
       });
-      showSuccessToast("Đã hủy đơn hàng thành công!");
+      showSuccessToast(t("actions.cancelSuccess"));
       setCancelReason("");
       modal.close();
     } catch (err) {
-      showErrorToast(err, "Không thể hủy đơn hàng");
+      showErrorToast(err, t("list.cancelError"));
     }
   };
 
@@ -64,13 +66,13 @@ const OrderDetail = () => {
       setSubmitting(true);
       const res = await updateOrderStatus(id, "completed");
       if (res.errCode === 0) {
-        showSuccessToast(res.errMessage, "Xác nhận đã nhận hàng thành công!");
+        showSuccessToast(res.errMessage, t("list.receiveSuccess"));
         fetchOrderDetail();
       } else {
-        showErrorToast(res.errMessage, "Không thể xác nhận nhận hàng");
+        showErrorToast(res.errMessage, t("list.receiveFailed"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi xác nhận nhận hàng");
+      showErrorToast(err, t("list.receiveError"));
     } finally {
       setSubmitting(false);
     }
@@ -82,13 +84,13 @@ const OrderDetail = () => {
     try {
       const res = await changePaymentMethod(order.id, "cod");
       if (res && res.errCode === 0) {
-        showSuccessToast("Đã đổi sang phương thức Giao hàng (COD) thành công!");
+        showSuccessToast(t("detail.codSwitchSuccess"));
         fetchOrderDetail();
       } else {
-        showErrorToast(res?.errMessage || "Không thể đổi phương thức thanh toán");
+        showErrorToast(res?.errMessage || t("detail.codSwitchFailed"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi đổi phương thức thanh toán");
+      showErrorToast(err, t("detail.codSwitchError"));
     } finally {
       setSubmitting(false);
     }
@@ -96,7 +98,7 @@ const OrderDetail = () => {
 
   const handleRepay = async () => {
     if (!order?.orderCode || !order?.totalPrice) {
-      showErrorToast("Thông tin đơn hàng không hợp lệ để thanh toán lại!");
+      showErrorToast(t("detail.repayInvalidOrder"));
       return;
     }
 
@@ -108,11 +110,11 @@ const OrderDetail = () => {
       if (res?.errCode === 0 && res.data?.paymentUrl) {
         window.location.href = res.data.paymentUrl;
       } else {
-        showErrorToast(res?.errMessage || res?.message, "Không thể tạo liên kết thanh toán.");
+        showErrorToast(res?.errMessage || res?.message, t("detail.repayCreateFailed"));
       }
     } catch (err) {
       console.error("Repay error:", err);
-      showErrorToast(err, "Lỗi kết nối khi tạo liên kết thanh toán");
+      showErrorToast(err, t("detail.repayError"));
     }
   };
 
@@ -120,16 +122,16 @@ const OrderDetail = () => {
 
   const handleSubmitReturn = async ({ selectedItems, returnReason }) => {
     if (submitting) return;
-    if (!returnReason?.trim()) return showWarningToast("Vui lòng nhập lý do trả hàng");
-    if (!selectedItems?.length) return showWarningToast("Vui lòng chọn ít nhất một sản phẩm");
+    if (!returnReason?.trim()) return showWarningToast(t("list.returnReasonRequired"));
+    if (!selectedItems?.length) return showWarningToast(t("list.returnItemsRequired"));
     setSubmitting(true);
     try {
       await Promise.all(selectedItems.map((itemId) => requestReturn(itemId, returnReason)));
-      showSuccessToast("Gửi yêu cầu trả hàng thành công!");
+      showSuccessToast(t("list.returnSuccess"));
       modal.close();
       fetchOrderDetail();
     } catch (err) {
-      showErrorToast(err, "Một số sản phẩm không thể gửi yêu cầu trả hàng");
+      showErrorToast(err, t("list.returnError"));
     } finally {
       setSubmitting(false);
     }
@@ -148,13 +150,13 @@ const OrderDetail = () => {
       setSubmitting(true);
       const res = await cancelReturnRequest(itemId);
       if (res.errCode === 0) {
-        showSuccessToast(res.errMessage, "Đã thu hồi yêu cầu trả hàng thành công!");
+        showSuccessToast(res.errMessage, t("detail.recallReturnSuccess"));
         fetchOrderDetail();
       } else {
-        showErrorToast(res.errMessage, "Không thể thu hồi yêu cầu trả hàng");
+        showErrorToast(res.errMessage, t("detail.recallReturnFailed"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi thu hồi yêu cầu trả hàng");
+      showErrorToast(err, t("detail.recallReturnError"));
     } finally {
       setSubmitting(false);
     }
@@ -170,9 +172,9 @@ const OrderDetail = () => {
         <div className="bg-white dark:bg-dark-surface rounded-[32px] p-12 text-center shadow-soft max-w-md">
           <FiXCircle className="text-5xl text-danger mx-auto mb-4" />
           <h2 className="text-2xl font-display font-bold text-surface-900 dark:text-white mb-2">
-            Không tìm thấy đơn hàng
+            {t("detail.notFound")}
           </h2>
-          <Button onClick={() => window.history.back()}>QUAY LẠI</Button>
+          <Button onClick={() => window.history.back()}>{t("detail.back")}</Button>
         </div>
       </div>
     );
@@ -192,7 +194,7 @@ const OrderDetail = () => {
         onBack={() =>
           isAdmin ? navigate("/admin/orders") : navigate("/orders")
         }
-        backText={isAdmin ? "quản lý" : "lịch sử"}
+        backText={isAdmin ? t("detail.backAdmin") : t("detail.backHistory")}
       />
 
       <OrderDetailStepper orderStatus={order.status} />
@@ -237,10 +239,10 @@ const OrderDetail = () => {
                 recallableItems.map((item) => cancelReturnRequest(item.id)),
               )
                 .then(() => {
-                  showSuccessToast("Đã thu hồi các yêu cầu trả hàng thành công!");
+                  showSuccessToast(t("detail.recallAllSuccess"));
                   fetchOrderDetail();
                 })
-                .catch((err) => showErrorToast(err, "Lỗi khi thu hồi yêu cầu trả hàng"))
+                .catch((err) => showErrorToast(err, t("detail.recallReturnError")))
                 .finally(() => setSubmitting(false));
             }}
             onPrintInvoice={() => printInvoice(order)}
@@ -261,10 +263,10 @@ const OrderDetail = () => {
         isOpen={modal.isOpen("cancel")}
         onClose={() => !cancelOrderMutation.isPending && modal.close()}
         onConfirm={handleCancelOrder}
-        title="Xác nhận hủy đơn hàng"
-        message={`Bạn có chắc chắn muốn hủy đơn hàng #${order.orderCode || order.id}? Hành động này không thể hoàn tác.`}
-        confirmText="Hủy đơn hàng"
-        cancelText="Đóng"
+        title={t("actions.cancelTitle")}
+        message={t("detail.cancelConfirmMessage", { code: order.orderCode || order.id })}
+        confirmText={t("actions.cancelOrder")}
+        cancelText={t("list.closeBtn")}
         variant="danger"
         loading={cancelOrderMutation.isPending}
       >
@@ -273,14 +275,14 @@ const OrderDetail = () => {
             htmlFor="order-detail-cancel-reason"
             className="block text-xs font-semibold text-surface-600 dark:text-dark-text-secondary mb-1.5"
           >
-            Lý do hủy đơn (tùy chọn)
+            {t("list.cancelReasonOptional")}
           </label>
           <textarea
             id="order-detail-cancel-reason"
             rows={2}
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
-            placeholder="VD: Đổi ý, muốn thay đổi sản phẩm hoặc địa chỉ..."
+            placeholder={t("detail.cancelReasonPlaceholder")}
             className="w-full rounded-xl border border-surface-200 dark:border-dark-border bg-surface-50 dark:bg-dark-bg px-3 py-2 text-sm text-surface-900 dark:text-white focus:border-primary outline-none resize-none"
           />
         </div>
@@ -305,8 +307,8 @@ const OrderDetail = () => {
 
   return (
     <AccountLayout
-      title={`Chi tiết đơn hàng #${order.orderCode || order.id}`}
-      subtitle="Theo dõi tiến trình giao hàng và thông tin thanh toán."
+      title={t("detail.title", { code: order.orderCode || order.id })}
+      subtitle={t("detail.subtitle")}
     >
       {content}
     </AccountLayout>

@@ -29,6 +29,7 @@
   "SERVICE_UNAVAILABLE": "Service is temporarily unavailable. Please try again later.",
   "INTERNAL_SERVER_ERROR": "An internal server error occurred. Please try again later.",
   "BAD_REQUEST": "Invalid request data.",
+  "PAYLOAD_TOO_LARGE": "The request payload exceeds the maximum allowed size.",
   "CONFLICT": "Data already exists or a conflict occurred.",
   "UNAUTHORIZED": "Please sign in to continue.",
   "FORBIDDEN": "You do not have permission to perform this action.",

@@ -29,6 +29,7 @@
   "SERVICE_UNAVAILABLE": "Hệ thống tạm thời gián đoạn. Vui lòng thử lại sau.",
   "INTERNAL_SERVER_ERROR": "Đã xảy ra lỗi máy chủ nội bộ. Vui lòng thử lại sau.",
   "BAD_REQUEST": "Dữ liệu yêu cầu không hợp lệ.",
+  "PAYLOAD_TOO_LARGE": "Dữ liệu gửi lên vượt quá kích thước cho phép.",
   "CONFLICT": "Dữ liệu đã tồn tại hoặc xảy ra xung đột.",
   "UNAUTHORIZED": "Vui lòng đăng nhập để tiếp tục.",
   "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",

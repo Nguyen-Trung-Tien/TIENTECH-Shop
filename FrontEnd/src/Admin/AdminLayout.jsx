@@ -1,11 +1,13 @@
 import React, { useState, useCallback, Suspense } from "react";
 import { Outlet } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import HeaderAdmin from "./components/HeaderAdminComponent/HeaderAdmin";
 import Sidebar from "./components/SidebarComponent/Sidebar";
 import { BrandLoader } from "../components/Loading";
 import { useTheme } from "../context/useTheme";
 
 const AdminLayout = () => {
+  const { t } = useTranslation("admin");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -44,7 +46,7 @@ const AdminLayout = () => {
         {/* Dynamic Content Area */}
         <main className="flex-1 min-w-0 h-full overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-dark-bg transition-colors duration-300">
           <div className="p-4 sm:p-6 lg:p-8 mx-auto max-w-[1600px] w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <Suspense fallback={<BrandLoader message="Đang tải phân hệ quản trị..." subMessage="TIENTECH Admin Console" size="md" minHeight="min-h-[360px]" />}>
+            <Suspense fallback={<BrandLoader message={t("layout.loadingModule")} subMessage={t("layout.consoleName")} size="md" minHeight="min-h-[360px]" />}>
               <div className="text-slate-900 dark:text-dark-text-primary">
                 <Outlet />
               </div>
