@@ -1,0 +1,21 @@
+---
+description: TIENTECH-Shop AI Agent Governance Rules (Single Source of Truth in AGENTS.md, .agents/rules/ & .agents/skills/)
+globs:
+alwaysApply: true
+---
+
+# TIENTECH-Shop — Cursor Project Rules Entrypoint
+
+> **Single Source of Truth:** Tuân thủ tuyệt đối [`AGENTS.md`](../../AGENTS.md), `.agents/rules/`, và `.agents/skills/`.
+
+## 1. 5 Luật Cốt Lõi (`.agents/rules/`)
+1. **Architecture (`00-architecture.md`):** Stack `Vite 7 + React 19 + Express 5 + MySQL 8 + Sequelize 6 + Redis` (`npm`). BE 4 lớp (`routes → controllers → services → models`); FE 3 lớp (`ui/ → shared/ → features/`). Cấm tạo module/route/component trùng lặp trước khi đối chiếu `docs/01-feature-consolidation-and-evolution-spec.md`.
+2. **Code Standards (`01-code-standards.md`):** Envelope `{ success, data, meta }` / `{ success: false, error: { code, details } }`; cấm text lỗi cứng BE (`UPPER_SNAKE_CASE` -> `i18next`); 100% `@tanstack/react-query` (cấm `useEffect` fetch); `db.sequelize.transaction()` cho ghi đa bảng.
+3. **UI/UX & Anti-Scroll (`02-ui-ux-antiscroll.md`):** Glassmorphic Light/Dark; 5 trạng thái UI; `lucide-react` 100% (0 Emoji); Storefront Natural Scroll vs Admin `h-dvh overflow-x-clip`, `min-w-0`, Modal `max-h-[90dvh]`.
+4. **Security & RBAC (`03-security-rbac.md`):** 6 lớp (`Fail-Closed 503`, `Zod`, `checkResourceOwnership`, `idempotencyGuard`); Zod `.env` Fail-Fast; `npm audit --audit-level=moderate`.
+5. **Git & Permissions (`04-git-and-permissions.md`):** Conventional Commits + Husky + `npm run verify`; Ma trận quyền 4 Tier (`BackEnd/src/` & `FrontEnd/src/` R/W | `migrations/` Create-Only | `.agents/rules/` Read-Only | `.env`, `*.key` Prohibited).
+
+## 2. Skill Routing & Priority (`.agents/skills/`)
+- **Ưu tiên tuyệt đối `.agents/rules/`** nếu bất kỳ `SKILL.md` nào mâu thuẫn; chỉ load skill đúng ngữ cảnh công việc (xem bảng routing tại `AGENTS.md`).
+- **Nội bộ:** `safe-dependency-upgrade`, `feature-consolidation`, `backend-module-evolution`, `frontend-ui-unification`, `qa-regression-security-audit`.
+- **Chuyên sâu:** `writing-plans`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `frontend-design`, `webapp-testing`, `react-best-practices`, `web-design-guidelines`.
