@@ -4,6 +4,8 @@ jest.mock("../../src/models", () => ({
   },
   ContactTicket: {
     findByPk: jest.fn(),
+    findOne: jest.fn(),
+    create: jest.fn(),
   },
   sequelize: {
     transaction: jest.fn(),
@@ -23,9 +25,9 @@ jest.mock("../../src/services/notification/NotificationService", () => ({
 
 jest.mock("../../src/services/common/EmailService", () => ({
   sendEmail: jest.fn().mockResolvedValue(true),
+  sendEmailAsync: jest.fn(),
   sendVerificationEmail: jest.fn().mockResolvedValue(true),
   sendForgotPasswordEmail: jest.fn().mockResolvedValue(true),
-  sendEmailAsync: jest.fn(),
 }));
 
 const db = require("../../src/models");
@@ -117,5 +119,26 @@ describe("Account Lock & Activation Appeal Flow", () => {
     );
     expect(commit).toHaveBeenCalled();
     expect(rollback).not.toHaveBeenCalled();
+  });
+
+  test("ContactService.createTicket blocks duplicate pending account support tickets", async () => {
+    db.ContactTicket.findOne.mockResolvedValue({
+      id: 99,
+      ticketCode: "TK99",
+      status: "open",
+    });
+
+    const res = await ContactService.createTicket({
+      name: "Locked User",
+      email: "locked@example.com",
+      subject: "mokhoataikhoan",
+      message: "Vui lòng mở khóa giúp tôi",
+    });
+
+    expect(res.errCode).toBe(409);
+    expect(res.statusCode).toBe(409);
+    expect(res.errorCode).toBe("ACCOUNT_SUPPORT_ALREADY_PENDING");
+    expect(res.details[0].ticketCode).toBe("TK99");
+    expect(db.ContactTicket.create).not.toHaveBeenCalled();
   });
 });

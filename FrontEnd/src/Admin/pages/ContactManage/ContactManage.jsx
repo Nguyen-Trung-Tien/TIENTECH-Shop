@@ -119,10 +119,11 @@ const STATUS_OPTIONS = [
         action,
         adminReply: replyText,
       });
-      if (res?.errCode === 0) {
+      if (res?.errCode === 0 || res?.success === true) {
         showSuccessToast(null, t("contacts.resolveAccountSuccess"));
+        setSaving(false);
         modal.close();
-        await fetchTickets();
+        fetchTickets();
       } else {
         showErrorToast(res?.errMessage || t("contacts.resolveAccountFail"));
       }

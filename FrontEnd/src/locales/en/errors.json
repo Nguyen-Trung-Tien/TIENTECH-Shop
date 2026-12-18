@@ -7,6 +7,7 @@
   "AUTH_TOKEN_REVOKED": "Your session has been revoked. Please sign in again.",
   "AUTH_EMAIL_NOT_VERIFIED": "Your email is not verified yet. Please check your inbox.",
   "ACCOUNT_NOT_ACTIVATED": "Your account is not activated yet. Please check your email or request activation.",
+  "ACCOUNT_SUPPORT_ALREADY_PENDING": "An account support request for this email is already pending Admin review.",
   "AUTH_ACCOUNT_LOCKED": "Your account has been locked. Please contact support.",
   "ACCOUNT_LOCKED": "Your account has been locked. Please contact support.",
   "ACCOUNT_TEMPORARILY_LOCKED": "Account temporarily locked due to too many failed login attempts. Please try again later.",

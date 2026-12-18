@@ -25,6 +25,7 @@ const AccountSupportModal = ({
 }) => {
   const { t } = useTranslation(["auth", "common"]);
   const [submittedTicket, setSubmittedTicket] = useState(null);
+  const [alreadyPendingTicket, setAlreadyPendingTicket] = useState(null);
 
   const schema = useMemo(
     () =>
@@ -61,6 +62,7 @@ const AccountSupportModal = ({
   useEffect(() => {
     if (show) {
       setSubmittedTicket(null);
+      setAlreadyPendingTicket(null);
       reset({
         subject: defaultType === "kichhoattaikhoan" ? "kichhoattaikhoan" : "mokhoataikhoan",
         name: "",
@@ -80,9 +82,20 @@ const AccountSupportModal = ({
         setSubmittedTicket(res.data || { ticketCode: "TK" });
         showSuccessToast(null, t("auth:accountSupport.successTitle"));
       } else {
+        const code = res?.error?.code || res?.errorCode;
+        if (code === "ACCOUNT_SUPPORT_ALREADY_PENDING") {
+          const existingCode = res?.error?.details?.[0]?.ticketCode || res?.details?.[0]?.ticketCode || "TK";
+          setAlreadyPendingTicket({ ticketCode: existingCode });
+        }
         showErrorToast(res);
       }
     } catch (err) {
+      const data = err?.response?.data;
+      const code = data?.error?.code || data?.errorCode;
+      if (code === "ACCOUNT_SUPPORT_ALREADY_PENDING") {
+        const existingCode = data?.error?.details?.[0]?.ticketCode || data?.details?.[0]?.ticketCode || "TK";
+        setAlreadyPendingTicket({ ticketCode: existingCode });
+      }
       showErrorToast(err);
     }
   };
@@ -122,18 +135,40 @@ const AccountSupportModal = ({
           </button>
         </div>
 
-        {submittedTicket ? (
-          <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/70 dark:bg-emerald-950/20 p-5 text-center space-y-3">
-            <div className="size-12 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="size-6" />
+        {submittedTicket || alreadyPendingTicket ? (
+          <div
+            className={`rounded-xl border p-5 text-center space-y-3 ${
+              alreadyPendingTicket
+                ? "border-amber-200 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/20"
+                : "border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/70 dark:bg-emerald-950/20"
+            }`}
+          >
+            <div
+              className={`size-12 rounded-full flex items-center justify-center mx-auto ${
+                alreadyPendingTicket
+                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                  : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+              }`}
+            >
+              {alreadyPendingTicket ? (
+                <ShieldAlert className="size-6" />
+              ) : (
+                <CheckCircle2 className="size-6" />
+              )}
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {t("auth:accountSupport.successTitle")}
+              {alreadyPendingTicket
+                ? t("auth:accountSupport.alreadyPendingTitle")
+                : t("auth:accountSupport.successTitle")}
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {t("auth:accountSupport.successDesc", {
-                ticketCode: submittedTicket.ticketCode || "TK",
-              })}
+              {alreadyPendingTicket
+                ? t("auth:accountSupport.alreadyPendingDesc", {
+                    ticketCode: alreadyPendingTicket.ticketCode || "TK",
+                  })
+                : t("auth:accountSupport.successDesc", {
+                    ticketCode: submittedTicket.ticketCode || "TK",
+                  })}
             </p>
             <div className="pt-2">
               <Button type="button" variant="primary" onClick={onClose} className="w-full">

@@ -115,4 +115,36 @@ describe("Account Lock & Activation Support on LoginPage", () => {
       expect(userApi.resendVerificationApi).toHaveBeenCalledWith("pending@example.com");
     });
   });
+
+  it("shows already-pending state when backend returns ACCOUNT_SUPPORT_ALREADY_PENDING", async () => {
+    contactApi.submitContactApi.mockResolvedValue({
+      errCode: 409,
+      errorCode: "ACCOUNT_SUPPORT_ALREADY_PENDING",
+      details: [{ ticketCode: "TK777" }],
+    });
+
+    renderLogin("/login?reason=locked");
+
+    const reportBtn = screen.getAllByRole("button", {
+      name: /báo cáo|yêu cầu admin|report/i,
+    })[0];
+    fireEvent.click(reportBtn);
+
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByPlaceholderText(/nhập họ tên|full name/i), {
+      target: { value: "Nguyen Van A" },
+    });
+    fireEvent.change(within(dialog).getByPlaceholderText("name@example.com"), {
+      target: { value: "locked@example.com" },
+    });
+    fireEvent.change(within(dialog).getByPlaceholderText(/mô tả lý do|describe why/i), {
+      target: { value: "Tài khoản của tôi bị khóa, nhờ admin kiểm tra." },
+    });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /gửi yêu cầu|send request/i }));
+
+    await waitFor(() => {
+      expect(within(dialog).getByText(/TK777/)).toBeInTheDocument();
+    });
+  });
 });

@@ -41,7 +41,37 @@ const createTicket = async (payload, io = null) => {
     subject = "tuvansanpham",
     message,
   } = payload || {};
+  const normalizedEmail = String(email || "").trim().toLowerCase();
   const subjectLabel = SUBJECT_LABELS[subject] || subject;
+  const isAccountSupport = ACCOUNT_SUPPORT_SUBJECTS.includes(subjectLabel);
+
+  if (isAccountSupport && normalizedEmail) {
+    const existingPending = await db.ContactTicket.findOne({
+      where: {
+        email: normalizedEmail,
+        subject: { [Op.in]: ACCOUNT_SUPPORT_SUBJECTS },
+        status: { [Op.in]: ["open", "in_progress"] },
+      },
+      attributes: ["id", "ticketCode", "status"],
+      order: [["createdAt", "DESC"]],
+    });
+
+    if (existingPending) {
+      return {
+        errCode: 409,
+        statusCode: 409,
+        errorCode: "ACCOUNT_SUPPORT_ALREADY_PENDING",
+        details: [
+          {
+            field: "email",
+            issue: "ACCOUNT_SUPPORT_ALREADY_PENDING",
+            ticketCode: existingPending.ticketCode,
+          },
+        ],
+      };
+    }
+  }
+
   const ticketCode = `TK${Date.now()}${crypto.randomInt(100, 999)}`;
 
   let ticket;
@@ -794,10 +824,7 @@ const resolveAccountTicket = async (
       const safeReply = escapeHtml(trimmedReply).replace(/\n/g, "<br/>");
       const actionTitle =
         action === "activate" ? "Tài khoản đã được kích hoạt" : "Tài khoản đã được mở khóa";
-      const sent = await EmailService.sendEmail(
-        ticket.email,
-        `[TIENTECH SUPPORT #${ticket.ticketCode}] ${actionTitle}`,
-        `
+      const html = `
           <div style="font-family: Arial, sans-serif; padding: 20px; background: #f8fafc;">
             <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0;">
               <h2 style="margin-top: 0; color: #0f172a;">${actionTitle} (#${safeCode})</h2>
@@ -808,9 +835,23 @@ const resolveAccountTicket = async (
               <p style="font-size: 13px; color: #475569;">Bạn có thể đăng nhập lại vào hệ thống TIENTECH Shop ngay bây giờ.</p>
             </div>
           </div>
-        `,
-      );
-      emailSent = Boolean(sent !== false);
+        `;
+      if (typeof EmailService.sendEmailAsync === "function") {
+        EmailService.sendEmailAsync(
+          EmailService.sendEmail,
+          ticket.email,
+          `[TIENTECH SUPPORT #${ticket.ticketCode}] ${actionTitle}`,
+          html,
+        );
+        emailSent = true;
+      } else {
+        await EmailService.sendEmail(
+          ticket.email,
+          `[TIENTECH SUPPORT #${ticket.ticketCode}] ${actionTitle}`,
+          html,
+        );
+        emailSent = true;
+      }
     } catch (emailErr) {
       logger.warn("[ContactService.resolveAccountTicket] Email warning:", emailErr?.message);
     }
