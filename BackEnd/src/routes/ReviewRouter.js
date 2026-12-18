@@ -8,6 +8,7 @@ const {
 } = require("../middleware/authMiddleware");
 
 const { validate } = require("../middleware/zodMiddleware");
+const { checkResourceOwnership } = require("../middleware/ownershipMiddleware");
 const { reviewSchema, updateReviewSchema, idParamSchema } = require("../utils/zodSchemas");
 const { reviewMutationLimiter } = require("../middleware/rateLimiter");
 
@@ -32,6 +33,7 @@ router.put(
   authorizeRole(["admin", "customer"]),
   reviewMutationLimiter,
   validate(updateReviewSchema),
+  checkResourceOwnership("Review", "id", "userId"),
   ReviewController.handleUpdateReview
 );
 
@@ -41,6 +43,7 @@ router.delete(
   authorizeRole(["admin", "customer"]),
   reviewMutationLimiter,
   validate(idParamSchema),
+  checkResourceOwnership("Review", "id", "userId"),
   ReviewController.handleDeleteReview
 );
 router.get(

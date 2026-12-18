@@ -89,6 +89,22 @@ const isModelRetryableError = (err) => {
   );
 };
 
+const DEFAULT_AI_TIMEOUT_MS = Number(process.env.AI_REQUEST_TIMEOUT_MS) || 15000;
+
+const withTimeout = (promise, timeoutMs = DEFAULT_AI_TIMEOUT_MS) => {
+  let timerId;
+  const timeoutPromise = new Promise((_, reject) => {
+    timerId = setTimeout(() => {
+      const timeoutErr = new Error("AI_PROVIDER_TIMEOUT");
+      timeoutErr.status = 503;
+      reject(timeoutErr);
+    }, timeoutMs);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timerId) clearTimeout(timerId);
+  });
+};
+
 /**
  * Generate content using @google/genai with automatic fallback on model unavailability (404/503).
  */
@@ -112,6 +128,7 @@ const generateContentWithFallback = async (contentsOrPrompt, options = {}) => {
 
   const contents = normalizeContents(contentsOrPrompt);
   const config = normalizeConfig(options);
+  const timeoutMs = Number(options.timeoutMs) || DEFAULT_AI_TIMEOUT_MS;
 
   let lastError = null;
   for (const modelName of candidateModels) {
@@ -121,7 +138,7 @@ const generateContentWithFallback = async (contentsOrPrompt, options = {}) => {
         contents,
         ...(config ? { config } : {}),
       };
-      const raw = await genAI.models.generateContent(request);
+      const raw = await withTimeout(genAI.models.generateContent(request), timeoutMs);
       return wrapResponse(raw);
     } catch (err) {
       lastError = err;

@@ -266,6 +266,7 @@ describe("Phase 5 Integration Tests: Auth/RBAC, Anti-IDOR, Order Concurrency & I
         return [1];
       });
 
+      jest.spyOn(db.Order, "findOne").mockResolvedValue(null);
       jest.spyOn(db.Order, "create").mockImplementation(async (payload) => {
         orderIdSeq += 1;
         return { id: orderIdSeq, ...payload };
@@ -281,6 +282,7 @@ describe("Phase 5 Integration Tests: Auth/RBAC, Anti-IDOR, Order Concurrency & I
           return request(app)
             .post("/api/v1/order/create-new-order")
             .set("Authorization", `Bearer ${token}`)
+            .set("X-Idempotency-Key", `concurrent-order-${u.id}-${Date.now()}`)
             .send({
               shippingAddress: "123 Nguyen Hue, Q1",
               receiverName: `Buyer ${u.id}`,

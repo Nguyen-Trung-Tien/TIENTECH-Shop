@@ -112,9 +112,22 @@ const chatAskSchema = z.object({
   }).passthrough(),
 });
 
+const MAX_VISUAL_SEARCH_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_DATA_URI_RE = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=\s]+)$/i;
+
 const chatVisualSearchSchema = z.object({
   body: z.object({
-    image: z.string().min(10, "Thiếu dữ liệu hình ảnh hợp lệ."),
+    image: z
+      .string()
+      .min(10, "VALIDATION_ERROR")
+      .refine((val) => {
+        const str = String(val || "").trim();
+        const match = str.match(ALLOWED_IMAGE_DATA_URI_RE);
+        const base64Body = match ? match[2].replace(/\s+/g, "") : str.replace(/\s+/g, "");
+        if (!/^[A-Za-z0-9+/=]+$/.test(base64Body)) return false;
+        const estimatedBytes = Math.floor((base64Body.length * 3) / 4);
+        return estimatedBytes > 0 && estimatedBytes <= MAX_VISUAL_SEARCH_IMAGE_BYTES;
+      }, "IMAGE_TOO_LARGE_OR_INVALID"),
   }).passthrough(),
 });
 

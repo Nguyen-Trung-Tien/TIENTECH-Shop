@@ -49,7 +49,7 @@ const updateCart = async (req, res) => {
 const deleteCart = async (req, res) => {
   try {
     await CartService.deleteCart(req.params.id, req.user.id);
-    return handleResponse(res, { errCode: 0, errMessage: "Xóa giỏ hàng thành công!" }, 200);
+    return handleResponse(res, { errCode: 0, data: null }, 200);
   } catch (err) {
     return handleError(res, err, "deleteCart");
   }

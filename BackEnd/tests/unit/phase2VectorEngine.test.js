@@ -299,11 +299,12 @@ describe("Phase 2: AI Vector Engine Unit Tests", () => {
           meta: { strategy: "vector", vectorHits: 1, lexicalHits: 0 },
         });
 
-      const res = await VisionAIService.visualSearch("data:image/png;base64,iVBORw0KGgo=");
+      const validPngBase64 = "iVBORw0KGgoAAAANSUhEUg==";
+      const res = await VisionAIService.visualSearch(`data:image/png;base64,${validPngBase64}`);
       expect(res.errCode).toBe(0);
       expect(res.data.products).toHaveLength(1);
       expect(searchSpy).toHaveBeenCalledWith("", {
-        imageBase64: "iVBORw0KGgo=",
+        imageBase64: validPngBase64,
         mimeType: "image/png",
         limit: 6,
       });

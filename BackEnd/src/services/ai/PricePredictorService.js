@@ -88,7 +88,7 @@ const predictPriceAdvanced = (price, discount, categoryName, productMeta = {}) =
 const getPricePrediction = async (productId) => {
   try {
     if (!productId) {
-      return { errCode: 1, errMessage: "Thiếu productId", data: null };
+      return { errCode: 1, code: "VALIDATION_ERROR", statusCode: 400, data: null };
     }
 
     const product = await db.Product.findByPk(productId, {
@@ -96,7 +96,7 @@ const getPricePrediction = async (productId) => {
     });
 
     if (!product) {
-      return { errCode: 2, errMessage: "Sản phẩm không tìm thấy.", data: null };
+      return { errCode: 2, code: "PRODUCT_NOT_FOUND", statusCode: 404, data: null };
     }
 
     const basicPredict = predictPriceAdvanced(
@@ -157,7 +157,7 @@ const getPricePrediction = async (productId) => {
     };
   } catch (error) {
     logger.error("PricePredictorService Error:", error);
-    return { errCode: -1, errMessage: "Lỗi hệ thống khi dự đoán giá.", data: null };
+    return { errCode: -1, code: "INTERNAL_SERVER_ERROR", statusCode: 500, data: null };
   }
 };
 

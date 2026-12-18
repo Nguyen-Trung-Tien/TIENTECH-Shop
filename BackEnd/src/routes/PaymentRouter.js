@@ -41,7 +41,7 @@ router.post(
   authenticateToken,
   authorizeRole(["admin", "customer"]),
   paymentActionLimiter,
-  idempotencyGuard(),
+  idempotencyGuard({ required: true }),
   validate(createPaymentSchema),
   PaymentController.handleCreatePayment
 );
@@ -78,7 +78,7 @@ router.post(
   authenticateToken,
   authorizeRole(["admin", "customer"]),
   paymentActionLimiter,
-  idempotencyGuard(),
+  idempotencyGuard({ required: true }),
   validate(orderSchema),
   PaymentController.handleCreatePaypalOrder
 );
@@ -87,7 +87,7 @@ router.post(
   authenticateToken,
   authorizeRole(["admin", "customer"]),
   paymentActionLimiter,
-  idempotencyGuard(),
+  idempotencyGuard({ required: true }),
   validate(paypalCaptureSchema),
   PaymentController.handleCapturePaypalOrder
 );

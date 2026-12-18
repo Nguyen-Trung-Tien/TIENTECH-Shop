@@ -46,7 +46,12 @@ const handleLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
-      return handleResponse(res, { errCode: 3, errMessage: "Email and password are required!" });
+      return handleResponse(res, {
+        errCode: 3,
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        details: [{ field: !email ? "email" : "password", issue: "REQUIRED" }],
+      });
     }
 
     const result = await AuthService.login(email, password, req);
@@ -72,7 +77,14 @@ const handleLogin = async (req, res) => {
 const handleRefreshToken = async (req, res) => {
   try {
     const refreshToken = req.cookies?.refreshToken;
-    if (!refreshToken) return handleResponse(res, { errCode: 1, errMessage: "Refresh token is required" });
+    if (!refreshToken) {
+      return handleResponse(res, {
+        errCode: 1,
+        statusCode: 401,
+        code: "UNAUTHORIZED",
+        details: [{ field: "refreshToken", issue: "REQUIRED" }],
+      });
+    }
 
     const result = await AuthService.refreshToken(refreshToken);
     if (result.errCode === 0) {
@@ -100,15 +112,21 @@ const handleGetMe = async (req, res) => {
 const handleUpdateUser = async (req, res) => {
   try {
     const id = req.body.id || req.user?.id;
-    if (!id) return handleResponse(res, { errCode: 1, errMessage: "User ID is required" });
+    if (!id) {
+      return handleResponse(res, {
+        errCode: 1,
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        details: [{ field: "id", issue: "REQUIRED" }],
+      });
+    }
 
     const isElevated = ["admin", "root"].includes(req.user.role);
     if (!isElevated && String(req.user.id) !== String(id)) {
       return handleResponse(res, {
         errCode: 403,
         statusCode: 403,
-        code: "FORBIDDEN",
-        errMessage: "Bạn không có quyền cập nhật thông tin người dùng khác.",
+        code: "FORBIDDEN_RESOURCE_ACCESS",
       });
     }
 
@@ -203,8 +221,7 @@ const handleGetUserById = async (req, res) => {
       return handleResponse(res, {
         errCode: 403,
         statusCode: 403,
-        code: "FORBIDDEN",
-        errMessage: "Bạn không có quyền xem thông tin người dùng khác.",
+        code: "FORBIDDEN_RESOURCE_ACCESS",
       });
     }
     const result = await UserService.getUserById(userId);
@@ -222,8 +239,7 @@ const handleDeleteUser = async (req, res) => {
       return handleResponse(res, {
         errCode: 403,
         statusCode: 403,
-        code: "FORBIDDEN",
-        errMessage: "Bạn không có quyền cập nhật thông tin người dùng khác.",
+        code: "FORBIDDEN_RESOURCE_ACCESS",
       });
     }
     const result = await UserService.deleteUser(id, req.user.id);
@@ -254,7 +270,7 @@ const handleLogout = async (req, res) => {
     res.clearCookie("refreshToken", cookieOptions);
     res.clearCookie("XSRF-TOKEN", { httpOnly: false, secure: isProduction, sameSite });
 
-    return handleResponse(res, { errCode: 0, errMessage: "Logout successful" });
+    return handleResponse(res, { errCode: 0, data: null });
   } catch (e) {
     return handleError(res, e, "handleLogout");
   }

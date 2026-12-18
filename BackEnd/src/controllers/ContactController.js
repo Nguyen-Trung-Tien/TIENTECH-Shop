@@ -12,8 +12,10 @@ const handleSubmitContact = async (req, res) => {
     };
     if (!payload.email) {
       return handleResponse(res, {
-        errCode: 400,
-        errMessage: "Vui lòng cung cấp email liên hệ hợp lệ.",
+        errCode: 1,
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        details: [{ field: "email", issue: "REQUIRED" }],
       });
     }
     const result = await ContactService.createTicket(payload, io);

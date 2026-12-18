@@ -1,14 +1,5 @@
 const VnpayService = require("../services/order/VnpayService");
-
-const sendVnpayJson = (res, statusCode, errCode, errMessage, data = null) =>
-  res.status(statusCode).json({
-    status: statusCode >= 400 ? "ERROR" : "OK",
-    statusCode,
-    errCode,
-    errMessage,
-    message: errMessage,
-    data,
-  });
+const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleCreateVnpayPayment = async (req, res) => {
   try {
@@ -24,15 +15,9 @@ const handleCreateVnpayPayment = async (req, res) => {
       user: req.user,
       clientIp: ipAddr,
     });
-    return sendVnpayJson(
-      res,
-      result.statusCode || 200,
-      result.errCode,
-      result.errMessage,
-      result.data || null,
-    );
-  } catch {
-    return sendVnpayJson(res, 500, -1, "Lỗi máy chủ nội bộ.");
+    return handleResponse(res, result, result?.statusCode || 200);
+  } catch (err) {
+    return handleError(res, err, "VNpay.handleCreateVnpayPayment");
   }
 };
 
@@ -42,15 +27,9 @@ const handleVnpayReturn = async (req, res) => {
     if (result.redirectUrl) {
       return res.redirect(result.redirectUrl);
     }
-    return sendVnpayJson(
-      res,
-      result.statusCode || 400,
-      result.errCode,
-      result.errMessage,
-      null,
-    );
-  } catch {
-    return sendVnpayJson(res, 500, -1, "Lỗi máy chủ nội bộ.");
+    return handleResponse(res, result, result?.statusCode || 400);
+  } catch (err) {
+    return handleError(res, err, "VNpay.handleVnpayReturn");
   }
 };
 

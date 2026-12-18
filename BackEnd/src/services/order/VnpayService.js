@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const db = require("../../models");
 const { formatDateYYYYMMDDHHmmss } = require("../../utils/dateFormatter");
 const OrderService = require("./OrderService");
 const { getFrontendUrl } = require("../../config/corsConfig");
@@ -44,31 +45,31 @@ const signHmacSha512 = (data, secretKey) =>
 class VnpayService {
   async createPaymentUrl({ orderCode, user, clientIp }) {
     if (!orderCode) {
-      return { statusCode: 400, errCode: 1, errMessage: "Thiếu mã đơn hàng (orderCode)." };
+      return { statusCode: 400, errCode: 1, code: "VALIDATION_ERROR" };
     }
 
     const orderResult = await OrderService.getOrderByCode(orderCode);
     if (orderResult.errCode !== 0 || !orderResult.data) {
-      return { statusCode: 404, errCode: 2, errMessage: "Không tìm thấy đơn hàng." };
+      return { statusCode: 404, errCode: 2, code: "RESOURCE_NOT_FOUND" };
     }
 
     const order = orderResult.data;
     const isElevated = user && ["admin", "root"].includes(user.role);
     if (user && !isElevated && String(order.userId) !== String(user.id)) {
-      return { statusCode: 403, errCode: 403, errMessage: "Bạn không có quyền thanh toán đơn hàng này." };
+      return { statusCode: 403, errCode: 403, code: "FORBIDDEN_RESOURCE_ACCESS" };
     }
 
     if (order.status === "cancelled") {
-      return { statusCode: 400, errCode: 5, errMessage: "Đơn hàng đã bị hủy, không thể thanh toán." };
+      return { statusCode: 409, errCode: 5, code: "ORDER_ALREADY_CANCELLED" };
     }
 
     if (order.paymentStatus === "paid") {
-      return { statusCode: 400, errCode: 4, errMessage: "Đơn hàng này đã được thanh toán." };
+      return { statusCode: 409, errCode: 4, code: "CONFLICT" };
     }
 
     const secureAmount = Number(order.totalPrice);
     if (!Number.isFinite(secureAmount) || secureAmount < 0) {
-      return { statusCode: 400, errCode: 3, errMessage: "Số tiền thanh toán không hợp lệ." };
+      return { statusCode: 400, errCode: 3, code: "PAYMENT_AMOUNT_MISMATCH" };
     }
 
     if (secureAmount === 0) {
@@ -77,20 +78,19 @@ class VnpayService {
         orderId: order.id,
         transactionId: `ZERO-${order.orderCode}`,
         method: "vnpay",
-        note: "Đơn hàng 0đ tự động xác nhận không cần cổng VNPay",
+        note: "ZERO_AMOUNT_AUTO_CONFIRM",
         amount: 0,
       });
       if (!zeroConfirm || zeroConfirm.errCode !== 0) {
         return {
           statusCode: 500,
           errCode: 1,
-          errMessage: zeroConfirm?.errMessage || "Không thể xác nhận đơn 0đ.",
+          code: zeroConfirm?.code || "INTERNAL_SERVER_ERROR",
         };
       }
       return {
         statusCode: 200,
         errCode: 0,
-        errMessage: "Đơn hàng 0đ đã được xác nhận thành công.",
         data: {
           paymentUrl: null,
           zeroAmountCompleted: true,
@@ -133,7 +133,7 @@ class VnpayService {
     const vnp_Params = { ...rawQuery };
     const secureHash = vnp_Params.vnp_SecureHash;
     if (!secureHash) {
-      return { statusCode: 400, errCode: 1, errMessage: "Thiếu chữ ký xác thực (Missing secure hash)." };
+      return { statusCode: 400, errCode: 1, code: "PAYMENT_SIGNATURE_INVALID" };
     }
 
     delete vnp_Params.vnp_SecureHash;
@@ -144,7 +144,7 @@ class VnpayService {
       process.env.VNP_HASH_SECRET,
     );
     if (!isValidSignature(secureHash, generatedHash)) {
-      return { statusCode: 400, errCode: 2, errMessage: "Chữ ký VNPay không hợp lệ." };
+      return { statusCode: 400, errCode: 2, code: "PAYMENT_SIGNATURE_INVALID" };
     }
 
     const orderCode = extractOrderCodeFromTxnRef(vnp_Params.vnp_TxnRef);
@@ -153,12 +153,12 @@ class VnpayService {
 
     const orderResult = await OrderService.getOrderByCode(orderCode);
     if (orderResult.errCode !== 0 || !orderResult.data) {
-      return { statusCode: 404, errCode: 3, errMessage: "Không tìm thấy đơn hàng." };
+      return { statusCode: 404, errCode: 3, code: "RESOURCE_NOT_FOUND" };
     }
 
     const order = orderResult.data;
     if (!Number.isFinite(vnpAmount) || Math.round(Number(order.totalPrice) * 100) !== vnpAmount) {
-      return { statusCode: 400, errCode: 4, errMessage: "Số tiền thanh toán không khớp với đơn hàng." };
+      return { statusCode: 400, errCode: 4, code: "PAYMENT_AMOUNT_MISMATCH" };
     }
 
     const frontendUrl = getFrontendUrl();
@@ -181,7 +181,20 @@ class VnpayService {
     }
 
     if (order.paymentStatus !== "paid") {
-      await OrderService.updatePaymentStatus(order.id, "unpaid");
+      const t = await db.sequelize.transaction();
+      try {
+        const lockedOrder = await db.Order.findByPk(order.id, {
+          transaction: t,
+          lock: t.LOCK.UPDATE,
+        });
+        if (lockedOrder && lockedOrder.paymentStatus !== "paid") {
+          await lockedOrder.update({ paymentStatus: "unpaid" }, { transaction: t });
+        }
+        await t.commit();
+      } catch (err) {
+        await t.rollback();
+        throw err;
+      }
     }
     return { redirectUrl: `${frontendUrl}/checkout-failed/${orderCode}` };
   }

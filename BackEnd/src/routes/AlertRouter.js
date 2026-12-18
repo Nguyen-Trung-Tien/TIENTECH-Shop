@@ -3,6 +3,7 @@ const { z } = require("zod");
 const router = express.Router();
 const AlertController = require("../controllers/AlertController");
 const { authenticateToken } = require("../middleware/authMiddleware");
+const { checkResourceOwnership } = require("../middleware/ownershipMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
 const { idParamSchema } = require("../utils/zodSchemas");
 
@@ -17,6 +18,12 @@ const subscribeAlertSchema = z.object({
 
 router.get("/my-alerts", authenticateToken, AlertController.handleGetMyAlerts);
 router.post("/subscribe", authenticateToken, validate(subscribeAlertSchema), AlertController.handleSubscribeAlert);
-router.delete("/:id", authenticateToken, validate(idParamSchema), AlertController.handleUnsubscribeAlert);
+router.delete(
+  "/:id",
+  authenticateToken,
+  validate(idParamSchema),
+  checkResourceOwnership("ProductAlert", "id", "userId", { allowAdminBypass: false }),
+  AlertController.handleUnsubscribeAlert,
+);
 
 module.exports = router;

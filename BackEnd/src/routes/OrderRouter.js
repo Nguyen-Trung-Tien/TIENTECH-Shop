@@ -50,7 +50,7 @@ router.post(
   authenticateToken,
   authorizeRoles("admin", "customer"),
   orderActionLimiter,
-  idempotencyGuard(),
+  idempotencyGuard({ required: true }),
   validate(orderSchema),
   OrderController.handleCreateOrder
 );

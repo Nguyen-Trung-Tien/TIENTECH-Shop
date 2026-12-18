@@ -26,7 +26,9 @@ class SystemSettingController {
       if (!key || value === undefined) {
         return handleResponse(res, {
           errCode: 1,
-          errMessage: "Key and value are required!",
+          statusCode: 400,
+          code: "VALIDATION_ERROR",
+          details: [{ field: !key ? "key" : "value", issue: "REQUIRED" }],
         });
       }
 
@@ -49,7 +51,9 @@ class SystemSettingController {
       if (enabled === undefined) {
         return handleResponse(res, {
           errCode: 1,
-          errMessage: "Trường 'enabled' là bắt buộc (true/false)!",
+          statusCode: 400,
+          code: "VALIDATION_ERROR",
+          details: [{ field: "enabled", issue: "REQUIRED" }],
         });
       }
 
@@ -64,7 +68,6 @@ class SystemSettingController {
 
       return handleResponse(res, {
         errCode: 0,
-        errMessage: `Đã ${isEnabled ? "BẬT" : "TẮT"} tính năng gửi mã OTP khi đăng ký!`,
         data: {
           requireOtp: isEnabled,
         },
@@ -80,7 +83,9 @@ class SystemSettingController {
       if (!Array.isArray(settings)) {
         return handleResponse(res, {
           errCode: 1,
-          errMessage: "Payload 'settings' phải là một mảng!",
+          statusCode: 400,
+          code: "VALIDATION_ERROR",
+          details: [{ field: "settings", issue: "MUST_BE_ARRAY" }],
         });
       }
 

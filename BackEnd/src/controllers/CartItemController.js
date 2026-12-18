@@ -95,7 +95,7 @@ const updateCartItem = async (req, res) => {
 const deleteCartItem = async (req, res) => {
   try {
     await CartItemService.deleteCartItem(req.params.id, req.user.id);
-    return handleResponse(res, { errCode: 0, errMessage: "Đã xóa sản phẩm khỏi giỏ hàng." }, 200);
+    return handleResponse(res, { errCode: 0, data: null }, 200);
   } catch (err) {
     return handleError(res, err, "deleteCartItem");
   }

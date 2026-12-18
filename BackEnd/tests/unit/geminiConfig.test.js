@@ -1,7 +1,7 @@
 const geminiConfig = require("../../src/config/gemini");
 const SystemSettingService = require("../../src/services/system/SystemSettingService");
 const ProductService = require("../../src/services/product/ProductService");
-const chatController = require("../../src/controllers/chatController");
+const chatController = require("../../src/controllers/AIController");
 
 describe("Gemini @google/genai Upgrade & ChatBot Standard Contract", () => {
   afterEach(() => {

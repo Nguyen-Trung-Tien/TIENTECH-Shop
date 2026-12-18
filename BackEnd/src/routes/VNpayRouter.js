@@ -11,7 +11,7 @@ router.post(
   "/create-vnpay-payment",
   authenticateToken,
   paymentActionLimiter,
-  idempotencyGuard(),
+  idempotencyGuard({ required: true }),
   validate(createVnpayPaymentSchema),
   VNpay.handleCreateVnpayPayment,
 );

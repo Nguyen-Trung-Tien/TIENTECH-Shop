@@ -7,7 +7,7 @@ const {
 } = require("../../src/services/order/use-cases/OrderStatusUseCase");
 const ProductController = require("../../src/controllers/ProductController");
 const ProductService = require("../../src/services/product/ProductService");
-const chatController = require("../../src/controllers/chatController");
+const chatController = require("../../src/controllers/AIController");
 const SystemSettingService = require("../../src/services/system/SystemSettingService");
 const AdminAIService = require("../../src/services/ai/AdminAIService");
 const geminiConfig = require("../../src/config/gemini");
