@@ -170,9 +170,9 @@ const AIInsightsWidget = () => {
                     <Link
                       to="/admin/vouchers"
                       onClick={() => showSuccessToast(t("aiInsights.flashSaleToast"))}
-                      className="w-full md:w-auto min-h-[44px] text-center justify-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-primary hover:bg-primary-hover rounded-xl shadow-sm shrink-0 flex items-center gap-2 transition cursor-pointer"
+                      className="w-full md:w-auto h-9 text-center justify-center px-4 text-xs font-semibold text-white bg-primary hover:bg-primary-hover rounded-md shrink-0 flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <FiCpu className="size-4" aria-hidden="true" />
+                      <FiCpu className="size-3.5" aria-hidden="true" />
                       <span>{t("aiInsights.oneClickFlashSale")}</span>
                     </Link>
                   </div>

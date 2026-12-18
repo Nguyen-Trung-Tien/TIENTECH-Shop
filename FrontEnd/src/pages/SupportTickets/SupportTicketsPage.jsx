@@ -14,6 +14,7 @@ import {
   PageShell,
   Tabs,
 } from "../../components/ui";
+import AccountLayout from "../../components/LayoutComponent/AccountLayout";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import AppPagination from "../../components/Pagination/Pagination";
 import {
@@ -340,11 +341,9 @@ export const SupportTicketsPage = () => {
   }
 
   return (
-    <PageShell
+    <AccountLayout
       title="Hỗ Trợ & Phản Hồi"
       subtitle="Theo dõi tiến độ, trao đổi và nhận câu trả lời trực tiếp từ Ban Quản Trị TienTech"
-      backTo="/"
-      backLabel="Quay lại trang chủ"
       actions={
         <div className="flex items-center gap-2">
           <Button
@@ -367,9 +366,9 @@ export const SupportTicketsPage = () => {
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Filter bar & Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)]">
           {/* Status Tabs */}
           <div className="flex-1 min-w-0">
             <Tabs
@@ -405,7 +404,7 @@ export const SupportTicketsPage = () => {
 
         {/* Tickets Content */}
         {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center gap-3">
+          <div className="py-12 flex flex-col items-center justify-center gap-3">
             <UnifiedSpinner size="lg" variant="primary" />
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
               Đang tải danh sách yêu cầu hỗ trợ...
@@ -853,7 +852,7 @@ export const SupportTicketsPage = () => {
         loading={isDeleting}
         isLoading={isDeleting}
       />
-    </PageShell>
+    </AccountLayout>
   );
 };
 

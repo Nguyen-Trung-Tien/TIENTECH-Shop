@@ -1,7 +1,7 @@
 import { Image as FiImage, SquarePen as FiEdit3, PlusCircle as FiPlusCircle } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { FormModal } from "../../components/shared";
+import { FormModal, DirtyFormBanner } from "../../components/shared";
 
 /**
  * Generic Modal for Add/Edit forms in Admin pages
@@ -19,6 +19,7 @@ const GenericAdminModal = ({
   const { t } = useTranslation(["admin", "common"]);
   const [formData, setFormData] = useState({});
   const [previews, setPreviews] = useState({});
+  const [isDirty, setIsDirty] = useState(false);
   const fieldsRef = useRef(fields);
 
   useEffect(() => {
@@ -41,6 +42,7 @@ const GenericAdminModal = ({
         });
         setFormData(initialData);
         setPreviews(initialPreviews);
+        setIsDirty(false);
       } else {
         const resetData = {};
         activeFields.forEach((field) => {
@@ -49,12 +51,14 @@ const GenericAdminModal = ({
         });
         setFormData(resetData);
         setPreviews({});
+        setIsDirty(false);
       }
     }
   }, [show, editingItem]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    setIsDirty(true);
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
@@ -107,7 +111,10 @@ const GenericAdminModal = ({
       }
       subtitle={t("admin:shell.brandSubtitle")}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      <div className="mb-3">
+        <DirtyFormBanner visible={isDirty} saving={saving} />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
         {fields.map((field) => (
           <div
             key={field.name}

@@ -15,7 +15,8 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { NotificationListSkeleton } from "../../components/Loading";
-import { ConfirmModal, Modal, PageShell, Button } from "../../components/ui";
+import { ConfirmModal, Modal, Button, EmptyState } from "../../components/ui";
+import AccountLayout from "../../components/LayoutComponent/AccountLayout";
 import {
   extractVoucherCode,
   formatRelativeTimeVi,
@@ -284,20 +285,17 @@ const Notifications = () => {
   };
 
   return (
-    <PageShell
+    <AccountLayout
       title="Thông báo của bạn"
       subtitle="Cập nhật trạng thái đơn hàng, ưu đãi và cảnh báo bảo mật tài khoản."
-      backTo="/"
-      backLabel="Quay lại cửa hàng"
-      maxWidthClass="container-custom max-w-4xl"
       actions={
         notifications.length > 0 && (
           <>
             <Button variant="outline" size="sm" onClick={handleMarkAllRead}>
-              <FiCheck size={14} /> Đánh dấu đã đọc
+              <FiCheck className="size-3.5" aria-hidden="true" /> Đánh dấu đã đọc
             </Button>
             <Button variant="danger" size="sm" onClick={() => setShowClearModal(true)}>
-              <FiTrash2 size={14} /> Xóa tất cả
+              <FiTrash2 className="size-3.5" aria-hidden="true" /> Xóa tất cả
             </Button>
           </>
         )
@@ -306,7 +304,7 @@ const Notifications = () => {
       <div>
 
         {/* Tab Filters */}
-        <div className="flex items-center gap-2 mb-6 bg-white dark:bg-dark-surface p-2 rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-sm overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-1.5 mb-4 bg-[var(--surface-1)] p-1.5 rounded-lg border border-[var(--border-subtle)] overflow-x-auto scrollbar-hide">
           {[
             { id: "all", label: "Tất cả" },
             { id: "unread", label: "Chưa đọc" },
@@ -317,10 +315,10 @@ const Notifications = () => {
             <button
               key={tab.id}
               onClick={() => setFilterTab(tab.id)}
-              className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all uppercase tracking-wider shrink-0 cursor-pointer ${
+              className={`h-8 px-3 rounded-md text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                 filterTab === tab.id
-                  ? "bg-primary text-white shadow-md shadow-primary/20"
-                  : "text-slate-500 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg"
+                  ? "bg-primary text-white"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
               }`}
             >
               {tab.label}
@@ -329,11 +327,11 @@ const Notifications = () => {
         </div>
 
         {/* Notifications Card List */}
-        <div className="bg-white dark:bg-dark-surface rounded-3xl border border-slate-200/80 dark:border-dark-border shadow-soft overflow-hidden">
+        <div className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] overflow-hidden">
           {loading && notifications.length === 0 ? (
             <NotificationListSkeleton count={5} />
           ) : notifications.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-dark-border">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {notifications.map((n, index) => {
                 const badge = getTypeBadge(n.type);
                 const voucherCode =
@@ -341,17 +339,17 @@ const Notifications = () => {
                   n.metadata?.voucherCode;
                 return (
                   <Motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.02 }}
+                    transition={{ delay: Math.min(index * 0.02, 0.15) }}
                     key={n.id}
                     onClick={() => handleNotificationClick(n)}
-                    className={`p-6 md:p-8 flex gap-4 md:gap-6 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-dark-bg/50 transition-all relative group ${
+                    className={`p-3 sm:p-4 flex gap-3 sm:gap-4 cursor-pointer hover:bg-[var(--surface-2)]/60 transition-colors relative group ${
                       !n.isRead ? "bg-primary/5 dark:bg-primary/10" : ""
                     }`}
                   >
                     <div
-                      className={`size-14 rounded-2xl border flex items-center justify-center shrink-0 text-xl shadow-xs ${badge.color}`}
+                      className={`size-10 rounded-lg border flex items-center justify-center shrink-0 text-base ${badge.color}`}
                     >
                       {badge.icon}
                     </div>
@@ -517,16 +515,12 @@ const Notifications = () => {
               )}
             </div>
           ) : (
-            <div className="p-24 text-center space-y-4">
-              <div className="size-20 bg-slate-50 dark:bg-dark-bg rounded-3xl flex items-center justify-center mx-auto text-slate-300 dark:text-slate-600 border border-slate-100 dark:border-dark-border">
-                <FiBell size={40} />
-              </div>
-              <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">
-                Không có thông báo nào
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-dark-text-secondary">
-                Không tìm thấy thông báo phù hợp trong mục này.
-              </p>
+            <div className="p-6">
+              <EmptyState
+                icon={FiBell}
+                title="Không có thông báo nào"
+                description="Không tìm thấy thông báo phù hợp trong mục này."
+              />
             </div>
           )}
         </div>
@@ -607,14 +601,14 @@ const Notifications = () => {
         }
       >
         {selectedNotification && (
-          <div className="bg-slate-50 dark:bg-dark-bg p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-dark-border max-h-72 overflow-y-auto custom-scrollbar">
-            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed break-words [overflow-wrap:anywhere] whitespace-pre-wrap min-w-0 flex-1 select-text">
+          <div className="bg-[var(--surface-2)] p-4 rounded-lg border border-[var(--border-subtle)] max-h-72 overflow-y-auto custom-scrollbar">
+            <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed break-words [overflow-wrap:anywhere] whitespace-pre-wrap min-w-0 flex-1 select-text">
               {selectedNotification.message}
             </p>
           </div>
         )}
       </Modal>
-    </PageShell>
+    </AccountLayout>
   );
 };
 

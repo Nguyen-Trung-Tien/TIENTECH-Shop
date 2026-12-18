@@ -21,6 +21,7 @@ import RouteProgressBar from "./components/Loading/RouteProgressBar";
 import ScrollToTop from "./components/LayoutComponent/ScrollToTop";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { useTheme } from "./context/useTheme";
+import { KeyboardShortcutsModal } from "./components/shared";
 
 const UserRoutes = lazy(() => import("./routes/UserRoutes"));
 const AdminRoutes = lazy(() => import("./routes/AdminRoutes"));
@@ -148,6 +149,7 @@ const App = () => {
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation} strict>
           <AccountLockedModal />
+          <KeyboardShortcutsModal />
           <ErrorBoundary>
             <Suspense fallback={<RouteSkeletonFallback />}>
               <Routes>

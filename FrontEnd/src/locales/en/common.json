@@ -91,6 +91,9 @@
     "password": "Change Password",
     "address": "Address Book",
     "orders": "My Orders",
+    "wishlist": "Wishlist",
+    "notifications": "Notifications",
+    "tickets": "Support Tickets",
     "memberRank": "Member Rank"
   },
   "footer": {

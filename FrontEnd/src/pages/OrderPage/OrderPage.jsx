@@ -1,4 +1,4 @@
-import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Truck as FiTruck, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck } from "lucide-react";
+import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Truck as FiTruck, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck, Search as FiSearch } from "lucide-react";
 import React, { useState, useCallback, useMemo } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -47,6 +47,7 @@ const OrderPage = () => {
   const [reorderingId, setReorderingId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [orderSearch, setOrderSearch] = useState("");
   const modal = useModalState();
   const invalidateOrders = useInvalidateOrders();
   const cancelOrderMutation = useCancelOrderMutation();
@@ -59,7 +60,18 @@ const OrderPage = () => {
     limit,
     filterStatus
   );
-  const orders = ordersRes?.data || [];
+  const orders = useMemo(() => {
+    const rawOrders = ordersRes?.data || [];
+    const q = orderSearch.trim().toLowerCase();
+    if (!q) return rawOrders;
+    return rawOrders.filter((o) => {
+      const code = String(o.orderCode || `DH${o.id}`).toLowerCase();
+      const itemMatch = o.orderItems?.some((i) =>
+        String(i.productName || "").toLowerCase().includes(q)
+      );
+      return code.includes(q) || itemMatch;
+    });
+  }, [ordersRes?.data, orderSearch]);
   const totalPages = ordersRes?.pagination?.totalPages || 1;
   const loading = isLoading || isFetching;
 
@@ -213,13 +225,26 @@ const OrderPage = () => {
         </button>
       </div>
 
-        {/* Compact Tabs */}
-        <Tabs
-          items={statusTabs}
-          activeKey={activeTab}
-          onChange={handleTabSelect}
-          className="mb-6"
-        />
+        {/* Compact Tabs + Order Code Search */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <Tabs
+            items={statusTabs}
+            activeKey={activeTab}
+            onChange={handleTabSelect}
+            className="min-w-0"
+          />
+          <div className="relative w-full sm:w-56 shrink-0">
+            <FiSearch className="size-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <input
+              type="search"
+              value={orderSearch}
+              onChange={(e) => setOrderSearch(e.target.value)}
+              placeholder={t("list.searchPlaceholder", { defaultValue: "Tìm mã đơn, sản phẩm..." })}
+              aria-label={t("list.searchPlaceholder", { defaultValue: "Tìm mã đơn, sản phẩm..." })}
+              className="w-full h-9 pl-8 pr-3 bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-md text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-primary transition-colors"
+            />
+          </div>
+        </div>
 
         {loading ? (
           <OrderCardSkeleton count={3} />

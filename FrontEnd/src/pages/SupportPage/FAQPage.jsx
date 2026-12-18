@@ -81,33 +81,33 @@ const FAQPage = () => {
   };
 
   return (
-    <div className="flex-1 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 transition-colors duration-300 py-12">
-      <div className="container-custom mb-12">
-        <div className="text-center max-w-2xl mx-auto space-y-4 mb-10">
-          <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+    <div className="flex-1 bg-[var(--surface-0)] text-[var(--text-primary)] transition-colors duration-200 py-6 sm:py-8">
+      <div className="w-full max-w-[1140px] mx-auto px-3 sm:px-6 min-w-0">
+        <div className="text-center max-w-2xl mx-auto space-y-2 mb-6">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">
             Câu Hỏi Thường Gặp (FAQ)
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm md:text-base">
+          <p className="text-[var(--text-secondary)] text-sm">
             Tổng hợp giải đáp chi tiết nhất cho các câu hỏi thường gặp của khách hàng
           </p>
         </div>
 
         {/* Search Bar */}
-        <div className="max-w-xl mx-auto mb-10">
+        <div className="max-w-xl mx-auto mb-5">
           <div className="relative">
             <input
-              type="text"
+              type="search"
               placeholder="Tìm kiếm câu hỏi (vd: bảo hành, đổi trả, thanh toán...)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-14 pl-12 pr-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-600 dark:focus:border-blue-400 shadow-sm"
+              className="w-full h-10 pl-10 pr-4 bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-md text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-primary"
             />
-            <FiSearch className="absolute left-4 top-5 text-slate-400 size-4.5" />
+            <FiSearch className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" aria-hidden="true" />
           </div>
         </div>
 
         {/* Category Tabs */}
-        <div className="flex items-center justify-center gap-2 overflow-x-auto pb-4 mb-10 no-scrollbar">
+        <div className="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto pb-2 mb-6 no-scrollbar">
           {categories.map((cat) => (
             <button
               key={cat.id}
@@ -115,24 +115,24 @@ const FAQPage = () => {
                 setActiveCategory(cat.id);
                 setOpenIndex(null);
               }}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`h-9 px-3 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer border ${
                 activeCategory === cat.id
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                  : "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-primary text-white border-primary"
+                  : "bg-[var(--surface-1)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               {cat.icon}
-              {cat.label}
+              <span>{cat.label}</span>
             </button>
           ))}
         </div>
 
         {/* FAQ Accordion List */}
-        <div className="max-w-3xl mx-auto space-y-4">
+        <div className="max-w-3xl mx-auto space-y-2.5">
           {filteredFaqs.length === 0 ? (
-            <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-              <FiHelpCircle className="size-12 text-slate-400 mx-auto mb-3" />
-              <p className="font-bold text-slate-600 dark:text-slate-400 text-sm">
+            <div className="text-center py-8 bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)]">
+              <FiHelpCircle className="size-8 text-[var(--text-muted)] mx-auto mb-2" aria-hidden="true" />
+              <p className="font-semibold text-[var(--text-secondary)] text-sm">
                 Không tìm thấy câu hỏi phù hợp với từ khóa của bạn.
               </p>
             </div>
@@ -142,32 +142,35 @@ const FAQPage = () => {
               return (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs transition-all"
+                  className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] overflow-hidden transition-colors"
                 >
                   <button
+                    type="button"
+                    aria-expanded={isOpen}
                     onClick={() => toggleFAQ(idx)}
-                    className="w-full p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors"
+                    className="w-full p-4 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--surface-2)]/50 transition-colors"
                   >
-                    <span className="font-bold text-slate-900 dark:text-white text-base md:text-lg">
+                    <span className="font-bold text-[var(--text-primary)] text-sm sm:text-base">
                       {faq.question}
                     </span>
                     <FiChevronDown
-                      className={`text-slate-400 text-xl transition-transform duration-300 shrink-0 ${
-                        isOpen ? "rotate-180 text-blue-600" : ""
+                      className={`size-4 text-[var(--text-muted)] transition-transform duration-200 shrink-0 ${
+                        isOpen ? "rotate-180 text-primary" : ""
                       }`}
+                      aria-hidden="true"
                     />
                   </button>
 
                   <AnimatePresence>
                     {isOpen && (
                       <m.div
-                        initial={{ opacity: 0, scaleY: 0.95 }}
+                        initial={{ opacity: 0, scaleY: 0.96 }}
                         animate={{ opacity: 1, scaleY: 1 }}
-                        exit={{ opacity: 0, scaleY: 0.95 }}
-                        transition={{ duration: 0.2 }}
+                        exit={{ opacity: 0, scaleY: 0.96 }}
+                        transition={{ duration: 0.16 }}
                         className="origin-top"
                       >
-                        <div className="px-6 pb-6 pt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/60">
+                        <div className="px-4 pb-4 pt-2.5 text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)]">
                           {faq.answer}
                         </div>
                       </m.div>
@@ -180,23 +183,24 @@ const FAQPage = () => {
         </div>
 
         {/* Bottom CTA */}
-        <div className="max-w-3xl mx-auto mt-14 p-8 rounded-3xl bg-gradient-to-r from-blue-50/90 via-sky-50/60 to-slate-100/80 dark:from-blue-900/80 dark:via-indigo-950 dark:to-slate-900 text-slate-900 dark:text-white border border-blue-100 dark:border-slate-800 text-center shadow-sm dark:shadow-xl space-y-4 transition-colors duration-300">
-          <h3 className="text-xl font-black text-slate-900 dark:text-white">Vẫn chưa tìm thấy câu trả lời?</h3>
-          <p className="text-slate-600 dark:text-white/80 text-sm max-w-md mx-auto">
+        <div className="max-w-3xl mx-auto mt-8 p-5 rounded-lg bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-center space-y-3 transition-colors duration-200">
+          <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">Vẫn chưa tìm thấy câu trả lời?</h3>
+          <p className="text-[var(--text-secondary)] text-sm max-w-md mx-auto">
             Hãy liên hệ với đội ngũ hỗ trợ TienTech để nhận tư vấn trực tiếp và nhanh chóng nhất.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
             <Link
               to="/contact"
-              className="px-6 py-3 bg-primary hover:bg-primary-hover text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md shadow-primary/20 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center h-9 px-4 bg-primary hover:bg-primary-hover text-white font-semibold text-xs rounded-md transition-colors cursor-pointer"
             >
               Gửi Liên Hệ
             </Link>
             <a
               href="tel:0123456789"
-              className="px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs uppercase tracking-widest rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-[var(--surface-0)] text-[var(--text-primary)] font-semibold text-xs rounded-md border border-[var(--border-subtle)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             >
-              <FiPhoneCall /> Hotline 0123 456 789
+              <FiPhoneCall className="size-3.5" aria-hidden="true" />
+              <span>Hotline 0123 456 789</span>
             </a>
           </div>
         </div>

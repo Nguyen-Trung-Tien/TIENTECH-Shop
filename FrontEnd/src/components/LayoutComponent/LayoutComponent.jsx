@@ -24,24 +24,23 @@ const LayoutComponent = ({
 
   if (isMaintenance && !isAdmin) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white p-4 sm:p-6 relative overflow-hidden transition-colors duration-300">
-        <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/10 via-indigo-600/5 to-transparent blur-3xl pointer-events-none" />
-        <div className="relative max-w-lg w-full text-center space-y-6 bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 rounded-[28px] shadow-2xl">
-          <div className="size-16 sm:size-20 mx-auto rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-inner">
-            <FiTool className="size-8 sm:size-10 animate-pulse" />
+      <div className="min-h-dvh flex items-center justify-center bg-[var(--surface-0)] text-[var(--text-primary)] p-4 sm:p-6 transition-colors duration-200">
+        <div className="max-w-md w-full text-center space-y-5 bg-[var(--surface-1)] border border-[var(--border-subtle)] p-6 rounded-lg">
+          <div className="size-12 mx-auto rounded-lg bg-primary/10 border border-primary/20 text-primary dark:text-blue-400 flex items-center justify-center">
+            <FiTool className="size-6" aria-hidden="true" />
           </div>
 
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              <span className="size-2 rounded-full bg-amber-500 animate-ping" />
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <span className="size-1.5 rounded-full bg-amber-500" />
               <span>Đang bảo trì &amp; nâng cấp</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Hệ Thống Đang Bảo Trì
             </h1>
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+          <p className="text-sm text-[var(--text-secondary)] leading-relaxed break-words">
             {maintenanceMessage ||
               "TIENTECH đang nâng cấp hạ tầng để phục vụ bạn tốt hơn. Vui lòng quay lại sau ít phút!"}
           </p>
@@ -49,28 +48,28 @@ const LayoutComponent = ({
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-blue-600/25 transition-all cursor-pointer active:scale-98"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-9 px-4 rounded-md bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
           >
-            <FiRefreshCw className="size-4" />
-            Kiểm tra lại trạng thái
+            <FiRefreshCw className="size-3.5" aria-hidden="true" />
+            <span>Kiểm tra lại trạng thái</span>
           </button>
 
-          <div className="pt-5 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <div className="pt-4 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[var(--text-secondary)]">
             {storeHotline && (
               <a
                 href={`tel:${storeHotline}`}
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors font-semibold text-slate-700 dark:text-slate-200"
+                className="flex items-center justify-center gap-2 h-9 px-3 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] hover:bg-[var(--surface-2)] transition-colors font-semibold text-[var(--text-primary)]"
               >
-                <FiPhoneCall className="text-blue-500 shrink-0" />
+                <FiPhoneCall className="size-3.5 text-primary shrink-0" aria-hidden="true" />
                 <span className="truncate">{storeHotline}</span>
               </a>
             )}
             {storeEmail && (
               <a
                 href={`mailto:${storeEmail}`}
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors font-semibold text-slate-700 dark:text-slate-200 min-w-0"
+                className="flex items-center justify-center gap-2 h-9 px-3 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] hover:bg-[var(--surface-2)] transition-colors font-semibold text-[var(--text-primary)] min-w-0"
               >
-                <FiMail className="text-blue-500 shrink-0" />
+                <FiMail className="size-3.5 text-primary shrink-0" aria-hidden="true" />
                 <span className="truncate">{storeEmail}</span>
               </a>
             )}

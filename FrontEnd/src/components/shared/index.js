@@ -5,6 +5,7 @@ export { default as PageHeader } from "./PageHeader";
 export { default as RoleGate } from "./RoleGate";
 export { default as CurrencyDisplay } from "./CurrencyDisplay";
 export { default as LanguageSwitcher } from "./LanguageSwitcher";
+export { default as KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
 export { EmptyState, FilteredEmptyState, ErrorState } from "../ui/EmptyState";
 export {
   FlashSaleCountdown,

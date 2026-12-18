@@ -39,7 +39,7 @@ export const printInvoice = (order) => {
       <head>
         <title>Hóa đơn #${escapeHtml(order.orderCode || order.id)}</title>
         <style>
-          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
           
           @page {
             size: A4;
@@ -48,7 +48,8 @@ export const printInvoice = (order) => {
 
           body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            color: #1e293b;
+            font-variant-numeric: tabular-nums;
+            color: #0f172a;
             background-color: #ffffff;
             font-size: 12px;
             line-height: 1.5;
@@ -101,9 +102,10 @@ export const printInvoice = (order) => {
           }
 
           .invoice-code {
-            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
             font-weight: 700;
-            color: #2563eb;
+            color: #1d4ed8;
             margin-bottom: 3px;
           }
 
@@ -127,10 +129,10 @@ export const printInvoice = (order) => {
           }
 
           .info-box {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 16px;
+            background-color: #fbfbfa;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px;
           }
 
           .info-box h3 {

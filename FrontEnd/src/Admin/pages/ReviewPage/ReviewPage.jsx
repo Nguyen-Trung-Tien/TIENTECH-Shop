@@ -188,11 +188,11 @@ const ReviewPage = () => {
       className="max-w-[1200px] mx-auto"
     >
       {/* Filter Bar */}
-      <div className="bg-white dark:bg-dark-surface p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-xs grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 sm:gap-4">
-        <div className="flex items-center gap-2 px-4 h-11 sm:h-12 bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl">
-          <FiFilter className="size-4 text-slate-400 dark:text-dark-text-secondary shrink-0" />
+      <div className="bg-[var(--surface-1)] p-3 rounded-lg border border-[var(--border-subtle)] grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-2 px-3 h-9 bg-[var(--surface-0)] border border-[var(--border-subtle)] rounded-md">
+          <FiFilter className="size-3.5 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
           <select
-            className="w-full sm:w-auto bg-transparent border-none text-xs font-black uppercase tracking-widest outline-none appearance-none pr-6 dark:text-white"
+            className="w-full sm:w-auto bg-transparent border-none text-xs font-semibold outline-none appearance-none pr-5 text-[var(--text-primary)]"
             value={filters.rating}
             onChange={(e) => {
               setFilters((p) => ({ ...p, rating: e.target.value }));
@@ -210,9 +210,9 @@ const ReviewPage = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 px-4 h-11 sm:h-12 bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl">
+        <div className="flex items-center gap-2 px-3 h-9 bg-[var(--surface-0)] border border-[var(--border-subtle)] rounded-md">
           <select
-            className="w-full sm:w-auto bg-transparent border-none text-xs font-black uppercase tracking-widest outline-none appearance-none pr-6 dark:text-white"
+            className="w-full sm:w-auto bg-transparent border-none text-xs font-semibold outline-none appearance-none pr-5 text-[var(--text-primary)]"
             value={filters.status}
             onChange={(e) => {
               setFilters((p) => ({ ...p, status: e.target.value }));
@@ -232,28 +232,29 @@ const ReviewPage = () => {
         </div>
 
         <button
+          type="button"
           onClick={() => {
             setFilters({ rating: "", status: "" });
             setPage(1);
           }}
-          className="h-12 px-6 bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-800 transition-all border border-transparent dark:border-dark-border"
+          className="h-9 px-3.5 bg-[var(--surface-2)] text-[var(--text-secondary)] rounded-md text-xs font-semibold hover:text-[var(--text-primary)] transition-colors border border-[var(--border-subtle)] cursor-pointer"
         >
           Reset
         </button>
       </div>
 
       {/* Review List */}
-      <div className="space-y-6">
+      <div className="space-y-4">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-32">
-            <FiRefreshCw className="size-10 text-primary/20 animate-spin mb-4" />
-            <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
+          <div className="flex flex-col items-center justify-center py-12">
+            <FiRefreshCw className="size-7 text-primary/40 animate-spin mb-2.5" aria-hidden="true" />
+            <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
               Đang tải đánh giá...
             </p>
           </div>
         ) : reviews.length === 0 ? (
-          <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border p-12 text-center shadow-xs">
-            <p className="text-slate-400 dark:text-dark-text-secondary font-bold">
+          <div className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] p-8 text-center">
+            <p className="text-[var(--text-muted)] font-semibold text-sm">
               Chưa có đánh giá nào phù hợp với bộ lọc.
             </p>
           </div>
@@ -261,17 +262,17 @@ const ReviewPage = () => {
           reviews.map((review) => (
             <Motion.div
               layout
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               key={review.id}
-              className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-xs overflow-hidden group"
+              className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] overflow-hidden group"
             >
-              <div className="p-4 sm:p-6">
+              <div className="p-4">
                 {/* Header Info */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                  <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                    <div className="size-10 sm:size-12 rounded-2xl bg-slate-100 dark:bg-dark-bg flex items-center justify-center text-slate-400 dark:text-dark-text-secondary group-hover:bg-primary/5 transition-colors border border-transparent dark:border-dark-border shrink-0">
-                      <FiUser size={20} />
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="size-9 rounded-md bg-[var(--surface-2)] flex items-center justify-center text-[var(--text-muted)] border border-[var(--border-subtle)] shrink-0">
+                      <FiUser className="size-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-base font-black text-slate-900 dark:text-white leading-tight mb-1 truncate">
@@ -319,25 +320,25 @@ const ReviewPage = () => {
                           ? "Ẩn đánh giá"
                           : "Duyệt hiển thị"
                       }
-                      className={`size-10 rounded-xl flex items-center justify-center transition-all shadow-sm border cursor-pointer ${
+                      className={`size-9 rounded-md flex items-center justify-center transition-colors border cursor-pointer ${
                         review.isApproved !== false
-                          ? "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/30 hover:bg-amber-500 hover:text-white"
-                          : "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30 hover:bg-emerald-500 hover:text-white"
+                          ? "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/30 hover:bg-amber-500 hover:text-white"
+                          : "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/30 hover:bg-emerald-500 hover:text-white"
                       }`}
                     >
                       {review.isApproved !== false ? (
-                        <FiEyeOff size={16} />
+                        <FiEyeOff className="size-4" />
                       ) : (
-                        <FiEye size={16} />
+                        <FiEye className="size-4" />
                       )}
                     </button>
                     <button
                       type="button" onClick={() => deleteModal.open("delete-review", review)}
                       title="Xóa đánh giá"
                       aria-label="Xóa đánh giá"
-                      className="size-10 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-500 dark:text-rose-400 flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all shadow-sm border border-rose-100 dark:border-rose-900/30 cursor-pointer"
+                      className="size-9 rounded-md bg-rose-50 dark:bg-rose-900/20 text-rose-500 dark:text-rose-400 flex items-center justify-center hover:bg-rose-500 hover:text-white transition-colors border border-rose-200 dark:border-rose-900/30 cursor-pointer"
                     >
-                      <FiTrash2 size={16} />
+                      <FiTrash2 className="size-4" />
                     </button>
                   </div>
                 </div>

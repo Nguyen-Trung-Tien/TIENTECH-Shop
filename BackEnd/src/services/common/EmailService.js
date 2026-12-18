@@ -76,6 +76,52 @@ const sendMailWithRetry = async (mailOptions, retries = 3, delayMs = 500) => {
   return false;
 };
 
+/**
+ * Precision Tech Hybrid Email Shell (HTML/CSS inline only, Light/Dark mail client friendly)
+ */
+const renderEmailShell = ({
+  accent = "#1d4ed8",
+  headerTitle = "TIENTECH Shop",
+  headerSubtitle = "",
+  bodyHtml = "",
+  footerText = `© ${new Date().getFullYear()} TIENTECH Shop. All rights reserved.`,
+}) => `
+  <!doctype html>
+  <html lang="vi">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="color-scheme" content="light dark" />
+      <meta name="supported-color-schemes" content="light dark" />
+      <style>
+        @media (prefers-color-scheme: dark) {
+          .tt-email-bg { background-color: #0b0f19 !important; }
+          .tt-email-card { background-color: #111827 !important; border-color: #1f2937 !important; }
+          .tt-email-text { color: #f8fafc !important; }
+          .tt-email-muted { color: #94a3b8 !important; }
+          .tt-email-box { background-color: #1e293b !important; border-color: #334155 !important; }
+          .tt-email-footer { background-color: #0b0f19 !important; border-top-color: #1f2937 !important; }
+        }
+      </style>
+    </head>
+    <body style="margin:0;padding:0;background-color:#fbfbfa;">
+      <div class="tt-email-bg" style="font-family:'Plus Jakarta Sans',Arial,sans-serif;background-color:#fbfbfa;padding:24px;">
+        <div class="tt-email-card" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;">
+          <div style="background-color:${accent};color:#ffffff;text-align:center;padding:20px 24px;">
+            <h2 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.02em;">${headerTitle}</h2>
+            ${headerSubtitle ? `<p style="margin:6px 0 0 0;font-size:13px;opacity:0.92;">${headerSubtitle}</p>` : ""}
+          </div>
+          <div class="tt-email-text" style="padding:24px;color:#0f172a;font-size:14px;line-height:1.6;">
+            ${bodyHtml}
+          </div>
+          <div class="tt-email-footer" style="background-color:#f4f4f0;text-align:center;padding:14px 24px;border-top:1px solid #e2e8f0;">
+            <p class="tt-email-muted" style="font-size:12px;color:#64748b;margin:0;">${footerText}</p>
+          </div>
+        </div>
+      </div>
+    </body>
+  </html>
+`;
+
 class EmailService {
   async sendEmail(to, subject, html) {
     if (!to || !emailUser) {
@@ -109,33 +155,25 @@ class EmailService {
   async sendForgotPasswordEmail(user, token) {
     if (!user?.email) return false;
     const subject = "[TIENTECH] Khoi phuc mat khau tai khoan";
-    const html = `
-      <div style="font-family: Arial, sans-serif; background-color: #f9fafb; padding: 24px;">
-        <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb;">
-          <div style="background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-align: center; padding: 20px 0;">
-            <h2 style="margin: 0; font-size: 24px; font-weight: 800;">TIENTECH Shop</h2>
-          </div>
-
-          <div style="padding: 28px;">
-            <h3 style="color: #1e293b; margin-top: 0; font-size: 18px;">Xin chào ${user.username || "bạn"},</h3>
-            <p style="color: #475569; font-size: 14px; line-height: 1.6;">
-              Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản TIENTECH. Vui lòng sử dụng mã OTP sau đây để tiếp tục:
-            </p>
-            <div style="text-align: center; margin: 24px 0;">
-              <div style="display: inline-block; background: #eff6ff; border: 2px solid #2563eb; border-radius: 12px; padding: 14px 28px; font-size: 22px; font-weight: 900; color: #2563eb; letter-spacing: 4px;">
-                ${token}
-              </div>
-            </div>
-            <p style="color: #64748b; font-size: 13px;">Mã xác nhận có hiệu lực trong vòng 15 phút. Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.</p>
-            <p style="margin-top: 28px; color: #334155; font-size: 14px; font-weight: 600;">Trân trọng,<br>Đội ngũ hỗ trợ TIENTECH</p>
-          </div>
-
-          <div style="background-color: #f8fafc; text-align: center; padding: 14px; border-top: 1px solid #f1f5f9;">
-            <p style="font-size: 12px; color: #94a3b8; margin: 0;">Đây là email tự động, vui lòng không trả lời trực tiếp.</p>
+    const html = renderEmailShell({
+      accent: "#1d4ed8",
+      headerTitle: "TIENTECH Shop",
+      headerSubtitle: "Khôi phục mật khẩu tài khoản",
+      bodyHtml: `
+        <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Xin chào ${user.username || "bạn"},</h3>
+        <p class="tt-email-muted" style="color: #475569; font-size: 14px; line-height: 1.6;">
+          Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản TIENTECH. Vui lòng sử dụng mã OTP sau đây để tiếp tục:
+        </p>
+        <div style="text-align: center; margin: 24px 0;">
+          <div class="tt-email-box" style="display: inline-block; background: #eff6ff; border: 1px solid #1d4ed8; border-radius: 8px; padding: 12px 24px; font-family: monospace; font-size: 22px; font-weight: 800; color: #1d4ed8; letter-spacing: 4px; font-variant-numeric: tabular-nums;">
+            ${token}
           </div>
         </div>
-      </div>
-    `;
+        <p class="tt-email-muted" style="color: #64748b; font-size: 13px;">Mã xác nhận có hiệu lực trong vòng 15 phút. Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.</p>
+        <p style="margin-top: 20px; font-size: 14px; font-weight: 600;">Trân trọng,<br>Đội ngũ hỗ trợ TIENTECH</p>
+      `,
+      footerText: "Đây là email tự động, vui lòng không trả lời trực tiếp.",
+    });
     return await this.sendEmail(user.email, subject, html);
   }
 
@@ -146,38 +184,29 @@ class EmailService {
     const baseUrl = getFrontendUrl();
     const verificationUrl = `${baseUrl}verify-email?email=${encodeURIComponent(user.email)}&token=${token}`;
 
-    const html = `
-      <div style="font-family: Arial, sans-serif; background-color: #f9fafb; padding: 24px;">
-        <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb;">
-          <div style="background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-align: center; padding: 20px 0;">
-            <h2 style="margin: 0; font-size: 24px; font-weight: 800;">TIENTECH Shop</h2>
-          </div>
-
-          <div style="padding: 28px;">
-            <h3 style="color: #1e293b; margin-top: 0;">Chào mừng ${user.username || "bạn"} đến với TIENTECH!</h3>
-            <p style="font-size: 14px; color: #334155; line-height: 1.6;">Cảm ơn bạn đã đăng ký. Vui lòng xác nhận tài khoản của bạn bằng cách nhấn vào nút bên dưới:</p>
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${verificationUrl}" 
-                 style="display: inline-block; background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-decoration: none; padding: 14px 28px; border-radius: 10px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
-                Xác nhận tài khoản
-              </a>
-            </div>
-            <p style="font-size: 14px; color: #475569;">Hoặc bạn có thể sử dụng mã xác nhận này trong ứng dụng:</p>
-            <div style="text-align: center; margin: 20px 0;">
-               <div style="display: inline-block; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 12px 24px; font-size: 20px; font-weight: 800; color: #1e293b; letter-spacing: 2px;">
-                ${token}
-              </div>
-            </div>
-            <p style="font-size: 13px; color: #64748b;">Link xác nhận này sẽ hết hạn sau 24 giờ.</p>
-            <p style="margin-top: 24px; color: #334155; font-size: 14px;">Trân trọng,<br>Đội ngũ TIENTECH</p>
-          </div>
-
-          <div style="background-color: #f8fafc; text-align: center; padding: 16px; border-top: 1px solid #f1f5f9;">
-            <p style="font-size: 12px; color: #94a3b8; margin: 0;">© ${new Date().getFullYear()} TIENTECH Shop. All rights reserved.</p>
+    const html = renderEmailShell({
+      accent: "#1d4ed8",
+      headerTitle: "TIENTECH Shop",
+      headerSubtitle: "Xác nhận tài khoản đăng ký",
+      bodyHtml: `
+        <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Chào mừng ${user.username || "bạn"} đến với TIENTECH!</h3>
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569; line-height: 1.6;">Cảm ơn bạn đã đăng ký. Vui lòng xác nhận tài khoản của bạn bằng cách nhấn vào nút bên dưới:</p>
+        <div style="text-align: center; margin: 24px 0;">
+          <a href="${verificationUrl}"
+             style="display: inline-block; background-color: #1d4ed8; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 14px;">
+            Xác nhận tài khoản
+          </a>
+        </div>
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569;">Hoặc bạn có thể sử dụng mã xác nhận này trong ứng dụng:</p>
+        <div style="text-align: center; margin: 18px 0;">
+          <div class="tt-email-box" style="display: inline-block; background: #f4f4f0; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 20px; font-family: monospace; font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: 3px; font-variant-numeric: tabular-nums;">
+            ${token}
           </div>
         </div>
-      </div>
-    `;
+        <p class="tt-email-muted" style="font-size: 13px; color: #64748b;">Link xác nhận này sẽ hết hạn sau 24 giờ.</p>
+        <p style="margin-top: 20px; font-size: 14px;">Trân trọng,<br>Đội ngũ TIENTECH</p>
+      `,
+    });
     return await this.sendEmail(user.email, subject, html);
   }
 
@@ -250,64 +279,54 @@ class EmailService {
           .join("")
       : "";
 
-    const html = `
-    <div style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 24px;">
-      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e2e8f0;">
-        <div style="background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-align: center; padding: 24px 20px;">
-          <h2 style="margin: 0; font-size: 24px; font-weight: 800;">TIENTECH Shop</h2>
-          <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Cảm ơn quý khách đã đặt hàng!</p>
-        </div>
+    const html = renderEmailShell({
+      accent: "#1d4ed8",
+      headerTitle: "TIENTECH Shop",
+      headerSubtitle: "Cảm ơn quý khách đã đặt hàng!",
+      bodyHtml: `
+        <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Đơn hàng <strong style="color: #1d4ed8; font-family: monospace;">#${displayOrderCode}</strong> của bạn đã được tiếp nhận thành công vào hệ thống và đang được xử lý.
+        </p>
 
-        <div style="padding: 28px;">
-          <h3 style="color: #0f172a; margin-top: 0; font-size: 18px;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
-          <p style="font-size: 14px; color: #334155; line-height: 1.6;">
-            Đơn hàng <strong style="color: #2563eb;">#${displayOrderCode}</strong> của bạn đã được tiếp nhận thành công vào hệ thống và đang được xử lý.
-          </p>
+        <div class="tt-email-box" style="margin: 18px 0; background: #fbfbfa; border-radius: 8px; padding: 16px; border: 1px solid #e2e8f0;">
+          <h4 class="tt-email-text" style="margin: 0 0 10px 0; color: #0f172a; font-size: 14px;">Thông Tin Giao Hàng</h4>
+          <table style="width: 100%; font-size: 13px; line-height: 1.7;">
+            <tr><td style="width: 110px; font-weight: 700;">Người nhận:</td><td>${order.receiverName || user.username || "N/A"} (${order.receiverPhone || user.phone || "N/A"})</td></tr>
+            <tr><td style="font-weight: 700;">Địa chỉ:</td><td>${order.shippingAddress || "Địa chỉ mặc định"}</td></tr>
+            <tr><td style="font-weight: 700;">Thanh toán:</td><td style="text-transform: uppercase;">${order.paymentMethod || "COD"}</td></tr>
+          </table>
 
-          <div style="margin: 20px 0; background: #f8fafc; border-radius: 12px; padding: 18px; border: 1px solid #e2e8f0;">
-            <h4 style="margin: 0 0 12px 0; color: #0f172a; font-size: 15px;">Thông Tin Giao Hàng</h4>
-            <table style="width: 100%; font-size: 13px; color: #334155; line-height: 1.8;">
-              <tr><td style="width: 120px; font-weight: 700;">Người nhận:</td><td>${order.receiverName || user.username || "N/A"} (${order.receiverPhone || user.phone || "N/A"})</td></tr>
-              <tr><td style="font-weight: 700;">Địa chỉ:</td><td>${order.shippingAddress || "Địa chỉ mặc định"}</td></tr>
-              <tr><td style="font-weight: 700;">Thanh toán:</td><td style="text-transform: uppercase;">${order.paymentMethod || "COD"}</td></tr>
+          ${
+            itemsHtml
+              ? `
+            <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 12px 0;" />
+            <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums;">
+              ${itemsHtml}
             </table>
+          `
+              : ""
+          }
 
-            ${
-              itemsHtml
-                ? `
-              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 14px 0;" />
-              <table style="width: 100%; border-collapse: collapse;">
-                ${itemsHtml}
-              </table>
-            `
-                : ""
-            }
-
-            <hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 14px 0;" />
-            <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; color: #0f172a;">
-              <span>Tổng thanh toán:</span>
-              <span style="color: #dc2626;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span>
-            </div>
+          <hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0;" />
+          <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;">
+            <span>Tổng thanh toán:</span>
+            <span style="color: #dc2626;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span>
           </div>
-
-          <div style="text-align: center; margin: 28px 0;">
-            <a href="${clientUrl.replace(/\/$/, "")}/orders" 
-               style="display: inline-block; background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
-              Theo dõi tình trạng đơn hàng
-            </a>
-          </div>
-
-          <p style="margin-top: 20px; color: #64748b; font-size: 13px; line-height: 1.6;">
-            Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ hotline <b>1900 6868</b> hoặc phản hồi qua email này.
-          </p>
         </div>
 
-        <div style="background-color: #f1f5f9; text-align: center; padding: 14px; border-top: 1px solid #e2e8f0;">
-          <p style="font-size: 12px; color: #64748b; margin: 0;">© ${new Date().getFullYear()} TIENTECH Shop. All rights reserved.</p>
+        <div style="text-align: center; margin: 22px 0;">
+          <a href="${clientUrl.replace(/\/$/, "")}/orders"
+             style="display: inline-block; background-color: #1d4ed8; color: #ffffff; text-decoration: none; padding: 11px 22px; border-radius: 8px; font-weight: 700; font-size: 13px;">
+            Theo dõi tình trạng đơn hàng
+          </a>
         </div>
-      </div>
-    </div>
-    `;
+
+        <p class="tt-email-muted" style="margin-top: 18px; color: #64748b; font-size: 13px; line-height: 1.6;">
+          Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ hotline <b>1900 6868</b> hoặc phản hồi qua email này.
+        </p>
+      `,
+    });
 
     return await this.sendEmail(user.email, subject, html);
   }
@@ -319,47 +338,37 @@ class EmailService {
     const subject = `[TIENTECH] Don hang #${displayOrderCode} dang tren duong giao`;
     const clientUrl = getFrontendUrl();
 
-    const html = `
-    <div style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 24px;">
-      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e2e8f0;">
-        <div style="background: linear-gradient(135deg, #0284c7, #0369a1); color: white; text-align: center; padding: 24px 20px;">
-          <h2 style="margin: 0; font-size: 24px; font-weight: 800;">TIENTECH Logistics</h2>
-          <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Đơn hàng của bạn đang được vận chuyển!</p>
-        </div>
+    const html = renderEmailShell({
+      accent: "#0284c7",
+      headerTitle: "TIENTECH Logistics",
+      headerSubtitle: "Đơn hàng của bạn đang được vận chuyển!",
+      bodyHtml: `
+        <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Đơn hàng <strong style="color: #0284c7; font-family: monospace;">#${displayOrderCode}</strong> đã được đóng gói cẩn thận và bàn giao cho đơn vị vận chuyển.
+        </p>
 
-        <div style="padding: 28px;">
-          <h3 style="color: #0f172a; margin-top: 0;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
-          <p style="font-size: 14px; color: #334155; line-height: 1.6;">
-            Đơn hàng <strong style="color: #0284c7;">#${displayOrderCode}</strong> đã được đóng gói cẩn thận và bàn giao cho đơn vị vận chuyển. Nhân viên giao hàng sẽ sớm liên hệ với bạn.
-          </p>
-
-          <div style="margin: 20px 0; background: #f0f9ff; border-radius: 12px; padding: 18px; border: 1px solid #bae6fd;">
-            <h4 style="margin: 0 0 10px 0; color: #0369a1; font-size: 15px;">Địa Chỉ Nhận Hàng</h4>
-            <p style="margin: 0; font-size: 13px; color: #0c4a6e; line-height: 1.6;">
-              <b>Người nhận:</b> ${order.receiverName || user.username || "Quý khách"} (${order.receiverPhone || user.phone || "N/A"})<br>
-              <b>Địa chỉ:</b> ${order.shippingAddress || "Địa chỉ mặc định"}<br>
-              <b>Số tiền cần thanh toán khi nhận:</b> <span style="color: #dc2626; font-weight: 800;">${order.paymentStatus === "paid" ? "0₫ (Đã thanh toán trước)" : `${Number(order.totalPrice).toLocaleString("vi-VN")}₫`}</span>
-            </p>
-          </div>
-
-          <div style="text-align: center; margin: 28px 0;">
-            <a href="${clientUrl.replace(/\/$/, "")}/orders" 
-               style="display: inline-block; background: linear-gradient(135deg, #0284c7, #0369a1); color: white; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);">
-              Xem chi tiết tiến trình giao hàng
-            </a>
-          </div>
-
-          <p style="margin-top: 20px; color: #64748b; font-size: 13px; line-height: 1.6;">
-            Vui lòng giữ điện thoại luôn mở để nhân viên giao hàng liên hệ thuận tiện nhất.
+        <div class="tt-email-box" style="margin: 18px 0; background: #f0f9ff; border-radius: 8px; padding: 16px; border: 1px solid #bae6fd;">
+          <h4 style="margin: 0 0 8px 0; color: #0369a1; font-size: 14px;">Địa Chỉ Nhận Hàng</h4>
+          <p style="margin: 0; font-size: 13px; line-height: 1.6; font-variant-numeric: tabular-nums;">
+            <b>Người nhận:</b> ${order.receiverName || user.username || "Quý khách"} (${order.receiverPhone || user.phone || "N/A"})<br>
+            <b>Địa chỉ:</b> ${order.shippingAddress || "Địa chỉ mặc định"}<br>
+            <b>Số tiền cần thanh toán khi nhận:</b> <span style="color: #dc2626; font-weight: 800;">${order.paymentStatus === "paid" ? "0₫ (Đã thanh toán trước)" : `${Number(order.totalPrice).toLocaleString("vi-VN")}₫`}</span>
           </p>
         </div>
 
-        <div style="background-color: #f1f5f9; text-align: center; padding: 14px; border-top: 1px solid #e2e8f0;">
-          <p style="font-size: 12px; color: #64748b; margin: 0;">© ${new Date().getFullYear()} TIENTECH Shop. All rights reserved.</p>
+        <div style="text-align: center; margin: 22px 0;">
+          <a href="${clientUrl.replace(/\/$/, "")}/orders"
+             style="display: inline-block; background-color: #0284c7; color: #ffffff; text-decoration: none; padding: 11px 22px; border-radius: 8px; font-weight: 700; font-size: 13px;">
+            Xem chi tiết tiến trình giao hàng
+          </a>
         </div>
-      </div>
-    </div>
-    `;
+
+        <p class="tt-email-muted" style="margin-top: 18px; color: #64748b; font-size: 13px; line-height: 1.6;">
+          Vui lòng giữ điện thoại luôn mở để nhân viên giao hàng liên hệ thuận tiện nhất.
+        </p>
+      `,
+    });
 
     return await this.sendEmail(user.email, subject, html);
   }
@@ -371,48 +380,37 @@ class EmailService {
     const subject = `[TIENTECH] Don hang #${displayOrderCode} da duoc giao thanh cong`;
     const clientUrl = getFrontendUrl();
 
-    const html = `
-    <div style="font-family: Arial, sans-serif; background-color: #f9fafb; padding: 24px;">
-      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb;">
-        <div style="background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-align: center; padding: 20px 0;">
-          <h2 style="margin: 0; font-size: 24px; font-weight: 800;">TIENTECH Shop</h2>
+    const html = renderEmailShell({
+      accent: "#059669",
+      headerTitle: "TIENTECH Shop",
+      headerSubtitle: "Đơn hàng đã được giao thành công",
+      bodyHtml: `
+        <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Đơn hàng <strong style="color: #1d4ed8; font-family: monospace;">#${displayOrderCode}</strong> của bạn đã được <b>giao thành công</b>.
+        </p>
+
+        <div class="tt-email-box" style="margin: 18px 0; background: #fbfbfa; border-radius: 8px; padding: 16px; border: 1px solid #e2e8f0; font-variant-numeric: tabular-nums;">
+          <h4 class="tt-email-text" style="margin: 0 0 10px 0; color: #0f172a; font-size: 14px;">Thông tin đơn hàng</h4>
+          <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 1.8;">
+            <li><strong>Mã đơn hàng:</strong> <span style="color: #1d4ed8; font-weight: 700; font-family: monospace;">#${displayOrderCode}</span></li>
+            <li><strong>Địa chỉ giao hàng:</strong> ${order.shippingAddress || "Địa chỉ mặc định"}</li>
+            <li><strong>Tổng thanh toán:</strong> <span style="color: #dc2626; font-weight: 800;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span></li>
+          </ul>
         </div>
 
-        <div style="padding: 28px;">
-          <h3 style="color: #1e293b; margin-top: 0;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
-          <p style="font-size: 15px; color: #334155; line-height: 1.6;">
-            Đơn hàng <strong style="color: #2563eb;">#${displayOrderCode}</strong> của bạn đã được <b>giao thành công</b>.
-          </p>
-
-          <div style="margin: 20px 0; background: #f8fafc; border-radius: 12px; padding: 18px; border: 1px solid #f1f5f9;">
-            <h4 style="margin: 0 0 12px 0; color: #0f172a;">Thông tin đơn hàng</h4>
-            <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 1.8; color: #334155;">
-              <li><strong>Mã đơn hàng:</strong> <span style="color: #2563eb; font-weight: 700;">#${displayOrderCode}</span></li>
-              <li><strong>Địa chỉ giao hàng:</strong> ${order.shippingAddress || "Địa chỉ mặc định"}</li>
-              <li><strong>Tổng thanh toán:</strong> <span style="color: #dc2626; font-weight: 800;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span></li>
-            </ul>
-          </div>
-
-          <div style="text-align: center; margin: 32px 0;">
-            <a href="${clientUrl.replace(/\/$/, "")}/orders" 
-              style="display: inline-block; background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-decoration: none; padding: 14px 28px; border-radius: 10px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
-              Đánh giá sản phẩm ngay
-            </a>
-          </div>
-
-          <p style="margin-top: 24px; color: #64748b; font-size: 14px; line-height: 1.6;">
-            Cảm ơn bạn đã tin tưởng và mua sắm tại <b>TIENTECH Shop</b>!
-          </p>
+        <div style="text-align: center; margin: 22px 0;">
+          <a href="${clientUrl.replace(/\/$/, "")}/orders"
+            style="display: inline-block; background-color: #1d4ed8; color: #ffffff; text-decoration: none; padding: 11px 22px; border-radius: 8px; font-weight: 700; font-size: 13px;">
+            Đánh giá sản phẩm ngay
+          </a>
         </div>
 
-        <div style="background-color: #f8fafc; text-align: center; padding: 16px; border-top: 1px solid #f1f5f9;">
-          <p style="font-size: 12px; color: #94a3b8; margin: 0;">
-            © ${new Date().getFullYear()} TIENTECH Shop. All rights reserved.
-          </p>
-        </div>
-      </div>
-    </div>
-    `;
+        <p class="tt-email-muted" style="margin-top: 18px; color: #64748b; font-size: 13px; line-height: 1.6;">
+          Cảm ơn bạn đã tin tưởng và mua sắm tại <b>TIENTECH Shop</b>!
+        </p>
+      `,
+    });
 
     return await this.sendEmail(user.email, subject, html);
   }
@@ -424,49 +422,38 @@ class EmailService {
     const subject = `[TIENTECH] Don hang #${displayOrderCode} da duoc xac nhan`;
     const clientUrl = getFrontendUrl();
 
-    const html = `
-    <div style="font-family: Arial, sans-serif; background-color: #f9fafb; padding: 24px;">
-      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb;">
-        <div style="background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-align: center; padding: 20px 0;">
-          <h2 style="margin: 0; font-size: 24px; font-weight: 800;">TIENTECH Shop</h2>
+    const html = renderEmailShell({
+      accent: "#1d4ed8",
+      headerTitle: "TIENTECH Shop",
+      headerSubtitle: "Đơn hàng đã được xác nhận",
+      bodyHtml: `
+        <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Đơn hàng <strong style="color: #1d4ed8; font-family: monospace;">#${displayOrderCode}</strong> của bạn đã được <b>xác nhận thành công</b> và đang được chuẩn bị để giao đến bạn.
+        </p>
+
+        <div class="tt-email-box" style="margin: 18px 0; background: #fbfbfa; border-radius: 8px; padding: 16px; border: 1px solid #e2e8f0; font-variant-numeric: tabular-nums;">
+          <h4 class="tt-email-text" style="margin: 0 0 10px 0; color: #0f172a; font-size: 14px;">Thông tin đơn hàng</h4>
+          <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 1.8;">
+            <li><strong>Mã đơn hàng:</strong> <span style="color: #1d4ed8; font-weight: 700; font-family: monospace;">#${displayOrderCode}</span></li>
+            <li><strong>Ngày đặt:</strong> ${new Date(order.createdAt).toLocaleDateString("vi-VN")}</li>
+            <li><strong>Địa chỉ giao hàng:</strong> ${order.shippingAddress || "Mặc định"}</li>
+            <li><strong>Tổng thanh toán:</strong> <span style="color: #dc2626; font-weight: 800;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span></li>
+          </ul>
         </div>
 
-        <div style="padding: 28px;">
-          <h3 style="color: #1e293b; margin-top: 0;">Xin chào ${user.username || order.receiverName || "Quý khách"},</h3>
-          <p style="font-size: 15px; color: #334155; line-height: 1.6;">
-            Đơn hàng <strong style="color: #2563eb;">#${displayOrderCode}</strong> của bạn đã được <b>xác nhận thành công</b> và đang được chuẩn bị để giao đến bạn.
-          </p>
-
-          <div style="margin: 20px 0; background: #f8fafc; border-radius: 12px; padding: 18px; border: 1px solid #f1f5f9;">
-            <h4 style="margin: 0 0 12px 0; color: #0f172a;">Thông tin đơn hàng</h4>
-            <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 1.8; color: #334155;">
-              <li><strong>Mã đơn hàng:</strong> <span style="color: #2563eb; font-weight: 700;">#${displayOrderCode}</span></li>
-              <li><strong>Ngày đặt:</strong> ${new Date(order.createdAt).toLocaleDateString("vi-VN")}</li>
-              <li><strong>Địa chỉ giao hàng:</strong> ${order.shippingAddress || "Mặc định"}</li>
-              <li><strong>Tổng thanh toán:</strong> <span style="color: #dc2626; font-weight: 800;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span></li>
-            </ul>
-          </div>
-
-          <div style="text-align: center; margin: 32px 0;">
-            <a href="${clientUrl.replace(/\/$/, "")}/orders" 
-              style="display: inline-block; background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; text-decoration: none; padding: 14px 28px; border-radius: 10px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
-              Xem chi tiết đơn hàng
-            </a>
-          </div>
-
-          <p style="margin-top: 24px; color: #64748b; font-size: 14px; line-height: 1.6;">
-            Cảm ơn bạn đã tin tưởng và mua sắm tại <b>TIENTECH Shop</b>!
-          </p>
+        <div style="text-align: center; margin: 22px 0;">
+          <a href="${clientUrl.replace(/\/$/, "")}/orders"
+            style="display: inline-block; background-color: #1d4ed8; color: #ffffff; text-decoration: none; padding: 11px 22px; border-radius: 8px; font-weight: 700; font-size: 13px;">
+            Xem chi tiết đơn hàng
+          </a>
         </div>
 
-        <div style="background-color: #f8fafc; text-align: center; padding: 16px; border-top: 1px solid #f1f5f9;">
-          <p style="font-size: 12px; color: #94a3b8; margin: 0;">
-            © ${new Date().getFullYear()} TIENTECH Shop. All rights reserved.
-          </p>
-        </div>
-      </div>
-    </div>
-    `;
+        <p class="tt-email-muted" style="margin-top: 18px; color: #64748b; font-size: 13px; line-height: 1.6;">
+          Cảm ơn bạn đã tin tưởng và mua sắm tại <b>TIENTECH Shop</b>!
+        </p>
+      `,
+    });
 
     return await this.sendEmail(user.email, subject, html);
   }
@@ -477,36 +464,26 @@ class EmailService {
     const displayOrderCode = order.orderCode || order.id;
     const subject = `[TIENTECH] Thong bao huy don hang #${displayOrderCode}`;
 
-    const html = `
-    <div style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 24px;">
-      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e2e8f0;">
-        <div style="background: linear-gradient(135deg, #e11d48, #be123c); color: white; text-align: center; padding: 24px 20px;">
-          <h2 style="margin: 0; font-size: 24px; font-weight: 800;">TIENTECH Shop</h2>
-          <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Thông báo đơn hàng đã bị hủy</p>
+    const html = renderEmailShell({
+      accent: "#dc2626",
+      headerTitle: "TIENTECH Shop",
+      headerSubtitle: "Thông báo đơn hàng đã bị hủy",
+      bodyHtml: `
+        <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Xin chào ${user.username || "Quý khách"},</h3>
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Đơn hàng <strong style="color: #dc2626; font-family: monospace;">#${displayOrderCode}</strong> của bạn đã được hủy thành công.
+        </p>
+
+        <div class="tt-email-box" style="margin: 18px 0; background: #fef2f2; border-radius: 8px; padding: 16px; border: 1px solid #fecaca;">
+          <h4 style="margin: 0 0 6px 0; color: #991b1b; font-size: 14px;">Lý do hủy đơn:</h4>
+          <p style="margin: 0; font-size: 13px; color: #7f1d1d; font-weight: 600;">${cancelReason || "Theo yêu cầu của khách hàng hoặc sự cố vận hành."}</p>
         </div>
 
-        <div style="padding: 28px;">
-          <h3 style="color: #0f172a; margin-top: 0;">Xin chào ${user.username || "Quý khách"},</h3>
-          <p style="font-size: 14px; color: #334155; line-height: 1.6;">
-            Đơn hàng <strong style="color: #e11d48;">#${displayOrderCode}</strong> của bạn đã được hủy thành công.
-          </p>
-
-          <div style="margin: 20px 0; background: #fff1f2; border-radius: 12px; padding: 18px; border: 1px solid #fecdd3;">
-            <h4 style="margin: 0 0 8px 0; color: #9f1239; font-size: 14px;">Lý do hủy đơn:</h4>
-            <p style="margin: 0; font-size: 13px; color: #881337; font-weight: 600;">${cancelReason || "Theo yêu cầu của khách hàng hoặc sự cố vận hành."}</p>
-          </div>
-
-          <p style="color: #64748b; font-size: 13px; line-height: 1.6;">
-            Nếu bạn đã thanh toán qua cổng trực tuyến (VNPay / PayPal / MoMo), số tiền sẽ được hoàn trả tự động theo quy định của cổng thanh toán.
-          </p>
-        </div>
-
-        <div style="background-color: #f1f5f9; text-align: center; padding: 14px; border-top: 1px solid #e2e8f0;">
-          <p style="font-size: 12px; color: #64748b; margin: 0;">© ${new Date().getFullYear()} TIENTECH Shop. All rights reserved.</p>
-        </div>
-      </div>
-    </div>
-    `;
+        <p class="tt-email-muted" style="color: #64748b; font-size: 13px; line-height: 1.6;">
+          Nếu bạn đã thanh toán qua cổng trực tuyến (VNPay / PayPal / MoMo), số tiền sẽ được hoàn trả tự động theo quy định của cổng thanh toán.
+        </p>
+      `,
+    });
 
     return await this.sendEmail(user.email, subject, html);
   }
@@ -517,35 +494,30 @@ class EmailService {
     const displayOrderCode = order.orderCode || order.id;
     const subject = `[TIENTECH ADMIN] Don hang moi #${displayOrderCode} - ${Number(order.totalPrice).toLocaleString("vi-VN")}d`;
 
-    const html = `
-    <div style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 24px;">
-      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e2e8f0;">
-        <div style="background: linear-gradient(135deg, #10b981, #059669); color: white; text-align: center; padding: 20px;">
-          <h2 style="margin: 0; font-size: 22px; font-weight: 800;">THONG BAO DON HANG MOI</h2>
+    const html = renderEmailShell({
+      accent: "#059669",
+      headerTitle: "THÔNG BÁO ĐƠN HÀNG MỚI",
+      headerSubtitle: "TIENTECH Admin Portal",
+      bodyHtml: `
+        <p class="tt-email-muted" style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Khách hàng <b>${user?.username || order.receiverName || "Khách vãng lai"}</b> vừa hoàn tất đặt đơn hàng mới trên hệ thống.
+        </p>
+
+        <div class="tt-email-box" style="margin: 16px 0; background: #f0fdf4; border-radius: 8px; padding: 16px; border: 1px solid #bbf7d0; font-variant-numeric: tabular-nums;">
+          <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 1.9;">
+            <li><strong>Mã đơn hàng:</strong> <span style="font-family: monospace;">#${displayOrderCode}</span></li>
+            <li><strong>Người nhận:</strong> ${order.receiverName || user?.username || "N/A"} - ${order.receiverPhone || user?.phone || "N/A"}</li>
+            <li><strong>Địa chỉ giao:</strong> ${order.shippingAddress || "N/A"}</li>
+            <li><strong>Phương thức:</strong> ${order.paymentMethod || "COD"}</li>
+            <li><strong>Tổng tiền:</strong> <span style="color: #dc2626; font-weight: 800; font-size: 15px;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span></li>
+          </ul>
         </div>
 
-        <div style="padding: 24px;">
-          <p style="font-size: 14px; color: #334155; line-height: 1.6;">
-            Khách hàng <b>${user?.username || order.receiverName || "Khách vãng lai"}</b> vừa hoàn tất đặt đơn hàng mới trên hệ thống.
-          </p>
-
-          <div style="margin: 16px 0; background: #f0fdf4; border-radius: 12px; padding: 16px; border: 1px solid #bbf7d0;">
-            <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 2; color: #166534;">
-              <li><strong>Mã đơn hàng:</strong> #${displayOrderCode}</li>
-              <li><strong>Người nhận:</strong> ${order.receiverName || user?.username || "N/A"} - ${order.receiverPhone || user?.phone || "N/A"}</li>
-              <li><strong>Địa chỉ giao:</strong> ${order.shippingAddress || "N/A"}</li>
-              <li><strong>Phương thức:</strong> ${order.paymentMethod || "COD"}</li>
-              <li><strong>Tổng tiền:</strong> <span style="color: #dc2626; font-weight: 800; font-size: 15px;">${Number(order.totalPrice).toLocaleString("vi-VN")}₫</span></li>
-            </ul>
-          </div>
-
-          <p style="font-size: 13px; color: #64748b;">
-            Vui lòng đăng nhập Admin Portal để xác nhận và đóng gói giao hàng cho khách.
-          </p>
-        </div>
-      </div>
-    </div>
-    `;
+        <p class="tt-email-muted" style="font-size: 13px; color: #64748b;">
+          Vui lòng đăng nhập Admin Portal để xác nhận và đóng gói giao hàng cho khách.
+        </p>
+      `,
+    });
 
     return await this.sendEmail(adminEmail, subject, html);
   }
@@ -556,21 +528,16 @@ class EmailService {
     const displayOrderCode = order.orderCode || order.id;
     const subject = `[TIENTECH ADMIN] Don hang #${displayOrderCode} da bi huy`;
 
-    const html = `
-    <div style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 24px;">
-      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #fecdd3;">
-        <div style="background: #e11d48; color: white; text-align: center; padding: 18px;">
-          <h2 style="margin: 0; font-size: 20px; font-weight: 800;">DON HANG DA BI HUY</h2>
-        </div>
-
-        <div style="padding: 24px; font-size: 14px; color: #334155;">
-          <p>Đơn hàng <strong>#${displayOrderCode}</strong> của khách <b>${user?.username || order.receiverName}</b> đã chuyển sang trạng thái HỦY.</p>
-          <p><strong>Lý do:</strong> ${cancelReason || "N/A"}</p>
-          <p><strong>Giá trị đơn:</strong> ${Number(order.totalPrice).toLocaleString("vi-VN")}₫</p>
-        </div>
-      </div>
-    </div>
-    `;
+    const html = renderEmailShell({
+      accent: "#dc2626",
+      headerTitle: "ĐƠN HÀNG ĐÃ BỊ HỦY",
+      headerSubtitle: "TIENTECH Admin Portal",
+      bodyHtml: `
+        <p class="tt-email-text" style="font-size: 14px;">Đơn hàng <strong style="font-family: monospace;">#${displayOrderCode}</strong> của khách <b>${user?.username || order.receiverName}</b> đã chuyển sang trạng thái HỦY.</p>
+        <p class="tt-email-muted" style="font-size: 13px;"><strong>Lý do:</strong> ${cancelReason || "N/A"}</p>
+        <p class="tt-email-text" style="font-size: 14px; font-variant-numeric: tabular-nums;"><strong>Giá trị đơn:</strong> ${Number(order.totalPrice).toLocaleString("vi-VN")}₫</p>
+      `,
+    });
 
     return await this.sendEmail(adminEmail, subject, html);
   }

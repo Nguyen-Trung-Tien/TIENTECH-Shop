@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { verifyEmailApi, resendVerificationApi } from "../../api/userApi";
@@ -8,7 +8,7 @@ import {
   showWarningToast,
 } from "../../utils/toastHelper";
 import { Mail } from "lucide-react";
-import { AuthShell, Button } from "../../components/ui";
+import { AuthShell, Button, OtpInput } from "../../components/ui";
 
 const OTPVerification = () => {
   const { t } = useTranslation("auth");
@@ -16,11 +16,10 @@ const OTPVerification = () => {
   const navigate = useNavigate();
   const email = searchParams.get("email");
 
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [timer, setTimer] = useState(60);
-  const inputRefs = useRef([]);
 
   useEffect(() => {
     if (!email) {
@@ -37,35 +36,9 @@ const OTPVerification = () => {
     return () => clearInterval(interval);
   }, [timer]);
 
-  const handleChange = (index, value) => {
-    if (isNaN(value)) return;
-    const newOtp = [...otp];
-    newOtp[index] = value.substring(value.length - 1);
-    setOtp(newOtp);
-
-    // Move to next input if value is entered
-    if (value && index < 5) {
-      inputRefs.current[index + 1].focus();
-    }
-  };
-
-  const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      inputRefs.current[index - 1].focus();
-    }
-  };
-
-  const handlePaste = (e) => {
-    const data = e.clipboardData.getData("text").trim();
-    if (data.length === 6 && /^\d+$/.test(data)) {
-      setOtp(data.split(""));
-      inputRefs.current[5].focus();
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const otpCode = otp.join("");
+    const otpCode = otp.trim();
     if (otpCode.length !== 6) {
       showWarningToast(t("otp.enterSixDigits"));
       return;
@@ -95,7 +68,7 @@ const OTPVerification = () => {
       if (res.errCode === 0) {
         showSuccessToast(t("otp.resendSuccess"));
         setTimer(60);
-        setOtp(["", "", "", "", "", ""]);
+        setOtp("");
       } else {
         showErrorToast(res.errMessage || t("otp.resendFailed"));
       }
@@ -122,26 +95,15 @@ const OTPVerification = () => {
           <Mail className="size-7 text-primary" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="flex justify-between gap-2">
-            {otp.map((digit, index) => (
-              <input
-                key={index}
-                ref={(el) => (inputRefs.current[index] = el)}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleChange(index, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(index, e)}
-                onPaste={index === 0 ? handlePaste : undefined}
-                aria-label={t("otp.digitAriaLabel", { index: index + 1 })}
-                className="w-11 sm:w-12 h-13 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-surface-50 dark:bg-dark-bg border border-surface-200 dark:border-dark-border rounded-xl focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-surface-900 dark:text-white"
-              />
-            ))}
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <OtpInput
+            length={6}
+            value={otp}
+            onChange={setOtp}
+            disabled={loading}
+          />
 
-          <Button type="submit" size="xl" loading={loading} className="w-full">
+          <Button type="submit" size="md" loading={loading} className="w-full h-10">
             {t("otp.confirmButton")}
           </Button>
         </form>
