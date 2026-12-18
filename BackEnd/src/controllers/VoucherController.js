@@ -3,7 +3,8 @@ const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleGetActiveVouchers = async (req, res) => {
   try {
-    const result = await VoucherService.getActiveVouchers();
+    const userId = req.user ? req.user.id : null;
+    const result = await VoucherService.getActiveVouchers(userId);
     return handleResponse(res, result, 200);
   } catch (error) {
     return handleError(res, error, "handleGetActiveVouchers");

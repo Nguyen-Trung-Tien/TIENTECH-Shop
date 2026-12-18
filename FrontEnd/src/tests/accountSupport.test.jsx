@@ -6,6 +6,7 @@ import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import userReducer from "../redux/userSlice";
 import LoginPage from "../pages/LoginPage/LoginPage";
+import PublicRoute from "../routes/PublicRoute";
 import * as userApi from "../api/userApi";
 import * as contactApi from "../api/contactApi";
 
@@ -40,7 +41,9 @@ const renderLogin = (initialEntry = "/login") => {
     <Provider store={store}>
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          <Route element={<PublicRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+          </Route>
           <Route path="/admin/dashboard" element={<div>Admin Dashboard Page</div>} />
           <Route path="/" element={<div>Storefront Home</div>} />
         </Routes>

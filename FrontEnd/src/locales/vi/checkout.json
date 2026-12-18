@@ -89,7 +89,8 @@
     "empty": "Hiện chưa có mã giảm giá nào khả dụng.",
     "minOrderHint": "Đơn tối thiểu {{amount}}₫",
     "enterCodeRequired": "Vui lòng nhập mã giảm giá.",
-    "applySuccess": "Đã áp dụng mã {{code}} (-{{amount}}₫)!"
+    "applySuccess": "Đã áp dụng mã {{code}} (-{{amount}}₫)!",
+    "privateBadge": "Dành riêng cho bạn"
   },
   "success": {
     "title": "Đặt hàng thành công!",

@@ -89,7 +89,8 @@
     "empty": "No active vouchers available right now.",
     "minOrderHint": "Min. order {{amount}}₫",
     "enterCodeRequired": "Please enter a voucher code.",
-    "applySuccess": "Applied voucher {{code}} (-{{amount}}₫)!"
+    "applySuccess": "Applied voucher {{code}} (-{{amount}}₫)!",
+    "privateBadge": "Exclusive for you"
   },
   "success": {
     "title": "Order Placed Successfully!",

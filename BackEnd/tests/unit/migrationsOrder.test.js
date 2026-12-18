@@ -16,7 +16,7 @@ describe("Database Migrations Ordering & Idempotency", () => {
       .filter((f) => f.endsWith(".js"))
       .sort();
 
-    expect(files.length).toBe(47);
+    expect(files.length).toBe(48);
 
     const createdTables = new Set();
 

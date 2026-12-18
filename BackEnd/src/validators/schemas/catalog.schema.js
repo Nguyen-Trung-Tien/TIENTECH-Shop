@@ -13,6 +13,8 @@ const voucherSchema = z.object({
     maxUsage: z.preprocess((val) => (val === "" || val === undefined || val === null ? 100 : Number(val)), z.number().int().positive().optional().default(100)),
     perUserUsage: z.preprocess((val) => (val === "" || val === undefined || val === null ? 1 : Number(val)), z.number().int().positive().optional().default(1)),
     isActive: z.boolean().optional().default(true),
+    isPublic: z.boolean().optional().default(true),
+    targetUserIds: z.array(z.coerce.number().int().positive()).nullable().optional(),
   }),
 });
 
@@ -29,6 +31,8 @@ const updateVoucherSchema = z.object({
       z.number().positive("Giá trị phải lớn hơn 0").optional()
     ),
     isActive: z.boolean().optional(),
+    isPublic: z.boolean().optional(),
+    targetUserIds: z.array(z.coerce.number().int().positive()).nullable().optional(),
   }).passthrough(),
 });
 

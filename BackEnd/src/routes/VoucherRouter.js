@@ -12,7 +12,7 @@ const { voucherSchema, updateVoucherSchema, checkVoucherSchema, idParamSchema } 
 const { voucherCheckLimiter } = require("../middleware/rateLimiter");
 
 // PUBLIC
-router.get("/active", VoucherController.handleGetActiveVouchers);
+router.get("/active", optionalAuthenticateToken, VoucherController.handleGetActiveVouchers);
 router.post(
   "/check", 
   optionalAuthenticateToken, 

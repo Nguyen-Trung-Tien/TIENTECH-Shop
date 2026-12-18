@@ -26,6 +26,7 @@
   "VOUCHER_MIN_ORDER_NOT_MET": "Đơn hàng chưa đạt giá trị tối thiểu để áp dụng mã giảm giá này.",
   "VOUCHER_ALREADY_USED": "Bạn đã sử dụng hết lượt cho phép của mã giảm giá này.",
   "VOUCHER_USAGE_EXCEEDED": "Mã giảm giá đã hết lượt sử dụng.",
+  "VOUCHER_NOT_FOR_USER": "Mã giảm giá này chỉ áp dụng cho khách hàng được chỉ định.",
   "PAYMENT_SIGNATURE_INVALID": "Chữ ký xác thực thanh toán không hợp lệ.",
   "PAYMENT_AMOUNT_MISMATCH": "Số tiền thanh toán không khớp với giá trị đơn hàng.",
   "RATE_LIMIT_EXCEEDED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",

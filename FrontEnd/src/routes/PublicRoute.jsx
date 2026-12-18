@@ -26,6 +26,12 @@ const PublicRoute = () => {
   const [searchParams] = useSearchParams();
 
   if (!isInitializing && isAuthenticated && user) {
+    const isAdminRole = ["admin", "root"].includes(
+      String(user.role || "").toLowerCase(),
+    );
+    if (isAdminRole) {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
     return <Navigate to={resolveSafeRedirect(searchParams, location)} replace />;
   }
 

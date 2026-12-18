@@ -253,15 +253,22 @@ const VoucherSelector = ({ subtotal, onApply, appliedVoucher, onRemove }) => {
                   }`}
                 >
                   <div className="flex justify-between items-start gap-2 mb-2 min-w-0">
-                    <span
-                      className={`text-sm font-black uppercase tracking-widest break-all ${
-                        isSelected
-                          ? "text-primary dark:text-primary-light"
-                          : "text-slate-900 dark:text-white"
-                      }`}
-                    >
-                      {v.code}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span
+                        className={`text-sm font-black uppercase tracking-widest break-all ${
+                          isSelected
+                            ? "text-primary dark:text-primary-light"
+                            : "text-slate-900 dark:text-white"
+                        }`}
+                      >
+                        {v.code}
+                      </span>
+                      {(v.isPublic === false || (Array.isArray(v.targetUserIds) && v.targetUserIds.length > 0)) && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                          {t("checkout:voucher.privateBadge")}
+                        </span>
+                      )}
+                    </div>
                     <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 shrink-0">
                       {v.type === "percentage"
                         ? `-${Number(v.value)}%`

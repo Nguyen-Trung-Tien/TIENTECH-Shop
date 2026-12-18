@@ -2,6 +2,34 @@ const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
 
+const normalizeTargetUserIds = (raw) => {
+  if (!Array.isArray(raw)) return null;
+  const ids = [
+    ...new Set(
+      raw
+        .map((val) => Number(val))
+        .filter((num) => Number.isInteger(num) && num > 0),
+    ),
+  ];
+  return ids.length > 0 ? ids : null;
+};
+
+const isUserEligibleForVoucher = (voucher, userId = null) => {
+  if (!voucher) return false;
+  const targetIds = Array.isArray(voucher.targetUserIds)
+    ? voucher.targetUserIds
+        .map((val) => Number(val))
+        .filter((num) => Number.isInteger(num) && num > 0)
+    : [];
+  if (targetIds.length > 0) {
+    return Boolean(userId && targetIds.includes(Number(userId)));
+  }
+  if (voucher.isPublic === false) {
+    return false;
+  }
+  return true;
+};
+
 const createVoucher = async (data) => {
   try {
     const existing = await db.Voucher.findOne({ where: { code: data.code } });
@@ -15,6 +43,9 @@ const createVoucher = async (data) => {
     if (voucherData.maxUsage === "") voucherData.maxUsage = 100;
     if (voucherData.perUserUsage === "") voucherData.perUserUsage = 1;
 
+    voucherData.isPublic =
+      voucherData.isPublic !== undefined ? Boolean(voucherData.isPublic) : true;
+    voucherData.targetUserIds = normalizeTargetUserIds(voucherData.targetUserIds);
     const voucher = await db.Voucher.create(voucherData);
     return {
       errCode: 0,
@@ -69,6 +100,28 @@ const validateVoucher = async (code, orderTotal, userId = null) => {
         statusCode: 409,
         details: [],
         errMessage: "VOUCHER_USAGE_EXCEEDED",
+        data: null,
+      };
+    }
+
+    if (voucher.usedCount >= voucher.maxUsage) {
+      return {
+        errCode: 2,
+        code: "VOUCHER_USAGE_EXCEEDED",
+        statusCode: 409,
+        details: [],
+        errMessage: "VOUCHER_USAGE_EXCEEDED",
+        data: null,
+      };
+    }
+
+    if (!isUserEligibleForVoucher(voucher, userId)) {
+      return {
+        errCode: 5,
+        code: "VOUCHER_NOT_FOR_USER",
+        statusCode: 403,
+        details: [],
+        errMessage: "VOUCHER_NOT_FOR_USER",
         data: null,
       };
     }
@@ -216,10 +269,47 @@ const getAllVouchers = async () => {
     const vouchers = await db.Voucher.findAll({
       order: [["createdAt", "DESC"]],
     });
+
+    const plainVouchers = vouchers.map((v) =>
+      typeof v.get === "function" ? v.get({ plain: true }) : v,
+    );
+    const allTargetIds = [
+      ...new Set(
+        plainVouchers.flatMap((v) =>
+          Array.isArray(v.targetUserIds)
+            ? v.targetUserIds.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+            : [],
+        ),
+      ),
+    ];
+
+    const userMap = new Map();
+    if (allTargetIds.length > 0 && db.User?.findAll) {
+      const users = await db.User.findAll({
+        where: { id: { [Op.in]: allTargetIds } },
+        attributes: ["id", "username", "email"],
+        raw: true,
+      });
+      for (const u of users) {
+        userMap.set(Number(u.id), u);
+      }
+    }
+
+    const enriched = plainVouchers.map((v) => {
+      const ids = Array.isArray(v.targetUserIds)
+        ? v.targetUserIds.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+        : [];
+      return {
+        ...v,
+        targetUserIds: ids.length > 0 ? ids : [],
+        targetUsers: ids.map((id) => userMap.get(id)).filter(Boolean),
+      };
+    });
+
     return {
       errCode: 0,
       errMessage: "Lấy danh sách mã giảm giá thành công.",
-      data: vouchers,
+      data: enriched,
     };
   } catch (_error) {
     return { errCode: -1, errMessage: "Lỗi server.", data: null };
@@ -252,6 +342,12 @@ const updateVoucher = async (id, data) => {
     if (voucherData.maxUsage === "") voucherData.maxUsage = 100;
     if (voucherData.perUserUsage === "") voucherData.perUserUsage = 1;
 
+    if (voucherData.isPublic !== undefined) {
+      voucherData.isPublic = Boolean(voucherData.isPublic);
+    }
+    if (voucherData.targetUserIds !== undefined) {
+      voucherData.targetUserIds = normalizeTargetUserIds(voucherData.targetUserIds);
+    }
     await voucher.update(voucherData);
     return {
       errCode: 0,
@@ -295,7 +391,7 @@ const deleteVoucher = async (id) => {
   }
 };
 
-const getActiveVouchers = async () => {
+const getActiveVouchers = async (userId = null) => {
   try {
     const vouchers = await db.Voucher.findAll({
       where: {
@@ -305,10 +401,13 @@ const getActiveVouchers = async () => {
       },
       order: [["endDate", "ASC"]],
     });
+    const visibleVouchers = vouchers.filter((v) =>
+      isUserEligibleForVoucher(v, userId),
+    );
     return {
       errCode: 0,
       errMessage: "Lấy danh sách mã giảm giá đang hoạt động thành công.",
-      data: vouchers,
+      data: visibleVouchers,
     };
   } catch (error) {
     logger.error("Error fetching active vouchers:", error);

@@ -26,6 +26,7 @@
   "VOUCHER_MIN_ORDER_NOT_MET": "Your order does not meet the minimum value for this voucher.",
   "VOUCHER_ALREADY_USED": "You have already used this voucher.",
   "VOUCHER_USAGE_EXCEEDED": "Voucher usage limit has been reached.",
+  "VOUCHER_NOT_FOR_USER": "This voucher is restricted to designated customers only.",
   "PAYMENT_SIGNATURE_INVALID": "Invalid payment verification signature.",
   "PAYMENT_AMOUNT_MISMATCH": "Payment amount does not match the order total.",
   "RATE_LIMIT_EXCEEDED": "Too many requests. Please try again in a few minutes.",
