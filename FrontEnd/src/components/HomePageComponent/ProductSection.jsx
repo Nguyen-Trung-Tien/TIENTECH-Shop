@@ -44,18 +44,18 @@ const ProductSection = ({
   }, [products, selectedCategoryId, activeTab]);
 
   return (
-    <section className="py-10 sm:py-12">
+    <section className="py-5 sm:py-6">
       <div className="container-custom">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-4">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary mb-1">
               <Sparkles className="size-3.5" aria-hidden="true" />
               {t("home.featured.badge")}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
               {t("home.featured.title")}
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               {t("home.featured.subtitle")}
             </p>
           </div>

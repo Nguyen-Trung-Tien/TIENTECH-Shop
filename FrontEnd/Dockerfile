@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 COPY BackEnd/package.json ./BackEnd/package.json
 COPY FrontEnd/package.json ./FrontEnd/package.json
 
+ENV CI=true
 RUN npm ci --workspace=FrontEnd
 
 COPY FrontEnd ./FrontEnd

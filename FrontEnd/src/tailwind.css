@@ -200,7 +200,7 @@
   }
 
   .heading-section {
-    @apply text-xl md:text-2xl font-bold mb-6 tracking-tight;
+    @apply text-lg sm:text-xl font-bold mb-4 tracking-tight;
   }
 
   /* Mobile Touch Target helper */
@@ -298,7 +298,7 @@
   }
 
   .tt-section {
-    @apply py-10 sm:py-14 md:py-16;
+    @apply py-6 sm:py-8;
   }
 
   .tt-eyebrow {
@@ -320,7 +320,7 @@
   }
 
   .tt-grid {
-    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6;
+    @apply grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4;
   }
 
   .tt-badge-lime {

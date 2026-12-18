@@ -9,6 +9,13 @@ import {
 } from "../../api/chatApi";
 import { fetchFortuneProducts } from "../../api/productApi";
 
+interface AiApiResponse<T = unknown> {
+  errCode?: number;
+  errMessage?: string;
+  data?: T;
+  error?: { code?: string };
+}
+
 export function extractAiErrorCode(err: unknown): string {
   const anyErr = err as {
     response?: { status?: number; data?: { error?: { code?: string } } };
@@ -32,7 +39,7 @@ export function usePricePredictionQuery(productId: string | number | undefined, 
     staleTime: 5 * 60 * 1000,
     retry: 1,
     queryFn: async () => {
-      const res = await predictPrice(productId);
+      const res = (await predictPrice(productId)) as AiApiResponse;
       if (res?.errCode === 0 && res?.data) return res.data;
       const err = new Error(res?.errMessage || "AI_SERVICE_UNAVAILABLE");
       (err as Error & { code?: string }).code = res?.error?.code;
@@ -47,7 +54,7 @@ export function useFengShuiDetailQuery(birthYear: number, gender: string) {
     enabled: Boolean(birthYear),
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
-      const res = await getFengShuiDetailApi(birthYear, gender);
+      const res = (await getFengShuiDetailApi(birthYear, gender)) as AiApiResponse;
       if (res?.errCode === 0 && res?.data) return res.data;
       throw new Error(res?.errMessage || "AI_SERVICE_UNAVAILABLE");
     },
@@ -60,7 +67,7 @@ export function useFortuneProductsQuery(params: Record<string, unknown>, enabled
     enabled: Boolean(enabled && params.birthYear),
     staleTime: 60 * 1000,
     queryFn: async () => {
-      const res = await fetchFortuneProducts(params);
+      const res = (await fetchFortuneProducts(params as never)) as AiApiResponse;
       if (res?.errCode === 0) return res;
       throw new Error(res?.errMessage || "AI_SERVICE_UNAVAILABLE");
     },

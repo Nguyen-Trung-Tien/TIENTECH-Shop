@@ -8,13 +8,10 @@ import {
   LayoutGrid,
   Sparkles,
   Tag,
-  Search,
-  Camera,
 } from "lucide-react";
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import { Skeleton } from "../Loading";
-import { Kbd } from "../ui/Utilities";
 
 const HeroSection = ({ homeData, loading = false }) => {
   const { t } = useTranslation("catalog");
@@ -46,61 +43,30 @@ const HeroSection = ({ homeData, loading = false }) => {
     : "/products";
 
   return (
-    <section className="relative overflow-x-clip bg-[var(--surface-0)] border-b border-[var(--border-subtle)] py-6 sm:py-8 lg:py-10 transition-colors duration-200">
-      <div className="container-custom space-y-5">
-        {/* Command-First Hero Bar (Ctrl + K & Visual Search) */}
-        <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-1)] p-2 sm:p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("tientech:open_command_palette"))}
-            className="flex-1 min-w-0 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border-subtle)] text-left transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <Search className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
-              <span className="text-xs sm:text-sm font-medium text-[var(--text-muted)] truncate">
-                {t("home.bento.commandPlaceholder", "Tìm nhanh sản phẩm, SKU, đơn hàng hoặc hỏi AI...")}
-              </span>
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1 shrink-0">
-              <Kbd>Ctrl</Kbd>
-              <Kbd>K</Kbd>
-            </span>
-          </button>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("tientech:open_visual_search"))}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
-            >
-              <Camera className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
-              <span>{t("home.bento.visualSearchBtn", "Tìm bằng ảnh AI")}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+    <section className="relative overflow-x-clip bg-[var(--surface-0)] border-b border-[var(--border-subtle)] py-4 sm:py-5 transition-colors duration-200">
+      <div className="container-custom">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Primary Bento Tile: Flagship Product */}
           <div className="lg:col-span-7 xl:col-span-8 min-w-0">
             {loading ? (
-              <div className="h-full min-h-[340px] sm:min-h-[400px] rounded-2xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-                <div className="flex-1 w-full space-y-4">
-                  <Skeleton className="h-6 w-32 rounded-full" />
-                  <Skeleton className="h-10 w-4/5 rounded-xl" />
-                  <Skeleton className="h-4 w-full rounded-lg" />
-                  <Skeleton className="h-4 w-2/3 rounded-lg" />
-                  <div className="flex gap-3 pt-2">
-                    <Skeleton className="h-11 w-36 rounded-xl" />
-                    <Skeleton className="h-11 w-32 rounded-xl" />
+              <div className="h-full min-h-[250px] rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+                <div className="flex-1 w-full space-y-3">
+                  <Skeleton className="h-5 w-28 rounded-md" />
+                  <Skeleton className="h-7 w-4/5 rounded-md" />
+                  <Skeleton className="h-4 w-full rounded-md" />
+                  <Skeleton className="h-4 w-2/3 rounded-md" />
+                  <div className="flex gap-2.5 pt-1">
+                    <Skeleton className="h-9 w-32 rounded-md" />
+                    <Skeleton className="h-9 w-28 rounded-md" />
                   </div>
                 </div>
-                <Skeleton className="w-48 sm:w-64 aspect-square rounded-2xl shrink-0" />
+                <Skeleton className="w-36 sm:w-44 aspect-square rounded-lg shrink-0" />
               </div>
             ) : (
-              <div className="h-full rounded-[var(--radius-md)] bg-[var(--surface-1)] border border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
-                <div className="flex-1 min-w-0 space-y-4 text-center sm:text-left">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-xs font-bold">
-                    <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+              <div className="h-full rounded-[var(--radius-md)] bg-[var(--surface-1)] border border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden">
+                <div className="flex-1 min-w-0 space-y-2.5 text-center sm:text-left">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold">
+                    <Sparkles className="size-3 shrink-0" aria-hidden="true" />
                     <span>
                       {flagship?.flashSaleActive
                         ? t("home.bento.flashDealBadge")
@@ -108,28 +74,28 @@ const HeroSection = ({ homeData, loading = false }) => {
                     </span>
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-tight line-clamp-2 break-words [overflow-wrap:anywhere]">
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] tracking-tight leading-tight line-clamp-2 break-words [overflow-wrap:anywhere]">
                     {flagship?.name || t("home.bento.fallbackName")}
                   </h1>
 
-                  <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed break-words">
+                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed break-words">
                     {flagship?.shortDescription ||
                       flagship?.brand?.name ||
                       t("home.bento.fallbackDesc")}
                   </p>
 
                   {flagshipPricing && flagshipPricing.finalPrice > 0 && (
-                    <div className="flex flex-wrap items-baseline justify-center sm:justify-start gap-2.5 pt-1">
-                      <span className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--accent-primary)]">
+                    <div className="flex flex-wrap items-baseline justify-center sm:justify-start gap-2 pt-0.5">
+                      <span className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[var(--accent-primary)]">
                         {formatCurrency(flagshipPricing.finalPrice)}
                       </span>
                       {flagshipPricing.discountPct > 0 &&
                         flagshipPricing.base > flagshipPricing.finalPrice && (
                           <>
-                            <span className="text-sm font-mono tabular-nums text-[var(--text-muted)] line-through">
+                            <span className="text-xs font-mono tabular-nums text-[var(--text-muted)] line-through">
                               {formatCurrency(flagshipPricing.base)}
                             </span>
-                            <span className="px-2 py-0.5 rounded-[var(--radius-sm)] bg-rose-500/10 text-[var(--semantic-danger)] text-xs font-mono font-bold tabular-nums">
+                            <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-rose-500/10 text-[var(--semantic-danger)] text-[11px] font-mono font-bold tabular-nums">
                               -{Math.round(flagshipPricing.discountPct)}%
                             </span>
                           </>
@@ -137,19 +103,19 @@ const HeroSection = ({ homeData, loading = false }) => {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
                     <Link
                       to={flagshipLink}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow-sm transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-md bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors"
                     >
                       <span>{t("home.bento.buyFlagship")}</span>
-                      <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                      <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
                     </Link>
                     <Link
                       to="/products"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-md bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-primary)] text-xs font-semibold border border-[var(--border-subtle)] transition-colors"
                     >
-                      <LayoutGrid className="size-4 shrink-0" aria-hidden="true" />
+                      <LayoutGrid className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>{t("home.bento.exploreProduct")}</span>
                     </Link>
                   </div>
@@ -157,7 +123,7 @@ const HeroSection = ({ homeData, loading = false }) => {
 
                 <Link
                   to={flagshipLink}
-                  className="w-48 sm:w-60 lg:w-64 xl:w-72 aspect-square rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border p-4 flex items-center justify-center shrink-0 group"
+                  className="w-36 sm:w-44 lg:w-48 aspect-square rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] p-3 flex items-center justify-center shrink-0 group"
                 >
                   <img
                     src={flagship?.image || "/images/no-image.png"}
@@ -170,9 +136,9 @@ const HeroSection = ({ homeData, loading = false }) => {
           </div>
 
           {/* Secondary Bento Tiles */}
-          <div className="lg:col-span-5 xl:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 min-w-0">
+          <div className="lg:col-span-5 xl:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 min-w-0">
             {/* Tile 1: Featured Categories */}
-            <div className="rounded-2xl bg-white dark:bg-dark-surface border border-slate-200/90 dark:border-dark-border p-5 shadow-xs flex flex-col justify-between min-w-0">
+            <div className="rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)] p-3.5 flex flex-col justify-between min-w-0">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="min-w-0">
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate">

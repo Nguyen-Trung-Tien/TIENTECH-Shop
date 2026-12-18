@@ -76,32 +76,32 @@ const HomePage = () => {
         )}
 
         {/* Catalog & Tools Gateway */}
-        <section className="container-custom py-8">
-          <div className="rounded-3xl bg-gradient-to-br from-surface-900 via-primary-dark to-surface-950 text-white p-6 sm:p-10 shadow-xl border border-surface-800/80 overflow-hidden relative">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-2xl min-w-0">
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight break-words">
+        <section className="container-custom py-5">
+          <div className="rounded-lg bg-gradient-to-br from-surface-900 via-primary-dark to-surface-950 text-white p-5 sm:p-6 border border-surface-800/80 overflow-hidden relative">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1 max-w-2xl min-w-0">
+                <h2 className="text-lg sm:text-xl font-bold tracking-tight break-words">
                   {t("home.gateway.title")}
                 </h2>
-                <p className="text-sm text-surface-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-surface-300 leading-relaxed">
                   {t("home.gateway.subtitle")}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <Link
                   to="/products"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-light text-white text-sm font-bold shadow-lg shadow-primary/30 transition-all"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary hover:bg-primary-light text-white text-xs font-semibold transition-colors"
                 >
-                  <FiGrid className="w-4 h-4" aria-hidden="true" />
+                  <FiGrid className="size-3.5" aria-hidden="true" />
                   {t("home.gateway.viewCatalog")}
-                  <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <FiArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/compare"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 backdrop-blur-sm transition-all"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-colors"
                 >
-                  <FiSliders className="w-4 h-4" aria-hidden="true" />
+                  <FiSliders className="size-3.5" aria-hidden="true" />
                   {t("home.gateway.compareSpecs")}
                 </Link>
               </div>

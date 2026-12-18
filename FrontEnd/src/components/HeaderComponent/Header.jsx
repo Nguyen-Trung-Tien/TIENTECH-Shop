@@ -127,19 +127,19 @@ function Header() {
   return (
     <>
       <header
-        className={`sticky top-0 z-[100] w-full max-w-full overflow-x-clip transition-all duration-200 ${
+        className={`sticky top-0 z-[100] w-full max-w-full h-14 flex items-center overflow-x-clip transition-colors duration-200 ${
           isScrolled
-            ? "bg-[#fbfbfa]/95 dark:bg-[#090d16]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#1e2638] shadow-xs py-2.5"
-            : "bg-[#fbfbfa] dark:bg-[#090d16] border-b border-slate-200/70 dark:border-[#1e2638]/70 py-3"
+            ? "bg-[#fbfbfa]/95 dark:bg-[#090d16]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#1e2638] shadow-xs"
+            : "bg-[#fbfbfa] dark:bg-[#090d16] border-b border-slate-200/70 dark:border-[#1e2638]/70"
         }`}
       >
-        <div className="tt-shell flex items-center justify-between gap-2 sm:gap-4">
+        <div className="tt-shell flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo */}
           <Link
             to="/"
-            className="flex-shrink-0 transition-transform duration-200 hover:opacity-90 active:scale-98"
+            className="flex-shrink-0 transition-opacity duration-200 hover:opacity-90"
           >
-            <Logo size="md" />
+            <Logo size="sm" />
           </Link>
 
           {/* Desktop Nav Links */}
@@ -184,7 +184,7 @@ function Header() {
                 type="text"
                 readOnly
                 placeholder="Tìm sản phẩm, thương hiệu, linh kiện..."
-                className="w-full h-10 bg-slate-100/70 dark:bg-[#0f1523] border border-slate-200/80 dark:border-[#1e2638] rounded-2xl pl-10 pr-24 text-xs font-medium cursor-pointer group-hover:border-blue-500/50 group-hover:bg-white dark:group-hover:bg-[#131926] outline-none transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-2xs"
+                className="w-full h-9 bg-slate-100/70 dark:bg-[#0f1523] border border-slate-200/80 dark:border-[#1e2638] rounded-lg pl-9 pr-24 text-xs font-medium cursor-pointer group-hover:border-blue-500/50 group-hover:bg-white dark:group-hover:bg-[#131926] outline-none transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
 
               <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -225,10 +225,10 @@ function Header() {
               <button
                 type="button"
                 onClick={() => setIsOmniSearchOpen(true)}
-                className="lg:hidden size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center cursor-pointer active:scale-95 shadow-xs shrink-0"
+                className="lg:hidden size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer shrink-0"
                 aria-label="Tìm kiếm nhanh AI"
               >
-                <FiSearch className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                <FiSearch className="size-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </Tooltip>
 
@@ -240,13 +240,13 @@ function Header() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="hidden sm:flex size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-all items-center justify-center cursor-pointer active:scale-95 shadow-xs shrink-0"
+                className="hidden sm:flex size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors items-center justify-center cursor-pointer shrink-0"
                 aria-label={t("theme.toggle")}
               >
                 {theme === "light" ? (
-                  <FiMoon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                  <FiMoon className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <FiSun className="size-5 text-amber-400" strokeWidth={1.75} aria-hidden="true" />
+                  <FiSun className="size-4 text-amber-400" strokeWidth={1.75} aria-hidden="true" />
                 )}
               </button>
             </Tooltip>
@@ -258,10 +258,10 @@ function Header() {
             <Tooltip content={t("nav.wishlist")} side="bottom">
               <Link
                 to="/wishlist"
-                className="hidden sm:flex size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 transition-all items-center justify-center active:scale-95 shadow-xs group shrink-0"
+                className="hidden sm:flex size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 transition-colors items-center justify-center group shrink-0"
                 aria-label={t("nav.wishlist")}
               >
-                <FiHeart className="size-5 group-hover:scale-110 transition-transform" strokeWidth={1.75} aria-hidden="true" />
+                <FiHeart className="size-4" strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </Tooltip>
 
@@ -270,10 +270,10 @@ function Header() {
               <button
                 type="button"
                 onClick={() => dispatch(openCartDrawer())}
-                className="relative size-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center justify-center active:scale-95 shadow-xs group shrink-0 cursor-pointer"
+                className="relative size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center group shrink-0 cursor-pointer"
                 aria-label={`${t("nav.cart")} (${cartItemCount})`}
               >
-                <FiShoppingCart className="size-5 group-hover:scale-110 transition-transform" strokeWidth={1.75} aria-hidden="true" />
+                <FiShoppingCart className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 {cartItemCount > 0 && (
                   <Motion.span
                     key={cartItemCount}
