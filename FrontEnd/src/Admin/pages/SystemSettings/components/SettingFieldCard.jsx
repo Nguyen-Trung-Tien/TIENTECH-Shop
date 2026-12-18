@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { m as Motion } from "framer-motion";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
@@ -18,6 +19,7 @@ const SettingFieldCard = ({
   onSaveSingle,
   onRevertSingle,
 }) => {
+  const { t } = useTranslation("admin");
   const isBoolean = isBooleanSetting(item, currentValue);
   const isTextarea = isTextareaSettingKey(item.key);
   const isMaintenanceKey = item.key === "MAINTENANCE_MODE";
@@ -52,7 +54,7 @@ const SettingFieldCard = ({
             )}
             {isDirty && !isBoolean && (
               <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                Đã sửa - Chưa lưu
+                {t("settings.modifiedUnsaved")}
               </span>
             )}
           </div>
@@ -72,14 +74,14 @@ const SettingFieldCard = ({
                   : "bg-slate-100 text-slate-500 dark:bg-dark-bg dark:text-dark-text-secondary"
               }`}
             >
-              {currentValue ? "Đang Bật" : "Đang Tắt"}
+              {currentValue ? t("settings.toggleOn") : t("settings.toggleOff")}
             </span>
             <button
               type="button"
               onClick={() => onToggleSetting(item)}
               disabled={isRowSaving}
-              title="Nhấn để Bật/Tắt ngay lập tức"
-              aria-label={`Bật hoặc tắt ${item.key}`}
+              title={t("settings.toggleTitle")}
+              aria-label={t("settings.toggleAria", { key: item.key })}
               className={`relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-300 ${
                 currentValue
                   ? isMaintenanceKey
@@ -125,7 +127,7 @@ const SettingFieldCard = ({
                   type="button"
                   onClick={() => onSaveSingle(item)}
                   disabled={isRowSaving}
-                  title="Lưu thay đổi này ngay"
+                  title={t("settings.saveItemTitle")}
                   className="h-10 px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   {isRowSaving ? (
@@ -133,14 +135,14 @@ const SettingFieldCard = ({
                   ) : (
                     <Check className="size-3.5" />
                   )}
-                  <span>Lưu</span>
+                  <span>{t("settings.save")}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onRevertSingle(item.key)}
                   disabled={isRowSaving}
-                  title="Hoàn tác"
-                  aria-label={`Hoàn tác ${item.key}`}
+                  title={t("settings.revertTitle")}
+                  aria-label={t("settings.revertAria", { key: item.key })}
                   className="size-10 rounded-xl bg-slate-100 dark:bg-dark-bg hover:bg-slate-200 dark:hover:bg-dark-border text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all flex items-center justify-center cursor-pointer"
                 >
                   <RotateCcw className="size-3.5" />
@@ -154,7 +156,7 @@ const SettingFieldCard = ({
             currentValue !== "" && (
               <p className="text-[11px] font-bold text-primary dark:text-primary-light inline-flex items-center gap-1">
                 <ArrowRight className="size-3 shrink-0" aria-hidden="true" />
-                <span>Quy đổi: {(Number(currentValue) || 0).toLocaleString("vi-VN")} ₫</span>
+                <span>{t("settings.convertedVnd", { amount: (Number(currentValue) || 0).toLocaleString("vi-VN") })}</span>
               </p>
             )}
         </div>

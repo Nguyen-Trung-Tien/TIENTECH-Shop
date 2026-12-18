@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { Zap as FiZap, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
 import { m as Motion } from "framer-motion";
 
 const TabFlashSale = ({ formData, handleChange, errors }) => {
+  const { t } = useTranslation("admin");
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       <div className="p-8 bg-orange-50/50 dark:bg-orange-950/20 rounded-3xl border border-orange-200/80 dark:border-orange-900/40 space-y-6">
@@ -15,10 +17,10 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
           />
           <div>
             <span className="text-base font-black uppercase text-orange-600 dark:text-orange-400 flex items-center gap-2">
-              <FiZap className={`size-4 shrink-0 ${formData.isFlashSale ? "fill-orange-500" : ""}`} /> Kích hoạt Flash Sale
+              <FiZap className={`size-4 shrink-0 ${formData.isFlashSale ? "fill-orange-500" : ""}`} /> {t("productsUi.enableFlashSaleTitle")}
             </span>
             <p className="text-xs text-slate-500 dark:text-dark-text-secondary mt-0.5">
-              Sản phẩm sẽ được đưa vào khu vực khuyến mãi giới hạn giờ trên trang chủ.
+              {t("productsUi.enableFlashSaleDesc")}
             </p>
           </div>
         </label>
@@ -27,7 +29,7 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-orange-100 dark:border-orange-900/30">
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-orange-600 dark:text-orange-400">
-                Giá khuyến mãi Sale (đ) *
+                {t("productsUi.flashSalePriceLabel")}
               </label>
               <input
                 type="number"
@@ -35,7 +37,7 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
                 className={`input-modern h-12 bg-white dark:bg-dark-surface font-black text-orange-600 dark:text-orange-400 ${
                   errors?.flashSalePrice ? "border-rose-500" : "border-orange-200"
                 }`}
-                placeholder="0 đ"
+                placeholder={t("productsUi.flashSalePricePlaceholder")}
                 value={formData.flashSalePrice}
                 onChange={(e) => handleChange("flashSalePrice", e.target.value)}
               />
@@ -48,7 +50,7 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
 
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-                Thời gian bắt đầu
+                {t("productsUi.startTimeLabel")}
               </label>
               <input
                 type="datetime-local"
@@ -60,7 +62,7 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
 
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-                Thời gian kết thúc
+                {t("productsUi.endTimeLabel")}
               </label>
               <input
                 type="datetime-local"

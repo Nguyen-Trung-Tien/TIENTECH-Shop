@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { CheckCircle2, Ban, X } from "lucide-react";
 import RoleGate from "../../../../components/shared/RoleGate";
 
 const UserBulkActionsBar = ({ selectedCount, onOpenBulkModal, onClearSelection }) => {
+  const { t } = useTranslation("admin");
   if (selectedCount === 0) return null;
 
   return (
@@ -10,7 +12,7 @@ const UserBulkActionsBar = ({ selectedCount, onOpenBulkModal, onClearSelection }
       <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
         <span className="size-2 rounded-full bg-primary animate-ping" />
         <span>
-          Đã chọn <strong className="text-primary font-black">{selectedCount}</strong> tài khoản
+          {t("usersUi.selectedCountPrefix")} <strong className="text-primary font-black">{selectedCount}</strong> {t("usersUi.selectedCountSuffix")}
         </span>
       </div>
 
@@ -22,7 +24,7 @@ const UserBulkActionsBar = ({ selectedCount, onOpenBulkModal, onClearSelection }
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95"
           >
             <CheckCircle2 className="size-3.5" />
-            <span>Kích hoạt hàng loạt</span>
+            <span>{t("usersUi.bulkActivate")}</span>
           </button>
 
           <button
@@ -31,7 +33,7 @@ const UserBulkActionsBar = ({ selectedCount, onOpenBulkModal, onClearSelection }
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95"
           >
             <Ban className="size-3.5" />
-            <span>Khóa hàng loạt</span>
+            <span>{t("usersUi.bulkSuspend")}</span>
           </button>
         </RoleGate>
 
@@ -39,8 +41,8 @@ const UserBulkActionsBar = ({ selectedCount, onOpenBulkModal, onClearSelection }
           type="button"
           onClick={onClearSelection}
           className="size-8 rounded-lg bg-slate-200/80 dark:bg-dark-card border border-transparent dark:border-dark-border text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-          title="Bỏ chọn tất cả"
-          aria-label="Bỏ chọn tất cả"
+          title={t("usersUi.clearSelection")}
+          aria-label={t("usersUi.clearSelection")}
         >
           <X className="size-3.5" />
         </button>

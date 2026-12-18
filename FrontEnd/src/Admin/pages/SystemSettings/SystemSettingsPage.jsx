@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useMemo, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -53,6 +54,7 @@ const TabIcon = ({ iconType }) => {
 };
 
 const SystemSettingsPage = () => {
+  const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [savingKey, setSavingKey] = useState(null);
@@ -80,7 +82,7 @@ const SystemSettingsPage = () => {
     queryFn: async () => {
       const res = await getAllSettingsAdminApi();
       if (res?.errCode !== 0 && res?.success !== true) {
-        throw new Error(res?.errMessage || "Không thể tải cấu hình hệ thống");
+        throw new Error(res?.errMessage || t("settings.loadError"));
       }
       const data = res.data || [];
       const values = {};
@@ -125,7 +127,7 @@ const SystemSettingsPage = () => {
   const fetchHealthOnly = useCallback(async () => {
     const res = await healthQuery.refetch();
     if (res.data) {
-      showSuccessToast("Đã làm mới thông số hệ thống!");
+      showSuccessToast(t("settings.refreshedToast"));
     }
   }, [healthQuery]);
 
@@ -155,7 +157,7 @@ const SystemSettingsPage = () => {
 
         if (res.errCode === 0) {
           setInitialValues((prev) => ({ ...prev, [item.key]: nextState }));
-          let friendlyMsg = `Đã ${nextState ? "BẬT" : "TẮT"} ${item.description || item.key}!`;
+          let friendlyMsg = t("settings.toggleToast", { state: nextState ? t("settings.stateOn") : t("settings.stateOff"), name: item.description || item.key });
           if (item.key === "MAINTENANCE_MODE") {
             friendlyMsg = nextState
               ? "Đã KÍCH HOẠT chế độ bảo trì toàn sàn!"
@@ -169,12 +171,12 @@ const SystemSettingsPage = () => {
           if (typeof refetchSettings === "function") refetchSettings();
         } else {
           handleFieldChange(item.key, currentState);
-          showErrorToast(res.errMessage, "Không thể cập nhật cấu hình");
+          showErrorToast(res.errMessage, t("settings.updateFail"));
         }
       } catch (err) {
         console.error("Toggle setting error:", err);
         handleFieldChange(item.key, currentState);
-        showErrorToast(err, "Không thể cập nhật cấu hình");
+        showErrorToast(err, t("settings.updateFail"));
       } finally {
         setSavingKey(null);
       }
@@ -208,14 +210,14 @@ const SystemSettingsPage = () => {
         });
         if (res.errCode === 0) {
           setInitialValues((prev) => ({ ...prev, [item.key]: val }));
-          showSuccessToast(`Đã lưu "${item.description || item.key}" thành công!`);
+          showSuccessToast(t("settings.savedItemToast", { name: item.description || item.key }));
           if (typeof refetchSettings === "function") refetchSettings();
         } else {
-          showErrorToast(res.errMessage, "Không thể lưu cấu hình");
+          showErrorToast(res.errMessage, t("settings.saveFail"));
         }
       } catch (err) {
         console.error("Save single setting error:", err);
-        showErrorToast(err, "Không thể lưu cấu hình");
+        showErrorToast(err, t("settings.saveFail"));
       } finally {
         setSavingKey(null);
       }
@@ -232,7 +234,7 @@ const SystemSettingsPage = () => {
 
   const handleSaveAll = async () => {
     if (!isDirty) {
-      showInfoToast("Không có thay đổi nào cần lưu.");
+      showInfoToast(t("settings.noChangesInfo"));
       return;
     }
     try {
@@ -253,14 +255,14 @@ const SystemSettingsPage = () => {
       const res = await bulkUpdateSettingsAdminApi(payload);
       if (res.errCode === 0) {
         setInitialValues({ ...formValues });
-        showSuccessToast(res.errMessage, "Đã lưu toàn bộ cấu hình hệ thống!");
+        showSuccessToast(res.errMessage, t("settings.savedAllToast"));
         if (typeof refetchSettings === "function") refetchSettings();
       } else {
-        showErrorToast(res.errMessage, "Lỗi khi lưu cấu hình!");
+        showErrorToast(res.errMessage, t("settings.saveAllErr"));
       }
     } catch (error) {
       console.error("Save settings error:", error);
-      showErrorToast(error, "Lỗi máy chủ khi lưu cấu hình!");
+      showErrorToast(error, t("settings.saveAllServerErr"));
     } finally {
       setSaving(false);
     }
@@ -271,15 +273,15 @@ const SystemSettingsPage = () => {
       setFlushingCache(true);
       const res = await flushRedisCacheAdminApi();
       if (res.errCode === 0) {
-        showSuccessToast(res.errMessage, "Đã dọn sạch bộ nhớ cache hệ thống!");
+        showSuccessToast(res.errMessage, t("settings.cacheClearedToast"));
         setShowFlushModal(false);
         fetchHealthOnly();
       } else {
-        showErrorToast(res.errMessage, "Không thể dọn Redis Cache");
+        showErrorToast(res.errMessage, t("settings.cacheClearFail"));
       }
     } catch (error) {
       console.error("Flush cache error:", error);
-      showErrorToast(error, "Lỗi khi kết nối tới máy chủ Redis");
+      showErrorToast(error, t("settings.cacheConnErr"));
     } finally {
       setFlushingCache(false);
     }
@@ -307,21 +309,21 @@ const SystemSettingsPage = () => {
           <span className="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <SlidersHorizontal className="size-4.5" />
           </span>
-          <span>Cài Đặt Hệ Thống &amp; Vận Hành</span>
+          <span>{t("settings.pageTitle")}</span>
         </span>
       }
-      subtitle="Quản lý các thông số vận hành, bảo mật, cổng thanh toán, SEO và bộ nhớ đệm Redis"
+      subtitle={t("settings.pageSubtitle")}
       actions={
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={fetchData}
             disabled={loading}
-            title="Tải lại toàn bộ cài đặt"
+            title={t("settings.reloadTitle")}
             className="flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-white dark:bg-dark-surface hover:bg-slate-50 dark:hover:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:text-primary font-black uppercase tracking-wider text-[11px] transition-all cursor-pointer shadow-2xs"
           >
             <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Đồng Bộ Lại</span>
+            <span>{t("settings.resyncBtn")}</span>
           </button>
 
           <button
@@ -340,7 +342,7 @@ const SystemSettingsPage = () => {
               <Save className="size-3.5" />
             )}
             <span>
-              {saving ? "Đang lưu..." : isDirty ? "Lưu Thay Đổi *" : "Đã Lưu"}
+              {saving ? t("settings.savingBtn") : isDirty ? t("settings.saveChangesBtn") : t("settings.savedBtn")}
             </span>
           </button>
         </div>
@@ -356,7 +358,7 @@ const SystemSettingsPage = () => {
         <div className="flex flex-col items-center justify-center py-28 gap-4 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border">
           <UnifiedSpinner size="lg" variant="primary" />
           <p className="text-sm font-bold text-slate-500 dark:text-dark-text-secondary">
-            Đang nạp cấu hình hệ thống &amp; thông số máy chủ...
+            {t("settings.loadingConfig")}
           </p>
         </div>
       ) : (
@@ -367,7 +369,7 @@ const SystemSettingsPage = () => {
                 <Search className="size-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Tìm kiếm cài đặt theo từ khóa hoặc mã key..."
+                  placeholder={t("settings.searchPlaceholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full h-10 bg-slate-50 dark:bg-dark-bg border border-slate-200/80 dark:border-dark-border rounded-xl pl-9 pr-8 text-xs font-semibold focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
@@ -376,7 +378,7 @@ const SystemSettingsPage = () => {
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    aria-label="Xóa từ khóa tìm kiếm"
+                    aria-label={t("settings.clearSearchAria")}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   >
                     <X className="size-3.5" />
@@ -428,7 +430,7 @@ const SystemSettingsPage = () => {
                 <div className="bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border rounded-2xl p-12 text-center space-y-3 shadow-2xs">
                   <SlidersHorizontal className="size-8 mx-auto text-slate-400" />
                   <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
-                    Không tìm thấy cấu hình phù hợp
+                    {t("settings.emptySearch")}
                   </h3>
                 </div>
               ) : (
@@ -465,8 +467,8 @@ const SystemSettingsPage = () => {
         isOpen={showFlushModal}
         onClose={() => !flushingCache && setShowFlushModal(false)}
         onConfirm={handleFlushCache}
-        title="Xác Nhận Xóa Bộ Nhớ Cache?"
-        message="Thao tác này sẽ xóa sạch dữ liệu đệm trong Redis. Các truy vấn tiếp theo từ người dùng sẽ trực tiếp đọc từ Database MySQL."
+        title={t("settings.confirmClearCacheTitle")}
+        message={t("settings.confirmClearCacheMsg")}
         confirmText="Xác Nhận Xóa"
         cancelText="Hủy Bỏ"
         variant="warning"

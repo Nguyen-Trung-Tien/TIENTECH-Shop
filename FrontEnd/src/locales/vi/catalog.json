@@ -167,7 +167,9 @@
     "backHome": "Quay lại trang chủ",
     "browseCatalog": "Xem tất cả sản phẩm",
     "errorTitle": "Không thể tải thông tin sản phẩm",
-    "errorDescription": "Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại sau."
+    "errorDescription": "Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại sau.",
+    "expandArticle": "Xem thêm chi tiết bài viết",
+    "collapseArticle": "Thu gọn nội dung"
   },
   "wishlist": {
     "title": "Sản phẩm yêu thích",
@@ -348,5 +350,25 @@
     "enabled": "Đã bật thông báo",
     "priceDrop": "Báo tôi khi giảm giá",
     "backInStock": "Báo tôi khi có hàng lại"
+  },
+  "floatingCompare": {
+    "barAria": "Khay so sánh sản phẩm",
+    "removeItemAria": "Xóa {{name}} khỏi so sánh",
+    "addMoreHint": "Chọn thêm tối đa {{count}} SP",
+    "clearAll": "Xóa hết",
+    "compareNow": "So sánh ngay ({{count}})"
+  },
+  "imageGallery": {
+    "saveBadge": "Tiết Kiệm {{percent}}%",
+    "zoomAria": "Xem ảnh phóng to toàn cảnh",
+    "prevAria": "Ảnh trước",
+    "nextAria": "Ảnh tiếp theo",
+    "trustTitle": "Cam Kết Khách Hàng",
+    "trustBrand": "TIENTECH An Tâm",
+    "trustCheckOnDelivery": "Đồng kiểm khi nhận hàng",
+    "trustShockproof": "Đóng gói chống sốc chuẩn hãng",
+    "viewImageAria": "Xem ảnh {{name}}",
+    "closeLightboxAria": "Đóng xem ảnh",
+    "closeLightboxTitle": "Đóng (Esc)"
   }
 }

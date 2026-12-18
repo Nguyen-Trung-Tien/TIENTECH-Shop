@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   Calendar,
@@ -25,17 +26,18 @@ const OrderDesktopTable = ({
   onOpenStatusModal,
   onOpenConfirmModal,
 }) => {
+  const { t } = useTranslation("admin");
   return (
     <div className="hidden lg:block overflow-x-auto custom-scrollbar">
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-slate-50/80 dark:bg-dark-bg/60 border-b border-slate-100 dark:border-dark-border text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary">
-            <th className="px-5 py-4">Mã đơn &amp; Ngày tạo</th>
-            <th className="px-5 py-4">Khách hàng</th>
-            <th className="px-5 py-4">Sản phẩm</th>
-            <th className="px-5 py-4 text-right">Tổng tiền &amp; PTTT</th>
-            <th className="px-5 py-4 text-center">Trạng thái</th>
-            <th className="px-5 py-4 text-right">Thao tác</th>
+            <th className="px-5 py-4">{t("ordersUi.colCodeDate")}</th>
+            <th className="px-5 py-4">{t("ordersUi.colCustomer")}</th>
+            <th className="px-5 py-4">{t("ordersUi.colProducts")}</th>
+            <th className="px-5 py-4 text-right">{t("ordersUi.colTotalMethod")}</th>
+            <th className="px-5 py-4 text-center">{t("ordersUi.colStatus")}</th>
+            <th className="px-5 py-4 text-right">{t("ordersUi.colActions")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-dark-border/60 text-xs">
@@ -84,7 +86,7 @@ const OrderDesktopTable = ({
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-slate-900 dark:text-white truncate max-w-[140px]">
-                          {order.user?.username || "Ẩn danh"}
+                          {order.user?.username || t("ordersUi.anonymous")}
                         </p>
                         <p className="text-[10px] text-slate-400 font-medium truncate">
                           {order.user?.phone || "—"}
@@ -110,7 +112,7 @@ const OrderDesktopTable = ({
                       </span>
                       {order.paymentStatus === "paid" && (
                         <span className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                          <CheckCircle2 className="size-2.5" /> Đã TT
+                          <CheckCircle2 className="size-2.5" /> {t("ordersUi.paidShort")}
                         </span>
                       )}
                     </div>
@@ -128,12 +130,12 @@ const OrderDesktopTable = ({
                           className="text-[9px] text-rose-500 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded truncate max-w-[120px]"
                           title={order.cancelReason}
                         >
-                          Lý do: {order.cancelReason}
+                          {t("ordersUi.reasonShort", { reason: order.cancelReason })}
                         </span>
                       )}
                       {returnCount > 0 && (
                         <span className="text-[9px] font-black text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-900/40 flex items-center gap-1">
-                          <RotateCcw className="size-2.5" /> Y/c trả ({returnCount})
+                          <RotateCcw className="size-2.5" /> {t("ordersUi.returnReqCount", { count: returnCount })}
                         </span>
                       )}
                     </div>
@@ -146,18 +148,18 @@ const OrderDesktopTable = ({
                           <button
                             type="button"
                             onClick={() => onOpenConfirmModal("approve_cancel", order)}
-                            title="Duyệt yêu cầu hủy đơn (Hoàn tồn kho)"
+                            title={t("ordersUi.approveCancelTooltip")}
                             className="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition-all text-[11px] font-black flex items-center gap-1 cursor-pointer border border-emerald-200 dark:border-emerald-900/30 shadow-2xs"
                           >
-                            <CheckCircle2 className="size-3.5" /> Duyệt hủy
+                            <CheckCircle2 className="size-3.5" /> {t("ordersUi.approveCancelShort")}
                           </button>
                           <button
                             type="button"
                             onClick={() => onOpenConfirmModal("reject_cancel", order)}
-                            title="Từ chối yêu cầu hủy đơn"
+                            title={t("ordersUi.rejectCancelTooltip")}
                             className="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition-all text-[11px] font-black flex items-center gap-1 cursor-pointer border border-rose-200 dark:border-rose-900/30 shadow-2xs"
                           >
-                            <XCircle className="size-3.5" /> Từ chối
+                            <XCircle className="size-3.5" /> {t("ordersUi.rejectShort")}
                           </button>
                         </>
                       )}
@@ -166,18 +168,18 @@ const OrderDesktopTable = ({
                         <button
                           type="button"
                           onClick={() => onOpenConfirmModal("process_return", order)}
-                          title="Xử lý yêu cầu trả hàng từ khách"
+                          title={t("ordersUi.handleReturnTooltip")}
                           className="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-600 hover:text-white transition-all text-[11px] font-black flex items-center gap-1 cursor-pointer border border-amber-200 dark:border-amber-900/30 shadow-2xs"
                         >
-                          <RotateCcw className="size-3.5" /> Duyệt trả
+                          <RotateCcw className="size-3.5" /> {t("ordersUi.approveReturnShort")}
                         </button>
                       )}
 
                       <button
                         type="button"
                         onClick={() => onSelectDetail(order)}
-                        title="Chi tiết đơn hàng"
-                        aria-label={`Xem chi tiết đơn hàng ${order.orderCode}`}
+                        title={t("ordersUi.detailTooltip")}
+                        aria-label={t("ordersUi.detailAria", { code: order.orderCode })}
                         className="size-8 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-600 dark:text-dark-text-secondary hover:bg-primary hover:text-white transition-all flex items-center justify-center cursor-pointer"
                       >
                         <Eye className="size-3.5" />
@@ -186,8 +188,8 @@ const OrderDesktopTable = ({
                       <button
                         type="button"
                         onClick={() => onOpenStatusModal(order)}
-                        title="Cập nhật trạng thái"
-                        aria-label={`Cập nhật trạng thái đơn hàng ${order.orderCode}`}
+                        title={t("ordersUi.updateStatusTooltip")}
+                        aria-label={t("ordersUi.updateStatusAria", { code: order.orderCode })}
                         className="size-8 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-600 dark:text-dark-text-secondary hover:bg-primary hover:text-white transition-all flex items-center justify-center cursor-pointer"
                       >
                         <RefreshCcw
@@ -199,8 +201,8 @@ const OrderDesktopTable = ({
                         <button
                           type="button"
                           onClick={() => onOpenConfirmModal("admin_cancel", order)}
-                          title="Admin hủy đơn hàng"
-                          aria-label={`Hủy đơn hàng ${order.orderCode}`}
+                          title={t("ordersUi.adminCancelTooltip")}
+                          aria-label={t("ordersUi.cancelAria", { code: order.orderCode })}
                           className="size-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center cursor-pointer"
                         >
                           <Ban className="size-3.5" />
@@ -210,8 +212,8 @@ const OrderDesktopTable = ({
                       <button
                         type="button"
                         onClick={() => onOpenConfirmModal("delete", order)}
-                        title="Xóa đơn hàng"
-                        aria-label={`Xóa đơn hàng ${order.orderCode}`}
+                        title={t("ordersUi.deleteTooltip")}
+                        aria-label={t("ordersUi.deleteAria", { code: order.orderCode })}
                         className="size-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 className="size-3.5" />
@@ -227,7 +229,7 @@ const OrderDesktopTable = ({
                 colSpan="6"
                 className="px-5 py-20 text-center text-slate-400 font-semibold"
               >
-                Không tìm thấy đơn hàng nào
+                {t("ordersUi.emptyOrders")}
               </td>
             </tr>
           )}

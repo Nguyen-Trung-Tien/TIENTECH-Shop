@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useMemo } from "react";
 import { DollarSign, Download } from "lucide-react";
 import {
@@ -30,6 +31,7 @@ const INITIAL_FILTERS = {
 };
 
 const PaymentPage = () => {
+  const { t } = useTranslation("admin");
   const {
     filters,
     page,
@@ -103,13 +105,13 @@ const PaymentPage = () => {
         }
 
         if (res && res.errCode === 0) {
-          showSuccessToast(`${actionName} thành công.`);
+          showSuccessToast(t("payments.actionSuccess", { action: actionName }));
           invalidatePayments();
         } else {
-          showErrorToast(res?.errMessage, `${actionName} thất bại.`);
+          showErrorToast(res?.errMessage, t("payments.actionFail", { action: actionName }));
         }
       } catch (error) {
-        showErrorToast(error, `${actionName} thất bại do lỗi hệ thống.`);
+        showErrorToast(error, t("payments.actionSystemErr", { action: actionName }));
       } finally {
         setActionLoading(false);
         modal.close();
@@ -129,10 +131,10 @@ const PaymentPage = () => {
           <span className="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <DollarSign className="size-4.5" />
           </span>
-          <span>Quản lý thanh toán</span>
+          <span>{t("payments.pageTitle")}</span>
         </span>
       }
-      subtitle="Theo dõi dòng tiền & Trạng thái giao dịch"
+      subtitle={t("payments.pageSubtitle")}
       actions={
         <Button
           type="button"
@@ -142,7 +144,7 @@ const PaymentPage = () => {
           icon={<Download className="size-3.5" />}
           className="font-black uppercase tracking-wider text-xs print:hidden"
         >
-          Xuất CSV
+          {t("payments.exportCsv")}
         </Button>
       }
       className="print:p-0"
@@ -172,19 +174,19 @@ const PaymentPage = () => {
           loading={loading}
           onSelectPayment={(p) => modal.open("detail", p)}
           onCompletePayment={(id) =>
-            handleActionClick("complete", id, "Xác nhận đã nhận tiền?")
+            handleActionClick("complete", id, t("payments.confirmReceivedMsg"))
           }
           onRefundPayment={(id) =>
-            handleActionClick("refund", id, "Hoàn tiền cho khách?")
+            handleActionClick("refund", id, t("payments.confirmRefundMsg"))
           }
           onDeletePayment={(id) =>
-            handleActionClick("delete", id, "Xóa vĩnh viễn?")
+            handleActionClick("delete", id, t("payments.confirmDeleteMsg"))
           }
         />
 
         <div className="p-8 border-t border-slate-50 dark:border-dark-border bg-slate-50/30 dark:bg-dark-bg/30 flex justify-between items-center print:hidden">
           <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-            Trang {page} của {totalPages} — {totalItems} Giao dịch
+            {t("payments.paginationInfo", { page, totalPages, totalItems })}
           </p>
           <AppPagination
             page={page}
@@ -199,7 +201,7 @@ const PaymentPage = () => {
         selectedPayment={modal.isOpen("detail") ? modal.payload : null}
         onCloseDetail={modal.close}
         onRefundFromDetail={(id) =>
-          handleActionClick("refund", id, "Xác nhận hoàn tiền cho giao dịch này?")
+          handleActionClick("refund", id, t("payments.confirmRefundTxMsg"))
         }
         actionModal={actionModal}
         onCloseActionModal={modal.close}

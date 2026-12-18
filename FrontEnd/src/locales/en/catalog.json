@@ -167,7 +167,9 @@
     "backHome": "Back to home",
     "browseCatalog": "Browse all products",
     "errorTitle": "Unable to load product",
-    "errorDescription": "A server connection error occurred. Please try again later."
+    "errorDescription": "A server connection error occurred. Please try again later.",
+    "expandArticle": "Read full article",
+    "collapseArticle": "Show less"
   },
   "wishlist": {
     "title": "My Wishlist",
@@ -348,5 +350,25 @@
     "enabled": "Alert enabled",
     "priceDrop": "Notify on price drop",
     "backInStock": "Notify when back in stock"
+  },
+  "floatingCompare": {
+    "barAria": "Product comparison tray",
+    "removeItemAria": "Remove {{name}} from compare",
+    "addMoreHint": "Select up to {{count}} more",
+    "clearAll": "Clear all",
+    "compareNow": "Compare now ({{count}})"
+  },
+  "imageGallery": {
+    "saveBadge": "Save {{percent}}%",
+    "zoomAria": "View full-screen zoom",
+    "prevAria": "Previous image",
+    "nextAria": "Next image",
+    "trustTitle": "Customer Guarantee",
+    "trustBrand": "TIENTECH Care",
+    "trustCheckOnDelivery": "Inspect on delivery",
+    "trustShockproof": "Shockproof factory packaging",
+    "viewImageAria": "View image {{name}}",
+    "closeLightboxAria": "Close image viewer",
+    "closeLightboxTitle": "Close (Esc)"
   }
 }

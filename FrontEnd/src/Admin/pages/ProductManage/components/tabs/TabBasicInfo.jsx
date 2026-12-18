@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { UploadCloud as FiUploadCloud, Trash2 as FiTrash2, Plus as FiPlus, Box as FiBox, DollarSign as FiDollarSign, Percent as FiPercent, Layers as FiLayers, AlertCircle as FiAlertCircle, RefreshCw as FiRefreshCw, Zap as FiZap, Check as FiCheck } from "lucide-react";
 import React from "react";
 import { m as Motion } from "framer-motion";
@@ -12,6 +13,7 @@ const TabBasicInfo = ({
   handleDeleteGalleryImage,
   errors,
 }) => {
+  const { t } = useTranslation("admin");
   // Auto-generate a clean SKU if empty
   const handleAutoGenerateSKU = () => {
     if (!formData.name) return;
@@ -35,10 +37,10 @@ const TabBasicInfo = ({
           </div>
           <div>
             <h4 className="text-xs font-black uppercase text-indigo-900 dark:text-indigo-300">
-              Tạo Nhanh Sản Phẩm (Simple Mode)
+              {t("productsUi.quickCreateTitle")}
             </h4>
             <p className="text-[11px] text-indigo-600/80 dark:text-indigo-400 font-medium">
-              Chỉ cần điền Tên, Giá, Kho & Chọn Ảnh là có thể đăng bán ngay trong 30 giây!
+              {t("productsUi.quickCreateDesc")}
             </p>
           </div>
         </div>
@@ -50,10 +52,10 @@ const TabBasicInfo = ({
           {/* Primary Image Upload */}
           <div className="space-y-2">
             <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary flex items-center justify-between">
-              <span>Ảnh chính đại diện *</span>
+              <span>{t("productsUi.mainImageLabel")}</span>
               {imagePreview && (
                 <span className="text-indigo-600 dark:text-indigo-400 text-[10px] font-bold inline-flex items-center gap-1">
-                  <FiCheck className="size-3" /> Đã chọn ảnh
+                  <FiCheck className="size-3" /> {t("productsUi.imageSelected")}
                 </span>
               )}
             </label>
@@ -67,7 +69,7 @@ const TabBasicInfo = ({
                   />
                   <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <span className="px-4 py-2 bg-white/90 text-slate-900 rounded-xl text-xs font-black shadow-lg">
-                      Đổi ảnh đại diện
+                      {t("productsUi.changeAvatarImage")}
                     </span>
                   </div>
                 </>
@@ -77,10 +79,10 @@ const TabBasicInfo = ({
                     <FiUploadCloud className="size-6" />
                   </div>
                   <p className="text-xs font-bold text-slate-700 dark:text-dark-text-primary">
-                    Tải ảnh chính lên
+                    {t("productsUi.uploadMainImage")}
                   </p>
                   <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary">
-                    Kéo thả hoặc bấm để chọn tệp (JPG, PNG, WEBP)
+                    {t("productsUi.dropzoneHint")}
                   </p>
                 </div>
               )}
@@ -101,7 +103,7 @@ const TabBasicInfo = ({
           {/* Detailed Gallery Images */}
           <div className="space-y-2">
             <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
-              Bộ sưu tập ảnh chi tiết ({galleryPreviews.length})
+              {t("productsUi.galleryTitle", { count: galleryPreviews.length })}
             </label>
             <div className="grid grid-cols-4 gap-3">
               {galleryPreviews.map((url, idx) => (
@@ -114,7 +116,7 @@ const TabBasicInfo = ({
                     type="button"
                     onClick={() => handleDeleteGalleryImage(idx)}
                     className="absolute inset-0 bg-rose-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                    title="Xóa ảnh này"
+                    title={t("productsUi.deleteThisImage")}
                   >
                     <FiTrash2 className="size-4.5" />
                   </button>
@@ -122,7 +124,7 @@ const TabBasicInfo = ({
               ))}
               <div className="relative aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-dark-border flex flex-col items-center justify-center text-slate-400 hover:border-indigo-500 hover:text-indigo-600 transition-all bg-white dark:bg-dark-bg cursor-pointer">
                 <FiPlus className="size-5" />
-                <span className="text-[9px] font-bold mt-1">Thêm ảnh</span>
+                <span className="text-[9px] font-bold mt-1">{t("productsUi.addPhoto")}</span>
                 <input
                   type="file"
                   multiple
@@ -140,7 +142,7 @@ const TabBasicInfo = ({
           {/* Product Name */}
           <div className="space-y-2">
             <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary flex items-center justify-between">
-              <span>Tên sản phẩm *</span>
+              <span>{t("productsUi.productNameLabel")}</span>
             </label>
             <input
               className={`input-modern h-12 font-bold text-slate-900 dark:text-white dark:bg-dark-surface ${
@@ -161,14 +163,14 @@ const TabBasicInfo = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-                Mã sản phẩm (SKU)
+                {t("productsUi.skuLabel")}
               </label>
               <button
                 type="button"
                 onClick={handleAutoGenerateSKU}
                 className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
               >
-                <FiRefreshCw size={10} /> Tự động sinh SKU
+                <FiRefreshCw size={10} /> {t("productsUi.autoGenerateSku")}
               </button>
             </div>
             <input
@@ -183,7 +185,7 @@ const TabBasicInfo = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary flex items-center gap-1">
-                <FiDollarSign className="size-4 text-indigo-500 shrink-0" /> Giá bán cơ bản (đ) *
+                <FiDollarSign className="size-4 text-indigo-500 shrink-0" /> {t("productsUi.basePriceLabel")}
               </label>
               <input
                 type="number"
@@ -202,7 +204,7 @@ const TabBasicInfo = ({
 
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary flex items-center gap-1">
-                <FiPercent className="size-4 text-rose-500 shrink-0" /> Giảm giá (%)
+                <FiPercent className="size-4 text-rose-500 shrink-0" /> {t("productsUi.discountLabel")}
               </label>
               <input
                 type="number"
@@ -217,7 +219,7 @@ const TabBasicInfo = ({
 
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary flex items-center gap-1">
-                <FiBox className="size-4 text-emerald-500 shrink-0" /> Tồn kho
+                <FiBox className="size-4 text-emerald-500 shrink-0" /> {t("productsUi.stockLabel")}
               </label>
               <input
                 type="number"
@@ -235,10 +237,10 @@ const TabBasicInfo = ({
             <label className="flex items-center justify-between cursor-pointer group">
               <div>
                 <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-dark-text-primary">
-                  Trạng thái kinh doanh
+                  {t("productsUi.businessStatusLabel")}
                 </span>
                 <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary">
-                  {formData.isActive ? "Hiển thị công khai trên Cửa hàng" : "Tạm ẩn sản phẩm"}
+                  {formData.isActive ? t("productsUi.statusPublic") : t("productsUi.statusHidden")}
                 </p>
               </div>
               <div className="relative inline-flex items-center">
@@ -256,10 +258,10 @@ const TabBasicInfo = ({
               <label className="flex items-center justify-between cursor-pointer group">
                 <div>
                   <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                    <FiLayers className="size-4 shrink-0" /> Sản phẩm có nhiều phiên bản (Biến thể)
+                    <FiLayers className="size-4 shrink-0" /> {t("productsUi.hasVariantsLabel")}
                   </span>
                   <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary">
-                    Kích hoạt nếu sản phẩm có nhiều Màu sắc, Dung lượng, RAM...
+                    {t("productsUi.hasVariantsDesc")}
                   </p>
                 </div>
                 <div className="relative inline-flex items-center">

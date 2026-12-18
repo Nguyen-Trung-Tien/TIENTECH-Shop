@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { User, Check, Lock, CheckCircle2 } from "lucide-react";
 import { STATUS_FLOW, ALLOWED_TRANSITIONS } from "../orderConstants";
@@ -13,6 +14,7 @@ const OrderStatusModal = ({
   onClose,
   onConfirm,
 }) => {
+  const { t } = useTranslation("admin");
   if (!statusModal?.show || !statusModal?.order) return null;
 
   return (
@@ -20,8 +22,8 @@ const OrderStatusModal = ({
       isOpen={Boolean(statusModal.show && statusModal.order)}
       onClose={onClose}
       size="lg"
-      title="Cập nhật trạng thái"
-      subtitle={`Đơn hàng: #${statusModal.order.orderCode}`}
+      title={t("ordersUi.updateStatusTooltip")}
+      subtitle={t("ordersUi.statusModalSubtitle", { code: statusModal.order.orderCode })}
       footer={
         <div className="flex items-center gap-3 w-full">
           <Button
@@ -43,11 +45,11 @@ const OrderStatusModal = ({
             }
             onClick={onConfirm}
             loading={isUpdating}
-            loadingText="Đang cập nhật..."
+            loadingText={t("ordersUi.updatingBtn")}
             icon={CheckCircle2}
             className="flex-1 h-12 uppercase tracking-wider text-xs shadow-lg"
           >
-            Xác nhận chuyển
+            {t("ordersUi.confirmSwitchBtn")}
           </Button>
         </div>
       }
@@ -60,10 +62,10 @@ const OrderStatusModal = ({
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                {statusModal.order.user?.username || "Ẩn danh"}
+                {statusModal.order.user?.username || t("ordersUi.anonymous")}
               </p>
               <p className="text-[10px] text-slate-400 font-medium">
-                {statusModal.order.user?.phone || "Không có SĐT"}
+                {statusModal.order.user?.phone || t("ordersUi.noPhone")}
               </p>
             </div>
           </div>
@@ -81,7 +83,7 @@ const OrderStatusModal = ({
 
         <div>
           <label className="text-[11px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary block mb-3">
-            Chọn trạng thái mới
+            {t("ordersUi.selectNewStatus")}
           </label>
           <div className="grid grid-cols-1 gap-2.5">
             {STATUS_FLOW.map((item) => {
@@ -175,11 +177,11 @@ const OrderStatusModal = ({
         {statusModal.selectedStatus === "cancelled" && (
           <div className="space-y-1.5 animate-in fade-in duration-200">
             <label className="text-[11px] font-black uppercase tracking-widest text-rose-500 block">
-              Lý do hủy đơn hàng
+              {t("ordersUi.cancelReasonTitle")}
             </label>
             <textarea
               rows={2}
-              placeholder="Nhập lý do hủy đơn (ví dụ: Hết hàng, Khách đổi ý...)"
+              placeholder={t("ordersUi.cancelReasonPlaceholder")}
               value={statusModal.reason}
               onChange={(e) =>
                 setStatusModal((prev) => ({

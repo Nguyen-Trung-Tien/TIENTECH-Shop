@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useCallback } from "react";
 import { m as Motion } from "framer-motion";
 import {
@@ -32,6 +33,7 @@ const ProfileSecurityTab = ({
   twoFactorEnabled = false,
   onTwoFactorChanged,
 }) => {
+  const { t } = useTranslation("auth");
   const [setupData, setSetupData] = useState(null);
   const [otpCode, setOtpCode] = useState("");
   const [backupCodes, setBackupCodes] = useState([]);
@@ -71,10 +73,10 @@ const ProfileSecurityTab = ({
         setOtpCode("");
         setBackupCodes([]);
       } else {
-        showErrorToast(res?.errMessage || "Không thể khởi tạo 2FA.");
+        showErrorToast(res?.errMessage || t("profilePage.sec2faSetupFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi khởi tạo 2FA.");
+      showErrorToast(err, t("profilePage.sec2faSetupErr"));
     } finally {
       setTwoFactorLoading(false);
     }
@@ -90,13 +92,13 @@ const ProfileSecurityTab = ({
         setBackupCodes(res.data?.backupCodes || []);
         setSetupData(null);
         setOtpCode("");
-        showSuccessToast(res.errMessage || "Đã bật 2FA thành công!");
+        showSuccessToast(res.errMessage || t("profilePage.sec2faEnableSuccess"));
         onTwoFactorChanged?.(true);
       } else {
-        showErrorToast(res?.errMessage || "Mã OTP không hợp lệ.");
+        showErrorToast(res?.errMessage || t("profilePage.sec2faInvalidOtp"));
       }
     } catch (err) {
-      showErrorToast(err, "Không thể kích hoạt 2FA.");
+      showErrorToast(err, t("profilePage.sec2faEnableErr"));
     } finally {
       setTwoFactorLoading(false);
     }
@@ -106,22 +108,23 @@ const ProfileSecurityTab = ({
     e.preventDefault();
     setTwoFactorLoading(true);
     try {
-      const res = await disable2faApi({
-        password: disablePassword,
-        code: disableCode.trim(),
-      });
+      const payload = { code: disableCode.trim() };
+      if (disablePassword) {
+        payload.password = disablePassword;
+      }
+      const res = await disable2faApi(payload);
       if (res?.errCode === 0) {
         setShowDisableForm(false);
         setDisablePassword("");
         setDisableCode("");
         setBackupCodes([]);
-        showSuccessToast(res.errMessage || "Đã tắt 2FA.");
+        showSuccessToast(res.errMessage || t("profilePage.sec2faDisableSuccess"));
         onTwoFactorChanged?.(false);
       } else {
-        showErrorToast(res?.errMessage || "Không thể tắt 2FA.");
+        showErrorToast(res?.errMessage || t("profilePage.sec2faDisableFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi tắt 2FA.");
+      showErrorToast(err, t("profilePage.sec2faDisableErr"));
     } finally {
       setTwoFactorLoading(false);
     }
@@ -132,13 +135,13 @@ const ProfileSecurityTab = ({
     try {
       const res = await revokeSessionApi(sessionId);
       if (res?.errCode === 0) {
-        showSuccessToast("Đã đăng xuất thiết bị.");
+        showSuccessToast(t("profilePage.secSessionsRevokedOne"));
         fetchSessions();
       } else {
-        showErrorToast(res?.errMessage || "Không thể đăng xuất thiết bị.");
+        showErrorToast(res?.errMessage || t("profilePage.secSessionsRevokeFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi thu hồi phiên.");
+      showErrorToast(err, t("profilePage.secSessionsRevokeErr"));
     } finally {
       setRevokingId(null);
     }
@@ -149,13 +152,13 @@ const ProfileSecurityTab = ({
     try {
       const res = await revokeOtherSessionsApi();
       if (res?.errCode === 0) {
-        showSuccessToast(res.errMessage || "Đã đăng xuất các thiết bị khác.");
+        showSuccessToast(res.errMessage || t("profilePage.secSessionsRevokedOthers"));
         fetchSessions();
       } else {
-        showErrorToast(res?.errMessage || "Không thể đăng xuất các thiết bị khác.");
+        showErrorToast(res?.errMessage || t("profilePage.secSessionsRevokeOthersFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi đăng xuất các thiết bị khác.");
+      showErrorToast(err, t("profilePage.secSessionsRevokeOthersErr"));
     } finally {
       setRevokingId(null);
     }
@@ -163,7 +166,7 @@ const ProfileSecurityTab = ({
 
   const handleCopyText = (text, label) => {
     navigator.clipboard?.writeText(text);
-    showSuccessToast(`Đã sao chép ${label}`);
+    showSuccessToast(t("profilePage.secCopiedLabel", { label }));
   };
 
   return (
@@ -178,10 +181,10 @@ const ProfileSecurityTab = ({
       <div className="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-dark-border">
         <div className="min-w-0 flex-1">
           <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-            Bảo mật &amp; Cài đặt thông báo
+            {t("profilePage.secTitle")}
           </h3>
           <p className="text-xs text-slate-400 dark:text-dark-text-secondary font-medium mt-0.5 break-words [overflow-wrap:anywhere]">
-            Quản lý mật khẩu, xác thực 2 lớp (2FA), phiên thiết bị và tùy chọn nhận thông báo.
+            {t("profilePage.secSubtitle")}
           </p>
         </div>
         <div className="size-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -204,7 +207,7 @@ const ProfileSecurityTab = ({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                Nhận thông báo qua Email
+                {t("profilePage.emailNotifTitle")}
               </h4>
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-colors ${
@@ -213,11 +216,11 @@ const ProfileSecurityTab = ({
                     : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700"
                 }`}
               >
-                {receiveEmail ? "Đang bật" : "Đang tắt"}
+                {receiveEmail ? t("profilePage.secEmailOnBadge") : t("profilePage.secEmailOffBadge")}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-dark-text-secondary font-medium mt-1 max-w-xl leading-relaxed break-words [overflow-wrap:anywhere]">
-              Nhận email tự động về trạng thái đơn hàng, biên lai thanh toán điện tử, mã giảm giá và cảnh báo bảo mật.
+              {t("profilePage.secEmailLongDesc")}
             </p>
           </div>
         </div>
@@ -231,7 +234,7 @@ const ProfileSecurityTab = ({
               ? "bg-primary shadow-md shadow-primary/25"
               : "bg-slate-300 dark:bg-slate-700"
           } ${emailToggleLoading ? "opacity-60 cursor-wait" : ""}`}
-          aria-label="Bật/tắt nhận email"
+          aria-label={t("profilePage.emailToggleAria")}
         >
           <Motion.span
             animate={{ x: receiveEmail ? 24 : 0 }}
@@ -258,11 +261,11 @@ const ProfileSecurityTab = ({
                 <Lock className="size-4" />
               </div>
               <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                Mật khẩu đăng nhập
+                {t("profilePage.secPwdTitle")}
               </h4>
             </div>
             <p className="text-xs text-slate-500 dark:text-dark-text-secondary font-medium">
-              Thay đổi định kỳ mật khẩu để bảo vệ thông tin cá nhân và đơn hàng.
+              {t("profilePage.secPwdDesc")}
             </p>
           </div>
           <Button
@@ -272,7 +275,7 @@ const ProfileSecurityTab = ({
             icon={Lock}
             onClick={onOpenPasswordModal}
           >
-            ĐỔI MẬT KHẨU NGAY
+            {t("profilePage.secPwdBtn")}
           </Button>
         </div>
 
@@ -284,7 +287,7 @@ const ProfileSecurityTab = ({
                   <KeyRound className="size-4" />
                 </div>
                 <h4 className="text-sm font-black text-slate-900 dark:text-white truncate">
-                  Xác thực 2 lớp (2FA)
+                  {t("profilePage.sec2faTitle")}
                 </h4>
               </div>
               <span
@@ -294,11 +297,11 @@ const ProfileSecurityTab = ({
                     : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
                 }`}
               >
-                {twoFactorEnabled ? "Đã bật" : "Chưa bật"}
+                {twoFactorEnabled ? t("profilePage.sec2faEnabled") : t("profilePage.sec2faDisabled")}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-dark-text-secondary font-medium">
-              Bảo vệ tài khoản bằng mã OTP 6 số từ ứng dụng Google Authenticator / Authy.
+              {t("profilePage.sec2faDesc")}
             </p>
           </div>
 
@@ -311,7 +314,7 @@ const ProfileSecurityTab = ({
               loading={twoFactorLoading}
               onClick={handleStart2FASetup}
             >
-              THIẾT LẬP 2FA
+              {t("profilePage.sec2faSetupBtn")}
             </Button>
           ) : (
             <Button
@@ -320,7 +323,7 @@ const ProfileSecurityTab = ({
               className="w-full justify-center min-h-[44px]"
               onClick={() => setShowDisableForm((v) => !v)}
             >
-              {showDisableForm ? "HỦY TẮT 2FA" : "TẮT XÁC THỰC 2 LỚP"}
+              {showDisableForm ? t("profilePage.sec2faCancelDisableBtn") : t("profilePage.sec2faDisableBtn")}
             </Button>
           )}
         </div>
@@ -330,7 +333,7 @@ const ProfileSecurityTab = ({
       {setupData && (
         <div className="p-5 rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/20 space-y-4">
           <h4 className="text-sm font-black text-slate-900 dark:text-white">
-            Bước 1: Quét mã QR bằng Google Authenticator hoặc Authy
+            {t("profilePage.sec2faStep1")}
           </h4>
           <div className="flex flex-col sm:flex-row items-center gap-5">
             <img
@@ -340,16 +343,16 @@ const ProfileSecurityTab = ({
             />
             <div className="min-w-0 flex-1 space-y-3 w-full">
               <div className="text-xs text-slate-600 dark:text-dark-text-secondary">
-                Hoặc nhập khóa bí mật thủ công:
+                {t("profilePage.sec2faManualKey")}
                 <div className="mt-1 flex items-center gap-2">
                   <code className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border font-mono text-xs break-all">
                     {setupData.secret}
                   </code>
                   <button
                     type="button"
-                    onClick={() => handleCopyText(setupData.secret, "mã bí mật")}
+                    onClick={() => handleCopyText(setupData.secret, t("profilePage.secSecretLabel"))}
                     className="p-2 rounded-lg bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border hover:bg-slate-100"
-                    aria-label="Sao chép mã bí mật"
+                    aria-label={t("profilePage.sec2faCopySecretAria")}
                   >
                     <Copy className="size-3.5" />
                   </button>
@@ -360,12 +363,12 @@ const ProfileSecurityTab = ({
                 <Input
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder="Nhập mã OTP 6 số..."
+                  placeholder={t("profilePage.sec2faOtpPlaceholder")}
                   maxLength={6}
                   className="flex-1"
                 />
                 <Button type="submit" variant="primary" loading={twoFactorLoading}>
-                  Xác nhận bật 2FA
+                  {t("profilePage.sec2faConfirmEnable")}
                 </Button>
               </form>
             </div>
@@ -378,15 +381,15 @@ const ProfileSecurityTab = ({
         <div className="p-5 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/20 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-sm font-black text-amber-900 dark:text-amber-300">
-              Mã dự phòng 2FA (Lưu lại ngay — chỉ hiển thị 1 lần!)
+              {t("profilePage.sec2faBackupTitle")}
             </h4>
             <Button
               size="sm"
               variant="secondary"
               icon={Copy}
-              onClick={() => handleCopyText(backupCodes.join("\n"), "bộ mã dự phòng")}
+              onClick={() => handleCopyText(backupCodes.join("\n"), t("profilePage.secBackupLabel"))}
             >
-              Sao chép tất cả
+              {t("profilePage.sec2faCopyAll")}
             </Button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -409,23 +412,23 @@ const ProfileSecurityTab = ({
           className="p-5 rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20 space-y-3"
         >
           <h4 className="text-sm font-black text-rose-800 dark:text-rose-300">
-            Xác nhận tắt bảo mật 2 lớp
+            {t("profilePage.sec2faDisableTitle")}
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               type="password"
               value={disablePassword}
               onChange={(e) => setDisablePassword(e.target.value)}
-              placeholder="Mật khẩu hiện tại"
+              placeholder={t("profilePage.sec2faCurrPwdPlaceholder")}
             />
             <Input
               value={disableCode}
               onChange={(e) => setDisableCode(e.target.value)}
-              placeholder="Mã OTP 6 số hoặc mã dự phòng"
+              placeholder={t("profilePage.sec2faDisableCodePlaceholder")}
             />
           </div>
           <Button type="submit" variant="danger" loading={twoFactorLoading}>
-            Xác nhận tắt 2FA
+            {t("profilePage.sec2faConfirmDisable")}
           </Button>
         </form>
       )}
@@ -436,10 +439,10 @@ const ProfileSecurityTab = ({
           <div className="min-w-0">
             <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
               <Smartphone className="size-4 text-primary" />
-              Phiên đăng nhập đang hoạt động ({sessions.length})
+              {t("profilePage.secSessionsTitle", { count: sessions.length })}
             </h4>
             <p className="text-xs text-slate-400 dark:text-dark-text-secondary">
-              Kiểm tra và đăng xuất từ xa các thiết bị lạ.
+              {t("profilePage.secSessionsSub")}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -450,7 +453,7 @@ const ProfileSecurityTab = ({
               loading={sessionsLoading}
               onClick={fetchSessions}
             >
-              Làm mới
+              {t("profilePage.secSessionsRefresh")}
             </Button>
             {sessions.length > 1 && (
               <Button
@@ -460,7 +463,7 @@ const ProfileSecurityTab = ({
                 loading={revokingId === "others"}
                 onClick={handleRevokeOthers}
               >
-                Đăng xuất thiết bị khác
+                {t("profilePage.secSessionsRevokeOthers")}
               </Button>
             )}
           </div>

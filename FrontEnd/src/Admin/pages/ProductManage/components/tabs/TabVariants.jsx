@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Layers as FiLayers, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
 import { m as Motion } from "framer-motion";
@@ -12,6 +13,7 @@ const TabVariants = ({
   errors = {},
   attributes = [],
 }) => {
+  const { t } = useTranslation("admin");
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       {errors?.variants && (
@@ -28,10 +30,10 @@ const TabVariants = ({
           </div>
           <div>
             <h4 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-dark-text-primary">
-              Tính năng Biến thể đang tắt
+              {t("productsUi.variantsDisabledTitle")}
             </h4>
             <p className="text-xs text-slate-400 dark:text-dark-text-secondary max-w-sm mx-auto mt-1">
-              Bật công tắc "Sản phẩm có nhiều phiên bản (Biến thể)" ở Tab Thông tin cơ bản để thiết lập Màu sắc, Dung lượng, RAM...
+              {t("productsUi.variantsDisabledDesc")}
             </p>
           </div>
           <button
@@ -39,7 +41,7 @@ const TabVariants = ({
             onClick={() => setFormData((prev) => ({ ...prev, hasVariants: true }))}
             className="px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-indigo-200 dark:shadow-none transition-all cursor-pointer"
           >
-            Bật tính năng Biến thể ngay
+            {t("productsUi.enableVariantsNow")}
           </button>
         </div>
       ) : (

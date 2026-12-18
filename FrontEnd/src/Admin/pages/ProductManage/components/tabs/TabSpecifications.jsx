@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ChevronDown as FiChevronDown, Cpu as FiCpu, Monitor as FiMonitor, Battery as FiBattery, Zap as FiZap, Settings as FiSettings, Layers as FiLayers, Box as FiBox, Tag as FiTag } from "lucide-react";
 import React from "react";
 import { m as Motion } from "framer-motion";
@@ -11,6 +12,7 @@ const TabSpecifications = ({
   handleGenerateDesc,
   isGeneratingDesc,
 }) => {
+  const { t } = useTranslation("admin");
   const getAttrIcon = (code) => {
     switch (code) {
       case "cpu":
@@ -38,14 +40,14 @@ const TabSpecifications = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2 relative">
           <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-            Thương hiệu (Brand)
+            {t("productsUi.brandLabel")}
           </label>
           <select
             className="input-modern h-12 font-bold appearance-none dark:bg-dark-surface dark:text-white border-slate-200 dark:border-dark-border cursor-pointer pr-10"
             value={formData.brandId}
             onChange={(e) => handleChange("brandId", e.target.value)}
           >
-            <option value="">-- Chọn hãng sản xuất --</option>
+            <option value="">{t("productsUi.selectBrandOpt")}</option>
             {brands.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -57,14 +59,14 @@ const TabSpecifications = ({
 
         <div className="space-y-2 relative">
           <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-            Danh mục sản phẩm (Category)
+            {t("productsUi.categoryLabel")}
           </label>
           <select
             className="input-modern h-12 font-bold appearance-none dark:bg-dark-surface dark:text-white border-slate-200 dark:border-dark-border cursor-pointer pr-10"
             value={formData.categoryId}
             onChange={(e) => handleChange("categoryId", e.target.value)}
           >
-            <option value="">-- Chọn phân loại danh mục --</option>
+            <option value="">{t("productsUi.selectCategoryOpt")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -80,16 +82,16 @@ const TabSpecifications = ({
         <div className="flex items-center justify-between">
           <div>
             <h4 className="text-sm font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
-              <FiSettings className="size-4 shrink-0" /> Thông số kỹ thuật chi tiết
+              <FiSettings className="size-4 shrink-0" /> {t("productsUi.specsDetailTitle")}
             </h4>
             <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary mt-0.5">
-              Điền các thông số để giúp khách hàng tìm kiếm và so sánh dễ dàng hơn.
+              {t("productsUi.specsDetailDesc")}
             </p>
           </div>
         </div>
 
         {attributes.length === 0 ? (
-          <p className="text-xs text-slate-400 italic">Đang tải danh mục thông số kỹ thuật...</p>
+          <p className="text-xs text-slate-400 italic">{t("productsUi.loadingSpecs")}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {attributes.map((attr) => (
@@ -101,7 +103,7 @@ const TabSpecifications = ({
                   <input
                     list={`list-${attr.code}`}
                     className="input-modern h-11 font-bold text-xs focus:border-indigo-500 dark:bg-dark-bg dark:text-white border-slate-200 dark:border-dark-border"
-                    placeholder={`Nhập ${attr.name}...`}
+                    placeholder={t("productsUi.enterAttrPlaceholder", { name: attr.name })}
                     value={formData.attributes?.[attr.code] || ""}
                     onChange={(e) =>
                       handleChange("attributes", {
@@ -126,7 +128,7 @@ const TabSpecifications = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-            Mô tả sản phẩm
+            {t("productsUi.descriptionLabel")}
           </label>
           <button
             type="button"
@@ -135,12 +137,12 @@ const TabSpecifications = ({
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-indigo-200 dark:shadow-none transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             <FiCpu className={`size-4 shrink-0 ${isGeneratingDesc ? "animate-spin" : ""}`} />
-            {isGeneratingDesc ? "Đang tạo bằng AI..." : "Tạo bằng AI"}
+            {isGeneratingDesc ? t("productsUi.generatingAiDesc") : t("productsUi.generateAiDesc")}
           </button>
         </div>
         <textarea
           className="input-modern resize-none h-44 py-4 font-medium dark:bg-dark-surface dark:text-white border-slate-200 dark:border-dark-border leading-relaxed"
-          placeholder="Mô tả chi tiết về sản phẩm, điểm nổi bật, chính sách bảo hành..."
+          placeholder={t("productsUi.descriptionPlaceholder")}
           value={formData.description}
           onChange={(e) => handleChange("description", e.target.value)}
         />

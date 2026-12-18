@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Maximize2 as FiMaximize2, X as FiX, ChevronLeft as FiChevronLeft, ChevronRight as FiChevronRight, Shield as FiShield, Package as FiPackage, CheckCircle2 as FiCheckCircle, Zap as FiZap } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -10,6 +11,7 @@ const ImageGallery = ({
   discountPercent,
   productName,
 }) => {
+  const { t } = useTranslation("catalog");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   // Handle ESC key press and lock background scroll
@@ -68,7 +70,7 @@ const ImageGallery = ({
         {discountPercent > 0 && (
           <div className="absolute top-4 left-4 z-20 bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl shadow-md uppercase tracking-wider pointer-events-none flex items-center gap-1">
             <FiZap className="size-3 fill-current" aria-hidden="true" />
-            <span>Tiết Kiệm {discountPercent}%</span>
+            <span>{t("imageGallery.saveBadge", { percent: discountPercent })}</span>
           </div>
         )}
 
@@ -76,9 +78,9 @@ const ImageGallery = ({
         <button
           type="button"
           onClick={() => setIsLightboxOpen(true)}
-          aria-label="Xem ảnh phóng to toàn cảnh"
+          aria-label={t("imageGallery.zoomAria")}
           className="absolute bottom-4 right-4 z-20 size-10 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-md rounded-2xl flex items-center justify-center text-slate-700 dark:text-slate-200 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-md border border-slate-200/60 dark:border-dark-border cursor-pointer"
-          title="Xem ảnh phóng to toàn cảnh"
+          title={t("imageGallery.zoomAria")}
         >
           <FiMaximize2 size={16} />
         </button>
@@ -89,7 +91,7 @@ const ImageGallery = ({
             <button
               type="button"
               onClick={handlePrevImage}
-              aria-label="Ảnh trước"
+              aria-label={t("imageGallery.prevAria")}
               className="absolute left-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xs text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
             >
               <FiChevronLeft size={20} />
@@ -97,7 +99,7 @@ const ImageGallery = ({
             <button
               type="button"
               onClick={handleNextImage}
-              aria-label="Ảnh tiếp theo"
+              aria-label={t("imageGallery.nextAria")}
               className="absolute right-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xs text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
             >
               <FiChevronRight size={20} />
@@ -140,20 +142,20 @@ const ImageGallery = ({
       <div className="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-dark-card/50 border border-slate-100 dark:border-dark-border space-y-2">
         <div className="text-[11px] font-bold text-slate-700 dark:text-dark-text-secondary flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-slate-900 dark:text-white font-extrabold">
-            <FiShield className="size-3.5 text-emerald-500 shrink-0" /> Cam Kết Khách Hàng
+            <FiShield className="size-3.5 text-emerald-500 shrink-0" /> {t("imageGallery.trustTitle")}
           </span>
           <span className="text-[10px] text-primary dark:text-primary-light">
-            TIENTECH An Tâm
+            {t("imageGallery.trustBrand")}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
           <div className="flex items-center gap-1.5 truncate">
             <FiCheckCircle className="size-3.5 text-emerald-500 shrink-0" />
-            <span className="truncate">Đồng kiểm khi nhận hàng</span>
+            <span className="truncate">{t("imageGallery.trustCheckOnDelivery")}</span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
             <FiPackage className="size-3.5 text-primary shrink-0" />
-            <span className="truncate">Đóng gói chống sốc chuẩn hãng</span>
+            <span className="truncate">{t("imageGallery.trustShockproof")}</span>
           </div>
         </div>
       </div>
@@ -164,7 +166,7 @@ const ImageGallery = ({
           <Motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={`Xem ảnh ${productName}`}
+            aria-label={t("imageGallery.viewImageAria", { name: productName })}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -178,9 +180,9 @@ const ImageGallery = ({
                 e.stopPropagation();
                 setIsLightboxOpen(false);
               }}
-              aria-label="Đóng xem ảnh"
+              aria-label={t("imageGallery.closeLightboxAria")}
               className="absolute top-5 right-5 z-[100000] size-12 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20 shadow-2xl"
-              title="Đóng (Esc)"
+              title={t("imageGallery.closeLightboxTitle")}
             >
               <FiX size={26} />
             </button>
@@ -191,18 +193,18 @@ const ImageGallery = ({
                 <button
                   type="button"
                   onClick={handlePrevImage}
-                  aria-label="Ảnh trước"
+                  aria-label={t("imageGallery.prevAria")}
                   className="absolute left-4 sm:left-8 z-[100000] size-12 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20"
-                  title="Ảnh trước"
+                  title={t("imageGallery.prevAria")}
                 >
                   <FiChevronLeft size={28} />
                 </button>
                 <button
                   type="button"
                   onClick={handleNextImage}
-                  aria-label="Ảnh tiếp"
+                  aria-label={t("imageGallery.nextAria")}
                   className="absolute right-4 sm:right-8 z-[100000] size-12 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20"
-                  title="Ảnh tiếp"
+                  title={t("imageGallery.nextAria")}
                 >
                   <FiChevronRight size={28} />
                 </button>

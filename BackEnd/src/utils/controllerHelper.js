@@ -42,6 +42,8 @@ const SENSITIVE_KEYS = new Set([
   "resetTokenExpiresAt",
   "verificationTokenExpiresAt",
   "refreshTokenExpiresAt",
+  "twoFactorSecret",
+  "twoFactorBackupCodes",
   "embedding",
   "_previousDataValues",
   "isNewRecord",
@@ -359,11 +361,18 @@ const handleResponse = (res, result, successStatus = HTTP_STATUS.OK) => {
 
   const status = inferHttpStatus(result);
   const errorCode = inferErrorCode(result, status);
-  const details = Array.isArray(result.details)
+  let details = Array.isArray(result.details)
     ? result.details
     : Array.isArray(result.errors)
       ? result.errors
       : [];
+
+  if (details.length === 0 && errorCode === "VALIDATION_ERROR") {
+    const fallbackIssue = (result.errMessage || result.message || "").trim();
+    if (fallbackIssue) {
+      details = [{ issue: fallbackIssue }];
+    }
+  }
 
   return sendError(res, errorCode, status, details);
 };

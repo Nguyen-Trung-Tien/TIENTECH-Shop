@@ -1,35 +1,37 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Users, UserCheck, AlertCircle, UserX, Shield } from "lucide-react";
 import { StatCard } from "../../../../components/ui";
 
 const UserMetricsCards = ({ metrics, loadingMetrics, totalItems }) => {
+  const { t } = useTranslation("admin");
   const cards = [
     {
-      label: "Tổng user",
+      label: t("usersUi.metricTotal"),
       value: metrics?.totalUsers ?? totalItems,
       icon: Users,
       tone: "primary",
     },
     {
-      label: "Hoạt động",
+      label: t("usersUi.metricActive"),
       value: metrics?.activeUsers ?? 0,
       icon: UserCheck,
       tone: "success",
     },
     {
-      label: "Chờ OTP",
+      label: t("usersUi.metricPending"),
       value: metrics?.pendingUsers ?? 0,
       icon: AlertCircle,
       tone: "warning",
     },
     {
-      label: "Đã khóa",
+      label: t("usersUi.metricSuspended"),
       value: metrics?.suspendedUsers ?? 0,
       icon: UserX,
       tone: "danger",
     },
     {
-      label: "Quản trị",
+      label: t("usersUi.metricAdmin"),
       value: metrics?.adminUsers ?? 0,
       icon: Shield,
       tone: "primary",

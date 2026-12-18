@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useRef } from "react";
 import { m as Motion } from "framer-motion";
 import {
@@ -19,6 +20,7 @@ const NotificationBroadcastModal = ({
   sendingBroadcast,
   onSubmit,
 }) => {
+  const { t } = useTranslation("common");
   const [searchQuery, setSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [userSuggestions, setUserSuggestions] = useState([]);
@@ -98,18 +100,18 @@ const NotificationBroadcastModal = ({
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
-      title={isUserTarget ? "Gửi thông báo cá nhân" : "Phát thông báo hệ thống"}
+      title={isUserTarget ? t("notificationsWidget.broadcastUserTitle") : t("notificationsWidget.broadcastSystemTitle")}
       subtitle={
         isUserTarget
-          ? "Gửi tin nhắn riêng tới 1 khách hàng cụ thể"
-          : "Gửi tin nhắn thông báo đến người dùng toàn cửa hàng"
+          ? t("notificationsWidget.broadcastUserSub")
+          : t("notificationsWidget.broadcastSystemSub")
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
         {/* Target Audience Switcher */}
         <div>
           <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary mb-1.5">
-            Phạm vi người nhận *
+            {t("notificationsWidget.recipientScopeLabel")}
           </label>
           <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-dark-bg rounded-2xl relative">
             <button
@@ -136,7 +138,7 @@ const NotificationBroadcastModal = ({
                 />
               )}
               <Users className="size-3.5" />
-              <span>Toàn hệ thống</span>
+              <span>{t("notificationsWidget.scopeSystem")}</span>
             </button>
 
             <button
@@ -161,7 +163,7 @@ const NotificationBroadcastModal = ({
                 />
               )}
               <User className="size-3.5" />
-              <span>Gửi riêng cá nhân</span>
+              <span>{t("notificationsWidget.scopePersonal")}</span>
             </button>
           </div>
         </div>
@@ -170,7 +172,7 @@ const NotificationBroadcastModal = ({
         {isUserTarget && (
           <div ref={searchContainerRef} className="space-y-1.5 relative">
             <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary mb-1">
-              Chọn người dùng nhận tin *
+              {t("notificationsWidget.selectRecipientLabel")}
             </label>
 
             {broadcastForm.selectedUser ? (
@@ -200,7 +202,7 @@ const NotificationBroadcastModal = ({
                   type="button"
                   onClick={handleClearSelectedUser}
                   className="p-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-dark-card text-slate-400 hover:text-rose-500 transition-colors"
-                  title="Chọn người khác"
+                  title={t("notificationsWidget.chooseAnotherUser")}
                 >
                   <X className="size-4" />
                 </button>
@@ -211,7 +213,7 @@ const NotificationBroadcastModal = ({
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Tìm theo tên, email hoặc ID..."
+                    placeholder={t("notificationsWidget.searchUserPlaceholder")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => {
@@ -271,7 +273,7 @@ const NotificationBroadcastModal = ({
 
         <div>
           <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary mb-1.5">
-            Loại thông báo *
+            {t("notificationsWidget.typeLabel")}
           </label>
           <select
             value={broadcastForm.type}
@@ -280,24 +282,24 @@ const NotificationBroadcastModal = ({
             }
             className="w-full h-11 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-2xl px-4 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary/10"
           >
-            <option value="system">Hệ thống (Bảo trì / Hỗ trợ / Cập nhật)</option>
-            <option value="promotion">Khuyến mãi (Voucher / Tri ân)</option>
-            <option value="order">Đơn hàng</option>
-            <option value="security">Bảo mật tài khoản</option>
+            <option value="system">{t("notificationsWidget.typeSystem")}</option>
+            <option value="promotion">{t("notificationsWidget.typePromotion")}</option>
+            <option value="order">{t("notificationsWidget.typeOrder")}</option>
+            <option value="security">{t("notificationsWidget.typeSecurity")}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary mb-1.5">
-            Tiêu đề thông báo *
+            {t("notificationsWidget.titleLabel")}
           </label>
           <input
             type="text"
             required
             placeholder={
               isUserTarget
-                ? "Ví dụ: Phản hồi yêu cầu của bạn từ Ban Quản Trị"
-                : "Ví dụ: Siêu SALE Khuyến Mãi Khủng!"
+                ? t("notificationsWidget.titleUserPlaceholder")
+                : t("notificationsWidget.titleSystemPlaceholder")
             }
             value={broadcastForm.title}
             onChange={(e) =>
@@ -309,12 +311,12 @@ const NotificationBroadcastModal = ({
 
         <div>
           <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary mb-1.5">
-            Nội dung chi tiết *
+            {t("notificationsWidget.contentLabel")}
           </label>
           <textarea
             required
             rows={3}
-            placeholder="Nhập thông điệp gửi tới khách hàng..."
+            placeholder={t("notificationsWidget.contentPlaceholder")}
             value={broadcastForm.message}
             onChange={(e) =>
               setBroadcastForm({ ...broadcastForm, message: e.target.value })
@@ -325,11 +327,11 @@ const NotificationBroadcastModal = ({
 
         <div>
           <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary mb-1.5">
-            Đường dẫn liên kết (Link tùy chọn)
+            {t("notificationsWidget.linkLabel")}
           </label>
           <input
             type="text"
-            placeholder="Ví dụ: /support-tickets hoặc /orders"
+            placeholder={t("notificationsWidget.linkPlaceholder")}
             value={broadcastForm.link}
             onChange={(e) =>
               setBroadcastForm({ ...broadcastForm, link: e.target.value })
@@ -340,7 +342,7 @@ const NotificationBroadcastModal = ({
 
         <div className="pt-3 flex justify-end gap-3 border-t border-slate-100 dark:border-dark-border">
           <Button type="button" variant="secondary" onClick={onClose}>
-            Hủy bỏ
+            {t("notificationsWidget.cancelBtn")}
           </Button>
           <Button
             type="submit"
@@ -349,8 +351,8 @@ const NotificationBroadcastModal = ({
             icon={Send}
           >
             {isUserTarget
-              ? `Gửi Riêng Cho ${broadcastForm.selectedUser?.username || "Cá Nhân"}`
-              : "Gửi Ngay Cho Tất Cả"}
+              ? t("notificationsWidget.sendToUserBtn", { name: broadcastForm.selectedUser?.username || t("notificationsWidget.personalFallback") })
+              : t("notificationsWidget.sendToAllBtn")}
           </Button>
         </div>
       </form>

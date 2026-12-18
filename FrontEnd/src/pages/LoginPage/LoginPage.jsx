@@ -90,6 +90,7 @@ const LoginPage = () => {
       avatar: user.avatar,
       points: Number(user.points || 0),
       rank: user.rank || "Bronze",
+      twoFactorEnabled: Boolean(user.twoFactorEnabled),
     };
     dispatch(setUser({ user: minimalUser }));
     try {

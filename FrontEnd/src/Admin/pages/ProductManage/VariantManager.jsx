@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Plus as FiPlus, Trash2 as FiTrash2, Check as FiCheck, Layers as FiLayers, AlertTriangle as FiAlertTriangle } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import {
@@ -19,6 +20,7 @@ const VariantManager = ({
   onRefresh,
   attributes = [],
 }) => {
+  const { t } = useTranslation("admin");
   const [loading, setLoading] = useState(false);
   const [confirmModal, setConfirmModal] = useState({
     show: false,
@@ -82,19 +84,19 @@ const VariantManager = ({
       try {
         const res = await updateVariant(v.id, v);
         if (res.errCode === 0) {
-          showSuccessToast("Đã lưu thay đổi cho phiên bản!");
+          showSuccessToast(t("productsUi.variantSavedSuccess"));
           if (onRefresh) onRefresh();
         } else {
-          showErrorToast(res.errMessage || "Không thể cập nhật biến thể");
+          showErrorToast(res.errMessage || t("productsUi.variantUpdateFail"));
         }
       } catch (err) {
         console.error(err);
-        showErrorToast("Lỗi khi cập nhật biến thể");
+        showErrorToast(t("productsUi.variantUpdateErr"));
       } finally {
         setLoading(false);
       }
     } else {
-      showSuccessToast("Đã cập nhật thông số phiên bản!");
+      showSuccessToast(t("productsUi.variantSpecsUpdated"));
     }
   };
 
@@ -112,13 +114,13 @@ const VariantManager = ({
       try {
         const res = await deleteVariant(v.id);
         if (res?.errCode === 0) {
-          showSuccessToast("Đã xóa phiên bản biến thể!");
+          showSuccessToast(t("productsUi.variantDeletedSuccess"));
         }
       } catch (err) {
         console.error("Delete variant error:", err);
       }
     } else {
-      showInfoToast("Đã xóa phiên bản");
+      showInfoToast(t("productsUi.variantDeletedInfo"));
     }
 
     // Always remove from local state to reflect change immediately
@@ -173,14 +175,14 @@ const VariantManager = ({
       {/* Variants List Header */}
       <div className="flex items-center justify-between pt-2">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-primary flex items-center gap-2">
-          <FiLayers className="size-4 text-indigo-600 shrink-0" /> Danh sách biến thể ({currentVariants.length})
+          <FiLayers className="size-4 text-indigo-600 shrink-0" /> {t("productsUi.variantsListTitle", { count: currentVariants.length })}
         </h4>
         <button
           type="button"
           onClick={addManualVariant}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-dark-bg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-xs font-bold transition-all cursor-pointer"
         >
-          <FiPlus className="size-4 shrink-0" /> Thêm phiên bản thủ công
+          <FiPlus className="size-4 shrink-0" /> {t("productsUi.addManualVariantBtn")}
         </button>
       </div>
 
@@ -189,10 +191,10 @@ const VariantManager = ({
         <div className="p-12 text-center bg-white dark:bg-dark-surface rounded-3xl border-2 border-dashed border-slate-200 dark:border-dark-border">
           <FiLayers className="size-8 text-slate-300 mx-auto mb-2" />
           <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">
-            Chưa có phiên bản biến thể nào.
+            {t("productsUi.noVariantsTitle")}
           </p>
           <p className="text-[11px] text-slate-400 mt-1">
-            Bấm "Sinh Biến thể tự động" ở trên hoặc chọn "Thêm phiên bản thủ công".
+            {t("productsUi.noVariantsDesc")}
           </p>
         </div>
       ) : (
@@ -202,7 +204,7 @@ const VariantManager = ({
             const attrLabel =
               Object.entries(attrObj)
                 .map(([k, val]) => `${val}`)
-                .join(" / ") || `Phiên bản #${idx + 1}`;
+                .join(" / ") || t("productsUi.variantFallbackName", { index: idx + 1 });
 
             const isSkuInvalid = !v.sku?.trim();
             const isPriceInvalid = v.price === "" || Number(v.price) < 0;
@@ -231,7 +233,7 @@ const VariantManager = ({
                       <span>{attrLabel}</span>
                       {isVariantInvalid && (
                         <span className="text-[9px] font-bold text-rose-500 uppercase">
-                          (Lỗi dữ liệu)
+                          {t("productsUi.dataErrorLabel")}
                         </span>
                       )}
                     </h5>
@@ -240,7 +242,7 @@ const VariantManager = ({
                       {v.sku || (
                         <span className="inline-flex items-center gap-1 text-amber-500">
                           <FiAlertTriangle className="size-3" aria-hidden="true" />
-                          <span>Chưa có SKU</span>
+                          <span>{t("productsUi.noSkuLabel")}</span>
                         </span>
                       )}
                     </p>
@@ -261,7 +263,7 @@ const VariantManager = ({
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[9px] font-black uppercase text-slate-400">Giá gốc (đ) *</span>
+                    <span className="text-[9px] font-black uppercase text-slate-400">{t("productsUi.origPriceLabel")}</span>
                     <input
                       type="number"
                       min="0"
@@ -274,7 +276,7 @@ const VariantManager = ({
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[9px] font-black uppercase text-indigo-600 dark:text-indigo-400">Giảm (%)</span>
+                    <span className="text-[9px] font-black uppercase text-indigo-600 dark:text-indigo-400">{t("productsUi.discPctLabel")}</span>
                     <input
                       type="number"
                       min="0"
@@ -287,7 +289,7 @@ const VariantManager = ({
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[9px] font-black uppercase text-slate-400">Tồn kho</span>
+                    <span className="text-[9px] font-black uppercase text-slate-400">{t("productsUi.stockColLabel")}</span>
                     <input
                       type="number"
                       min="0"
@@ -306,7 +308,7 @@ const VariantManager = ({
                       onClick={() => handleSaveVariant(v)}
                       disabled={loading}
                       className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 hover:bg-emerald-100 transition-all text-xs font-bold"
-                      title="Lưu phiên bản này"
+                      title={t("productsUi.saveVariantTitle")}
                     >
                       <FiCheck size={16} />
                     </button>
@@ -315,7 +317,7 @@ const VariantManager = ({
                     type="button"
                     onClick={() => handleDelete(v, idx)}
                     className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all"
-                    title="Xóa biến thể"
+                    title={t("productsUi.deleteVariantTitle")}
                   >
                     <FiTrash2 size={16} />
                   </button>
@@ -331,9 +333,9 @@ const VariantManager = ({
         isOpen={confirmModal.show}
         onClose={() => setConfirmModal({ show: false, v: null, idx: null })}
         onConfirm={onConfirmDelete}
-        title="Xóa phiên bản biến thể?"
-        message="Bạn có chắc chắn muốn xóa phiên bản biến thể này?"
-        confirmText="Xóa phiên bản"
+        title={t("productsUi.deleteVariantModalTitle")}
+        message={t("productsUi.deleteVariantModalMsg")}
+        confirmText={t("productsUi.deleteVariantConfirm")}
         variant="danger"
       />
     </div>

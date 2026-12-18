@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Bell } from "lucide-react";
 import { useNotificationBell } from "./notification/useNotificationBell";
@@ -6,6 +7,7 @@ import NotificationBroadcastModal from "./notification/NotificationBroadcastModa
 import NotificationDetailModal from "./notification/NotificationDetailModal";
 
 const NotificationBell = () => {
+  const { t } = useTranslation("common");
   const {
     user,
     navigate,
@@ -43,8 +45,8 @@ const NotificationBell = () => {
         type="button"
         onClick={() => setShowDropdown(!showDropdown)}
         className="relative size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer shrink-0"
-        title="Thông báo"
-        aria-label="Thông báo"
+        title={t("notificationsWidget.bellTitle")}
+        aria-label={t("notificationsWidget.bellTitle")}
       >
         <Bell className="size-4" strokeWidth={1.75} aria-hidden="true" />
         {unreadCount > 0 && (

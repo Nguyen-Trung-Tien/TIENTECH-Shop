@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   Camera,
@@ -27,6 +28,7 @@ const ProfileHeroCard = ({
   onOpenAvatarModal,
   onOpenPasswordModal,
 }) => {
+  const { t } = useTranslation("auth");
   const rankConfig = getRankConfig(user?.rank);
   const tierInfo = getTierProgress(user?.points, user?.rank);
 
@@ -44,8 +46,8 @@ const ProfileHeroCard = ({
               type="button"
               className="group relative size-28 sm:size-36 rounded-full border-4 border-white dark:border-dark-surface shadow-2xl cursor-pointer overflow-hidden bg-slate-100 dark:bg-dark-bg shrink-0 ring-4 ring-primary/20"
               onClick={onOpenAvatarModal}
-              title="Đổi ảnh đại diện"
-              aria-label="Đổi ảnh đại diện"
+              title={t("profilePage.changeAvatarTitle")}
+              aria-label={t("profilePage.changeAvatarTitle")}
             >
               <img
                 src={formData.avatar || "/images/no-image.png"}
@@ -63,7 +65,7 @@ const ProfileHeroCard = ({
             <div className="space-y-1 min-w-0">
               <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight break-words [overflow-wrap:anywhere]">
-                  {formData.username || "Người dùng"}
+                  {formData.username || t("profilePage.defaultUser")}
                 </h2>
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider shadow-xs ${rankConfig.badgeBg}`}
@@ -86,7 +88,7 @@ const ProfileHeroCard = ({
               icon={isEditing ? X : Edit3}
               onClick={onToggleEdit}
             >
-              {isEditing ? "HỦY CHỈNH SỬA" : "CHỈNH SỬA HỒ SƠ"}
+              {isEditing ? t("profilePage.cancelEdit") : t("profilePage.editProfile")}
             </Button>
             <Button
               variant="outline"
@@ -95,7 +97,7 @@ const ProfileHeroCard = ({
               icon={Lock}
               onClick={onOpenPasswordModal}
             >
-              ĐỔI MẬT KHẨU
+              {t("profilePage.changePwdBtn")}
             </Button>
           </div>
         </div>
@@ -107,10 +109,10 @@ const ProfileHeroCard = ({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">
-                Hạng hội viên
+                {t("profilePage.memberRankLabel")}
               </p>
               <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
-                {user?.rank || "Thành viên Đồng"}
+                {user?.rank || t("profilePage.defaultRank")}
               </p>
             </div>
           </div>
@@ -121,7 +123,7 @@ const ProfileHeroCard = ({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">
-                Điểm thưởng
+                {t("profilePage.pointsLabel")}
               </p>
               <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 truncate">
                 {user?.points || 0} PTS
@@ -135,7 +137,7 @@ const ProfileHeroCard = ({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">
-                Tham gia từ
+                {t("profilePage.joinedSinceLabel")}
               </p>
               <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                 {user?.createdAt
@@ -150,7 +152,7 @@ const ProfileHeroCard = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-black text-slate-900 dark:text-white uppercase tracking-wider truncate">
-                Tiến trình hạng {tierInfo.currentTier.label}
+                {t("profilePage.tierProgress", { tier: tierInfo.currentTier.label })}
               </span>
               <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black shrink-0">
                 {tierInfo.points.toLocaleString()} PTS

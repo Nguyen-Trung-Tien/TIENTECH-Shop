@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ChevronDown as FiChevronDown } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 
@@ -16,6 +17,7 @@ const getItemLabel = (opt) => {
 };
 
 const MultiSelectDropdown = React.memo(({ label, options = [], selected = [], onToggle, icon }) => {
+  const { t } = useTranslation("admin");
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -60,7 +62,7 @@ const MultiSelectDropdown = React.memo(({ label, options = [], selected = [], on
         <div className="absolute top-full left-0 mt-2 w-56 max-w-[calc(100vw-2.5rem)] p-2 bg-white dark:bg-dark-surface border border-slate-200/90 dark:border-dark-border rounded-2xl shadow-xl shadow-slate-300/40 dark:shadow-none z-50 max-h-60 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-top-2 duration-150">
           {safeOptions.length === 0 ? (
             <div className="p-3 text-center text-xs font-medium text-slate-400">
-              Không có tùy chọn
+              {t("productsUi.noOptions")}
             </div>
           ) : (
             safeOptions.map((opt, idx) => {

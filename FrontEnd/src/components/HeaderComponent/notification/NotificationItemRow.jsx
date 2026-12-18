@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   Package,
@@ -36,6 +37,7 @@ const NotificationItemRow = ({
   onNavigateLink,
   onDelete,
 }) => {
+  const { t } = useTranslation("common");
   const n = notification;
   const meta = getNotificationTypeMeta(n.type);
   const voucherCode =
@@ -83,14 +85,14 @@ const NotificationItemRow = ({
               type="button"
               onClick={(e) => onCopyVoucher(e, voucherCode)}
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-[10px] font-black tracking-wide border border-rose-200/60 dark:border-rose-900/40 transition-colors cursor-pointer"
-              title="Nhấn để sao chép mã ưu đãi"
+              title={t("notificationsWidget.copyVoucherTitle")}
             >
               {copiedCode === voucherCode ? (
                 <Check className="size-2.5" />
               ) : (
                 <Copy className="size-2.5" />
               )}
-              {copiedCode === voucherCode ? "Đã chép" : `Mã: ${voucherCode}`}
+              {copiedCode === voucherCode ? t("notificationsWidget.copiedShort") : t("notificationsWidget.voucherCodeLabel", { code: voucherCode })}
             </button>
           )}
 
@@ -100,7 +102,7 @@ const NotificationItemRow = ({
               onClick={(e) => onNavigateLink(e, n)}
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/40 text-[10px] font-black tracking-wide border border-sky-200/60 dark:border-sky-900/40 transition-colors cursor-pointer"
             >
-              <Package className="size-2.5" /> Xem đơn
+              <Package className="size-2.5" /> {t("notificationsWidget.viewOrder")}
             </button>
           )}
 
@@ -112,7 +114,7 @@ const NotificationItemRow = ({
             }}
             className="text-[10px] font-bold text-slate-500 dark:text-dark-text-secondary hover:text-primary dark:hover:text-primary-light transition-colors cursor-pointer"
           >
-            Xem chi tiết
+            {t("notificationsWidget.viewDetail")}
           </button>
 
           {n.link && n.type !== "order" && (
@@ -121,7 +123,7 @@ const NotificationItemRow = ({
               onClick={(e) => onNavigateLink(e, n)}
               className="inline-flex items-center gap-1 text-[10px] font-bold text-primary dark:text-primary-light hover:underline cursor-pointer"
             >
-              Đến trang <ExternalLink className="size-2.5" />
+              {t("notificationsWidget.goToPage")} <ExternalLink className="size-2.5" />
             </button>
           )}
         </div>
@@ -141,8 +143,8 @@ const NotificationItemRow = ({
           type="button"
           onClick={(e) => onDelete(e, n.id)}
           className="size-7 rounded-lg text-slate-300 dark:text-slate-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-500 transition-all opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer"
-          title="Xóa thông báo"
-          aria-label="Xóa thông báo"
+          title={t("notificationsWidget.deleteAria")}
+          aria-label={t("notificationsWidget.deleteAria")}
         >
           <Trash2 className="size-3.5" />
         </button>

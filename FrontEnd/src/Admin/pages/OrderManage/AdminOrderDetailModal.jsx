@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Printer as FiPrinter, CheckCircle2 as FiCheckCircle, XCircle as FiXCircle, AlertCircle as FiAlertCircle, Calendar as FiCalendar, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, Package as FiPackage, Clock as FiClock } from "lucide-react";
 import React, { useState } from "react";
 import { StatusBadge } from "../../../components/ui";
@@ -27,6 +28,7 @@ const formatDate = (dateString) => {
 };
 
 const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
+  const { t } = useTranslation("admin");
   const [processingAction, setProcessingAction] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [showRejectInput, setShowRejectInput] = useState(false);
@@ -39,17 +41,17 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
       const res = await updateOrderStatus(
         order.id,
         "cancelled",
-        "Admin duyệt yêu cầu hủy đơn",
+        t("ordersUi.adminApproveCancelNote"),
       );
       if (res?.errCode === 0) {
-        showSuccessToast("Đã chấp nhận hủy đơn và hoàn tồn kho!");
+        showSuccessToast(t("ordersUi.approveCancelSuccess"));
         if (onOrderUpdated) onOrderUpdated();
         onClose();
       } else {
-        showErrorToast(res?.errMessage, "Không thể hủy đơn hàng");
+        showErrorToast(res?.errMessage, t("ordersUi.cancelOrderFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối máy chủ");
+      showErrorToast(err, t("ordersUi.serverConnErr"));
     } finally {
       setProcessingAction(false);
     }
@@ -61,19 +63,19 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
       const res = await updateOrderStatus(
         order.id,
         "confirmed",
-        rejectReason || "Admin từ chối yêu cầu hủy đơn",
+        rejectReason || t("ordersUi.adminRejectCancelNote"),
       );
       if (res?.errCode === 0) {
         showSuccessToast(
-          "Đã từ chối yêu cầu hủy đơn và chuyển về Đã xác nhận!",
+          t("ordersUi.rejectCancelSuccess"),
         );
         if (onOrderUpdated) onOrderUpdated();
         onClose();
       } else {
-        showErrorToast(res?.errMessage, "Lỗi khi từ chối yêu cầu");
+        showErrorToast(res?.errMessage, t("ordersUi.rejectCancelFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối máy chủ");
+      showErrorToast(err, t("ordersUi.serverConnErr"));
     } finally {
       setProcessingAction(false);
     }
@@ -87,15 +89,15 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
       if (res?.errCode === 0) {
         showSuccessToast(
           approve
-            ? "Đã duyệt và nhập lại kho sản phẩm!"
-            : "Đã từ chối yêu cầu trả hàng!",
+            ? t("ordersUi.approveReturnSuccess")
+            : t("ordersUi.rejectReturnSuccess"),
         );
         if (onOrderUpdated) onOrderUpdated();
       } else {
-        showErrorToast(res?.errMessage, "Lỗi khi xử lý trả hàng");
+        showErrorToast(res?.errMessage, t("ordersUi.returnHandleFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối máy chủ");
+      showErrorToast(err, t("ordersUi.serverConnErr"));
     } finally {
       setProcessingAction(false);
     }
@@ -119,7 +121,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
       );
       if (onOrderUpdated) onOrderUpdated();
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối máy chủ");
+      showErrorToast(err, t("ordersUi.serverConnErr"));
     } finally {
       setProcessingAction(false);
     }
@@ -131,16 +133,16 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
       const res = await updateOrderStatus(
         order.id,
         newStatus,
-        `Admin chuyển trạng thái sang ${newStatus}`,
+        t("ordersUi.adminStatusNote", { status: newStatus }),
       );
       if (res?.errCode === 0) {
-        showSuccessToast(`Đã chuyển đơn hàng sang trạng thái "${newStatus}"!`);
+        showSuccessToast(t("ordersUi.statusUpdatedToast", { status: newStatus }));
         if (onOrderUpdated) onOrderUpdated();
       } else {
-        showErrorToast(res?.errMessage, "Không thể cập nhật trạng thái");
+        showErrorToast(res?.errMessage, t("ordersUi.statusUpdateFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối máy chủ");
+      showErrorToast(err, t("ordersUi.serverConnErr"));
     } finally {
       setProcessingAction(false);
     }
@@ -157,12 +159,12 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
       size="4xl"
       showClose={true}
       loading={processingAction}
-      loadingMessage="Đang xử lý yêu cầu..."
+      loadingMessage={t("ordersUi.processingReq")}
       headerClassName="bg-slate-50/70 dark:bg-dark-bg/60"
       bodyClassName="p-0"
       title={
         <div className="flex items-center gap-3 flex-wrap">
-          <span>Đơn Hàng #{order.orderCode}</span>
+          <span>{t("ordersUi.orderNumberTitle", { code: order.orderCode })}</span>
           <StatusBadge map={statusMap} status={order.status} />
           <span
             className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
@@ -177,7 +179,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
           </span>
         </div>
       }
-      subtitle={`Đặt lúc: ${formatDate(order.createdAt)}`}
+      subtitle={t("ordersUi.placedAt", { time: formatDate(order.createdAt) })}
       footer={
         <div className="flex items-center justify-between w-full gap-3">
           <Button
@@ -206,11 +208,11 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-black text-rose-700 dark:text-rose-400 uppercase tracking-wide">
-                    Khách hàng gửi yêu cầu hủy đơn
+                    {t("ordersUi.customerCancelReqTitle")}
                   </h3>
                   <p className="text-xs text-rose-600/90 dark:text-rose-300 mt-1 break-words [overflow-wrap:anywhere]">
-                    <span className="font-bold">Lý do:</span>{" "}
-                    {order.cancelReason || "Không nêu lý do"}
+                    <span className="font-bold">{t("ordersUi.reasonLabel")}</span>{" "}
+                    {order.cancelReason || t("ordersUi.noReasonProvided")}
                   </p>
 
                   <div className="flex items-center gap-2.5 mt-3 flex-wrap">
@@ -224,20 +226,20 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       ) : (
                         <FiCheckCircle className="size-4 shrink-0" />
                       )}
-                      Duyệt Hủy Đơn (Hoàn Kho)
+                      {t("ordersUi.approveCancelRestock")}
                     </button>
                     {!showRejectInput ? (
                       <button
                         onClick={() => setShowRejectInput(true)}
                         className="px-4 py-2 rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-700 dark:text-dark-text-primary text-xs font-bold hover:bg-slate-100 dark:hover:bg-dark-bg transition-all cursor-pointer"
                       >
-                        Từ Chối Yêu Cầu...
+                        {t("ordersUi.rejectReqBtn")}
                       </button>
                     ) : (
                       <div className="flex items-center gap-2 w-full mt-2">
                         <input
                           type="text"
-                          placeholder="Nhập lý do từ chối hủy..."
+                          placeholder={t("ordersUi.rejectCancelPlaceholder")}
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
                           className="tt-input text-xs py-1.5 flex-1"
@@ -266,10 +268,10 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-black text-amber-800 dark:text-amber-400 uppercase tracking-wide">
-                    Khách hàng gửi yêu cầu trả hàng
+                    {t("ordersUi.customerReturnReqTitle")}
                   </h3>
                   <p className="text-xs text-amber-700/90 dark:text-amber-300 mt-1">
-                    Đơn hàng có{" "}
+                    {t("ordersUi.orderHasPrefix")}{" "}
                     <span className="font-bold">
                       {
                         order.orderItems?.filter(
@@ -277,7 +279,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                         ).length
                       }
                     </span>{" "}
-                    sản phẩm đang chờ duyệt trả hàng.
+                    {t("ordersUi.pendingReturnSuffix")}
                   </p>
                   <div className="flex items-center gap-2.5 mt-3 flex-wrap">
                     <button
@@ -290,7 +292,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       ) : (
                         <FiCheckCircle className="size-4 shrink-0" />
                       )}
-                      Duyệt Tất Cả Trả Hàng (Nhập Kho)
+                      {t("ordersUi.approveAllReturnBtn")}
                     </button>
                     <button
                       onClick={() => handleBatchReturn(false)}
@@ -302,7 +304,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       ) : (
                         <FiXCircle className="size-4 shrink-0" />
                       )}
-                      Từ Chối Tất Cả
+                      {t("ordersUi.rejectAllBtn")}
                     </button>
                   </div>
                 </div>
@@ -314,17 +316,17 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-dark-bg/40 border border-slate-100 dark:border-dark-border space-y-2.5">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-                <FiUser className="size-4 text-primary shrink-0" /> Thông tin khách hàng
+                <FiUser className="size-4 text-primary shrink-0" /> {t("ordersUi.customerInfoTitle")}
               </h4>
               <div className="space-y-1.5 text-xs text-slate-700 dark:text-dark-text-primary min-w-0">
                 <p className="font-bold text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">
                   {order.receiverName ||
                     order.user?.username ||
-                    "Khách vãng lai"}
+                    t("ordersUi.guestCustomer")}
                 </p>
                 <p className="flex items-center gap-1.5 text-slate-500 dark:text-dark-text-secondary break-words [overflow-wrap:anywhere]">
                   <FiPhone size={13} className="shrink-0" />{" "}
-                  {order.receiverPhone || order.shippingPhone || "Chưa có SĐT"}
+                  {order.receiverPhone || order.shippingPhone || t("ordersUi.noPhone")}
                 </p>
                 <p className="text-slate-500 dark:text-dark-text-secondary break-words [overflow-wrap:anywhere]">
                   Email: {order.user?.email || "N/A"}
@@ -334,14 +336,14 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
 
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-dark-bg/40 border border-slate-100 dark:border-dark-border space-y-2.5 min-w-0">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-                <FiMapPin className="size-4 text-primary shrink-0" /> Địa chỉ giao hàng
+                <FiMapPin className="size-4 text-primary shrink-0" /> {t("ordersUi.shippingAddressTitle")}
               </h4>
               <p className="text-xs text-slate-700 dark:text-dark-text-primary font-medium leading-relaxed break-words [overflow-wrap:anywhere]">
-                {order.shippingAddress || "Chưa cập nhật địa chỉ"}
+                {order.shippingAddress || t("ordersUi.noAddress")}
               </p>
               {order.note && (
                 <p className="text-[11px] text-amber-600 dark:text-amber-400 italic break-words [overflow-wrap:anywhere]">
-                  <span className="font-bold">Ghi chú:</span> {order.note}
+                  <span className="font-bold">{t("ordersUi.noteLabel")}</span> {order.note}
                 </p>
               )}
             </div>
@@ -350,7 +352,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
           {/* Products Table */}
           <div className="space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-              <FiPackage className="size-4 text-primary shrink-0" /> Danh sách sản phẩm (
+              <FiPackage className="size-4 text-primary shrink-0" /> {t("ordersUi.itemsListTitlePrefix")}
               {order.orderItems?.length || 0})
             </h4>
 
@@ -374,9 +376,9 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       </p>
                       <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary mt-0.5">
                         {item.variantName
-                          ? `Phân loại: ${item.variantName} • `
+                          ? t("ordersUi.variantPrefix", { name: item.variantName })
                           : ""}
-                        Đơn giá: {formatCurrency(item.price)}
+                        {t("ordersUi.unitPrice", { price: formatCurrency(item.price) })}
                       </p>
                     </div>
                   </div>
@@ -400,10 +402,10 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                     <div className="w-full sm:w-auto p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 flex items-center justify-between gap-3 text-xs">
                       <div className="min-w-0">
                         <span className="font-bold text-amber-700 dark:text-amber-400">
-                          Yêu cầu trả hàng:
+                          {t("ordersUi.returnReqPrefix")}
                         </span>
                         <p className="text-[11px] text-amber-600 truncate">
-                          {item.returnReason || "Không nêu lý do"}
+                          {item.returnReason || t("ordersUi.noReasonProvided")}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -467,7 +469,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
           {/* Quick Status Workflow Progression */}
           <div className="p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-dark-border space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary">
-              Chuyển nhanh trạng thái xử lý
+              {t("ordersUi.quickStatusTitle")}
             </h4>
             <div className="flex items-center gap-2 flex-wrap">
               {[
@@ -487,11 +489,11 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       : "bg-white dark:bg-dark-surface border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:border-primary hover:text-primary"
                   } disabled:opacity-50`}
                 >
-                  {st === "confirmed" && "Xác nhận"}
-                  {st === "processing" && "Đóng gói / Xử lý"}
-                  {st === "shipped" && "Bàn giao vận chuyển"}
-                  {st === "delivered" && "Đã giao hàng"}
-                  {st === "completed" && "Hoàn tất"}
+                  {st === "confirmed" && t("ordersUi.stConfirmed")}
+                  {st === "processing" && t("ordersUi.stProcessing")}
+                  {st === "shipped" && t("ordersUi.stShipped")}
+                  {st === "delivered" && t("ordersUi.stDelivered")}
+                  {st === "completed" && t("ordersUi.stCompleted")}
                 </button>
               ))}
             </div>
@@ -502,21 +504,21 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
             order.confirmationHistory.length > 0 && (
               <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-dark-bg/40 border border-slate-100 dark:border-dark-border space-y-3">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-                  <FiClock className="size-4 text-primary shrink-0" /> Nhật ký lịch sử đơn hàng
+                  <FiClock className="size-4 text-primary shrink-0" /> {t("ordersUi.historyTitle")}
                 </h4>
                 <div className="space-y-2.5 pl-2 border-l-2 border-slate-200 dark:border-dark-border ml-1">
                   {order.confirmationHistory.map((hist, idx) => (
                     <div key={idx} className="relative pl-4 text-xs">
                       <span className="absolute -left-[21px] top-1 size-2 rounded-full bg-primary ring-4 ring-white dark:ring-dark-surface" />
                       <p className="font-bold text-slate-800 dark:text-slate-200 break-words [overflow-wrap:anywhere]">
-                        {hist.status || hist.action || "Cập nhật trạng thái"}
+                        {hist.status || hist.action || t("ordersUi.statusUpdateFallback")}
                         {hist.reason ? ` - ${hist.reason}` : ""}
                       </p>
                       <p className="text-[10px] text-slate-400">
                         {hist.time
                           ? formatDate(hist.time)
                           : hist.by
-                            ? `Bởi: ${hist.by}`
+                            ? t("ordersUi.byUser", { by: hist.by })
                             : ""}
                       </p>
                     </div>

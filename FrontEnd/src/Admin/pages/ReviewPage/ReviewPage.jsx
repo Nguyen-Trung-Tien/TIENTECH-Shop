@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Trash2 as FiTrash2, User as FiUser, Calendar as FiCalendar, CornerDownRight as FiCornerDownRight, Send as FiSend, Filter as FiFilter, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Eye as FiEye, EyeOff as FiEyeOff, Star as FaStar } from "lucide-react";
 import React, { useState, useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -16,6 +17,7 @@ import { useModalState } from "../../../features/shared/hooks/useModalState";
 import AdminPageShell from "../../components/AdminPageShell";
 
 const ReviewPage = () => {
+  const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const deleteModal = useModalState();
@@ -71,7 +73,7 @@ const ReviewPage = () => {
         filters.status,
       );
       if (res?.errCode !== 0 && res?.success !== true) {
-        throw new Error(res?.errMessage || "Không thể tải bình luận");
+        throw new Error(res?.errMessage || t("reviews.loadError"));
       }
       const items = res?.data || [];
       const pagination = res?.pagination || res?.meta?.pagination || {};
@@ -109,20 +111,20 @@ const ReviewPage = () => {
         await deleteReviewApi(deleteModal.payload.id);
         deleteModal.close();
         fetchReviews();
-        showSuccessToast("Đã xóa bình luận");
+        showSuccessToast(t("reviews.deleteCommentSuccess"));
       } else if (deleteModal.isOpen("delete-reply")) {
         const { replyId } = deleteModal.payload;
         const res = await deleteReplyApi(replyId);
         if (res.errCode === 0) {
           fetchReviews();
           deleteModal.close();
-          showSuccessToast("Đã xóa phản hồi");
+          showSuccessToast(t("reviews.deleteReplySuccess"));
         } else {
-          showErrorToast(res?.errMessage || "Xóa phản hồi thất bại");
+          showErrorToast(res?.errMessage || t("reviews.deleteReplyFail"));
         }
       }
     } catch (e) {
-      showErrorToast(e, "Xóa thất bại");
+      showErrorToast(e, t("reviews.deleteFail"));
     } finally {
       setDeleting(false);
     }
@@ -145,15 +147,15 @@ const ReviewPage = () => {
           };
         });
         showSuccessToast(
-          nextApproved ? "Đã duyệt hiển thị đánh giá" : "Đã ẩn đánh giá",
+          nextApproved ? t("reviews.approveSuccess") : t("reviews.hideSuccess"),
         );
       } else {
         showErrorToast(
-          res?.errMessage || "Không thể cập nhật trạng thái đánh giá",
+          res?.errMessage || t("reviews.updateStatusFail"),
         );
       }
     } catch (e) {
-      showErrorToast(e, "Cập nhật trạng thái đánh giá thất bại");
+      showErrorToast(e, t("reviews.updateStatusErr"));
     }
   };
 
@@ -165,12 +167,12 @@ const ReviewPage = () => {
       if (res.errCode === 0) {
         fetchReviews();
         setReplyInputs((p) => ({ ...p, [reviewId]: "" }));
-        showSuccessToast("Đã phản hồi");
+        showSuccessToast(t("reviews.replySuccess"));
       } else {
-        showErrorToast(res?.errMessage || "Phản hồi thất bại");
+        showErrorToast(res?.errMessage || t("reviews.replyFail"));
       }
     } catch (e) {
-      showErrorToast(e, "Phản hồi thất bại");
+      showErrorToast(e, t("reviews.replyFail"));
     }
   };
 
@@ -181,10 +183,10 @@ const ReviewPage = () => {
           <span className="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <FiMessageSquare className="size-4.5" />
           </span>
-          <span>Quản lý đánh giá</span>
+          <span>{t("reviews.pageTitle")}</span>
         </span>
       }
-      subtitle="Lắng nghe khách hàng & Phản hồi cộng đồng"
+      subtitle={t("reviews.pageSubtitle")}
       className="max-w-[1200px] mx-auto"
     >
       {/* Filter Bar */}
@@ -249,13 +251,13 @@ const ReviewPage = () => {
           <div className="flex flex-col items-center justify-center py-12">
             <FiRefreshCw className="size-7 text-primary/40 animate-spin mb-2.5" aria-hidden="true" />
             <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-              Đang tải đánh giá...
+              {t("reviews.loadingText")}
             </p>
           </div>
         ) : reviews.length === 0 ? (
           <div className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] p-8 text-center">
             <p className="text-[var(--text-muted)] font-semibold text-sm">
-              Chưa có đánh giá nào phù hợp với bộ lọc.
+              {t("reviews.emptyText")}
             </p>
           </div>
         ) : (
@@ -292,7 +294,7 @@ const ReviewPage = () => {
                           : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/40"
                       }`}
                     >
-                      {review.isApproved !== false ? "Đang hiển thị" : "Đã ẩn"}
+                      {review.isApproved !== false ? t("reviews.visibleBadge") : t("reviews.hiddenBadge")}
                     </span>
                     <div className="flex items-center gap-1">
                       {[...Array(5)].map((_, i) => (
@@ -312,13 +314,13 @@ const ReviewPage = () => {
                       onClick={() => handleToggleApprove(review)}
                       title={
                         review.isApproved !== false
-                          ? "Ẩn đánh giá"
-                          : "Duyệt hiển thị"
+                          ? t("reviews.hideAction")
+                          : t("reviews.approveAction")
                       }
                       aria-label={
                         review.isApproved !== false
-                          ? "Ẩn đánh giá"
-                          : "Duyệt hiển thị"
+                          ? t("reviews.hideAction")
+                          : t("reviews.approveAction")
                       }
                       className={`size-9 rounded-md flex items-center justify-center transition-colors border cursor-pointer ${
                         review.isApproved !== false
@@ -334,8 +336,8 @@ const ReviewPage = () => {
                     </button>
                     <button
                       type="button" onClick={() => deleteModal.open("delete-review", review)}
-                      title="Xóa đánh giá"
-                      aria-label="Xóa đánh giá"
+                      title={t("reviews.deleteReviewAria")}
+                      aria-label={t("reviews.deleteReviewAria")}
                       className="size-9 rounded-md bg-rose-50 dark:bg-rose-900/20 text-rose-500 dark:text-rose-400 flex items-center justify-center hover:bg-rose-500 hover:text-white transition-colors border border-rose-200 dark:border-rose-900/30 cursor-pointer"
                     >
                       <FiTrash2 className="size-4" />
@@ -369,7 +371,7 @@ const ReviewPage = () => {
                           {rep.comment}
                         </p>
                         <button
-                          type="button" aria-label="Xóa phản hồi" onClick={() => deleteModal.open("delete-reply", { reviewId: review.id, replyId: rep.id })}
+                          type="button" aria-label={t("reviews.deleteReplyAria")} onClick={() => deleteModal.open("delete-reply", { reviewId: review.id, replyId: rep.id })}
                           className="text-slate-300 dark:text-slate-600 hover:text-rose-500 transition-colors"
                         >
                           <FiTrash2 size={12} />
@@ -391,7 +393,7 @@ const ReviewPage = () => {
                           setReplyInputs((prev) => ({
                             ...prev,
                             [review.id]:
-                              "Cảm ơn quý khách đã tin tưởng và ủng hộ TIENTECH! Chúc bạn có trải nghiệm sản phẩm tuyệt vời.",
+                              t("reviews.tplThanksText"),
                           }))
                         }
                         className="px-2.5 py-1 text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 rounded-lg hover:bg-indigo-500 hover:text-white transition border border-indigo-100 dark:border-indigo-900/30"
@@ -404,7 +406,7 @@ const ReviewPage = () => {
                           setReplyInputs((prev) => ({
                             ...prev,
                             [review.id]:
-                              "TIENTECH xin cảm ơn bạn rất nhiều! Rất hân hạnh được phục vụ bạn trong các đơn hàng tiếp theo.",
+                              t("reviews.tplWelcomeText"),
                           }))
                         }
                         className="px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 rounded-lg hover:bg-emerald-500 hover:text-white transition border border-emerald-100 dark:border-emerald-900/30"

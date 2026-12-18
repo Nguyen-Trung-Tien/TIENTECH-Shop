@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   Calendar,
@@ -23,6 +24,7 @@ const PaymentTable = ({
   onRefundPayment,
   onDeletePayment,
 }) => {
+  const { t } = useTranslation("admin");
   const getBadgeVariant = (status) => {
     switch (status) {
       case "completed":
@@ -73,7 +75,7 @@ const PaymentTable = ({
                 <div className="flex flex-col items-center justify-center gap-3">
                   <UnifiedSpinner size="lg" variant="primary" />
                   <p className="text-xs font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-wider">
-                    Đang tải dữ liệu giao dịch...
+                    {t("payments.loadingTable")}
                   </p>
                 </div>
               </td>
@@ -82,8 +84,8 @@ const PaymentTable = ({
             <tr>
               <td colSpan="7" className="px-6 py-16 text-center">
                 <EmptyState
-                  title="Không tìm thấy giao dịch"
-                  description="Không có giao dịch thanh toán nào phù hợp với bộ lọc hiện tại."
+                  title={t("payments.emptyTitle")}
+                  description={t("payments.emptyDesc")}
                   size="sm"
                 />
               </td>
@@ -115,7 +117,7 @@ const PaymentTable = ({
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-slate-900 dark:text-dark-text-primary leading-none mb-1 truncate">
-                        {p.user?.username || "Ẩn danh"}
+                        {p.user?.username || t("payments.anonymous")}
                       </p>
                       <p className="text-[10px] font-medium text-slate-400 dark:text-dark-text-secondary truncate">
                         {p.user?.email}
@@ -160,7 +162,7 @@ const PaymentTable = ({
                     <button
                       type="button"
                       onClick={() => onSelectPayment(p)}
-                      aria-label="Xem biên lai giao dịch"
+                      aria-label={t("payments.viewReceiptAria")}
                       className="size-10 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm cursor-pointer active:scale-95"
                     >
                       <Info className="size-4" />
@@ -170,7 +172,7 @@ const PaymentTable = ({
                       <button
                         type="button"
                         onClick={() => onCompletePayment(p.id)}
-                        aria-label="Xác nhận hoàn tất thanh toán"
+                        aria-label={t("payments.completeAria")}
                         className="size-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-600 hover:text-white transition-all shadow-sm border border-emerald-100 dark:border-emerald-900/30 cursor-pointer active:scale-95"
                       >
                         <CheckCircle2 className="size-4" />
@@ -181,7 +183,7 @@ const PaymentTable = ({
                       <button
                         type="button"
                         onClick={() => onRefundPayment(p.id)}
-                        aria-label="Hoàn tiền giao dịch"
+                        aria-label={t("payments.refundAria")}
                         className="size-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center hover:bg-amber-600 hover:text-white transition-all shadow-sm border border-amber-100 dark:border-amber-900/30 cursor-pointer active:scale-95"
                       >
                         <ArrowLeft className="size-4" />
@@ -191,7 +193,7 @@ const PaymentTable = ({
                     <button
                       type="button"
                       onClick={() => onDeletePayment(p.id)}
-                      aria-label="Xóa giao dịch"
+                      aria-label={t("payments.deleteAria")}
                       className="size-10 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 flex items-center justify-center hover:bg-rose-600 hover:text-white transition-all shadow-sm border border-rose-100 dark:border-rose-900/30 cursor-pointer active:scale-95"
                     >
                       <Trash2 className="size-4" />

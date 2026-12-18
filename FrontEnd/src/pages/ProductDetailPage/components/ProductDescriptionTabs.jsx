@@ -1,5 +1,6 @@
 import { BookOpen as FiBookOpen, Cpu as FiCpu, Compass as FiCompass, Shield as FiShield, CheckCircle2 as FiCheckCircle, Star as FiStar, Award as FiAward, Layers as FiLayers, HelpCircle as FiHelpCircle, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp, MessageSquare } from "lucide-react";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
 import { Palette, Sparkles, Lightbulb, Monitor, Leaf } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -25,6 +26,7 @@ const ProductDescriptionTabs = ({
   submittingReview,
   reviewEligibility,
 }) => {
+  const { t } = useTranslation("catalog");
   const [internalTab, setInternalTab] = useState("description");
   const activeTab = controlledTab || internalTab;
   const handleTabSelect = (tabId) => {
@@ -36,9 +38,33 @@ const ProductDescriptionTabs = ({
   };
 
   // Collapse / Expand States for optimal readability
+  const COLLAPSED_DESC_HEIGHT = 280;
+  const descContentRef = useRef(null);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [canExpandDescription, setCanExpandDescription] = useState(false);
   const [isSpecsExpanded, setIsSpecsExpanded] = useState(false);
   const [isFengShuiTableExpanded, setIsFengShuiTableExpanded] = useState(false);
+
+  useEffect(() => {
+    setIsDescriptionExpanded(false);
+  }, [product?.id]);
+
+  useEffect(() => {
+    if (activeTab !== "description") return;
+    const el = descContentRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      setCanExpandDescription(el.scrollHeight > COLLAPSED_DESC_HEIGHT + 24);
+    };
+    measure();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+  }, [activeTab, product?.description, product?.id]);
 
   // Tab 3 Feng Shui Year Lookup (Tải động từ máy chủ Backend - Không hardcode)
   const [fengShuiYear, setFengShuiYear] = useState("1998");
@@ -215,10 +241,16 @@ const ProductDescriptionTabs = ({
               {/* Collapsible Product Narrative Content */}
               <div className="relative">
                 <div
-                  className={`transition-all duration-300 ${
-                    !isDescriptionExpanded
-                      ? "max-h-[380px] overflow-hidden"
-                      : "max-h-none"
+                  ref={descContentRef}
+                  style={
+                    !isDescriptionExpanded && canExpandDescription
+                      ? { maxHeight: `${COLLAPSED_DESC_HEIGHT}px` }
+                      : undefined
+                  }
+                  className={`relative transition-all duration-300 ${
+                    !isDescriptionExpanded && canExpandDescription
+                      ? "overflow-hidden"
+                      : ""
                   }`}
                 >
                   {product?.description ? (
@@ -275,33 +307,42 @@ const ProductDescriptionTabs = ({
                     </div>
                   )}
 
-                  {/* Gradient Fade Overlay when collapsed */}
-                  {!isDescriptionExpanded && (
-                    <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-white via-white/80 to-transparent dark:from-dark-surface dark:via-dark-surface/80 pointer-events-none" />
+                  {/* Gradient Fade Overlay when collapsed & overflowed */}
+                  {!isDescriptionExpanded && canExpandDescription && (
+                    <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-white via-white/85 to-transparent dark:from-dark-surface dark:via-dark-surface/85 pointer-events-none" />
                   )}
                 </div>
 
-                {/* Nút Xem Thêm / Thu Gọn Nội Dung */}
-                <div className="text-center pt-3 relative z-10">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setIsDescriptionExpanded(!isDescriptionExpanded)
-                    }
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs transition-all shadow-xs cursor-pointer border border-primary/20"
-                  >
-                    <span>
-                      {isDescriptionExpanded
-                        ? "Thu gọn nội dung"
-                        : "Xem thêm chi tiết bài viết"}
-                    </span>
-                    {isDescriptionExpanded ? (
-                      <FiChevronUp size={15} />
-                    ) : (
-                      <FiChevronDown size={15} />
-                    )}
-                  </button>
-                </div>
+                {/* Nút Xem Thêm / Thu Gọn Nội Dung (chỉ hiện khi nội dung thực sự dài hơn ngưỡng thu gọn) */}
+                {canExpandDescription && (
+                  <div className="text-center pt-3 relative z-10">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !isDescriptionExpanded;
+                        setIsDescriptionExpanded(next);
+                        if (!next && descContentRef.current) {
+                          descContentRef.current.scrollIntoView({
+                            behavior: "smooth",
+                            block: "nearest",
+                          });
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs transition-all shadow-xs cursor-pointer border border-primary/20"
+                    >
+                      <span>
+                        {isDescriptionExpanded
+                          ? t("productDetail.collapseArticle")
+                          : t("productDetail.expandArticle")}
+                      </span>
+                      {isDescriptionExpanded ? (
+                        <FiChevronUp size={15} />
+                      ) : (
+                        <FiChevronDown size={15} />
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             </Motion.div>
           )}

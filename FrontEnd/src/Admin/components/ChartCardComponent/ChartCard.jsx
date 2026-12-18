@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { RefreshCw as FiRefreshCw } from "lucide-react";
 import { useState, useMemo } from "react";
 import {
@@ -22,8 +23,8 @@ const convertRevenueData = (arr, labelKey, valueKey) =>
     value: parseFloat(item[valueKey]) || 0,
   }));
 
-const formatCurrency = (value) => {
-  if (value >= 1000000000) return `${(value / 1000000000).toFixed(1)} tỷ`;
+const formatCurrency = (value, billionLabel = "B") => {
+  if (value >= 1000000000) return `${(value / 1000000000).toFixed(1)} ${billionLabel}`;
   if (value >= 1000000) return `${(value / 1000000).toFixed(1)}tr`;
   if (value >= 1000) return `${(value / 1000).toFixed(0)}k`;
   return value.toLocaleString("vi-VN");
@@ -35,6 +36,7 @@ const ChartCard = ({
   externalLoading = false,
   onRefresh,
 }) => {
+  const { t } = useTranslation("admin");
   const { isDark } = useOptionalTheme();
   const [type, setType] = useState(PERIOD.WEEK);
 
@@ -94,10 +96,10 @@ const ChartCard = ({
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <h5 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-              Biểu đồ doanh thu
+              {t("chartCard.title")}
             </h5>
             <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mt-0.5">
-              Dữ liệu thời gian thực (Real-time analytics)
+              {t("chartCard.subtitle")}
             </p>
           </div>
           <button
@@ -110,7 +112,7 @@ const ChartCard = ({
             ) : (
               <FiRefreshCw className="size-4" />
             )}
-            <span>Làm mới dữ liệu</span>
+            <span>{t("chartCard.refreshData")}</span>
           </button>
         </div>
       )}
@@ -118,10 +120,10 @@ const ChartCard = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6 md:mb-8">
         <div className="bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-500/10 rounded-2xl p-4 sm:p-5">
           <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">
-            Tổng doanh thu hệ thống
+            {t("chartCard.totalRevenue")}
           </p>
           <h3 className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight">
-            {formatCurrency(dashboardData.totalRevenue)}{" "}
+            {formatCurrency(dashboardData.totalRevenue, t("chartCard.billion"))}{" "}
             <span className="text-base font-bold opacity-70">₫</span>
           </h3>
         </div>
@@ -136,7 +138,7 @@ const ChartCard = ({
                   : "bg-slate-100 dark:bg-dark-bg border border-slate-200/80 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:border-indigo-400"
               }`}
             >
-              {p === "week" ? "Tuần" : p === "month" ? "Tháng" : "Năm"}
+              {p === "week" ? t("chartCard.periodWeek") : p === "month" ? t("chartCard.periodMonth") : t("chartCard.periodYear")}
             </button>
           ))}
           {embedded && (
@@ -144,7 +146,7 @@ const ChartCard = ({
               onClick={fetchDashboard}
               disabled={loading}
               className="flex items-center gap-2 min-h-[44px] px-4 bg-slate-100 hover:bg-slate-200 dark:bg-dark-bg dark:hover:bg-slate-800 text-slate-700 dark:text-dark-text-secondary rounded-2xl text-xs font-bold transition-all border border-slate-200/80 dark:border-dark-border active:scale-95 shadow-sm cursor-pointer"
-              title="Làm mới dữ liệu"
+              title={t("chartCard.refreshData")}
             >
               {loading ? (
                 <UnifiedSpinner size="xs" variant="primary" />
@@ -160,15 +162,15 @@ const ChartCard = ({
         {loading ? (
           <div className="h-full w-full flex flex-col items-center justify-center gap-3">
             <UnifiedSpinner size="lg" variant="primary" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Đang phân tích doanh thu...</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("chartCard.analyzing")}</span>
           </div>
         ) : selectedData.length === 0 ? (
           <div className="h-full w-full flex flex-col items-center justify-center gap-2 text-center p-4">
             <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
-              Chưa có dữ liệu doanh thu trong giai đoạn này
+              {t("chartCard.emptyTitle")}
             </p>
             <p className="text-xs text-slate-400 dark:text-slate-500">
-              Dữ liệu sẽ tự động cập nhật khi có đơn hàng hoàn tất.
+              {t("chartCard.emptyDesc")}
             </p>
           </div>
         ) : (
@@ -195,7 +197,7 @@ const ChartCard = ({
                   tickLine={false}
                   tick={{ fill: "currentColor", fontSize: 10, fontWeight: 700 }}
                   className="text-slate-400 dark:text-dark-text-secondary"
-                  tickFormatter={formatCurrency}
+                  tickFormatter={(v) => formatCurrency(v, t("chartCard.billion"))}
                 />
                 <Tooltip
                   contentStyle={{

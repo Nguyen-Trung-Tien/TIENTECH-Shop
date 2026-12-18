@@ -29,7 +29,7 @@ const twoFactorEnableSchema = z.object({
 
 const twoFactorDisableSchema = z.object({
   body: z.object({
-    password: z.string().min(1, "Vui lòng nhập mật khẩu để tắt 2FA.").optional(),
+    password: z.string().optional(),
     code: z
       .string({ required_error: "Vui lòng nhập mã OTP 6 số hoặc mã dự phòng." })
       .trim()

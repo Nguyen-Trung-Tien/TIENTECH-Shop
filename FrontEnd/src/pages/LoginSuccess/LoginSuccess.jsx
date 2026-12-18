@@ -30,6 +30,7 @@ const LoginSuccess = () => {
             avatar: user.avatar,
             points: user.points,
             rank: user.rank,
+            twoFactorEnabled: Boolean(user.twoFactorEnabled),
           };
           dispatch(setUser({ user: minimalUser }));
 

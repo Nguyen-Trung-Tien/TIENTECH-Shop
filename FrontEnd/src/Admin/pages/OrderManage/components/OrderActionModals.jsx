@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Trash2, CheckCircle2, XCircle, Ban } from "lucide-react";
 import { Modal, Button, ConfirmModal } from "../../../../components/ui";
@@ -10,15 +11,16 @@ const OrderActionModals = ({
   onClose,
   onConfirmAction,
 }) => {
+  const { t } = useTranslation("admin");
   return (
     <>
       <ConfirmModal
         isOpen={confirmModal.show && confirmModal.type === "delete"}
         onClose={onClose}
         onConfirm={() => onConfirmAction("delete")}
-        title="Xác nhận xóa đơn hàng?"
-        message={`Hành động này sẽ gỡ bỏ đơn hàng #${confirmModal.orderCode || `DH${confirmModal.orderId}`} vĩnh viễn khỏi hệ thống. Bạn có chắc chắn?`}
-        confirmText="Đồng ý xóa"
+        title={t("ordersUi.confirmDeleteTitle")}
+        message={t("ordersUi.confirmDeleteMsg", { code: confirmModal.orderCode || `DH${confirmModal.orderId}` })}
+        confirmText={t("ordersUi.confirmDeleteBtn")}
         variant="danger"
         icon={Trash2}
         iconClassName="bg-rose-50 text-rose-500"
@@ -29,19 +31,19 @@ const OrderActionModals = ({
         isOpen={confirmModal.show && confirmModal.type === "approve_cancel"}
         onClose={onClose}
         onConfirm={() => onConfirmAction("approve_cancel")}
-        title="Duyệt yêu cầu hủy đơn?"
-        message={`Bạn có đồng ý chấp nhận hủy đơn hàng #${confirmModal.orderCode}? Hệ thống sẽ hoàn lại số lượng tồn kho cho các sản phẩm trong đơn.`}
-        confirmText="Duyệt hủy (Hoàn kho)"
+        title={t("ordersUi.confirmApproveCancelTitle")}
+        message={t("ordersUi.confirmApproveCancelMsg", { code: confirmModal.orderCode })}
+        confirmText={t("ordersUi.confirmApproveCancelBtn")}
         variant="danger"
         icon={CheckCircle2}
         loading={isDeleting}
       >
         <div className="w-full bg-slate-50 dark:bg-dark-bg/60 p-3 rounded-xl border border-slate-200 dark:border-dark-border text-left mb-2">
           <p className="text-[10px] font-black uppercase text-slate-400 dark:text-dark-text-secondary tracking-wider mb-1">
-            Lý do từ khách hàng:
+            {t("ordersUi.customerReasonHeader")}
           </p>
           <p className="text-xs text-rose-600 dark:text-rose-400 font-semibold italic break-words [overflow-wrap:anywhere]">
-            &ldquo;{confirmModal.order?.cancelReason || "Khách không để lại lý do"}&rdquo;
+            &ldquo;{confirmModal.order?.cancelReason || t("ordersUi.noCustomerReason")}&rdquo;
           </p>
         </div>
       </ConfirmModal>
@@ -50,20 +52,20 @@ const OrderActionModals = ({
         isOpen={confirmModal.show && confirmModal.type === "reject_cancel"}
         onClose={onClose}
         onConfirm={() => onConfirmAction("reject_cancel")}
-        title="Từ chối yêu cầu hủy đơn?"
-        message={`Đơn hàng #${confirmModal.orderCode} sẽ được chuyển về trạng thái "Đã xác nhận" để tiếp tục giao dịch.`}
-        confirmText="Xác nhận từ chối"
+        title={t("ordersUi.confirmRejectCancelTitle")}
+        message={t("ordersUi.confirmRejectCancelMsg", { code: confirmModal.orderCode })}
+        confirmText={t("ordersUi.confirmRejectCancelBtn")}
         variant="primary"
         icon={XCircle}
         loading={isDeleting}
       >
         <div className="w-full text-left space-y-1.5 mb-2">
           <label className="text-[10px] font-black uppercase text-slate-400 dark:text-dark-text-secondary tracking-wider block">
-            Ghi chú / Lý do từ chối:
+            {t("ordersUi.rejectNoteHeader")}
           </label>
           <input
             type="text"
-            placeholder="Nhập lý do gửi đến khách..."
+            placeholder={t("ordersUi.rejectNotePlaceholder")}
             value={confirmModal.reason || ""}
             onChange={(e) =>
               setConfirmModal((prev) => ({ ...prev, reason: e.target.value }))
@@ -77,20 +79,20 @@ const OrderActionModals = ({
         isOpen={confirmModal.show && confirmModal.type === "admin_cancel"}
         onClose={onClose}
         onConfirm={() => onConfirmAction("admin_cancel")}
-        title={`Admin hủy đơn #${confirmModal.orderCode}`}
-        message="Hành động này sẽ hủy đơn hàng và hoàn lại tồn kho. Vui lòng nhập lý do hủy đơn hàng:"
-        confirmText="Xác nhận hủy đơn"
+        title={t("ordersUi.adminCancelTitle", { code: confirmModal.orderCode })}
+        message={t("ordersUi.adminCancelMsg")}
+        confirmText={t("ordersUi.adminCancelBtn")}
         variant="danger"
         icon={Ban}
         loading={isDeleting}
       >
         <div className="w-full text-left space-y-1.5 mb-2">
           <label className="text-[10px] font-black uppercase text-rose-500 tracking-wider block">
-            Lý do hủy đơn hàng (bắt buộc):
+            {t("ordersUi.adminCancelReasonHeader")}
           </label>
           <textarea
             rows={2}
-            placeholder="Ví dụ: Hết hàng, Khách gọi điện yêu cầu hủy, Sai thông tin giá..."
+            placeholder={t("ordersUi.adminCancelPlaceholder")}
             value={confirmModal.reason || ""}
             onChange={(e) =>
               setConfirmModal((prev) => ({ ...prev, reason: e.target.value }))
@@ -104,8 +106,8 @@ const OrderActionModals = ({
         isOpen={Boolean(confirmModal.show && confirmModal.type === "process_return")}
         onClose={onClose}
         size="md"
-        title={`Xử lý trả hàng #${confirmModal.orderCode}`}
-        subtitle="Duyệt nhập kho và hoàn tiền cho khách"
+        title={t("ordersUi.handleReturnTitle", { code: confirmModal.orderCode })}
+        subtitle={t("ordersUi.handleReturnSub")}
         footer={
           <div className="flex gap-2.5 w-full">
             <Button
@@ -116,7 +118,7 @@ const OrderActionModals = ({
               className="flex-1 h-11 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/40 hover:bg-rose-600 hover:text-white"
               icon={<XCircle className="size-4" />}
             >
-              Từ chối trả
+              {t("ordersUi.rejectReturnBtn")}
             </Button>
             <Button
               type="button"
@@ -126,7 +128,7 @@ const OrderActionModals = ({
               className="flex-1 h-11 bg-emerald-600 hover:bg-emerald-700 text-white"
               icon={<CheckCircle2 className="size-4" />}
             >
-              Duyệt trả (Nhập kho)
+              {t("ordersUi.approveReturnRestockBtn")}
             </Button>
           </div>
         }
@@ -155,7 +157,7 @@ const OrderActionModals = ({
                     • {formatOrderCurrency(item.price)}
                   </p>
                   <p className="text-[10px] text-amber-700 dark:text-amber-300 font-medium italic mt-1.5 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-lg border border-amber-200/60 dark:border-amber-900/30 break-words [overflow-wrap:anywhere]">
-                    Lý do: &ldquo;{item.returnReason || "Khách hàng không nêu lý do"}&rdquo;
+                    {t("ordersUi.reasonWithText", { reason: item.returnReason || t("ordersUi.noReturnReason") })}
                   </p>
                 </div>
               </div>

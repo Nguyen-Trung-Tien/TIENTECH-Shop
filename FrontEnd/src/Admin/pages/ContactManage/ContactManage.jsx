@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Mail as FiMail, Phone as FiPhone, Clock as FiClock, Search as FiSearch, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Send as FiSend, User as FiUser, CheckCircle2 as FiCheckCircle, Trash2 as FiTrash2 } from "lucide-react";
 import React, { useState, useCallback, useMemo } from "react";
 import {
@@ -27,31 +28,31 @@ import {
   useInvalidateContactTickets,
 } from "../../../features/shared/queries/contactQueries";
 
-const STATUS_META = {
-  open: { label: "Chờ xử lý", variant: "warning" },
-  in_progress: { label: "Đang xử lý", variant: "info" },
-  resolved: { label: "Đã giải quyết", variant: "success" },
-  closed: { label: "Đã đóng", variant: "neutral" },
-};
-
-const STATUS_TABS = [
-  { key: "all", label: "Tất cả" },
-  { key: "open", label: "Chờ xử lý" },
-  { key: "in_progress", label: "Đang xử lý" },
-  { key: "resolved", label: "Đã giải quyết" },
-  { key: "closed", label: "Đã đóng" },
-];
-
-const STATUS_OPTIONS = [
-  { value: "open", label: "Chờ xử lý" },
-  { value: "in_progress", label: "Đang xử lý" },
-  { value: "resolved", label: "Đã giải quyết" },
-  { value: "closed", label: "Đã đóng" },
-];
-
 const INITIAL_CONTACT_FILTERS = { status: "all" };
 
 const ContactManage = () => {
+  const { t } = useTranslation("admin");
+const STATUS_META = {
+  open: { label: t("contacts.statusOpen"), variant: "warning" },
+  in_progress: { label: t("contacts.statusInProgress"), variant: "info" },
+  resolved: { label: t("contacts.statusResolved"), variant: "success" },
+  closed: { label: t("contacts.statusClosed"), variant: "neutral" },
+};
+
+const STATUS_TABS = [
+  { key: "all", label: t("contacts.tabAll") },
+  { key: "open", label: t("contacts.statusOpen") },
+  { key: "in_progress", label: t("contacts.statusInProgress") },
+  { key: "resolved", label: t("contacts.statusResolved") },
+  { key: "closed", label: t("contacts.statusClosed") },
+];
+
+const STATUS_OPTIONS = [
+  { value: "open", label: t("contacts.statusOpen") },
+  { value: "in_progress", label: t("contacts.statusInProgress") },
+  { value: "resolved", label: t("contacts.statusResolved") },
+  { value: "closed", label: t("contacts.statusClosed") },
+];
   const {
     filters,
     page,
@@ -133,18 +134,18 @@ const ContactManage = () => {
       if (res?.errCode === 0) {
         showSuccessToast(
           res.emailSent
-            ? "Đã cập nhật ticket và gửi email phản hồi khách hàng!"
-            : res.errMessage || "Đã cập nhật yêu cầu liên hệ!",
+            ? t("contacts.updateWithEmailSuccess")
+            : res.errMessage || t("contacts.updateSuccess"),
         );
         modal.close();
         await fetchTickets();
       } else {
         showErrorToast(
-          res?.errMessage || "Không thể cập nhật yêu cầu liên hệ.",
+          res?.errMessage || t("contacts.updateFail"),
         );
       }
     } catch (error) {
-      showErrorToast(error, "Lỗi khi cập nhật yêu cầu liên hệ.");
+      showErrorToast(error, t("contacts.updateErr"));
     } finally {
       setSaving(false);
     }
@@ -170,28 +171,28 @@ const ContactManage = () => {
       if (deleteModalState.type === "single") {
         const res = await deleteContactTicketApi(deleteModalState.targetId);
         if (res?.errCode === 0) {
-          showSuccessToast(res?.errMessage || "Đã xóa yêu cầu liên hệ thành công!");
+          showSuccessToast(res?.errMessage || t("contacts.deleteSuccess"));
           setSelectedIds((prev) => prev.filter((id) => id !== deleteModalState.targetId));
           modal.close();
           await fetchTickets();
         } else {
-          showErrorToast(res?.errMessage || "Không thể xóa yêu cầu liên hệ.");
+          showErrorToast(res?.errMessage || t("contacts.deleteFail"));
         }
       } else {
         const res = await bulkDeleteContactTicketsApi(selectedIds);
         if (res?.errCode === 0) {
           showSuccessToast(
-            res?.errMessage || `Đã xóa ${res.deletedCount || selectedIds.length} yêu cầu liên hệ!`,
+            res?.errMessage || t("contacts.bulkDeleteSuccess", { count: res.deletedCount || selectedIds.length }),
           );
           clearSelection();
           modal.close();
           await fetchTickets();
         } else {
-          showErrorToast(res?.errMessage || "Không thể xóa các yêu cầu đã chọn.");
+          showErrorToast(res?.errMessage || t("contacts.bulkDeleteFail"));
         }
       }
     } catch (error) {
-      showErrorToast(error, "Lỗi khi xóa yêu cầu liên hệ.");
+      showErrorToast(error, t("contacts.deleteErr"));
     } finally {
       setDeleting(false);
     }
@@ -206,10 +207,10 @@ const ContactManage = () => {
             CUSTOMER CARE CRM
           </p>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight break-words [overflow-wrap:anywhere]">
-            Quản lý Liên hệ &amp; Yêu cầu Hỗ trợ
+            {t("contacts.pageTitle")}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-dark-text-secondary mt-1 break-words [overflow-wrap:anywhere]">
-            Theo dõi ticket từ khách hàng, phân loại trạng thái và gửi phản hồi qua email trực tiếp.
+            {t("contacts.pageSubtitle")}
           </p>
         </div>
         <div className="shrink-0">
@@ -266,7 +267,7 @@ const ContactManage = () => {
               icon={FiSearch}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Tìm theo mã ticket (TK...), tên khách, email, số điện thoại hoặc nội dung..."
+              placeholder={t("contacts.searchPlaceholder")}
             />
           </div>
         </div>
@@ -279,7 +280,7 @@ const ContactManage = () => {
             <span className="flex items-center justify-center size-6 rounded-full bg-rose-600 text-white font-mono text-[11px]">
               {selectedIds.length}
             </span>
-            <span>yêu cầu liên hệ đã được chọn</span>
+            <span>{t("contacts.selectedCountText")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -295,7 +296,7 @@ const ContactManage = () => {
               icon={<FiTrash2 />}
               onClick={handleOpenDeleteBulk}
             >
-              Xóa đã chọn ({selectedIds.length})
+              {t("contacts.deleteSelectedBtn", { count: selectedIds.length })}
             </Button>
           </div>
         </div>
@@ -306,7 +307,7 @@ const ContactManage = () => {
         <div className="flex flex-col items-center justify-center py-24 gap-3 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-3xl">
           <UnifiedSpinner size="lg" variant="primary" />
           <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-            Đang tải yêu cầu hỗ trợ...
+            {t("contacts.loadingText")}
           </p>
         </div>
       ) : tickets.length === 0 ? (

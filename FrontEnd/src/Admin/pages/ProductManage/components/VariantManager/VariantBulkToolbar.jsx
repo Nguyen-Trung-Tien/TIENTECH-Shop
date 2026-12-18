@@ -1,15 +1,17 @@
+import { useTranslation } from "react-i18next";
 import { DollarSign as FiDollarSign, Box as FiBox, Percent as FiPercent, CheckCircle2 as FiCheckCircle, Zap as FiZap } from "lucide-react";
 import React, { useState } from "react";
 import { showWarningToast, showSuccessToast } from "../../../../../utils/toastHelper";
 
 const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
+  const { t } = useTranslation("admin");
   const [bulkPrice, setBulkPrice] = useState("");
   const [bulkDiscount, setBulkDiscount] = useState("");
   const [bulkStock, setBulkStock] = useState("");
 
   const handleApply = () => {
     if (bulkPrice === "" && bulkDiscount === "" && bulkStock === "") {
-      showWarningToast("Vui lòng nhập Giá, Giảm giá hoặc Tồn kho chung để áp dụng!");
+      showWarningToast(t("productsUi.bulkWarnEmpty"));
       return;
     }
 
@@ -19,7 +21,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
       stock: bulkStock !== "" ? Number(bulkStock) : undefined,
     });
 
-    showSuccessToast(`Đã áp dụng Giá, Giảm giá & Kho cho tất cả ${variantsCount} biến thể!`);
+    showSuccessToast(t("productsUi.bulkSuccess", { count: variantsCount }));
   };
 
   return (
@@ -30,10 +32,10 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
         </span>
         <div>
           <h5 className="text-xs font-black uppercase text-amber-900 dark:text-amber-300">
-            Sửa nhanh hàng loạt ({variantsCount} biến thể)
+            {t("productsUi.bulkTitle", { count: variantsCount })}
           </h5>
           <p className="text-[10px] text-amber-700/80 dark:text-amber-400">
-            Nhập giá, % giảm giá và kho đồng loạt cho tất cả phiên bản trong 1 giây.
+            {t("productsUi.bulkDesc")}
           </p>
         </div>
       </div>
@@ -45,7 +47,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
             type="number"
             min="0"
             className="input-modern h-9 pl-7 text-xs font-bold bg-white dark:bg-dark-bg border-amber-200"
-            placeholder="Giá chung..."
+            placeholder={t("productsUi.bulkPricePlaceholder")}
             value={bulkPrice}
             onChange={(e) => setBulkPrice(e.target.value)}
           />
@@ -58,7 +60,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
             min="0"
             max="100"
             className="input-modern h-9 pl-7 text-xs font-bold bg-white dark:bg-dark-bg border-amber-200"
-            placeholder="Giảm %..."
+            placeholder={t("productsUi.bulkDiscountPlaceholder")}
             value={bulkDiscount}
             onChange={(e) => setBulkDiscount(e.target.value)}
           />
@@ -81,7 +83,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
           onClick={handleApply}
           className="h-9 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 shrink-0"
         >
-          <FiCheckCircle className="size-4 shrink-0" /> Áp dụng tất cả
+          <FiCheckCircle className="size-4 shrink-0" /> {t("productsUi.bulkApplyAll")}
         </button>
       </div>
     </div>

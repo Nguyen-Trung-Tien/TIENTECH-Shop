@@ -3,7 +3,8 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const QRCode = require("qrcode");
 const db = require("../../models");
-const { getCache, setCache } = require("../../config/redis");
+const { getCache, setCache, deleteCache } = require("../../config/redis");
+const { getUserProfileKey } = require("./AuthHelper");
 
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const TOTP_STEP_SECONDS = 30;
@@ -216,6 +217,7 @@ class TwoFactorService {
       twoFactorEnabled: true,
       twoFactorBackupCodes: hashedCodes,
     });
+    await deleteCache(getUserProfileKey(userId));
 
     return {
       errCode: 0,
@@ -251,6 +253,7 @@ class TwoFactorService {
       twoFactorSecret: null,
       twoFactorBackupCodes: null,
     });
+    await deleteCache(getUserProfileKey(userId));
 
     return { errCode: 0, errMessage: "Đã tắt xác thực 2 lớp (2FA)." };
   }

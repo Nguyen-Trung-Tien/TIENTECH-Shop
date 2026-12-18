@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   Calendar,
@@ -23,6 +24,7 @@ const OrderMobileList = ({
   onOpenStatusModal,
   onOpenConfirmModal,
 }) => {
+  const { t } = useTranslation("admin");
   return (
     <div className="block lg:hidden divide-y divide-slate-100 dark:divide-dark-border">
       {loading ? (
@@ -49,12 +51,12 @@ const OrderMobileList = ({
                   </p>
                   {order.cancelReason && (
                     <p className="mt-1 text-[10px] text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-md border border-rose-100 dark:border-rose-900/30 break-words [overflow-wrap:anywhere]">
-                      Lý do hủy: {order.cancelReason}
+                      {t("ordersUi.cancelReasonPrefix", { reason: order.cancelReason })}
                     </p>
                   )}
                   {returnCount > 0 && (
                     <p className="mt-1 text-[10px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-900/30 flex items-center gap-1">
-                      <RotateCcw className="size-2.5" /> Yêu cầu trả ({returnCount} SP)
+                      <RotateCcw className="size-2.5" /> {t("ordersUi.returnReqCountMobile", { count: returnCount })}
                     </p>
                   )}
                 </div>
@@ -76,7 +78,7 @@ const OrderMobileList = ({
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-slate-800 dark:text-slate-200 truncate">
-                      {order.user?.username || "Ẩn danh"}
+                      {order.user?.username || t("ordersUi.anonymous")}
                     </p>
                     <p className="text-[10px] text-slate-400 truncate">
                       {order.user?.phone || "—"}
@@ -119,7 +121,7 @@ const OrderMobileList = ({
                 ))}
                 {order.orderItems?.length > 2 && (
                   <p className="text-[10px] font-bold text-primary text-center pt-0.5">
-                    + {order.orderItems.length - 2} sản phẩm khác
+                    {t("ordersUi.moreProducts", { count: order.orderItems.length - 2 })}
                   </p>
                 )}
               </div>
@@ -132,14 +134,14 @@ const OrderMobileList = ({
                       onClick={() => onOpenConfirmModal("approve_cancel", order)}
                       className="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/30 rounded-lg text-[10px] font-black flex items-center gap-1 cursor-pointer"
                     >
-                      <CheckCircle2 className="size-3" /> Duyệt hủy
+                      <CheckCircle2 className="size-3" /> {t("ordersUi.approveCancelShort")}
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenConfirmModal("reject_cancel", order)}
                       className="px-2.5 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 rounded-lg text-[10px] font-black flex items-center gap-1 cursor-pointer"
                     >
-                      <XCircle className="size-3" /> Từ chối
+                      <XCircle className="size-3" /> {t("ordersUi.rejectShort")}
                     </button>
                   </>
                 )}
@@ -149,7 +151,7 @@ const OrderMobileList = ({
                     onClick={() => onOpenConfirmModal("process_return", order)}
                     className="px-2.5 py-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/30 rounded-lg text-[10px] font-black flex items-center gap-1 cursor-pointer"
                   >
-                    <RotateCcw className="size-3" /> Duyệt trả
+                    <RotateCcw className="size-3" /> {t("ordersUi.approveReturnShort")}
                   </button>
                 )}
                 <button
@@ -157,14 +159,14 @@ const OrderMobileList = ({
                   onClick={() => onSelectDetail(order)}
                   className="px-2.5 py-1.5 bg-slate-100 dark:bg-dark-bg text-slate-600 dark:text-dark-text-secondary rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                 >
-                  <Eye className="size-3" /> Chi tiết
+                  <Eye className="size-3" /> {t("ordersUi.detailShort")}
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenStatusModal(order)}
                   className="px-2.5 py-1.5 bg-primary/10 text-primary rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                 >
-                  <RefreshCcw className="size-3" /> Cập nhật TT
+                  <RefreshCcw className="size-3" /> {t("ordersUi.updateStatusShort")}
                 </button>
                 {CANCELLABLE_STATUSES.includes(order.status) && (
                   <button
@@ -172,15 +174,15 @@ const OrderMobileList = ({
                     onClick={() => onOpenConfirmModal("admin_cancel", order)}
                     className="px-2.5 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                   >
-                    <Ban className="size-3" /> Hủy đơn
+                    <Ban className="size-3" /> {t("ordersUi.cancelShort")}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => onOpenConfirmModal("delete", order)}
                   className="p-2 bg-rose-50 dark:bg-rose-950/40 text-rose-500 rounded-lg text-[10px] cursor-pointer"
-                  title="Xóa đơn"
-                  aria-label={`Xóa đơn hàng ${order.orderCode}`}
+                  title={t("ordersUi.deleteOrderShortTitle")}
+                  aria-label={t("ordersUi.deleteAria", { code: order.orderCode })}
                 >
                   <Trash2 className="size-3" />
                 </button>
@@ -190,7 +192,7 @@ const OrderMobileList = ({
         })
       ) : (
         <div className="p-12 text-center text-slate-400 text-xs font-semibold">
-          Không tìm thấy đơn hàng nào
+          {t("ordersUi.emptyOrders")}
         </div>
       )}
     </div>

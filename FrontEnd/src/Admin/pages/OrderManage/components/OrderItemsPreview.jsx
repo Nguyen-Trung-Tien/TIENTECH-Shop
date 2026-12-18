@@ -1,14 +1,16 @@
+import { useTranslation } from "react-i18next";
 import { ChevronDown as FiChevronDown, X as FiX } from "lucide-react";
 import React, { useState } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 
 const OrderItemsPreview = ({ items, formatCurrency }) => {
+  const { t } = useTranslation("admin");
   const [showPopover, setShowPopover] = useState(false);
 
   if (!items || items.length === 0) {
     return (
       <span className="text-slate-400 text-xs font-medium">
-        Không có sản phẩm
+        {t("ordersUi.noProducts")}
       </span>
     );
   }
@@ -53,9 +55,9 @@ const OrderItemsPreview = ({ items, formatCurrency }) => {
             }}
             className="w-full px-2.5 py-1 bg-primary/5 hover:bg-primary/10 text-primary rounded-lg text-[10px] font-bold flex items-center justify-between transition-all cursor-pointer border border-primary/20"
           >
-            <span>+ {remainingCount} sản phẩm khác</span>
+            <span>{t("ordersUi.moreProducts", { count: remainingCount })}</span>
             <span className="text-[9px] underline flex items-center gap-0.5">
-              Xem tất cả <FiChevronDown className="size-3" />
+              {t("ordersUi.viewAll")} <FiChevronDown className="size-3" />
             </span>
           </button>
 
@@ -68,7 +70,7 @@ const OrderItemsPreview = ({ items, formatCurrency }) => {
                 className="absolute left-0 top-full mt-1.5 w-72 bg-white dark:bg-dark-surface rounded-2xl shadow-2xl border border-slate-200 dark:border-dark-border p-3 z-50 space-y-2 max-h-64 overflow-y-auto custom-scrollbar text-left"
               >
                 <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-dark-border text-[10px] font-black uppercase text-slate-400">
-                  <span>Tất cả sản phẩm ({items.length})</span>
+                  <span>{t("ordersUi.allProductsCount", { count: items.length })}</span>
                   <button
                     type="button"
                     onClick={(e) => {

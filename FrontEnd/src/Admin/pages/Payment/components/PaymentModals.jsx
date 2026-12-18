@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { Printer, AlertTriangle, CheckCircle2, Trash2 } from "lucide-react";
 import {
@@ -25,6 +26,7 @@ const PaymentModals = ({
   isCompleteAction,
   actionLoading = false,
 }) => {
+  const { t } = useTranslation("admin");
   const [refundNote, setRefundNote] = useState("");
   const [transactionCodeInput, setTransactionCodeInput] = useState("");
 
@@ -58,10 +60,10 @@ const PaymentModals = ({
         size="2xl"
         title={
           selectedPayment
-            ? `Biên Lai Giao Dịch #${selectedPayment.order?.orderCode || selectedPayment.id}`
-            : "Biên Lai Giao Dịch"
+            ? t("payments.receiptTitleWithCode", { code: selectedPayment.order?.orderCode || selectedPayment.id })
+            : t("payments.receiptTitle")
         }
-        subtitle="Chứng từ giao dịch điện tử & kiểm toán dòng tiền"
+        subtitle={t("payments.receiptSubtitle")}
         className="print:p-0"
         bodyClassName="p-0"
       >
@@ -145,7 +147,7 @@ const PaymentModals = ({
                   </p>
                   <div className="p-3 bg-rose-50/70 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 rounded-xl">
                     <p className="text-xs font-bold text-rose-700 dark:text-rose-300 italic break-words [overflow-wrap:anywhere]">
-                      &ldquo;{selectedPayment.refundNote || selectedPayment.note || "Không có ghi chú"}&rdquo;
+                      &ldquo;{selectedPayment.refundNote || selectedPayment.note || t("payments.noNote")}&rdquo;
                     </p>
                   </div>
                 </div>
@@ -160,7 +162,7 @@ const PaymentModals = ({
                 icon={<Printer className="size-4" />}
                 onClick={() => window.print()}
               >
-                In biên lai
+                {t("payments.printReceipt")}
               </Button>
 
               <div className="flex items-center gap-3">
@@ -203,20 +205,20 @@ const PaymentModals = ({
         }
         title={
           isRefundAction
-            ? "Xác nhận hoàn tiền"
+            ? t("payments.confirmRefundTitle")
             : isCompleteAction
-              ? "Xác nhận hoàn tất thanh toán"
-              : "Xác nhận xóa giao dịch"
+              ? t("payments.confirmCompleteTitle")
+              : t("payments.confirmDeleteTitle")
         }
         message={actionModal?.message}
         confirmText={
           isRefundAction
-            ? "Hoàn tiền"
+            ? t("payments.refund")
             : isCompleteAction
-              ? "Hoàn tất"
-              : "Xóa giao dịch"
+              ? t("payments.completeBtn")
+              : t("payments.deleteBtn")
         }
-        cancelText="Đóng"
+        cancelText={t("payments.close")}
         loading={actionLoading}
         isLoading={actionLoading}
         confirmDisabled={isRefundAction && !refundNote?.trim()}
@@ -224,12 +226,12 @@ const PaymentModals = ({
         {isRefundAction && (
           <div className="w-full text-left space-y-1.5 mt-2">
             <label className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary">
-              Lý do hoàn tiền <span className="text-rose-500">*</span>
+              {t("payments.refundReasonLabel")} <span className="text-rose-500">*</span>
             </label>
             <Textarea
               value={refundNote}
               onChange={(e) => setRefundNote(e.target.value)}
-              placeholder="Nhập lý do hoàn tiền cho đơn hàng..."
+              placeholder={t("payments.refundReasonPlaceholder")}
               rows={3}
               required
               className="text-xs"
@@ -240,13 +242,13 @@ const PaymentModals = ({
         {isCompleteAction && (
           <div className="w-full text-left space-y-1.5 mt-2">
             <label className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary">
-              Mã giao dịch (Nếu có)
+              {t("payments.txIdOptionalLabel")}
             </label>
             <Input
               type="text"
               value={transactionCodeInput}
               onChange={(e) => setTransactionCodeInput(e.target.value)}
-              placeholder="Nhập mã giao dịch đối soát..."
+              placeholder={t("payments.txIdOptionalPlaceholder")}
               className="text-xs"
             />
           </div>

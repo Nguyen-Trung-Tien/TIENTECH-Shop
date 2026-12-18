@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { m as Motion } from "framer-motion";
 import { User, Mail, Phone, MapPin, Check, X, Save } from "lucide-react";
@@ -28,6 +29,7 @@ const ProfileInfoTab = ({
   emailToggleLoading,
   onToggleEmailNotification,
 }) => {
+  const { t } = useTranslation("auth");
   return (
     <Motion.div
       key="info"
@@ -40,16 +42,16 @@ const ProfileInfoTab = ({
       <div className="flex items-center justify-between mb-6 sm:mb-8 pb-4 sm:pb-6 border-b border-slate-100 dark:border-dark-border">
         <div>
           <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-            Chi tiết hồ sơ
+            {t("profilePage.infoDetailsTitle")}
           </h3>
           <p className="text-xs text-slate-400 dark:text-dark-text-secondary font-medium mt-0.5">
-            Quản lý thông tin định danh và liên lạc chính thức.
+            {t("profilePage.infoDetailsSub")}
           </p>
         </div>
 
         {isEditing && (
           <span className="px-3 py-1 bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800 text-[10px] font-black uppercase tracking-widest rounded-full animate-pulse">
-            Đang chỉnh sửa
+            {t("profilePage.editingBadge")}
           </span>
         )}
       </div>
@@ -102,12 +104,12 @@ const ProfileInfoTab = ({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-slate-800 dark:text-white">
-              Nhận thông báo qua Email
+              {t("profilePage.emailNotifTitle")}
             </p>
             <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary break-words [overflow-wrap:anywhere]">
               {receiveEmail
-                ? "Đang nhận cập nhật đơn hàng và khuyến mãi qua email"
-                : "Đã tạm dừng nhận email thông báo"}
+                ? t("profilePage.emailNotifOnDesc")
+                : t("profilePage.emailNotifOffDesc")}
             </p>
           </div>
         </div>
@@ -120,7 +122,7 @@ const ProfileInfoTab = ({
               ? "bg-primary shadow-md shadow-primary/25"
               : "bg-slate-300 dark:bg-slate-700"
           } ${emailToggleLoading ? "opacity-60 cursor-wait" : ""}`}
-          aria-label="Bật/tắt nhận email"
+          aria-label={t("profilePage.emailToggleAria")}
         >
           <Motion.span
             animate={{ x: receiveEmail ? 24 : 0 }}
@@ -150,7 +152,7 @@ const ProfileInfoTab = ({
             className="min-h-[44px]"
             onClick={onCancelEdit}
           >
-            HỦY BỎ
+            {t("profilePage.cancelBtn")}
           </Button>
           <Button
             variant="primary"
@@ -160,7 +162,7 @@ const ProfileInfoTab = ({
             loading={loading}
             onClick={onSave}
           >
-            LƯU THAY ĐỔI
+            {t("profilePage.saveChangesBtn")}
           </Button>
         </Motion.div>
       )}

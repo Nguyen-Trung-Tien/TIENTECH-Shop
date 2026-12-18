@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Plus as FiPlus, Trash2 as FiTrash2, Layers as FiLayers, Zap as FiZap, Info as FiInfo, RotateCcw as FiRotateCcw } from "lucide-react";
 import React, { useState } from "react";
 import { showInfoToast, showWarningToast, showSuccessToast } from "../../../../../utils/toastHelper";
@@ -31,6 +32,7 @@ const VariantMatrixGenerator = ({
   formData,
   attributes = [],
 }) => {
+  const { t } = useTranslation("admin");
   const [showAllSaved, setShowAllSaved] = useState({});
 
   const updateParentOptions = (newOptions) => {
@@ -114,7 +116,7 @@ const VariantMatrixGenerator = ({
         { name: preset.name, code: preset.code, values: [...preset.values] },
       ]);
     }
-    showInfoToast(`Đã thêm mẫu phân loại: ${preset.name}`);
+    showInfoToast(t("productsUi.presetAddedInfo", { name: preset.name }));
   };
 
   // Generate Matrix Combinations
@@ -123,7 +125,7 @@ const VariantMatrixGenerator = ({
       (opt) => (opt.name || opt.code) && opt.values.some((v) => v.trim())
     );
     if (validOptions.length === 0) {
-      showWarningToast("Vui lòng thêm ít nhất 1 thuộc tính phân loại!");
+      showWarningToast(t("productsUi.matrixWarnEmpty"));
       return;
     }
 
@@ -160,7 +162,7 @@ const VariantMatrixGenerator = ({
       hasVariants: true,
     }));
     showSuccessToast(
-      `Đã tự động tạo ${newVariants.length} phiên bản biến thể! Vui lòng chỉnh giá & kho bên dưới nếu cần.`
+      t("productsUi.matrixGeneratedSuccess", { count: newVariants.length })
     );
   };
 
@@ -170,10 +172,10 @@ const VariantMatrixGenerator = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-dark-border pb-4">
         <div>
           <h4 className="text-sm font-black uppercase text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
-            <FiLayers className="size-4 shrink-0" /> Thiết lập Thuộc tính Phân loại
+            <FiLayers className="size-4 shrink-0" /> {t("productsUi.matrixTitle")}
           </h4>
           <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary mt-0.5">
-            Click vào ô để chọn danh sách cuộn tự động hoặc bấm các nút gợi ý nhanh bên dưới.
+            {t("productsUi.matrixDesc")}
           </p>
         </div>
         <button
@@ -181,7 +183,7 @@ const VariantMatrixGenerator = ({
           onClick={generateVariants}
           className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-indigo-200 dark:shadow-none transition-all active:scale-95 cursor-pointer shrink-0"
         >
-          <FiZap className="size-4 shrink-0" /> Sinh {localOptions.reduce((acc, opt) => acc * (opt.values.filter(Boolean).length || 1), 1)} Biến thể tự động
+          <FiZap className="size-4 shrink-0" /> {t("productsUi.matrixGenerateBtn", { count: localOptions.reduce((acc, opt) => acc * (opt.values.filter(Boolean).length || 1), 1) })}
         </button>
       </div>
 
@@ -189,7 +191,7 @@ const VariantMatrixGenerator = ({
       <div className="space-y-2">
         <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
           <FiZap className="size-4 text-amber-500 shrink-0" aria-hidden="true" />
-          <span>Thêm nhanh mẫu phân loại có sẵn:</span>
+          <span>{t("productsUi.matrixPresetLabel")}</span>
         </span>
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p, idx) => (
@@ -210,11 +212,11 @@ const VariantMatrixGenerator = ({
         {attributes.map((a) => (
           <option key={a.id || a.code} value={a.name} />
         ))}
-        <option value="Màu sắc" />
-        <option value="Dung lượng" />
+        <option value={t("productsUi.optColor")} />
+        <option value={t("productsUi.optStorage")} />
         <option value="RAM" />
-        <option value="Kích thước" />
-        <option value="Chất liệu" />
+        <option value={t("productsUi.optSize")} />
+        <option value={t("productsUi.optMaterial")} />
       </datalist>
 
       {/* Dynamic Options List */}
@@ -238,7 +240,7 @@ const VariantMatrixGenerator = ({
                   <input
                     list="datalist-attr-names"
                     className="input-modern h-10 font-bold text-xs max-w-[180px] bg-white dark:bg-dark-surface"
-                    placeholder="Tên phân loại..."
+                    placeholder={t("productsUi.groupNamePlaceholder")}
                     value={opt.name}
                     onChange={(e) =>
                       updateOptionInfo(
@@ -260,7 +262,7 @@ const VariantMatrixGenerator = ({
                         <input
                           list={datalistId}
                           className="input-modern h-9 px-3 font-medium text-xs bg-white dark:bg-dark-surface w-36 pr-7"
-                          placeholder="Nhập hoặc chọn..."
+                          placeholder={t("productsUi.valuePlaceholder")}
                           value={val}
                           onChange={(e) =>
                             updateOptionValue(optIndex, valIndex, e.target.value)
@@ -283,7 +285,7 @@ const VariantMatrixGenerator = ({
                       onClick={() => addOptionValue(optIndex)}
                       className="px-3 py-1.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-indigo-600 font-bold text-xs hover:bg-indigo-50 transition-all flex items-center gap-1 cursor-pointer"
                     >
-                      <FiPlus className="size-3.5 shrink-0" /> Thêm giá trị
+                      <FiPlus className="size-3.5 shrink-0" /> {t("productsUi.addValueBtn")}
                     </button>
                   </div>
 
@@ -300,7 +302,7 @@ const VariantMatrixGenerator = ({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="inline-flex items-center gap-1 text-[9px] font-bold text-slate-400 uppercase mr-1">
                           <FiInfo className="size-4 text-amber-500 shrink-0" aria-hidden="true" />
-                          <span>Đã lưu trước đó ({savedDbValues.length}):</span>
+                          <span>{t("productsUi.savedDbValuesLabel", { count: savedDbValues.length })}</span>
                         </span>
                         {visibleBadges.map((v, i) => {
                           const isAlreadyAdded = opt.values.includes(v);
@@ -334,8 +336,8 @@ const VariantMatrixGenerator = ({
                             className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-slate-200 dark:bg-dark-card border border-transparent dark:border-dark-border text-indigo-600 dark:text-indigo-400 hover:bg-slate-300 dark:hover:bg-dark-surface transition-all cursor-pointer"
                           >
                             {isExpanded
-                              ? <span className="inline-flex items-center gap-1"><FiRotateCcw className="size-2.5" aria-hidden="true" /> Rút gọn</span>
-                              : `+ Xem thêm ${hiddenCount} giá trị khác...`}
+                              ? <span className="inline-flex items-center gap-1"><FiRotateCcw className="size-2.5" aria-hidden="true" /> {t("productsUi.collapseValues")}</span>
+                              : t("productsUi.showMoreValues", { count: hiddenCount })}
                           </button>
                         )}
                       </div>
@@ -348,7 +350,7 @@ const VariantMatrixGenerator = ({
                   type="button"
                   onClick={() => removeOption(optIndex)}
                   className="text-slate-400 hover:text-rose-500 p-2 cursor-pointer pt-2"
-                  title="Xóa nhóm thuộc tính này"
+                  title={t("productsUi.deleteGroupTitle")}
                 >
                   <FiTrash2 className="size-4" />
                 </button>
@@ -362,7 +364,7 @@ const VariantMatrixGenerator = ({
           onClick={addOption}
           className="flex items-center gap-2 text-xs font-black uppercase text-indigo-600 dark:text-indigo-400 hover:underline pt-1 cursor-pointer"
         >
-          <FiPlus className="size-4 shrink-0" /> Thêm nhóm thuộc tính phân loại mới
+          <FiPlus className="size-4 shrink-0" /> {t("productsUi.addNewGroupBtn")}
         </button>
       </div>
     </div>

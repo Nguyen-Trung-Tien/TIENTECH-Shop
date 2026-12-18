@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Link } from "react-router-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -25,6 +26,7 @@ const NotificationDropdownPanel = ({
   onNavigateLink,
   onDeleteNotification,
 }) => {
+  const { t } = useTranslation("common");
   return (
     <AnimatePresence>
       {showDropdown && (
@@ -39,11 +41,11 @@ const NotificationDropdownPanel = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">
-                  Thông báo
+                  {t("notificationsWidget.bellTitle")}
                 </h3>
                 {unreadCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">
-                    {unreadCount} chưa đọc
+                    {t("notificationsWidget.unreadCount", { count: unreadCount })}
                   </span>
                 )}
               </div>
@@ -54,10 +56,10 @@ const NotificationDropdownPanel = ({
                   onClick={onToggleSound}
                   className="p-1.5 rounded-xl text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-dark-bg transition-colors cursor-pointer"
                   title={
-                    soundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"
+                    soundEnabled ? t("notificationsWidget.muteSound") : t("notificationsWidget.unmuteSound")
                   }
                   aria-label={
-                    soundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"
+                    soundEnabled ? t("notificationsWidget.muteSound") : t("notificationsWidget.unmuteSound")
                   }
                 >
                   {soundEnabled ? (
@@ -72,9 +74,9 @@ const NotificationDropdownPanel = ({
                     type="button"
                     onClick={onOpenAdminBroadcast}
                     className="px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase tracking-wider hover:bg-indigo-600 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
-                    title="Gửi thông báo toàn hệ thống"
+                    title={t("notificationsWidget.broadcastTooltip")}
                   >
-                    <Send className="size-3" /> Phát TB
+                    <Send className="size-3" /> {t("notificationsWidget.broadcastShort")}
                   </button>
                 )}
 
@@ -84,7 +86,7 @@ const NotificationDropdownPanel = ({
                     onClick={onMarkAllRead}
                     className="text-[10px] font-black text-primary dark:text-primary-light hover:underline uppercase tracking-wider cursor-pointer"
                   >
-                    Đọc tất cả
+                    {t("notificationsWidget.readAll")}
                   </button>
                 )}
               </div>
@@ -113,7 +115,7 @@ const NotificationDropdownPanel = ({
               <div className="p-10 text-center flex flex-col items-center justify-center gap-3">
                 <UnifiedSpinner size="sm" variant="primary" />
                 <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                  Đang tải thông báo...
+                  {t("notificationsWidget.loading")}
                 </p>
               </div>
             ) : notifications.length > 0 ? (
@@ -134,10 +136,10 @@ const NotificationDropdownPanel = ({
                   <Bell className="size-7" />
                 </div>
                 <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
-                  Hộp thư trống
+                  {t("notificationsWidget.emptyTitle")}
                 </p>
                 <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary">
-                  Bạn chưa có thông báo mới nào.
+                  {t("notificationsWidget.emptyDesc")}
                 </p>
               </div>
             )}
@@ -149,7 +151,7 @@ const NotificationDropdownPanel = ({
               onClick={onCloseDropdown}
               className="inline-flex items-center justify-center gap-1.5 text-[11px] font-black text-slate-600 dark:text-dark-text-secondary uppercase tracking-widest hover:text-primary dark:hover:text-primary-light transition-colors"
             >
-              Xem tất cả thông báo <ExternalLink className="size-3" />
+              {t("notificationsWidget.viewAll")} <ExternalLink className="size-3" />
             </Link>
           </div>
         </Motion.div>

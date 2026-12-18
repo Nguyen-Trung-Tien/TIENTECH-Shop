@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Eye as FiEye, EyeOff as FiEyeOff, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState } from "react";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
@@ -6,6 +7,7 @@ import Modal from "../../components/ui/Modal";
 import { updatePasswordApi } from "../../api/userApi";
 
 const ChangePasswordModal = ({ show, onHide, userId: _userId }) => {
+  const { t } = useTranslation("auth");
   const [loading, setLoading] = useState(false);
   const [passwordData, setPasswordData] = useState({
     oldPassword: "",
@@ -30,15 +32,15 @@ const ChangePasswordModal = ({ show, onHide, userId: _userId }) => {
     const { oldPassword, newPassword, confirmPassword } = passwordData;
 
     if (!oldPassword || !newPassword || !confirmPassword) {
-      return showWarningToast("Vui lòng nhập đầy đủ thông tin");
+      return showWarningToast(t("profilePage.changePwdMissing"));
     }
 
     if (newPassword.length < 6) {
-      return showWarningToast("Mật khẩu mới phải có ít nhất 6 ký tự");
+      return showWarningToast(t("profilePage.changePwdMinLen"));
     }
 
     if (newPassword !== confirmPassword) {
-      return showErrorToast("Mật khẩu xác nhận không khớp!");
+      return showErrorToast(t("profilePage.changePwdMismatch"));
     }
 
     try {
@@ -47,16 +49,16 @@ const ChangePasswordModal = ({ show, onHide, userId: _userId }) => {
       // authenticateToken middleware provides userId
       const res = await updatePasswordApi({ oldPassword, newPassword });
       if (res.errCode === 0) {
-        showSuccessToast("Đổi mật khẩu thành công!");
+        showSuccessToast(t("profilePage.changePwdSuccess"));
         setPasswordData({
           oldPassword: "",
           newPassword: "",
           confirmPassword: "",
         });
         onHide();
-      } else showErrorToast(res.errMessage, "Không thể đổi mật khẩu");
+      } else showErrorToast(res.errMessage, t("profilePage.changePwdFail"));
     } catch (err) {
-      showErrorToast(err, "Không thể đổi mật khẩu");
+      showErrorToast(err, t("profilePage.changePwdFail"));
     } finally {
       setLoading(false);
     }
@@ -67,27 +69,27 @@ const ChangePasswordModal = ({ show, onHide, userId: _userId }) => {
       isOpen={show}
       onClose={onHide}
       size="md"
-      title="Đổi Mật Khẩu"
-      subtitle="Cập nhật mật khẩu để bảo mật tài khoản của bạn."
+      title={t("profilePage.changePwdTitle")}
+      subtitle={t("profilePage.changePwdSubtitle")}
       loading={loading}
-      loadingMessage="Đang cập nhật mật khẩu..."
+      loadingMessage={t("profilePage.changePwdLoading")}
     >
       <div className="space-y-4">
         {[
           {
             name: "oldPassword",
-            label: "Mật khẩu cũ",
-            placeholder: "Nhập mật khẩu hiện tại",
+            label: t("profilePage.oldPwdLabel"),
+            placeholder: t("profilePage.oldPwdPlaceholder"),
           },
           {
             name: "newPassword",
-            label: "Mật khẩu mới",
-            placeholder: "Tối thiểu 6 ký tự",
+            label: t("profilePage.newPwdLabel"),
+            placeholder: t("profilePage.newPwdPlaceholder"),
           },
           {
             name: "confirmPassword",
-            label: "Xác nhận mật khẩu",
-            placeholder: "Nhập lại mật khẩu mới",
+            label: t("profilePage.confirmPwdLabel"),
+            placeholder: t("profilePage.confirmPwdPlaceholder"),
           },
         ].map(({ name, label, placeholder }) => (
           <div key={name} className="space-y-1.5">
@@ -129,7 +131,7 @@ const ChangePasswordModal = ({ show, onHide, userId: _userId }) => {
             className="flex-1 h-13 rounded-2xl text-xs font-black uppercase tracking-widest"
             onClick={onHide}
           >
-            HỦY BỎ
+            {t("profilePage.cancelBtn")}
           </Button>
           <Button
             variant="primary"
@@ -138,7 +140,7 @@ const ChangePasswordModal = ({ show, onHide, userId: _userId }) => {
             icon={FiCheckCircle}
             onClick={handleSave}
           >
-            CẬP NHẬT
+            {t("profilePage.updateBtn")}
           </Button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Cpu, RefreshCw, Database, Zap, Trash2, Moon, Sun } from "lucide-react";
 
@@ -10,6 +11,7 @@ const SystemHealthSidebar = ({
   isDark,
   onSetTheme,
 }) => {
+  const { t } = useTranslation("admin");
   return (
     <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-6">
       <div className="bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border rounded-2xl p-5 shadow-2xs space-y-4">
@@ -20,7 +22,7 @@ const SystemHealthSidebar = ({
             </div>
             <div>
               <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                Sức Khỏe Hệ Thống
+                {t("settings.healthTitle")}
               </h3>
               <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary">
                 Live Server Diagnostics
@@ -31,7 +33,7 @@ const SystemHealthSidebar = ({
             type="button"
             onClick={onRefreshHealth}
             disabled={healthLoading}
-            aria-label="Làm mới thông số sức khỏe hệ thống"
+            aria-label={t("settings.refreshHealthAria")}
             className="size-10 sm:size-8 rounded-lg bg-slate-100 dark:bg-dark-bg hover:bg-slate-200 dark:hover:bg-dark-border text-slate-600 dark:text-dark-text-secondary flex items-center justify-center transition-all cursor-pointer shrink-0"
           >
             <RefreshCw
@@ -82,10 +84,10 @@ const SystemHealthSidebar = ({
             </div>
             <div className="flex items-center justify-between py-1.5">
               <span className="font-bold text-slate-500 dark:text-dark-text-secondary">
-                Thời Gian Hoạt Động
+                {t("settings.uptimeLabel")}
               </span>
               <span className="font-mono font-black text-primary">
-                {Math.floor((healthData.server?.uptime || 0) / 60)} phút
+                {t("settings.uptimeMinutes", { minutes: Math.floor((healthData.server?.uptime || 0) / 60) })}
               </span>
             </div>
           </div>
@@ -99,7 +101,7 @@ const SystemHealthSidebar = ({
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white">
-              Quản Lý Bộ Nhớ Cache
+              {t("settings.cacheTitle")}
             </h3>
             <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
               Flush Redis In-Memory DB
@@ -107,7 +109,7 @@ const SystemHealthSidebar = ({
           </div>
         </div>
         <p className="text-xs font-medium text-slate-600 dark:text-dark-text-secondary leading-relaxed">
-          Xóa toàn bộ cache tạm (sản phẩm hot, danh mục, cài đặt) để ép buộc nạp dữ liệu mới nhất từ MySQL Database.
+          {t("settings.cacheDesc")}
         </p>
         <button
           type="button"
@@ -116,7 +118,7 @@ const SystemHealthSidebar = ({
           className="w-full h-10 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 cursor-pointer flex items-center justify-center gap-2"
         >
           <Trash2 className="size-3.5" />
-          <span>Xóa Sạch Cache Redis</span>
+          <span>{t("settings.clearRedisBtn")}</span>
         </button>
       </div>
 
@@ -127,7 +129,7 @@ const SystemHealthSidebar = ({
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white">
-              Chế Độ Giao Diện
+              {t("settings.themeTitle")}
             </h3>
             <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary">
               UI Appearance Mode
@@ -145,7 +147,7 @@ const SystemHealthSidebar = ({
             }`}
           >
             <Sun className="size-4" />
-            <span className="text-xs">Sáng</span>
+            <span className="text-xs">{t("settings.themeLight")}</span>
           </button>
           <button
             type="button"
@@ -157,7 +159,7 @@ const SystemHealthSidebar = ({
             }`}
           >
             <Moon className="size-4" />
-            <span className="text-xs">Tối</span>
+            <span className="text-xs">{t("settings.themeDark")}</span>
           </button>
         </div>
       </div>

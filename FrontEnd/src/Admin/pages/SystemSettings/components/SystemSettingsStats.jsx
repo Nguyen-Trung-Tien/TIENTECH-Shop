@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { SlidersHorizontal, Database, Zap, Activity } from "lucide-react";
 
 const SystemSettingsStats = ({ settingsCount, healthData, isMaintenanceMode }) => {
+  const { t } = useTranslation("admin");
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
       <div className="bg-white dark:bg-dark-surface p-4 rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-2xs flex items-center gap-3.5 min-w-0">
@@ -10,10 +12,10 @@ const SystemSettingsStats = ({ settingsCount, healthData, isMaintenanceMode }) =
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-wider truncate">
-            Tổng Cấu Hình
+            {t("settings.totalConfigs")}
           </p>
           <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5 truncate">
-            {settingsCount} tham số
+            {t("settings.paramsCount", { count: settingsCount })}
           </p>
         </div>
       </div>
@@ -24,7 +26,7 @@ const SystemSettingsStats = ({ settingsCount, healthData, isMaintenanceMode }) =
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-wider truncate">
-            Độ Trễ Database
+            {t("settings.dbLatency")}
           </p>
           <p className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5 font-mono truncate">
             {healthData?.database?.latencyMs ?? 0} ms
@@ -58,7 +60,7 @@ const SystemSettingsStats = ({ settingsCount, healthData, isMaintenanceMode }) =
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-wider truncate">
-            Trạng Thái Sàn
+            {t("settings.storeStatus")}
           </p>
           <p
             className={`text-base sm:text-lg font-black mt-0.5 truncate ${
@@ -67,7 +69,7 @@ const SystemSettingsStats = ({ settingsCount, healthData, isMaintenanceMode }) =
                 : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
-            {isMaintenanceMode ? "Đang Bảo Trì" : "Hoạt Động 24/7"}
+            {isMaintenanceMode ? t("settings.maintenanceOn") : t("settings.maintenanceOff")}
           </p>
         </div>
       </div>

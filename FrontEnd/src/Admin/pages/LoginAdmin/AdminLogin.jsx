@@ -93,6 +93,7 @@ const AdminLogin = () => {
           role: user.role,
           phone: user.phone,
           address: user.address,
+          twoFactorEnabled: Boolean(user.twoFactorEnabled),
         };
         dispatch(setUser({ user: minimalUser }));
         showSuccessToast(t("auth:adminLogin.success"));
@@ -111,19 +112,18 @@ const AdminLogin = () => {
   return (
     <>
       <AuthShell
-        variant="admin"
         badge={t("auth:adminLogin.badge")}
-        bannerTitle={t("auth:adminLogin.bannerTitle")}
-        bannerHighlight={t("auth:adminLogin.bannerHighlight")}
-        bannerSubtitle={t("auth:adminLogin.bannerSubtitle")}
-        title={t("auth:adminLogin.title")}
-        subtitle={t("auth:adminLogin.subtitle")}
-        formMaxWidth="max-w-md"
-        maxWidth="max-w-5xl"
+        title={twoFactorState.required ? t("auth:login.twoFactorTitle") : t("auth:adminLogin.title")}
+        subtitle={
+          twoFactorState.required
+            ? t("auth:adminLogin.twoFactorPrompt")
+            : t("auth:adminLogin.subtitle")
+        }
+        maxWidth="max-w-[440px]"
         backTo="/"
         backLabel={t("auth:adminLogin.backToShop")}
       >
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
               {twoFactorState.required ? (
                 <div className="space-y-3">
                   <Input
@@ -177,8 +177,9 @@ const AdminLogin = () => {
               </>
               )}
 
-              <div className="flex items-center justify-between py-1">
-                <label className="flex items-center gap-2.5 cursor-pointer group select-none">
+              {!twoFactorState.required && (
+              <div className="flex items-center justify-between gap-2 py-1 flex-wrap">
+                <label className="flex items-center gap-2 cursor-pointer group select-none">
                   <div className="relative flex items-center justify-center">
                     <input
                       type="checkbox"
@@ -186,8 +187,8 @@ const AdminLogin = () => {
                       onChange={(e) => setRememberMe(e.target.checked)}
                       className="peer sr-only"
                     />
-                    <div className="size-4.5 border-2 border-slate-300 dark:border-slate-600 rounded-md peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-all"></div>
-                    <FiCheckCircle className="absolute size-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
+                    <div className="size-4 border-2 border-slate-300 dark:border-slate-600 rounded-md peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-all"></div>
+                    <FiCheckCircle className="absolute size-3 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
                   </div>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                     {t("auth:adminLogin.rememberMe")}
@@ -201,42 +202,47 @@ const AdminLogin = () => {
                   {t("auth:adminLogin.forgotPassword")}
                 </button>
               </div>
+              )}
 
-              <div className="pt-2 space-y-3">
+              <div className="pt-1 space-y-3">
                 <Button
                   type="submit"
                   variant="primary"
-                  size="xl"
+                  size="lg"
                   loading={loading}
                   loadingText={t("auth:adminLogin.submitting")}
-                  className="w-full"
+                  className="w-full h-11 rounded-xl font-bold"
                 >
-                  {t("auth:adminLogin.submit")}
+                  {twoFactorState.required ? t("auth:login.verify2fa") : t("auth:adminLogin.submit")}
                 </Button>
 
-                <div className="relative my-4">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200 dark:border-dark-border"></div>
-                  </div>
-                  <div className="relative flex justify-center text-[10px]">
-                    <span className="px-3 bg-white dark:bg-dark-surface text-slate-400 font-extrabold uppercase tracking-wider">
-                      {t("auth:adminLogin.orContinueWith")}
-                    </span>
-                  </div>
-                </div>
+                {!twoFactorState.required && (
+                  <>
+                    <div className="relative my-3">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-slate-200 dark:border-dark-border"></div>
+                      </div>
+                      <div className="relative flex justify-center text-[10px]">
+                        <span className="px-3 bg-white dark:bg-dark-surface text-slate-400 font-extrabold uppercase tracking-wider">
+                          {t("auth:adminLogin.orContinueWith")}
+                        </span>
+                      </div>
+                    </div>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={() => {
-                    window.location.href = `${appConfig.apiUrl}/user/auth/google?from=admin`;
-                  }}
-                  className="w-full h-12 rounded-2xl gap-2 text-xs font-bold normal-case tracking-normal"
-                >
-                  <FcGoogle size={18} />
-                  <span>{t("auth:adminLogin.googleSignIn")}</span>
-                </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      onClick={() => {
+                        window.location.href = `${appConfig.apiUrl}/user/auth/google?from=admin`;
+                      }}
+                      className="w-full h-11 rounded-xl gap-2 text-xs font-bold normal-case tracking-normal"
+                    >
+                      <FcGoogle className="size-4.5 shrink-0" />
+                      <span>{t("auth:adminLogin.googleSignIn")}</span>
+                    </Button>
+                  </>
+                )}
               </div>
             </form>
       </AuthShell>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Package, Tag, Shield, Info, ExternalLink } from "lucide-react";
 import { Modal, Button } from "../../ui";
@@ -17,6 +18,7 @@ const TypeIcon = ({ iconType }) => {
 };
 
 const NotificationDetailModal = ({ notification, onClose, onNavigate }) => {
+  const { t, i18n } = useTranslation("common");
   if (!notification) return null;
   const meta = getNotificationTypeMeta(notification.type);
 
@@ -28,8 +30,8 @@ const NotificationDetailModal = ({ notification, onClose, onNavigate }) => {
       title={notification.title}
       subtitle={
         notification.createdAt
-          ? new Date(notification.createdAt).toLocaleString("vi-VN")
-          : "Vừa xong"
+          ? new Date(notification.createdAt).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")
+          : t("notificationsWidget.justNow")
       }
     >
       <div className="space-y-5">
@@ -65,7 +67,7 @@ const NotificationDetailModal = ({ notification, onClose, onNavigate }) => {
                 onNavigate(link);
               }}
             >
-              Đi đến trang liên kết
+              {t("notificationsWidget.goToLink")}
             </Button>
           )}
           <Button

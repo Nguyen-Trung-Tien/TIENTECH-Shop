@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -18,9 +19,10 @@ import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 import { useUpdateProfileMutation } from "../../features/account/queries";
 
 const Profile = () => {
+  const { t } = useTranslation("auth");
   useDocumentMeta({
-    title: "Hồ sơ cá nhân",
-    description: "Quản lý thông tin tài khoản, sổ địa chỉ và bảo mật tại TIENTECH Shop.",
+    title: t("profilePage.metaTitle"),
+    description: t("profilePage.metaDesc"),
     canonicalPath: "/profile",
   });
 
@@ -119,10 +121,10 @@ const Profile = () => {
             : "Đã tắt nhận thông báo qua Email thành công!",
         );
       } else {
-        showErrorToast(res.errMessage, "Không thể cập nhật thiết lập email");
+        showErrorToast(res.errMessage, t("profilePage.emailUpdateFail"));
       }
     } catch (error) {
-      showErrorToast(error, "Lỗi khi thay đổi cài đặt nhận email");
+      showErrorToast(error, t("profilePage.emailUpdateErr"));
       console.error(error);
     } finally {
       setEmailToggleLoading(false);
@@ -151,14 +153,14 @@ const Profile = () => {
       }
 
       if (res.errCode === 0) {
-        showSuccessToast("Cập nhật thông tin thành công!");
+        showSuccessToast(t("profilePage.infoUpdateSuccess"));
         dispatch(updateUser(res.data));
         setIsEditing(false);
       } else {
-        showErrorToast(res.errMessage, "Không thể cập nhật thông tin cá nhân");
+        showErrorToast(res.errMessage, t("profilePage.infoUpdateFail"));
       }
     } catch (error) {
-      showErrorToast(error, "Không thể cập nhật thông tin cá nhân");
+      showErrorToast(error, t("profilePage.infoUpdateFail"));
       console.error(error);
     } finally {
       setLoading(false);
@@ -174,7 +176,7 @@ const Profile = () => {
   }, []);
 
   const handleAvatarUpload = useCallback(async () => {
-    if (!selectedFile) return showErrorToast("Chưa chọn ảnh!");
+    if (!selectedFile) return showErrorToast(t("profilePage.avatarNoFile"));
     setAvatarLoading(true);
 
     const reader = new FileReader();
@@ -183,16 +185,16 @@ const Profile = () => {
       try {
         const res = await updateUserApi({ id: user.id, avatar: base64 });
         if (res.errCode === 0) {
-          showSuccessToast("Cập nhật ảnh đại diện thành công!");
+          showSuccessToast(t("profilePage.avatarSuccess"));
           setFormData((prev) => ({ ...prev, avatar: res.data.avatar }));
           setPreview(res.data.avatar);
           dispatch(updateUser({ ...user, avatar: res.data.avatar }));
           setShowAvatarModal(false);
         } else {
-          showErrorToast(res.errMessage, "Lỗi cập nhật ảnh đại diện");
+          showErrorToast(res.errMessage, t("profilePage.avatarFail"));
         }
       } catch (err) {
-        showErrorToast(err, "Không thể cập nhật ảnh đại diện");
+        showErrorToast(err, t("profilePage.avatarErr"));
       } finally {
         setAvatarLoading(false);
       }
@@ -205,7 +207,7 @@ const Profile = () => {
       <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 dark:bg-dark-bg gap-4 p-6">
         <Loader size="lg" className="text-primary" />
         <p className="text-slate-400 dark:text-dark-text-secondary font-black uppercase tracking-widest text-[11px] animate-pulse">
-          Đang tải hồ sơ cá nhân...
+          {t("profilePage.loadingProfile")}
         </p>
       </div>
     );
@@ -213,8 +215,8 @@ const Profile = () => {
 
   return (
     <AccountLayout
-      title="Hồ sơ cá nhân"
-      subtitle="Quản lý thông tin tài khoản, đổi mật khẩu, địa chỉ giao hàng và bảo mật."
+      title={t("profilePage.metaTitle")}
+      subtitle={t("profilePage.subtitle")}
     >
       <div className="space-y-6">
         <ProfileHeroCard

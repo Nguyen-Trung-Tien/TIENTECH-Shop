@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -23,25 +24,25 @@ import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 const PAGE_LIMIT = 10;
 
 const STATUS_TABS = [
-  { id: "all", label: "Tất cả" },
-  { id: "waiting_agent", label: "Đang chờ" },
-  { id: "active_agent", label: "Đang hỗ trợ" },
-  { id: "closed", label: "Đã đóng" },
+  { id: "all", labelKey: "liveChatUi.tabAll" },
+  { id: "waiting_agent", labelKey: "liveChatUi.tabWaiting" },
+  { id: "active_agent", labelKey: "liveChatUi.tabActive" },
+  { id: "closed", labelKey: "liveChatUi.tabClosed" },
 ];
 
-const STATUS_META: Record<string, { label: string; badge: string; avatar: string }> = {
+const STATUS_META: Record<string, { label?: string; labelKey?: string; badge: string; avatar: string }> = {
   waiting_agent: {
-    label: "Đang chờ",
+    labelKey: "liveChatUi.tabWaiting",
     badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
     avatar: "bg-amber-500 text-white",
   },
   active_agent: {
-    label: "Đang hỗ trợ",
+    labelKey: "liveChatUi.tabActive",
     badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
     avatar: "bg-emerald-600 text-white",
   },
   closed: {
-    label: "Đã đóng",
+    labelKey: "liveChatUi.tabClosed",
     badge: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
     avatar: "bg-slate-400 text-white",
   },
@@ -63,6 +64,7 @@ const formatShortTime = (iso?: string) => {
 };
 
 export const LiveChatConsole: React.FC = () => {
+  const { t } = useTranslation("admin");
   const { confirm } = useDialog();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -191,14 +193,14 @@ export const LiveChatConsole: React.FC = () => {
         errMessage?: string;
       };
       if (res?.errCode === 0) {
-        showSuccessToast("Đã tiếp nhận phiên chat!");
+        showSuccessToast(t("liveChatUi.claimedToast"));
         setSelectedId(sessionId);
         await Promise.all([loadSessions(page, statusFilter), loadMessages(sessionId)]);
       } else {
-        showErrorToast(res?.errMessage || "Không thể tiếp nhận phiên.");
+        showErrorToast(res?.errMessage || t("liveChatUi.claimFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi tiếp nhận phiên.");
+      showErrorToast(err, t("liveChatUi.claimErr"));
     } finally {
       setAssigningId("");
     }
@@ -229,7 +231,7 @@ export const LiveChatConsole: React.FC = () => {
         }
       }
     } catch (err) {
-      showErrorToast(err, "Gửi tin nhắn thất bại.");
+      showErrorToast(err, t("liveChatUi.sendFail"));
     } finally {
       setSending(false);
     }
@@ -250,10 +252,10 @@ export const LiveChatConsole: React.FC = () => {
               }
             : prev
       );
-      showSuccessToast("Đã đóng phiên hỗ trợ.");
+      showSuccessToast(t("liveChatUi.closedToast"));
       await Promise.all([loadSessions(page, statusFilter), loadMessages(selectedId)]);
     } catch (err) {
-      showErrorToast(err, "Không thể đóng phiên.");
+      showErrorToast(err, t("liveChatUi.closeFail"));
     } finally {
       setClosing(false);
     }
@@ -262,9 +264,9 @@ export const LiveChatConsole: React.FC = () => {
   const handleDelete = async (sessionId: string) => {
     if (!sessionId || deletingId) return;
     await confirm({
-      title: "Xóa phiên hỗ trợ?",
-      message: "Toàn bộ tin nhắn trong phiên chat này sẽ bị xóa vĩnh viễn.",
-      confirmText: "Xóa phiên",
+      title: t("liveChatUi.deleteTitle"),
+      message: t("liveChatUi.deleteMsg"),
+      confirmText: t("liveChatUi.deleteConfirm"),
       variant: "danger",
       onConfirm: async () => {
         setDeletingId(sessionId);
@@ -274,7 +276,7 @@ export const LiveChatConsole: React.FC = () => {
             errMessage?: string;
           };
           if (res?.errCode === 0) {
-            showSuccessToast("Đã xóa phiên hỗ trợ.");
+            showSuccessToast(t("liveChatUi.deletedToast"));
             if (selectedId === sessionId) {
               setSelectedId("");
             }
@@ -285,10 +287,10 @@ export const LiveChatConsole: React.FC = () => {
               loadSessions(page, statusFilter);
             }
           } else {
-            showErrorToast(res?.errMessage || "Không thể xóa phiên.");
+            showErrorToast(res?.errMessage || t("liveChatUi.deleteFail"));
           }
         } catch (err) {
-          showErrorToast(err, "Lỗi khi xóa phiên hỗ trợ.");
+          showErrorToast(err, t("liveChatUi.deleteErr"));
         } finally {
           setDeletingId("");
         }
@@ -299,9 +301,9 @@ export const LiveChatConsole: React.FC = () => {
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0 || bulkDeleting) return;
     await confirm({
-      title: `Xóa ${selectedIds.length} phiên hỗ trợ?`,
-      message: "Toàn bộ tin nhắn trong các phiên chat đã chọn sẽ bị xóa vĩnh viễn.",
-      confirmText: `Xóa ${selectedIds.length} phiên`,
+      title: t("liveChatUi.bulkDeleteTitle", { count: selectedIds.length }),
+      message: t("liveChatUi.bulkDeleteMsg"),
+      confirmText: t("liveChatUi.bulkDeleteConfirm", { count: selectedIds.length }),
       variant: "danger",
       onConfirm: async () => {
         setBulkDeleting(true);
@@ -311,7 +313,7 @@ export const LiveChatConsole: React.FC = () => {
             errMessage?: string;
           };
           if (res?.errCode === 0) {
-            showSuccessToast(res.errMessage || `Đã xóa ${selectedIds.length} phiên hỗ trợ.`);
+            showSuccessToast(res.errMessage || t("liveChatUi.bulkDeletedToast", { count: selectedIds.length }));
             if (selectedIds.includes(selectedId)) {
               setSelectedId("");
             }
@@ -324,10 +326,10 @@ export const LiveChatConsole: React.FC = () => {
               loadSessions(page, statusFilter);
             }
           } else {
-            showErrorToast(res?.errMessage || "Không thể xóa các phiên đã chọn.");
+            showErrorToast(res?.errMessage || t("liveChatUi.bulkDeleteFail"));
           }
         } catch (err) {
-          showErrorToast(err, "Lỗi khi xóa hàng loạt phiên hỗ trợ.");
+          showErrorToast(err, t("liveChatUi.bulkDeleteErr"));
         } finally {
           setBulkDeleting(false);
         }
@@ -358,10 +360,10 @@ export const LiveChatConsole: React.FC = () => {
           <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
             <MessageSquare className="size-5 text-primary" /> Live CSKH Console
           </h1>
-          <p className="text-xs text-slate-500">Tiếp nhận và hỗ trợ khách hàng chuyển tiếp từ Chatbot AI.</p>
+          <p className="text-xs text-slate-500">{t("liveChatUi.subtitle")}</p>
         </div>
         <Button size="sm" variant="secondary" icon={RefreshCw} loading={loading} onClick={() => loadSessions(page)}>
-          Làm mới ({totalItems})
+          {t("liveChatUi.refreshCount", { count: totalItems })}
         </Button>
       </div>
 
@@ -381,7 +383,7 @@ export const LiveChatConsole: React.FC = () => {
                   : "bg-white dark:bg-dark-surface text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-dark-border hover:bg-slate-50"
               }`}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
           ))}
         </div>
@@ -392,7 +394,7 @@ export const LiveChatConsole: React.FC = () => {
               onClick={toggleSelectAll}
               className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-primary px-2 py-1 rounded-lg cursor-pointer"
             >
-              {selectedIds.length === sessions.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}
+              {selectedIds.length === sessions.length ? t("liveChatUi.deselectAll") : t("liveChatUi.selectAll")}
             </button>
             {selectedIds.length > 0 && (
               <Button
@@ -402,7 +404,7 @@ export const LiveChatConsole: React.FC = () => {
                 loading={bulkDeleting}
                 onClick={handleBulkDelete}
               >
-                Xóa đã chọn ({selectedIds.length})
+                {t("liveChatUi.deleteSelected", { count: selectedIds.length })}
               </Button>
             )}
           </div>
@@ -419,7 +421,7 @@ export const LiveChatConsole: React.FC = () => {
             {sessions.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 text-center text-slate-400">
                 <MessageSquare className="size-8 mb-2 opacity-30" />
-                <p className="text-xs font-medium">Chưa có phiên hỗ trợ nào.</p>
+                <p className="text-xs font-medium">{t("liveChatUi.emptySessions")}</p>
               </div>
             ) : (
             <AnimatePresence initial={false}>
@@ -448,7 +450,7 @@ export const LiveChatConsole: React.FC = () => {
                         checked={selectedIds.includes(s.id)}
                         onChange={() => toggleSelectId(s.id)}
                         onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                        aria-label={`Chọn phiên ${s.customerName || "Khách hàng"}`}
+                        aria-label={t("liveChatUi.selectSessionAria", { name: s.customerName || t("liveChatUi.customerFallback") })}
                         className="size-3.5 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer shrink-0"
                       />
                       <div className={`size-8 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${meta.avatar}`}>
@@ -457,7 +459,7 @@ export const LiveChatConsole: React.FC = () => {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span className="text-xs font-bold text-slate-900 dark:text-white truncate min-w-0">
-                            {s.customerName || "Khách hàng"}
+                            {s.customerName || t("liveChatUi.customerFallback")}
                           </span>
                           <span className="text-[10px] text-slate-400 shrink-0">
                             {formatShortTime(s.lastMessageAt)}
@@ -472,12 +474,12 @@ export const LiveChatConsole: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badge}`}>
-                        {meta.label}
+                        {meta.labelKey ? t(meta.labelKey) : meta.label}
                       </span>
                       <Motion.button
                         type="button"
                         whileTap={{ scale: 0.9 }}
-                        title="Xóa phiên chat"
+                        title={t("liveChatUi.deleteChatTitle")}
                         disabled={deletingId === s.id}
                         onClick={(e: React.MouseEvent) => {
                           e.stopPropagation();
@@ -505,7 +507,7 @@ export const LiveChatConsole: React.FC = () => {
                         handleAssign(s.id);
                       }}
                     >
-                      Tiếp nhận ngay
+                      {t("liveChatUi.claimNow")}
                     </Button>
                   )}
                 </Motion.div>
@@ -535,7 +537,7 @@ export const LiveChatConsole: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedId("")}
-                    aria-label="Quay lại danh sách phiên chat"
+                    aria-label={t("liveChatUi.backToListAria")}
                     className="lg:hidden size-10 rounded-xl bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
                   >
                     <ArrowLeft className="size-4.5" />
@@ -546,16 +548,16 @@ export const LiveChatConsole: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                        {selectedSession?.customerName || "Khách hàng"}
+                        {selectedSession?.customerName || t("liveChatUi.customerFallback")}
                       </span>
                       {selectedSession && (
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${(STATUS_META[selectedSession.status] || STATUS_META.closed).badge}`}>
-                          {(STATUS_META[selectedSession.status] || STATUS_META.closed).label}
+                          {(STATUS_META[selectedSession.status] || STATUS_META.closed).labelKey ? t((STATUS_META[selectedSession.status] || STATUS_META.closed).labelKey || "") : (STATUS_META[selectedSession.status] || STATUS_META.closed).label}
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] text-slate-400 truncate">
-                      Phiên: {selectedId.slice(0, 8)}...
+                      {t("liveChatUi.sessionPrefix", { id: selectedId.slice(0, 8) })}
                     </p>
                   </div>
                 </div>
@@ -568,7 +570,7 @@ export const LiveChatConsole: React.FC = () => {
                       loading={closing}
                       onClick={handleClose}
                     >
-                      Đóng phiên
+                      {t("liveChatUi.closeSession")}
                     </Button>
                   )}
                   <Button
@@ -586,7 +588,7 @@ export const LiveChatConsole: React.FC = () => {
                 <div className="px-4 py-2 bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-100 dark:border-indigo-900/40 flex items-start gap-2 shrink-0">
                   <Sparkles className="size-3.5 text-indigo-500 shrink-0 mt-0.5" />
                   <p className="text-[11px] text-indigo-800 dark:text-indigo-200 break-words [overflow-wrap:anywhere] line-clamp-2">
-                    <span className="font-bold">Tóm tắt AI:</span> {selectedSession.aiContextSummary}
+                    <span className="font-bold">{t("liveChatUi.aiSummaryLabel")}</span> {selectedSession.aiContextSummary}
                   </p>
                 </div>
               )}
@@ -612,10 +614,10 @@ export const LiveChatConsole: React.FC = () => {
                           {m.senderRole === "ai" && <Bot className="size-3 text-indigo-500" />}
                           <span>
                             {m.senderRole === "agent"
-                              ? "Bạn (CSKH)"
+                              ? t("liveChatUi.youAgent")
                               : m.senderRole === "ai"
                                 ? "TienTech AI"
-                                : selectedSession?.customerName || "Khách hàng"}
+                                : selectedSession?.customerName || t("liveChatUi.customerFallback")}
                           </span>
                           {m.createdAt && <span>• {formatShortTime(m.createdAt)}</span>}
                         </div>
@@ -638,7 +640,7 @@ export const LiveChatConsole: React.FC = () => {
               </div>
               {selectedSession?.status === "closed" ? (
                 <div className="p-3 border-t border-slate-100 dark:border-dark-border text-center text-xs font-semibold text-slate-400">
-                  Phiên hỗ trợ này đã đóng.
+                  {t("liveChatUi.sessionClosedNotice")}
                 </div>
               ) : (
                 <form onSubmit={handleSendReply} className="p-3 border-t border-slate-100 dark:border-dark-border flex gap-2">
@@ -646,7 +648,7 @@ export const LiveChatConsole: React.FC = () => {
                     <Input
                       value={reply}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReply(e.target.value)}
-                      placeholder="Nhập tin nhắn trả lời khách hàng..."
+                      placeholder={t("liveChatUi.replyPlaceholder")}
                     />
                   </div>
                   <Button type="submit" variant="primary" icon={Send} loading={sending}>
@@ -657,7 +659,7 @@ export const LiveChatConsole: React.FC = () => {
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center text-xs text-slate-400">
-              Chọn một phiên hỗ trợ bên trái để bắt đầu trò chuyện.
+              {t("liveChatUi.selectPrompt")}
             </div>
           )}
         </div>

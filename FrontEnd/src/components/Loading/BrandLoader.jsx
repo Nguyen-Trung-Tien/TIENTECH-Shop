@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { m as Motion } from "framer-motion";
 import Logo from "../ui/Logo";
@@ -7,13 +8,15 @@ import Logo from "../ui/Logo";
  * Kết hợp Glowing Aura, Logo chính thức, thanh tiến trình Cyber Gradient và thông điệp trạng thái.
  */
 const BrandLoader = ({
-  message = "Đang tải hệ sinh thái...",
+  message,
   subMessage = "TIENTECH Smart Ecosystem",
   size = "lg",
   fullScreen = false,
   minHeight = "min-h-[50vh]",
   className = "",
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedMessage = message ?? t("brandLoader.defaultMessage");
   const content = (
     <Motion.div
       initial={{ opacity: 0, scale: 0.94, y: 8 }}
@@ -73,7 +76,7 @@ const BrandLoader = ({
         transition={{ delay: 0.1 }}
         className="mt-5 text-xs font-black uppercase tracking-widest text-slate-800 dark:text-slate-100 drop-shadow-xs"
       >
-        {message}
+        {resolvedMessage}
       </Motion.p>
 
       {/* Brand Subtitle / Tech Tagline */}
