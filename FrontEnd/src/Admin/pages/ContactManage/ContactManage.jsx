@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Mail as FiMail, Phone as FiPhone, Clock as FiClock, Search as FiSearch, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Send as FiSend, User as FiUser, CheckCircle2 as FiCheckCircle, Trash2 as FiTrash2 } from "lucide-react";
+import { Mail as FiMail, Phone as FiPhone, Clock as FiClock, Search as FiSearch, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Send as FiSend, User as FiUser, CheckCircle2 as FiCheckCircle, Trash2 as FiTrash2, ShieldAlert, Unlock } from "lucide-react";
 import React, { useState, useCallback, useMemo } from "react";
 import {
   Button,
@@ -16,6 +16,7 @@ import AppPagination from "../../../components/Pagination/Pagination";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import {
   updateContactTicketApi,
+  resolveAccountTicketApi,
   deleteContactTicketApi,
   bulkDeleteContactTicketsApi,
 } from "../../../api/contactApi";
@@ -28,7 +29,7 @@ import {
   useInvalidateContactTickets,
 } from "../../../features/shared/queries/contactQueries";
 
-const INITIAL_CONTACT_FILTERS = { status: "all" };
+const INITIAL_CONTACT_FILTERS = { status: "all", category: "all" };
 
 const ContactManage = () => {
   const { t } = useTranslation("admin");
@@ -65,6 +66,8 @@ const STATUS_OPTIONS = [
 
   const statusFilter = filters.status;
   const setStatusFilter = useCallback((val) => setFilter("status", val), [setFilter]);
+  const categoryFilter = filters.category || "all";
+  const setCategoryFilter = useCallback((val) => setFilter("category", val), [setFilter]);
 
   const {
     selectedIds,
@@ -87,9 +90,10 @@ const STATUS_OPTIONS = [
       page,
       limit: 12,
       status: statusFilter === "all" ? undefined : statusFilter,
+      category: categoryFilter === "all" ? undefined : categoryFilter,
       search: debouncedSearch || undefined,
     }),
-    [page, statusFilter, debouncedSearch]
+    [page, statusFilter, categoryFilter, debouncedSearch]
   );
 
   const { data: ticketsRes, isLoading, isFetching, refetch } = useAdminContactTicketsQuery(queryParams);
@@ -105,6 +109,29 @@ const STATUS_OPTIONS = [
   }, [invalidateTickets, refetch]);
 
   const selectedTicket = modal.isOpen("detail") ? modal.payload : null;
+
+  const handleResolveAccount = async () => {
+    if (!selectedTicket || saving) return;
+    setSaving(true);
+    try {
+      const action = selectedTicket.matchedUser?.pendingActivation ? "activate" : "unlock";
+      const res = await resolveAccountTicketApi(selectedTicket.id, {
+        action,
+        adminReply: replyText,
+      });
+      if (res?.errCode === 0) {
+        showSuccessToast(null, t("contacts.resolveAccountSuccess"));
+        modal.close();
+        await fetchTickets();
+      } else {
+        showErrorToast(res?.errMessage || t("contacts.resolveAccountFail"));
+      }
+    } catch (error) {
+      showErrorToast(error, t("contacts.resolveAccountFail"));
+    } finally {
+      setSaving(false);
+    }
+  };
   const deleteModalState = modal.isOpen("delete")
     ? { isOpen: true, ...modal.payload }
     : { isOpen: false, type: "single", targetId: null, targetCode: "" };
@@ -228,7 +255,8 @@ const STATUS_OPTIONS = [
 
       {/* Status Filter Tabs & Search */}
       <div className="bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-3xl p-4 sm:p-5 space-y-4 shadow-xs">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
           {STATUS_TABS.map((tab) => {
             const isActive = statusFilter === tab.key;
             const countVal = counts[tab.key] ?? 0;
@@ -261,6 +289,30 @@ const STATUS_OPTIONS = [
           })}
         </div>
 
+        <div className="flex items-center gap-1.5">
+          {[
+            { key: "all", label: t("contacts.filterAllTypes") },
+            { key: "account_support", label: t("contacts.filterAccountSupport") },
+          ].map((cat) => (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => {
+                setCategoryFilter(cat.key);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                categoryFilter === cat.key
+                  ? "bg-amber-500 text-white shadow-xs"
+                  : "bg-slate-100 dark:bg-dark-bg text-slate-600 dark:text-dark-text-secondary hover:bg-slate-200 dark:hover:bg-slate-800"
+              }`}
+            >
+              {cat.key === "account_support" && <ShieldAlert className="size-3.5" />}
+              <span>{cat.label}</span>
+            </button>
+          ))}
+        </div>
+        </div>
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <div className="min-w-0 flex-1">
             <Input
@@ -381,6 +433,23 @@ const STATUS_OPTIONS = [
                         <Badge variant={meta.variant} size="sm" dot>
                           {meta.label}
                         </Badge>
+                        {ticket.isAccountSupport && (
+                          <Badge variant="warning" size="sm">
+                            {t("contacts.accountSupportBadge")}
+                          </Badge>
+                        )}
+                        {ticket.isAccountSupport && ticket.matchedUser && (
+                          <Badge
+                            variant={ticket.matchedUser.isActive ? "success" : "danger"}
+                            size="sm"
+                          >
+                            {ticket.matchedUser.isActive
+                              ? t("contacts.accountActiveBadge")
+                              : ticket.matchedUser.pendingActivation
+                                ? t("contacts.accountPendingBadge")
+                                : t("contacts.accountLockedBadge")}
+                          </Badge>
+                        )}
                         <span className="text-xs font-bold text-primary break-words [overflow-wrap:anywhere]">
                           {ticket.subject}
                         </span>
@@ -476,6 +545,20 @@ const STATUS_OPTIONS = [
         loadingMessage="Đang lưu phản hồi..."
         footer={
           <div className="flex flex-wrap items-center justify-end gap-2.5 w-full">
+            {selectedTicket?.isAccountSupport &&
+              selectedTicket?.matchedUser &&
+              !selectedTicket.matchedUser.isActive && (
+                <Button
+                  variant="success"
+                  onClick={handleResolveAccount}
+                  loading={saving}
+                  icon={<Unlock className="size-4" />}
+                >
+                  {selectedTicket.matchedUser.pendingActivation
+                    ? t("contacts.resolveActivateBtn")
+                    : t("contacts.resolveUnlockBtn")}
+                </Button>
+              )}
             <Button variant="outline" onClick={handleCloseModal} disabled={saving}>
               Đóng
             </Button>

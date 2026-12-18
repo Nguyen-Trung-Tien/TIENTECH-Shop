@@ -125,10 +125,38 @@ const createIdempotencyKey = () => {
 
 const normalizeSuccessEnvelope = (payload) => {
   if (payload && typeof payload === "object" && payload.success === true) {
+    const meta =
+      payload.meta && typeof payload.meta === "object" ? payload.meta : null;
+    const hasMetaPaginationFields =
+      meta &&
+      (meta.totalPages !== undefined ||
+        meta.currentPage !== undefined ||
+        meta.totalItems !== undefined ||
+        meta.total !== undefined ||
+        meta.page !== undefined ||
+        meta.limit !== undefined);
+
+    let pagination = meta?.pagination ?? payload.pagination;
+    if (!pagination && hasMetaPaginationFields) {
+      const { requestId: _requestId, ...restMeta } = meta;
+      pagination = {
+        ...restMeta,
+        ...(restMeta.currentPage === undefined && restMeta.page !== undefined
+          ? { currentPage: restMeta.page }
+          : {}),
+        ...(restMeta.totalItems === undefined && restMeta.total !== undefined
+          ? { totalItems: restMeta.total }
+          : {}),
+        ...(restMeta.total === undefined && restMeta.totalItems !== undefined
+          ? { total: restMeta.totalItems }
+          : {}),
+      };
+    }
+
     return {
       ...payload,
       errCode: payload.errCode !== undefined ? payload.errCode : 0,
-      pagination: payload.meta?.pagination ?? payload.pagination,
+      pagination,
     };
   }
   return payload;
@@ -221,6 +249,12 @@ axiosClient.interceptors.response.use(
       store.dispatch(clearCart());
       clearXsrfToken();
       broadcastAuthEvent("ACCOUNT_LOCKED", { reason });
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.includes("/login")
+      ) {
+        window.location.assign("/login?reason=locked");
+      }
       if (errData?.errMessage) {
         error.errMessage = errData.errMessage;
       }

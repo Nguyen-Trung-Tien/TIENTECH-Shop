@@ -152,7 +152,16 @@ class AuthService {
         return { errCode: 2, errMessage: "Email hoặc mật khẩu không chính xác!", statusCode: 401 };
       }
       if (!user.isActive) {
-        return { errCode: 3, errMessage: "Tài khoản chưa được kích hoạt hoặc đã bị khóa!", statusCode: 401 };
+        const isPendingActivation = Boolean(user.verificationToken);
+        const errorCode = isPendingActivation
+          ? "ACCOUNT_NOT_ACTIVATED"
+          : "ACCOUNT_LOCKED";
+        return {
+          errCode: 3,
+          statusCode: 403,
+          errorCode,
+          details: [{ field: "email", issue: errorCode }],
+        };
       }
 
       const isPasswordValid = await bcrypt.compare(password, user.password);

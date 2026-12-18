@@ -156,6 +156,16 @@ const idParamSchema = z.object({
   body: z.any().optional(),
 });
 
+const resolveAccountTicketSchema = z.object({
+  params: z.object({
+    id: z.coerce.number().int().positive("ID yêu cầu liên hệ không hợp lệ"),
+  }),
+  body: z.object({
+    action: z.enum(["unlock", "activate"]).optional().default("unlock"),
+    adminReply: z.string().trim().max(4000).optional(),
+  }),
+});
+
 module.exports = {
   reviewSchema,
   updateReviewSchema,
@@ -165,6 +175,7 @@ module.exports = {
   bulkSystemSettingSchema,
   contactSchema,
   updateContactTicketSchema,
+  resolveAccountTicketSchema,
   bulkDeleteTicketsSchema,
   updateUserTicketSchema,
   chatAskSchema,

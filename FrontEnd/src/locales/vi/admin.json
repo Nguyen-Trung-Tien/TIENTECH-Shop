@@ -576,7 +576,17 @@
     "selectedCountText": "yêu cầu liên hệ đã được chọn",
     "deselectBtn": "Bỏ chọn",
     "deleteSelectedBtn": "Xóa đã chọn ({{count}})",
-    "loadingText": "Đang tải yêu cầu hỗ trợ..."
+    "loadingText": "Đang tải yêu cầu hỗ trợ...",
+    "filterAccountSupport": "Khóa / Kích hoạt TK",
+    "filterAllTypes": "Tất cả loại",
+    "accountSupportBadge": "Hỗ trợ Tài khoản",
+    "accountLockedBadge": "Tài khoản đang khóa",
+    "accountPendingBadge": "Chờ kích hoạt",
+    "accountActiveBadge": "Đã hoạt động",
+    "resolveUnlockBtn": "Mở khóa TK & Đánh dấu đã xử lý",
+    "resolveActivateBtn": "Kích hoạt TK & Đánh dấu đã xử lý",
+    "resolveAccountSuccess": "Đã mở khóa / kích hoạt tài khoản và cập nhật ticket thành công!",
+    "resolveAccountFail": "Không thể xử lý mở khóa tài khoản."
   },
   "reviews": {
     "loadError": "Không thể tải bình luận",

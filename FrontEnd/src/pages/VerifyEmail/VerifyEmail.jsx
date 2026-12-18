@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { verifyEmailApi, resendVerificationApi } from "../../api/userApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 
-import { CheckCircle, XCircle, Mail } from "lucide-react";
+import { CheckCircle, XCircle, Mail, ShieldAlert } from "lucide-react";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { AuthShell, Button } from "../../components/ui";
+import AccountSupportModal from "../../components/AccountSupportModal/AccountSupportModal";
 
 const VerifyEmail = () => {
   const { t } = useTranslation("auth");
@@ -14,6 +15,7 @@ const VerifyEmail = () => {
   const [status, setStatus] = useState("verifying"); // verifying, success, error
   const [message, setMessage] = useState("");
   const [isResending, setIsResending] = useState(false);
+  const [showSupportModal, setShowSupportModal] = useState(false);
 
   const email = searchParams.get("email");
   const token = searchParams.get("token");
@@ -122,6 +124,15 @@ const VerifyEmail = () => {
                 <Mail className="size-4" />
                 {t("verifyEmail.resendButton")}
               </Button>
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => setShowSupportModal(true)}
+                className="w-full"
+              >
+                <ShieldAlert className="size-4" />
+                {t("verifyEmail.requestAdminActivation")}
+              </Button>
               <Link
                 to="/register"
                 className="block w-full text-primary dark:text-primary-light hover:underline text-sm font-medium text-center pt-1"
@@ -138,6 +149,12 @@ const VerifyEmail = () => {
           )}
         </div>
       </div>
+      <AccountSupportModal
+        show={showSupportModal}
+        onClose={() => setShowSupportModal(false)}
+        defaultEmail={email || ""}
+        defaultType="kichhoattaikhoan"
+      />
     </AuthShell>
   );
 };

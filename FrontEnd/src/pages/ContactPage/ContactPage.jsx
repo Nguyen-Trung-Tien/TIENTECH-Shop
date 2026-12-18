@@ -286,6 +286,8 @@ const ContactPage = () => {
                       { value: "tuvansanpham", label: t("contact.subjects.product") },
                       { value: "baohanh", label: t("contact.subjects.warranty") },
                       { value: "donhang", label: t("contact.subjects.order") },
+                      { value: "mokhoataikhoan", label: t("contact.subjects.accountUnlock") },
+                      { value: "kichhoattaikhoan", label: t("contact.subjects.accountActivate") },
                       { value: "khac", label: t("contact.subjects.other") },
                     ]}
                   />

@@ -12,6 +12,10 @@ export const updateContactTicketApi = async (id, data) => {
   return axiosClient.patch(`/contact/admin/tickets/${id}`, data);
 };
 
+export const resolveAccountTicketApi = async (id, data = {}) => {
+  return axiosClient.post(`/contact/admin/tickets/${id}/resolve-account`, data);
+};
+
 export const deleteContactTicketApi = async (id) => {
   return axiosClient.delete(`/contact/admin/tickets/${id}`);
 };

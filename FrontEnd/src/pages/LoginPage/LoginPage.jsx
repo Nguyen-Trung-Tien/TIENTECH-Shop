@@ -3,6 +3,9 @@ import {
   Lock as FiLock,
   User as FiUser,
   CheckCircle2 as FiCheckCircle,
+  ShieldAlert,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 import { FcGoogle } from "../../components/ui/BrandIcons";
 import React, { useState, useEffect, useMemo } from "react";
@@ -12,9 +15,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 
-import { loginUser, verify2faLoginApi } from "../../api/userApi";
+import {
+  loginUser,
+  verify2faLoginApi,
+  resendVerificationApi,
+} from "../../api/userApi";
 import { setUser } from "../../redux/userSlice";
 import ForgotPasswordModal from "../../components/ForgotPasswordModal/ForgotPasswordModal";
+import AccountSupportModal from "../../components/AccountSupportModal/AccountSupportModal";
 import { AuthShell, Button, Input } from "../../components/ui";
 import { appConfig } from "../../config/runtimeConfig";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
@@ -23,6 +31,12 @@ import { createLoginSchema } from "../../features/auth/schemas";
 const LoginPage = () => {
   const { t } = useTranslation(["auth", "common"]);
   const [showForgotModal, setShowForgotModal] = useState(false);
+  const [supportModalState, setSupportModalState] = useState({
+    show: false,
+    type: "mokhoataikhoan",
+  });
+  const [loginIssue, setLoginIssue] = useState(null);
+  const [resendingActivation, setResendingActivation] = useState(false);
   const [twoFactorState, setTwoFactorState] = useState({ required: false, tempToken: "" });
   const [twoFactorCode, setTwoFactorCode] = useState("");
   const [twoFactorSubmitting, setTwoFactorSubmitting] = useState(false);
@@ -56,6 +70,15 @@ const LoginPage = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const reason = searchParams.get("reason");
+    if (reason === "locked") {
+      setLoginIssue({ type: "ACCOUNT_LOCKED", email: watch("email") || "" });
+    } else if (reason === "not_activated") {
+      setLoginIssue({ type: "ACCOUNT_NOT_ACTIVATED", email: watch("email") || "" });
+    }
+  }, [searchParams, watch]);
 
   const getSafeRedirect = () => {
     const redirectParam = searchParams.get("redirect");
@@ -102,7 +125,56 @@ const LoginPage = () => {
     navigate(getSafeRedirect(), { replace: true });
   };
 
+  const openSupportModal = (type = "mokhoataikhoan") => {
+    setSupportModalState({ show: true, type });
+  };
+
+  const handleResendActivation = async () => {
+    const targetEmail = (loginIssue?.email || watch("email") || "").trim();
+    if (!targetEmail) {
+      showErrorToast(t("auth:login.enterEmailFirst"));
+      return;
+    }
+    setResendingActivation(true);
+    try {
+      const res = await resendVerificationApi(targetEmail);
+      if (res?.errCode === 0) {
+        showSuccessToast(null, t("auth:login.resendActivationSuccess"));
+      } else {
+        showErrorToast(res);
+      }
+    } catch (err) {
+      showErrorToast(err);
+    } finally {
+      setResendingActivation(false);
+    }
+  };
+
+  const extractLoginIssue = (errOrRes, email) => {
+    const data = errOrRes?.response?.data || errOrRes;
+    const code = data?.error?.code || data?.errorCode || data?.code;
+    const waitMinutes =
+      data?.error?.details?.[0]?.waitMinutes ?? data?.details?.[0]?.waitMinutes;
+    if (
+      code === "ACCOUNT_LOCKED" ||
+      code === "AUTH_ACCOUNT_LOCKED" ||
+      code === "ACCOUNT_NOT_ACTIVATED" ||
+      code === "ACCOUNT_TEMPORARILY_LOCKED"
+    ) {
+      setLoginIssue({
+        type: code === "AUTH_ACCOUNT_LOCKED" ? "ACCOUNT_LOCKED" : code,
+        email,
+        waitMinutes,
+      });
+      return;
+    }
+    if (data?.errCode === 3) {
+      setLoginIssue({ type: "ACCOUNT_LOCKED", email });
+    }
+  };
+
   const onSubmitLogin = async (values) => {
+    setLoginIssue(null);
     try {
       const res = await loginUser(values.email, values.password);
 
@@ -115,9 +187,11 @@ const LoginPage = () => {
       if (res.errCode === 0 && res.data) {
         handleLoginSuccess(res, values.email);
       } else {
+        extractLoginIssue(res, values.email);
         showErrorToast(res);
       }
     } catch (err) {
+      extractLoginIssue(err, values.email);
       showErrorToast(err);
     }
   };
@@ -193,6 +267,73 @@ const LoginPage = () => {
           </form>
         ) : (
           <form onSubmit={handleSubmit(onSubmitLogin)} noValidate className="space-y-1">
+            {loginIssue && (
+              <div
+                role="alert"
+                className={`mb-4 rounded-xl border p-3.5 text-xs space-y-2.5 ${
+                  loginIssue.type === "ACCOUNT_LOCKED"
+                    ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 text-rose-800 dark:text-rose-200"
+                    : "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-200"
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  {loginIssue.type === "ACCOUNT_LOCKED" ? (
+                    <ShieldAlert className="size-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                  ) : (
+                    <AlertTriangle className="size-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                  )}
+                  <div className="space-y-1 min-w-0">
+                    <p className="font-bold">
+                      {loginIssue.type === "ACCOUNT_LOCKED"
+                        ? t("auth:login.issueLockedTitle")
+                        : loginIssue.type === "ACCOUNT_NOT_ACTIVATED"
+                          ? t("auth:login.issueNotActivatedTitle")
+                          : t("auth:login.issueTempLockedTitle", {
+                              minutes: loginIssue.waitMinutes || 15,
+                            })}
+                    </p>
+                    <p className="opacity-90 leading-relaxed">
+                      {loginIssue.type === "ACCOUNT_LOCKED"
+                        ? t("auth:login.issueLockedDesc")
+                        : loginIssue.type === "ACCOUNT_NOT_ACTIVATED"
+                          ? t("auth:login.issueNotActivatedDesc")
+                          : t("auth:login.issueTempLockedDesc")}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 pl-6">
+                  {loginIssue.type === "ACCOUNT_NOT_ACTIVATED" && (
+                    <button
+                      type="button"
+                      onClick={handleResendActivation}
+                      disabled={resendingActivation}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-dark-surface border border-amber-300 dark:border-amber-700 font-bold text-amber-800 dark:text-amber-200 hover:bg-amber-100/60 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className={`size-3 ${resendingActivation ? "animate-spin" : ""}`} />
+                      {resendingActivation
+                        ? t("auth:login.resendingActivation")
+                        : t("auth:login.resendActivation")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openSupportModal(
+                        loginIssue.type === "ACCOUNT_NOT_ACTIVATED"
+                          ? "kichhoattaikhoan"
+                          : "mokhoataikhoan",
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    <ShieldAlert className="size-3" />
+                    {loginIssue.type === "ACCOUNT_NOT_ACTIVATED"
+                      ? t("auth:login.requestAdminActivation")
+                      : t("auth:login.reportToAdmin")}
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="space-y-4 mb-4">
               <Input
                 id="email"
@@ -303,11 +444,33 @@ const LoginPage = () => {
             {t("auth:login.registerNow")}
           </Link>
         </p>
+
+        <div className="text-center mt-3">
+          <button
+            type="button"
+            onClick={() => openSupportModal("mokhoataikhoan")}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline underline-offset-4 cursor-pointer"
+          >
+            <ShieldAlert className="size-3.5" />
+            <span>{t("auth:login.cannotLoginLink")}</span>
+          </button>
+        </div>
       </AuthShell>
 
       <ForgotPasswordModal
         show={showForgotModal}
         onClose={() => setShowForgotModal(false)}
+        onOpenAccountSupport={() => {
+          setShowForgotModal(false);
+          openSupportModal("mokhoataikhoan");
+        }}
+      />
+
+      <AccountSupportModal
+        show={supportModalState.show}
+        onClose={() => setSupportModalState((prev) => ({ ...prev, show: false }))}
+        defaultEmail={loginIssue?.email || watch("email") || ""}
+        defaultType={supportModalState.type}
       />
     </>
   );

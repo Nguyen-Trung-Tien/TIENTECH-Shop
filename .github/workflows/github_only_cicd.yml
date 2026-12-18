@@ -90,6 +90,12 @@ jobs:
           JWT_REFRESH_EXPIRES: 7d
           GOOGLE_CLIENT_ID: dummy_google_client_id
           GOOGLE_CLIENT_SECRET: dummy_google_client_secret
+          FRONTEND_URL: http://localhost:5173
+
+      - name: Account Support & Pagination Regression Gate
+        run: |
+          npm --prefix BackEnd exec jest tests/unit/accountAppeal.test.js
+          npm --prefix FrontEnd run test -- src/tests/accountSupport.test.jsx src/tests/contactManage.test.jsx src/tests/phase3FrontendArch.test.jsx
 
       - name: Frontend - Lint, Typecheck, i18n Check, Test & Build
         working-directory: ./FrontEnd

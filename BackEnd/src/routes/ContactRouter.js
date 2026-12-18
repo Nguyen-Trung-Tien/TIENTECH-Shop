@@ -10,6 +10,7 @@ const { validate } = require("../middleware/zodMiddleware");
 const {
   contactSchema,
   updateContactTicketSchema,
+  resolveAccountTicketSchema,
   bulkDeleteTicketsSchema,
   updateUserTicketSchema,
   idParamSchema,
@@ -57,6 +58,14 @@ router.patch(
   authorizeRole(["admin"]),
   validate(updateContactTicketSchema),
   ContactController.handleUpdateTicket,
+);
+
+router.post(
+  "/admin/tickets/:id/resolve-account",
+  authenticateToken,
+  authorizeRole(["admin"]),
+  validate(resolveAccountTicketSchema),
+  ContactController.handleResolveAccountTicket,
 );
 
 router.delete(

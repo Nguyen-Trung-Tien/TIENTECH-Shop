@@ -576,7 +576,17 @@
     "selectedCountText": "contact requests selected",
     "deselectBtn": "Deselect",
     "deleteSelectedBtn": "Delete selected ({{count}})",
-    "loadingText": "Loading support requests..."
+    "loadingText": "Loading support requests...",
+    "filterAccountSupport": "Account Lock / Activation",
+    "filterAllTypes": "All Types",
+    "accountSupportBadge": "Account Support",
+    "accountLockedBadge": "Account Locked",
+    "accountPendingBadge": "Pending Activation",
+    "accountActiveBadge": "Active",
+    "resolveUnlockBtn": "Unlock Account & Mark Resolved",
+    "resolveActivateBtn": "Activate Account & Mark Resolved",
+    "resolveAccountSuccess": "Account unlocked/activated and ticket marked as resolved!",
+    "resolveAccountFail": "Unable to resolve account ticket."
   },
   "reviews": {
     "loadError": "Unable to load reviews",

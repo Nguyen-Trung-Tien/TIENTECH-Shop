@@ -222,6 +222,8 @@
       "product": "Device Advice & AI Color Setup",
       "warranty": "Warranty & Authenticity Check",
       "order": "Order Status Inquiry",
+      "accountUnlock": "Report locked account / Request unlock",
+      "accountActivate": "Request account activation",
       "other": "Feedback / Other"
     },
     "messageLabel": "Message Details",

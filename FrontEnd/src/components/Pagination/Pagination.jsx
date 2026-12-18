@@ -8,10 +8,15 @@ const AppPagination = ({
   loading = false,
   className = "flex items-center justify-center gap-2 mt-8",
 }) => {
-  if (totalPages <= 1) return null;
+  const safeTotalPages = Math.max(0, Number(totalPages) || 0);
+  const currentPage = Math.min(
+    Math.max(1, Number(page) || 1),
+    Math.max(1, safeTotalPages),
+  );
+  if (safeTotalPages <= 1) return null;
 
-  const startPage = Math.max(1, page - pageNeighbours);
-  const endPage = Math.min(totalPages, page + pageNeighbours);
+  const startPage = Math.max(1, currentPage - pageNeighbours);
+  const endPage = Math.min(safeTotalPages, currentPage + pageNeighbours);
 
   const items = [];
 
@@ -30,12 +35,12 @@ const AppPagination = ({
   }
 
   // ◀ Prev
-  if (page > 1) {
+  if (currentPage > 1) {
     items.push(
       <button
         key="prev"
         disabled={loading}
-        onClick={() => onPageChange(page - 1)}
+        onClick={() => onPageChange(currentPage - 1)}
         className="size-10 flex items-center justify-center rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-all disabled:opacity-50 shadow-sm"
       >
         <FiChevronLeft className="size-4" />
@@ -50,7 +55,7 @@ const AppPagination = ({
 
   // Pages
   for (let i = startPage; i <= endPage; i++) {
-    const isActive = i === page;
+    const isActive = i === currentPage;
     items.push(
       <button
         key={i}
@@ -68,17 +73,17 @@ const AppPagination = ({
   }
 
   // ...
-  if (endPage < totalPages - 1) {
+  if (endPage < safeTotalPages - 1) {
     items.push(<span key="end-ellipsis" className="px-2 text-slate-400 dark:text-dark-text-secondary font-black">...</span>);
   }
 
   // ▶ Next
-  if (page < totalPages) {
+  if (currentPage < safeTotalPages) {
     items.push(
       <button
         key="next"
         disabled={loading}
-        onClick={() => onPageChange(page + 1)}
+        onClick={() => onPageChange(currentPage + 1)}
         className="size-10 flex items-center justify-center rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-all disabled:opacity-50 shadow-sm"
       >
         <FiChevronRight className="size-4" />
@@ -87,12 +92,12 @@ const AppPagination = ({
   }
 
   // ⏮ Last
-  if (endPage < totalPages) {
+  if (endPage < safeTotalPages) {
     items.push(
       <button
         key="last"
         disabled={loading}
-        onClick={() => onPageChange(totalPages)}
+        onClick={() => onPageChange(safeTotalPages)}
         className="size-10 flex items-center justify-center rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-all disabled:opacity-50 shadow-sm"
       >
         <FiChevronsRight className="size-4" />

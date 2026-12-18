@@ -8,7 +8,7 @@ const handleSubmitContact = async (req, res) => {
       ...req.body,
       name: (req.body?.name || req.user?.username || req.user?.name || "Khách hàng").trim(),
       email: (req.body?.email || req.user?.email || "").trim(),
-      userId: req.user?.id || req.body?.userId || null,
+      userId: req.user?.id || null,
     };
     if (!payload.email) {
       return handleResponse(res, {
@@ -98,11 +98,27 @@ const handleDeleteUserTicket = async (req, res) => {
   }
 };
 
+const handleResolveAccountTicket = async (req, res) => {
+  try {
+    const io = typeof req.app?.get === "function" ? req.app.get("io") : null;
+    const result = await ContactService.resolveAccountTicket(
+      req.params.id,
+      req.user,
+      req.body,
+      io,
+    );
+    return handleResponse(res, result);
+  } catch (error) {
+    return handleError(res, error, "handleResolveAccountTicket");
+  }
+};
+
 module.exports = {
   handleSubmitContact,
   handleGetMyTickets,
   handleGetAllTickets,
   handleUpdateTicket,
+  handleResolveAccountTicket,
   handleDeleteTicket,
   handleBulkDeleteTickets,
   handleUpdateUserTicket,

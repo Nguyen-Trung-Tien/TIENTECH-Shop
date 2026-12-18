@@ -10,6 +10,7 @@ import * as contactApi from "../api/contactApi";
 vi.mock("../api/contactApi", () => ({
   getContactTicketsApi: vi.fn(),
   updateContactTicketApi: vi.fn(),
+  resolveAccountTicketApi: vi.fn(),
   deleteContactTicketApi: vi.fn(),
   bulkDeleteContactTicketsApi: vi.fn(),
   getMyContactTicketsApi: vi.fn(),

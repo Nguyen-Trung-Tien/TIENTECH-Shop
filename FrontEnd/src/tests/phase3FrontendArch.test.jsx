@@ -51,6 +51,31 @@ describe("Phase 3 Frontend Architecture", () => {
     expect(normalized.errCode).toBe(0);
     expect(normalized.pagination).toEqual({ currentPage: 1, totalPages: 3 });
     expect(normalized.meta.requestId).toBe("req-1");
+
+    const flatMetaNormalized = responseHandler({
+      headers: {},
+      data: {
+        success: true,
+        data: [{ id: 11 }],
+        meta: { totalItems: 48, currentPage: 2, totalPages: 4, requestId: "req-2" },
+      },
+    });
+    expect(flatMetaNormalized.pagination).toEqual({
+      totalItems: 48,
+      total: 48,
+      currentPage: 2,
+      totalPages: 4,
+    });
+
+    const nonPaginated = responseHandler({
+      headers: {},
+      data: {
+        success: true,
+        data: { id: 1 },
+        meta: { requestId: "req-3" },
+      },
+    });
+    expect(nonPaginated.pagination).toBeUndefined();
   });
 
   it("useProductList syncs search, category, brand, sort, and page from URL searchParams", async () => {

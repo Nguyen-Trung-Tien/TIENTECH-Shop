@@ -15,7 +15,7 @@ import {
   verifyResetTokenApi,
 } from "../../api/userApi";
 
-const ForgotPasswordModal = ({ show, onClose }) => {
+const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
   const { t } = useTranslation("auth");
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -264,6 +264,17 @@ const ForgotPasswordModal = ({ show, onClose }) => {
           )}
         </button>
       </div>
+      {typeof onOpenAccountSupport === "function" && (
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={onOpenAccountSupport}
+            className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+          >
+            {t("login.cannotLoginLink")}
+          </button>
+        </div>
+      )}
     </Modal>
   );
 };

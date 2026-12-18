@@ -13,7 +13,14 @@ const SUBJECT_LABELS = {
   donhang: "Kiểm tra đơn hàng",
   hoptac: "Hợp tác kinh doanh / Doanh nghiệp",
   gopy: "Góp ý dịch vụ",
+  mokhoataikhoan: "Yêu cầu mở khóa tài khoản",
+  kichhoattaikhoan: "Yêu cầu kích hoạt tài khoản",
 };
+
+const ACCOUNT_SUPPORT_SUBJECTS = [
+  SUBJECT_LABELS.mokhoataikhoan,
+  SUBJECT_LABELS.kichhoattaikhoan,
+];
 
 const VALID_STATUSES = ["open", "in_progress", "resolved", "closed"];
 
@@ -144,11 +151,14 @@ const createTicket = async (payload, io = null) => {
   };
 };
 
-const getAllTickets = async ({ page = 1, limit = 15, status, search } = {}) => {
+const getAllTickets = async ({ page = 1, limit = 15, status, search, category } = {}) => {
   try {
     const where = {};
     if (status && VALID_STATUSES.includes(status)) {
       where.status = status;
+    }
+    if (category === "account_support") {
+      where.subject = { [Op.in]: ACCOUNT_SUPPORT_SUBJECTS };
     }
 
     const trimmedSearch = typeof search === "string" ? search.trim() : "";
@@ -207,10 +217,49 @@ const getAllTickets = async ({ page = 1, limit = 15, status, search } = {}) => {
     const pagingData = getPagingData({ count, rows }, page, parsedLimit);
     const { items, rows: _ignoredRows, ...paginationMetadata } = pagingData;
 
+    const emails = [
+      ...new Set(
+        items
+          .map((item) => String(item.email || "").trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ];
+    const matchedUsersByEmail = new Map();
+    if (emails.length > 0) {
+      const matchedUsers = await db.User.findAll({
+        where: {
+          email: { [Op.in]: emails },
+          role: { [Op.ne]: "root" },
+        },
+        attributes: ["id", "username", "email", "isActive", "verificationToken", "role"],
+        raw: true,
+      });
+      for (const u of matchedUsers) {
+        matchedUsersByEmail.set(String(u.email || "").trim().toLowerCase(), {
+          id: u.id,
+          username: u.username,
+          email: u.email,
+          isActive: Boolean(u.isActive),
+          pendingActivation: !u.isActive && Boolean(u.verificationToken),
+          role: u.role,
+        });
+      }
+    }
+
+    const enrichedItems = items.map((item) => {
+      const plain = typeof item.get === "function" ? item.get({ plain: true }) : item;
+      const emailKey = String(plain.email || "").trim().toLowerCase();
+      return {
+        ...plain,
+        isAccountSupport: ACCOUNT_SUPPORT_SUBJECTS.includes(plain.subject),
+        matchedUser: matchedUsersByEmail.get(emailKey) || null,
+      };
+    });
+
     return {
       errCode: 0,
       errMessage: "OK",
-      data: items,
+      data: enrichedItems,
       counts,
       pagination: {
         ...paginationMetadata,
@@ -619,11 +668,176 @@ const deleteUserTicket = async (userId, id) => {
   }
 };
 
+const resolveAccountTicket = async (
+  id,
+  adminUser = null,
+  { action = "unlock", adminReply = "" } = {},
+  io = null,
+) => {
+  const { deleteCache } = require("../../config/redis");
+  const {
+    getUserStatusKey,
+    getUserProfileKey,
+    getLoginFailKey,
+  } = require("../user/AuthHelper");
+
+  const t = await db.sequelize.transaction();
+  let ticket;
+  let targetUser;
+  const trimmedReply =
+    typeof adminReply === "string" && adminReply.trim()
+      ? adminReply.trim()
+      : action === "activate"
+        ? "Tài khoản của bạn đã được quản trị viên kích hoạt thành công. Bạn có thể đăng nhập ngay bây giờ."
+        : "Tài khoản của bạn đã được quản trị viên mở khóa thành công. Bạn có thể đăng nhập ngay bây giờ.";
+
+  try {
+    ticket = await db.ContactTicket.findByPk(id, { transaction: t });
+    if (!ticket) {
+      await t.rollback();
+      return {
+        errCode: 404,
+        statusCode: 404,
+        errorCode: "NOT_FOUND",
+        details: [{ field: "id", issue: "NOT_FOUND" }],
+      };
+    }
+
+    targetUser = await db.User.findOne({
+      where: {
+        email: ticket.email,
+        role: { [Op.ne]: "root" },
+      },
+      transaction: t,
+    });
+
+    if (!targetUser) {
+      await t.rollback();
+      return {
+        errCode: 404,
+        statusCode: 404,
+        errorCode: "USER_NOT_FOUND",
+        details: [{ field: "email", issue: "USER_NOT_FOUND" }],
+      };
+    }
+
+    await targetUser.update(
+      {
+        isActive: true,
+        verificationToken: null,
+        verificationTokenExpiresAt: null,
+      },
+      { transaction: t },
+    );
+
+    await ticket.update(
+      {
+        status: "resolved",
+        adminReply: trimmedReply,
+        repliedBy: adminUser?.id || null,
+        repliedAt: new Date(),
+      },
+      { transaction: t },
+    );
+
+    await t.commit();
+  } catch (err) {
+    await t.rollback();
+    logger.error("[ContactService.resolveAccountTicket] Transaction error:", err);
+    return {
+      errCode: -1,
+      statusCode: 500,
+      errorCode: "INTERNAL_SERVER_ERROR",
+    };
+  }
+
+  try {
+    await Promise.all([
+      deleteCache(getUserStatusKey(targetUser.id)),
+      deleteCache(getUserProfileKey(targetUser.id)),
+      deleteCache(getLoginFailKey(targetUser.email)),
+    ]);
+  } catch (cacheErr) {
+    logger.warn("[ContactService.resolveAccountTicket] Cache clear warning:", cacheErr?.message);
+  }
+
+  try {
+    await NotificationService.createNotification(
+      {
+        userId: targetUser.id,
+        title:
+          action === "activate"
+            ? `Tài khoản đã được kích hoạt (#${ticket.ticketCode})`
+            : `Tài khoản đã được mở khóa (#${ticket.ticketCode})`,
+        message: trimmedReply,
+        type: "system",
+        link: "/login",
+        metadata: {
+          source: "account_ticket_resolved",
+          ticketId: ticket.id,
+          ticketCode: ticket.ticketCode,
+          action,
+        },
+      },
+      null,
+      io,
+    );
+  } catch (notifErr) {
+    logger.warn("[ContactService.resolveAccountTicket] Notification warning:", notifErr?.message);
+  }
+
+  let emailSent = false;
+  if (ticket.email) {
+    try {
+      const safeName = escapeHtml(ticket.name || targetUser.username);
+      const safeCode = escapeHtml(ticket.ticketCode);
+      const safeReply = escapeHtml(trimmedReply).replace(/\n/g, "<br/>");
+      const actionTitle =
+        action === "activate" ? "Tài khoản đã được kích hoạt" : "Tài khoản đã được mở khóa";
+      const sent = await EmailService.sendEmail(
+        ticket.email,
+        `[TIENTECH SUPPORT #${ticket.ticketCode}] ${actionTitle}`,
+        `
+          <div style="font-family: Arial, sans-serif; padding: 20px; background: #f8fafc;">
+            <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0;">
+              <h2 style="margin-top: 0; color: #0f172a;">${actionTitle} (#${safeCode})</h2>
+              <p>Xin chào <strong>${safeName}</strong>,</p>
+              <div style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 16px; border-radius: 8px; color: #065f46; line-height: 1.6; margin: 16px 0;">
+                ${safeReply}
+              </div>
+              <p style="font-size: 13px; color: #475569;">Bạn có thể đăng nhập lại vào hệ thống TIENTECH Shop ngay bây giờ.</p>
+            </div>
+          </div>
+        `,
+      );
+      emailSent = Boolean(sent !== false);
+    } catch (emailErr) {
+      logger.warn("[ContactService.resolveAccountTicket] Email warning:", emailErr?.message);
+    }
+  }
+
+  return {
+    errCode: 0,
+    data: {
+      ticket,
+      user: {
+        id: targetUser.id,
+        username: targetUser.username,
+        email: targetUser.email,
+        isActive: true,
+      },
+      emailSent,
+    },
+  };
+};
+
 module.exports = {
   SUBJECT_LABELS,
+  ACCOUNT_SUPPORT_SUBJECTS,
   createTicket,
   getAllTickets,
   updateTicket,
+  resolveAccountTicket,
   getUserTickets,
   updateUserTicket,
   deleteUserTicket,

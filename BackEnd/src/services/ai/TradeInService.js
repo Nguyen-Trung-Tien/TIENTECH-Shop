@@ -133,7 +133,11 @@ Trả về JSON thuần theo cấu trúc:
     return {
       errCode: 0,
       data: rows,
-      meta: { totalItems: count, currentPage: Number(page), totalPages: Math.ceil(count / Number(limit)) },
+      pagination: {
+        totalItems: count,
+        currentPage: Number(page),
+        totalPages: Math.ceil(count / Number(limit)),
+      },
     };
   }
 
