@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { CheckCircle2 as FiCheckCircle } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import { CheckCircle2 as FiCheckCircle, Star, Package } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Modal, Button } from "../ui";
 import ReviewForm from "./ReviewForm";
 import { createReviewApi, getPendingReviewsApi } from "../../api/reviewApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
+import { getProductImage, handleImageError } from "../../utils/imageHelper";
 
 const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
   const { t } = useTranslation("catalog");
@@ -20,15 +21,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
   const [pendingProductIds, setPendingProductIds] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      setReviewingProductId(null);
-      setNewReview({ rating: 0, comment: "", images: [] });
-      fetchPendingProducts();
-    }
-  }, [isOpen]);
-
-  const fetchPendingProducts = async () => {
+  const fetchPendingProducts = useCallback(async () => {
     setLoading(true);
     try {
       const res = await getPendingReviewsApi();
@@ -40,7 +33,15 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setReviewingProductId(null);
+      setNewReview({ rating: 0, comment: "", images: [] });
+      fetchPendingProducts();
+    }
+  }, [isOpen, fetchPendingProducts]);
 
   const handleOpenForm = (productId) => {
     setReviewingProductId(productId);
@@ -48,6 +49,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
   };
 
   const handleSubmit = async () => {
+    if (submitting || !reviewingProductId) return;
     setSubmitting(true);
     try {
       const res = await createReviewApi({
@@ -58,7 +60,6 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
         showSuccessToast(t("reviews.submitSuccess"));
         setReviewedProductIds((prev) => [...prev, String(reviewingProductId)]);
         setReviewingProductId(null);
-        // Refresh pending list
         fetchPendingProducts();
         if (onReviewSuccess) onReviewSuccess();
       } else {
@@ -79,112 +80,125 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
       isOpen={isOpen}
       onClose={onClose}
       title={t("reviews.modalTitle", { code: order.orderCode || order.id })}
+      subtitle={t("reviews.intro")}
       size="lg"
       loading={submitting}
       loadingMessage={t("reviews.submittingMessage")}
+      footer={
+        <div className="flex justify-end w-full">
+          <Button variant="outline" onClick={onClose} disabled={submitting}>
+            {t("reviews.closeBtn")}
+          </Button>
+        </div>
+      }
     >
-      <div className="space-y-4 sm:space-y-6">
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-dark-text-secondary font-medium">
-          {t("reviews.intro")}
+      <div className="space-y-3">
+        {loading && pendingProductIds === null ? (
+          <div className="py-10 text-center flex flex-col items-center justify-center gap-3">
+            <UnifiedSpinner size="md" variant="primary" />
+            <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+              {t("reviews.loadingItems")}
+            </p>
+          </div>
+        ) : (
+          order.orderItems?.map((item) => {
+            const rawProductId = item.productId || item.product?.id;
+            const productId = rawProductId ? String(rawProductId) : null;
+            const imgSrc = getProductImage(item.product?.image || item.image);
 
-        </p>
+            const isReviewed = productId
+              ? reviewedProductIds.includes(productId) ||
+                (pendingProductIds !== null && !pendingProductIds.includes(productId))
+              : true;
 
-        <div className="space-y-3 sm:space-y-4 max-h-[60vh] overflow-y-auto pr-1 sm:pr-2 custom-scrollbar">
-          {loading && (pendingProductIds === null) ? (
-            <div className="py-12 text-center flex flex-col items-center justify-center gap-3">
-              <UnifiedSpinner size="md" variant="primary" />
-              <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">
-                {t("reviews.loadingItems")}
-              </p>
-            </div>
-          ) : (
-            order.orderItems?.map((item) => {
-              const rawProductId = item.productId || item.product?.id;
-              const productId = rawProductId ? String(rawProductId) : null;
-              
-              const isReviewed = productId
-                ? (reviewedProductIds.includes(productId) ||
-                   (pendingProductIds !== null &&
-                    !pendingProductIds.includes(productId)))
-                : true;
-
-              const isCurrent = reviewingProductId !== null && productId !== null && String(reviewingProductId) === productId;
+            const isCurrent =
+              reviewingProductId !== null &&
+              productId !== null &&
+              String(reviewingProductId) === productId;
 
             return (
               <div
                 key={item.id}
-                className="group bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 border border-slate-100 dark:border-dark-border hover:border-primary/20 dark:hover:border-brand/20 transition-all duration-300 shadow-sm"
+                className={`rounded-2xl p-4 border transition-all ${
+                  isCurrent
+                    ? "bg-white dark:bg-dark-surface border-primary/40 ring-2 ring-primary/10 shadow-sm"
+                    : "bg-slate-50/70 dark:bg-dark-bg/50 border-slate-200/70 dark:border-dark-border hover:border-slate-300 dark:hover:border-slate-700"
+                }`}
               >
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 sm:gap-6 min-w-0 w-full sm:w-auto flex-1">
-                    <div className="size-16 sm:size-20 bg-slate-50 dark:bg-dark-bg rounded-2xl sm:rounded-[24px] border border-slate-100 dark:border-dark-border p-2 flex-shrink-0">
-                      <img
-                        src={item.product?.image || item.image}
-                        alt=""
-                        className="w-full h-full object-contain dark:mix-blend-normal"
-                      />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div className="size-14 sm:size-16 bg-white dark:bg-dark-surface rounded-xl border border-slate-200/70 dark:border-dark-border p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                      {imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt={item.productName || ""}
+                          onError={handleImageError}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <Package className="size-6 text-slate-300 dark:text-slate-600" />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate mb-1">
+                      <h4 className="font-bold text-slate-900 dark:text-white text-sm truncate">
                         {item.productName}
                       </h4>
-                      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                        <p className="text-[10px] sm:text-[11px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
+                      <div className="flex items-center gap-2 flex-wrap mt-1">
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-dark-text-secondary">
                           {t("reviews.qtyLabel", { qty: item.quantity })}
-                        </p>
-                        <div className="size-1 bg-slate-200 dark:bg-dark-border rounded-full hidden sm:block"></div>
-                        <p className="text-[10px] sm:text-[11px] font-black text-primary dark:text-brand uppercase tracking-widest">
+                        </span>
+                        <span className="text-slate-300 dark:text-slate-600">•</span>
+                        <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                           {t("reviews.deliveredSuccess")}
-                        </p>
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="w-full sm:w-auto flex justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-dark-border">
+                  <div className="flex justify-end shrink-0">
                     {isReviewed ? (
-                      <div className="flex items-center gap-2 text-emerald-500 font-black text-[10px] uppercase tracking-[0.2em] bg-emerald-50 dark:bg-emerald-900/10 px-4 py-2 rounded-2xl border border-emerald-100 dark:border-emerald-900/20">
-                        <FiCheckCircle size={14} /> {t("reviews.reviewed")}
-                      </div>
+                      <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-xs bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1.5 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40">
+                        <FiCheckCircle className="size-3.5" />
+                        {t("reviews.reviewed")}
+                      </span>
                     ) : !isCurrent ? (
                       <Button
                         variant="primary"
-                        size="md"
-                        className="!rounded-2xl text-xs font-bold uppercase tracking-wider px-5 shadow-lg shadow-primary/10"
+                        size="sm"
+                        icon={Star}
+                        className="!rounded-xl font-bold px-4"
                         onClick={() => handleOpenForm(productId)}
                       >
                         {t("reviews.reviewBtn")}
                       </Button>
                     ) : (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setReviewingProductId(null)}
-                        className="px-4 py-2 rounded-xl text-[10px] font-black text-slate-400 dark:text-dark-text-secondary hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 uppercase tracking-[0.2em] transition-all"
+                        className="text-slate-500 hover:text-rose-500"
                       >
                         {t("reviews.cancelBtn")}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
 
                 {isCurrent && (
-                  <div className="mt-8 pt-8 border-t border-slate-100 dark:border-dark-border animate-in fade-in slide-in-from-top-4 duration-500">
+                  <div className="mt-4 pt-4 border-t border-slate-200/70 dark:border-dark-border">
                     <ReviewForm
                       newReview={newReview}
                       setNewReview={setNewReview}
                       onSubmit={handleSubmit}
                       loading={submitting}
+                      compact
                     />
                   </div>
                 )}
               </div>
             );
-          }))}
-        </div>
-
-        <div className="flex justify-end pt-4">
-          <Button variant="secondary" onClick={onClose}>
-            {t("reviews.closeBtn")}
-          </Button>
-        </div>
+          })
+        )}
       </div>
     </Modal>
   );

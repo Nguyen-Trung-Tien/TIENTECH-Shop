@@ -49,6 +49,7 @@ const ContactPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting || submitted) return;
     if (!formData.name?.trim() || !formData.email?.trim() || !formData.message?.trim()) {
       showErrorToast(t("contact.missingRequired"));
       return;
@@ -321,6 +322,7 @@ const ContactPage = () => {
                   type="submit"
                   size="xl"
                   loading={isSubmitting}
+                  disabled={isSubmitting || submitted}
                   loadingText={t("contact.submittingBtn")}
                   icon={FiSend}
                   className="w-full"

@@ -19,6 +19,7 @@
   "INVENTORY_OUT_OF_STOCK": "Sản phẩm đã hết hàng hoặc vượt quá số lượng tồn kho.",
   "INVENTORY_ITEM_UNAVAILABLE": "Sản phẩm hoặc phiên bản hiện đã ngừng kinh doanh.",
   "ORDER_INVALID_TRANSITION": "Không thể chuyển trạng thái đơn hàng theo quy trình hiện tại.",
+  "ORDER_RETURN_WINDOW_EXPIRED": "Đơn hàng đã quá thời hạn 7 ngày để yêu cầu trả hàng.",
   "ORDER_ALREADY_CANCELLED": "Đơn hàng này đã được hủy trước đó.",
   "VOUCHER_INVALID_OR_EXPIRED": "Mã giảm giá không hợp lệ, đã hết hạn hoặc chưa đạt giá trị tối thiểu.",
   "VOUCHER_NOT_STARTED": "Mã giảm giá chưa đến thời gian áp dụng.",

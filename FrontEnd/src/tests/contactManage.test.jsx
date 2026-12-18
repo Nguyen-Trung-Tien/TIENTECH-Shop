@@ -170,4 +170,37 @@ describe("ContactManage Component Tests", () => {
 
     expect(screen.getByText("Support Tickets Unified Page")).toBeInTheDocument();
   });
+
+  it("locks Save & Update button when saving and prevents duplicate updateContactTicketApi calls", async () => {
+    let resolveUpdate;
+    contactApi.updateContactTicketApi.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveUpdate = resolve;
+        }),
+    );
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><ContactManage /></QueryClientProvider>);
+
+    await waitFor(() => {
+      expect(screen.getByText("#TK101")).toBeInTheDocument();
+    });
+
+    const replyButtons = screen.getAllByRole("button", { name: /Xử lý & Phản hồi/i });
+    fireEvent.click(replyButtons[0]);
+
+    const saveBtn = await screen.findByRole("button", { name: /Lưu & Cập nhật/i });
+    fireEvent.click(saveBtn);
+    fireEvent.click(saveBtn);
+
+    expect(saveBtn).toBeDisabled();
+    expect(contactApi.updateContactTicketApi).toHaveBeenCalledTimes(1);
+
+    resolveUpdate({ errCode: 0, emailSent: false });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /Lưu & Cập nhật/i })).not.toBeInTheDocument();
+    });
+  });
 });

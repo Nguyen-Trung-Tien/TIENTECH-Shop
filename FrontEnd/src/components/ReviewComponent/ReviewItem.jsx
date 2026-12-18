@@ -119,11 +119,12 @@ const ReviewItem = ({ review, user }) => {
                   {[1, 2, 3, 4, 5].map((s) => (
                     <FaStar
                       key={s}
-                      size={11}
+                      size={14}
+                      strokeWidth={1.75}
                       className={
                         s <= review.rating
-                          ? "fill-current"
-                          : "text-slate-200 dark:text-dark-border"
+                          ? "text-amber-400 fill-amber-400"
+                          : "text-slate-300 dark:text-slate-600 fill-slate-100 dark:fill-slate-800/70"
                       }
                     />
                   ))}

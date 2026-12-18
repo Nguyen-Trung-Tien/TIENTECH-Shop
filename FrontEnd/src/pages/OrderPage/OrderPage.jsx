@@ -14,6 +14,7 @@ import { setCartItems } from "../../redux/cartSlice";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
 import AppPagination from "../../components/Pagination/Pagination";
 import { statusMap, paymentStatusMap } from "../../utils/StatusMap";
+import { isWithinReturnWindow } from "../../utils/constants";
 import { getProductImage, handleImageError } from "../../utils/imageHelper";
 import { StatusBadge } from "../../components/ui";
 import ReviewModal from "../../components/ReviewComponent/ReviewModal";
@@ -447,12 +448,18 @@ const OrderPage = () => {
 
                       {["delivered", "completed"].includes(o.status) && (
                         <>
-                          <button
-                            type="button" onClick={() => modal.open("return", o)}
-                            className="flex-1 sm:flex-none h-10 px-5 bg-warning text-white rounded-xl text-xs font-bold hover:bg-amber-600 transition-all shadow-md shadow-warning/20 dark:shadow-none flex items-center justify-center gap-2"
-                          >
-                            <FiRotateCcw size={16} /> {t("list.returnBtn")}
-                          </button>
+                          {isWithinReturnWindow(o) &&
+                            (!o.orderItems?.length ||
+                              o.orderItems.some(
+                                (item) => !item.returnStatus || item.returnStatus === "none",
+                              )) && (
+                              <button
+                                type="button" onClick={() => modal.open("return", o)}
+                                className="flex-1 sm:flex-none h-10 px-5 bg-warning text-white rounded-xl text-xs font-bold hover:bg-amber-600 transition-all shadow-md shadow-warning/20 dark:shadow-none flex items-center justify-center gap-2"
+                              >
+                                <FiRotateCcw size={16} /> {t("list.returnBtn")}
+                              </button>
+                            )}
                           <button
                             onClick={() => openReviewModal(o)}
                             className="flex-1 sm:flex-none h-10 px-5 bg-emerald-500 dark:bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-600 dark:hover:bg-emerald-700 transition-all shadow-md shadow-emerald-500/20 dark:shadow-none flex items-center justify-center gap-2"

@@ -2,6 +2,7 @@ import { XCircle as FiXCircle, CheckCircle2 as FiCheckCircle, SquarePen as FiEdi
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui";
+import { isWithinReturnWindow } from "../../../utils/constants";
 
 const isWithin12Hours = (dateString) => {
   if (!dateString) return false;
@@ -24,7 +25,9 @@ const OrderActions = ({
   const { t } = useTranslation("orders");
   if (!order) return null;
 
-  const hasReturnableItems = order?.orderItems?.some(
+  const hasReturnableItems =
+    isWithinReturnWindow(order) &&
+    order?.orderItems?.some(
     (item) => !item.returnStatus || item.returnStatus === "none",
   );
 

@@ -82,6 +82,7 @@ const STATUS_OPTIONS = [
   const [replyText, setReplyText] = useState("");
   const [sendEmailReply, setSendEmailReply] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savedAction, setSavedAction] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const invalidateTickets = useInvalidateContactTickets();
 
@@ -111,7 +112,7 @@ const STATUS_OPTIONS = [
   const selectedTicket = modal.isOpen("detail") ? modal.payload : null;
 
   const handleResolveAccount = async () => {
-    if (!selectedTicket || saving) return;
+    if (!selectedTicket || saving || savedAction) return;
     setSaving(true);
     try {
       const action = selectedTicket.matchedUser?.pendingActivation ? "activate" : "unlock";
@@ -120,6 +121,7 @@ const STATUS_OPTIONS = [
         adminReply: replyText,
       });
       if (res?.errCode === 0 || res?.success === true) {
+        setSavedAction(true);
         showSuccessToast(null, t("contacts.resolveAccountSuccess"));
         setSaving(false);
         modal.close();
@@ -141,6 +143,7 @@ const STATUS_OPTIONS = [
     setReplyStatus(ticket.status === "open" ? "resolved" : ticket.status || "resolved");
     setReplyText(ticket.adminReply || "");
     setSendEmailReply(false);
+    setSavedAction(false);
     modal.open("detail", ticket);
   };
 
@@ -150,7 +153,7 @@ const STATUS_OPTIONS = [
   }, [saving, modal]);
 
   const handleSaveTicket = async () => {
-    if (!selectedTicket) return;
+    if (!selectedTicket || saving || savedAction) return;
     setSaving(true);
     try {
       const payload = {
@@ -160,13 +163,15 @@ const STATUS_OPTIONS = [
       };
       const res = await updateContactTicketApi(selectedTicket.id, payload);
       if (res?.errCode === 0) {
+        setSavedAction(true);
         showSuccessToast(
           res.emailSent
             ? t("contacts.updateWithEmailSuccess")
             : res.errMessage || t("contacts.updateSuccess"),
         );
+        setSaving(false);
         modal.close();
-        await fetchTickets();
+        fetchTickets();
       } else {
         showErrorToast(
           res?.errMessage || t("contacts.updateFail"),
@@ -553,6 +558,7 @@ const STATUS_OPTIONS = [
                   variant="success"
                   onClick={handleResolveAccount}
                   loading={saving}
+                  disabled={saving || savedAction}
                   icon={<Unlock className="size-4" />}
                 >
                   {selectedTicket.matchedUser.pendingActivation
@@ -567,6 +573,7 @@ const STATUS_OPTIONS = [
               variant="primary"
               onClick={handleSaveTicket}
               loading={saving}
+              disabled={saving || savedAction}
               icon={<FiSend />}
             >
               Lưu &amp; Cập nhật

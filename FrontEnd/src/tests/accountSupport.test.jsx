@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import userReducer from "../redux/userSlice";
@@ -39,7 +39,11 @@ const renderLogin = (initialEntry = "/login") => {
   return render(
     <Provider store={store}>
       <MemoryRouter initialEntries={[initialEntry]}>
-        <LoginPage />
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/admin/dashboard" element={<div>Admin Dashboard Page</div>} />
+          <Route path="/" element={<div>Storefront Home</div>} />
+        </Routes>
       </MemoryRouter>
     </Provider>,
   );
@@ -151,6 +155,34 @@ describe("Account Lock & Activation Support on LoginPage", () => {
       expect(within(dialog).getByText(/TK777/)).toBeInTheDocument();
       expect(within(dialog).getByText(/đã tiếp nhận yêu cầu trước đó|request already received/i)).toBeInTheDocument();
       expect(contactApi.getAccountSupportStatusApi).not.toHaveBeenCalled();
+    });
+  });
+
+  it("redirects admin accounts to /admin/dashboard when logging in on LoginPage", async () => {
+    userApi.loginUser.mockResolvedValue({
+      errCode: 0,
+      data: {
+        user: {
+          id: 1,
+          email: "admin@tientech.vn",
+          username: "Admin",
+          role: "admin",
+        },
+      },
+    });
+
+    renderLogin("/login?redirect=/products");
+
+    fireEvent.change(screen.getByPlaceholderText("name@example.com"), {
+      target: { value: "admin@tientech.vn" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/nhập mật khẩu|enter your password/i), {
+      target: { value: "AdminPass123!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^(đăng nhập|sign in)$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Admin Dashboard Page")).toBeInTheDocument();
     });
   });
 });

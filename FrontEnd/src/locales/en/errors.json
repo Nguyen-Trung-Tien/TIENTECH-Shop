@@ -19,6 +19,7 @@
   "INVENTORY_OUT_OF_STOCK": "Product is out of stock or exceeds available inventory.",
   "INVENTORY_ITEM_UNAVAILABLE": "This product or variant is no longer available.",
   "ORDER_INVALID_TRANSITION": "Invalid order status transition.",
+  "ORDER_RETURN_WINDOW_EXPIRED": "The 7-day return window for this order has expired.",
   "ORDER_ALREADY_CANCELLED": "This order has already been cancelled.",
   "VOUCHER_INVALID_OR_EXPIRED": "Voucher is invalid, expired, or does not meet the minimum order value.",
   "VOUCHER_NOT_STARTED": "This voucher is not active yet.",

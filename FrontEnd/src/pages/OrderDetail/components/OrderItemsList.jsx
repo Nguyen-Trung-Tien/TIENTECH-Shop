@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../../components/ui";
 import { returnStatusMap } from "../../../utils/StatusMap";
+import { isWithinReturnWindow } from "../../../utils/constants";
 import { formatCurrency } from "../../../utils/format";
 import { getProductImage, handleImageError } from "../../../utils/imageHelper";
 
@@ -60,7 +61,7 @@ const OrderItemsList = ({ order, onOpenReturnModal, onCancelReturn }) => {
                     map={returnStatusMap}
                     status={item.returnStatus}
                   />
-                  {["delivered", "completed"].includes(order.status) &&
+                  {isWithinReturnWindow(order) &&
                     (!item.returnStatus || item.returnStatus === "none") && (
                       <button
                         onClick={() => onOpenReturnModal(item.id)}

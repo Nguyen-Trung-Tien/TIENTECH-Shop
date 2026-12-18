@@ -71,11 +71,11 @@ const ReviewComponent = ({
       className={
         embedded
           ? "transition-all duration-300"
-          : "bg-white dark:bg-dark-surface rounded-[40px] border border-slate-100 dark:border-dark-border p-8 md:p-14 shadow-soft transition-all duration-300"
+          : "bg-white dark:bg-dark-surface rounded-3xl border border-slate-100 dark:border-dark-border p-5 sm:p-8 shadow-soft transition-all duration-300"
       }
     >
       {/* Header */}
-      <div className="mb-10 pb-6 border-b border-slate-100 dark:border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="mb-6 pb-5 border-b border-slate-100 dark:border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
             {t("reviewsSection.title")}
@@ -92,29 +92,30 @@ const ReviewComponent = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
         {/* Rating Summary */}
-        <div className="lg:col-span-4 space-y-8">
-          <div className="bg-gradient-to-br from-slate-50 to-white dark:from-dark-bg dark:to-dark-surface rounded-[32px] p-8 text-center border border-slate-100 dark:border-dark-border shadow-inner relative overflow-hidden group">
+        <div className="lg:col-span-4 space-y-6">
+          <div className="bg-gradient-to-br from-slate-50 to-white dark:from-dark-bg dark:to-dark-surface rounded-3xl p-6 text-center border border-slate-100 dark:border-dark-border shadow-inner relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 blur-2xl group-hover:bg-primary/10 transition-all duration-700"></div>
-            <p className="text-6xl md:text-7xl font-display font-black text-slate-900 dark:text-white mb-2 tracking-tighter">
+            <p className="text-5xl md:text-6xl font-display font-black text-slate-900 dark:text-white mb-2 tracking-tighter tabular-nums">
               {averageRating}
             </p>
-            <div className="flex justify-center gap-1.5 mb-4">
+            <div className="flex justify-center gap-1.5 mb-3">
               {[...Array(5)].map((_, i) => (
                 <FiStar
                   key={i}
-                  size={22}
-                  className={`transition-all duration-500 ${
-                    i < Math.floor(Number(averageRating))
-                      ? "text-amber-400 fill-current drop-shadow-sm"
-                      : "text-slate-200 dark:text-dark-border"
+                  size={20}
+                  strokeWidth={1.75}
+                  className={`transition-all duration-300 ${
+                    i < Math.round(Number(averageRating))
+                      ? "text-amber-400 fill-amber-400 drop-shadow-sm"
+                      : "text-slate-300 dark:text-slate-600 fill-slate-100 dark:fill-slate-800/70"
                   }`}
                 />
               ))}
             </div>
-            <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em]">
-              Xếp hạng trung bình ({totalReviews} đánh giá)
+            <p className="text-[11px] font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider tabular-nums">
+              {t("reviewsSection.countBadge", { count: totalReviews })}
             </p>
           </div>
 
@@ -183,8 +184,9 @@ const ReviewComponent = ({
                       : "bg-white dark:bg-dark-surface text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-dark-border"
                   }`}
                 >
-                  <span>{t("reviewsSection.starLabel", { star })}</span>
-                  <span className="text-[10px] opacity-75">({count})</span>
+                  <span>{star}</span>
+                  <FiStar size={13} className="fill-amber-400 text-amber-400" />
+                  <span className="text-[11px] opacity-80 tabular-nums">({count})</span>
                 </button>
               );
             })}

@@ -181,6 +181,21 @@ const requestReturn = async (id, reason, user = null) => {
       return { errCode: 3, errMessage: "Chỉ có thể trả hàng cho đơn hàng đã giao thành công." };
     }
 
+    const RETURN_WINDOW_DAYS = 7;
+    const deliveredRef =
+      item.order.deliveredAt || item.order.updatedAt || item.order.orderDate;
+    if (deliveredRef) {
+      const diffMs = Date.now() - new Date(deliveredRef).getTime();
+      if (diffMs > RETURN_WINDOW_DAYS * 24 * 60 * 60 * 1000) {
+        return {
+          errCode: 400,
+          statusCode: 400,
+          errorCode: "ORDER_RETURN_WINDOW_EXPIRED",
+          details: [{ field: "orderId", issue: "ORDER_RETURN_WINDOW_EXPIRED", maxDays: RETURN_WINDOW_DAYS }],
+        };
+      }
+    }
+
     if (item.returnStatus !== "none") {
       return { errCode: 2, errMessage: "Sản phẩm này đã được yêu cầu trả hàng trước đó." };
     }

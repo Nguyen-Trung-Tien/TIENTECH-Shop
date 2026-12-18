@@ -34,3 +34,13 @@ export const paymentStatusMap = {
   [PAYMENT_STATUS.PAID]: { label: "Đã thanh toán", variant: "success" },
   [PAYMENT_STATUS.REFUNDED]: { label: "Đã hoàn tiền", variant: "info" },
 };
+
+export const RETURN_WINDOW_DAYS = 7;
+
+export const isWithinReturnWindow = (order, maxDays = RETURN_WINDOW_DAYS) => {
+  if (!order || !["delivered", "completed"].includes(order.status)) return false;
+  const refDate = order.deliveredAt || order.updatedAt || order.orderDate;
+  if (!refDate) return true;
+  const diffMs = Date.now() - new Date(refDate).getTime();
+  return diffMs <= maxDays * 24 * 60 * 60 * 1000;
+};

@@ -121,7 +121,14 @@ const LoginPage = () => {
     } catch {
       // Ignore storage error
     }
+    const isAdminRole = ["admin", "root"].includes(
+      String(user?.role || "").toLowerCase(),
+    );
     showSuccessToast(res.errMessage, t("auth:login.success"));
+    if (isAdminRole) {
+      navigate("/admin/dashboard", { replace: true });
+      return;
+    }
     navigate(getSafeRedirect(), { replace: true });
   };
 
