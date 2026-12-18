@@ -26,6 +26,12 @@ router.post(
 );
 
 router.get(
+  "/account-support/status",
+  sensitiveActionLimiter,
+  ContactController.handleGetAccountSupportStatus,
+);
+
+router.get(
   "/my-tickets",
   authenticateToken,
   ContactController.handleGetMyTickets,

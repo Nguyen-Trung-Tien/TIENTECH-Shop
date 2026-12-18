@@ -872,10 +872,47 @@ const resolveAccountTicket = async (
   };
 };
 
+const getAccountSupportStatus = async (email) => {
+  try {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    if (!normalizedEmail) {
+      return { errCode: 0, data: { pending: false } };
+    }
+    const existing = await db.ContactTicket.findOne({
+      where: {
+        email: normalizedEmail,
+        subject: { [Op.in]: ACCOUNT_SUPPORT_SUBJECTS },
+        status: { [Op.in]: ["open", "in_progress"] },
+      },
+      attributes: ["ticketCode", "status", "subject", "createdAt"],
+      order: [["createdAt", "DESC"]],
+    });
+
+    if (!existing) {
+      return { errCode: 0, data: { pending: false } };
+    }
+
+    return {
+      errCode: 0,
+      data: {
+        pending: true,
+        ticketCode: existing.ticketCode,
+        status: existing.status,
+        subject: existing.subject,
+        createdAt: existing.createdAt,
+      },
+    };
+  } catch (err) {
+    logger.warn("[ContactService.getAccountSupportStatus] Warning:", err?.message);
+    return { errCode: 0, data: { pending: false } };
+  }
+};
+
 module.exports = {
   SUBJECT_LABELS,
   ACCOUNT_SUPPORT_SUBJECTS,
   createTicket,
+  getAccountSupportStatus,
   getAllTickets,
   updateTicket,
   resolveAccountTicket,

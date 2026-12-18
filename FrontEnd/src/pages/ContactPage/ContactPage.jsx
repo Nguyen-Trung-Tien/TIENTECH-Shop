@@ -1,4 +1,4 @@
-import { Mail as FiMail, Phone as FiPhone, MapPin as FiMapPin, Clock as FiClock, Send as FiSend, CheckCircle2 as FiCheckCircle, MessageSquare as FiMessageSquare, Shield as FiShield, Headphones as FiHeadphones, UserCheck as FiUserCheck } from "lucide-react";
+import { Mail as FiMail, Phone as FiPhone, MapPin as FiMapPin, Clock as FiClock, Send as FiSend, CheckCircle2 as FiCheckCircle, MessageSquare as FiMessageSquare, Shield as FiShield, Headphones as FiHeadphones, UserCheck as FiUserCheck, ShieldAlert } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { submitContactApi } from "../../api/contactApi";
 import { m } from "framer-motion";
-import { Button, Input, Select, Textarea, PageShell } from "../../components/ui";
+import { Button, Input, Select, Textarea, PageShell, Modal } from "../../components/ui";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 
 const ContactPage = () => {
@@ -26,6 +26,7 @@ const ContactPage = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [pendingTicketModal, setPendingTicketModal] = useState(null);
 
   useEffect(() => {
     if (currentUser) {
@@ -69,11 +70,24 @@ const ContactPage = () => {
           res.errMessage || t("contact.submitSuccess"),
         );
       } else {
+        const code = res?.error?.code || res?.errorCode;
+        if (code === "ACCOUNT_SUPPORT_ALREADY_PENDING") {
+          setPendingTicketModal({
+            ticketCode: res?.error?.details?.[0]?.ticketCode || res?.details?.[0]?.ticketCode || "TK",
+          });
+        }
         showErrorToast(
           res?.errMessage || t("contact.submitFailed"),
         );
       }
     } catch (error) {
+      const data = error?.response?.data;
+      const code = data?.error?.code || data?.errorCode;
+      if (code === "ACCOUNT_SUPPORT_ALREADY_PENDING") {
+        setPendingTicketModal({
+          ticketCode: data?.error?.details?.[0]?.ticketCode || data?.details?.[0]?.ticketCode || "TK",
+        });
+      }
       showErrorToast(error, t("contact.submitError"));
     } finally {
       setIsSubmitting(false);
@@ -378,6 +392,29 @@ const ContactPage = () => {
           </div>
         </div>
       </div>
+
+      <Modal
+        isOpen={Boolean(pendingTicketModal)}
+        onClose={() => setPendingTicketModal(null)}
+        title={t("auth:accountSupport.alreadyPendingTitle")}
+        size="md"
+        footer={
+          <Button variant="primary" onClick={() => setPendingTicketModal(null)} className="w-full">
+            {t("auth:accountSupport.close")}
+          </Button>
+        }
+      >
+        <div className="flex flex-col items-center text-center space-y-3 py-2">
+          <div className="size-12 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <ShieldAlert className="size-6" />
+          </div>
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            {t("auth:accountSupport.alreadyPendingDesc", {
+              ticketCode: pendingTicketModal?.ticketCode || "TK",
+            })}
+          </p>
+        </div>
+      </Modal>
     </PageShell>
   );
 };

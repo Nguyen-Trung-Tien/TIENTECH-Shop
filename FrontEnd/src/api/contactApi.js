@@ -4,6 +4,12 @@ export const submitContactApi = async (data) => {
   return axiosClient.post("/contact", data);
 };
 
+export const getAccountSupportStatusApi = async (email) => {
+  return axiosClient.get("/contact/account-support/status", {
+    params: { email },
+  });
+};
+
 export const getContactTicketsApi = async (params = {}) => {
   return axiosClient.get("/contact/admin/tickets", { params });
 };

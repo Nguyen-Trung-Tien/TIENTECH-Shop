@@ -113,8 +113,18 @@ const handleResolveAccountTicket = async (req, res) => {
   }
 };
 
+const handleGetAccountSupportStatus = async (req, res) => {
+  try {
+    const result = await ContactService.getAccountSupportStatus(req.query?.email);
+    return handleResponse(res, result);
+  } catch (error) {
+    return handleError(res, error, "handleGetAccountSupportStatus");
+  }
+};
+
 module.exports = {
   handleSubmitContact,
+  handleGetAccountSupportStatus,
   handleGetMyTickets,
   handleGetAllTickets,
   handleUpdateTicket,

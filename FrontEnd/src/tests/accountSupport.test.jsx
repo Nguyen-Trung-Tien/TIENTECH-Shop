@@ -20,6 +20,10 @@ vi.mock("../api/userApi", () => ({
 
 vi.mock("../api/contactApi", () => ({
   submitContactApi: vi.fn(),
+  getAccountSupportStatusApi: vi.fn().mockResolvedValue({
+    errCode: 0,
+    data: { pending: false },
+  }),
 }));
 
 vi.mock("../utils/toastHelper", () => ({
@@ -145,6 +149,30 @@ describe("Account Lock & Activation Support on LoginPage", () => {
 
     await waitFor(() => {
       expect(within(dialog).getByText(/TK777/)).toBeInTheDocument();
+    });
+  });
+
+  it("immediately switches modal to pending popup when defaultEmail already has an open ticket", async () => {
+    contactApi.getAccountSupportStatusApi.mockResolvedValue({
+      errCode: 0,
+      data: { pending: true, ticketCode: "TK888", status: "open" },
+    });
+
+    renderLogin("/login?reason=locked");
+
+    fireEvent.change(screen.getByPlaceholderText("name@example.com"), {
+      target: { value: "locked@example.com" },
+    });
+
+    const reportBtn = screen.getAllByRole("button", {
+      name: /báo cáo|yêu cầu admin|report/i,
+    })[0];
+    fireEvent.click(reportBtn);
+
+    const dialog = screen.getByRole("dialog");
+    await waitFor(() => {
+      expect(contactApi.getAccountSupportStatusApi).toHaveBeenCalledWith("locked@example.com");
+      expect(within(dialog).getByText(/TK888/)).toBeInTheDocument();
     });
   });
 });
