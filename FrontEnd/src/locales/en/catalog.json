@@ -25,7 +25,24 @@
       "subtitle": "Handpicked genuine devices trending at TIENTECH",
       "tabFeatured": "Featured",
       "tabNewest": "Newest",
+      "tabDiscount": "On Sale",
       "allCategories": "All",
+      "filterBrandAll": "All brands",
+      "filterPriceAll": "All prices",
+      "priceUnder5": "Under 5M",
+      "price5to15": "5M - 15M",
+      "price15to30": "15M - 30M",
+      "priceOver30": "Over 30M",
+      "sortDefault": "Sort: Default",
+      "sortPriceAsc": "Price: Low to High",
+      "sortPriceDesc": "Price: High to Low",
+      "sortBestselling": "Best selling",
+      "sortNewest": "Newest",
+      "inStockOnly": "In stock",
+      "resetFilters": "Reset",
+      "showingCount": "{{count}} products",
+      "showMore": "Show {{count}} more",
+      "showLess": "Show less",
       "viewAllProducts": "View all products",
       "emptyTitle": "No products available",
       "emptyDescription": "Please check back later or browse the full catalog."
@@ -77,6 +94,7 @@
     "applyFilters": "Show results",
     "closeFilters": "Close filters",
     "resultsCount": "Showing {{count}} of {{total}} products",
+    "searching": "Filtering products...",
     "inStock": "In stock",
     "outOfStock": "Out of stock",
     "outOfStockShort": "Out of stock",
@@ -178,5 +196,32 @@
     "writeTitle": "Write your review",
     "writeSubtitleAuth": "Share your real experience with this product",
     "writeSubtitleGuest": "Sign in to submit a review"
+  },
+  "categoriesSection": {
+    "loadingTitle": "Featured Categories",
+    "titlePrefix": "Pioneering Tech",
+    "titleHighlight": "Categories",
+    "viewProducts": "View products"
+  },
+  "trustBanner": {
+    "titlePrefix": "Peace of Mind When Shopping at",
+    "subtitle": "Every device delivered is a lasting commitment to quality and after-sales care",
+    "p1Badge": "200% GUARANTEE",
+    "p1Title": "100% Genuine Hardware",
+    "p1Desc": "Direct authorized distribution from Apple, Samsung, Asus, Sony... Double refund if counterfeit.",
+    "p2Badge": "VIP STANDARD",
+    "p2Title": "24-Month VIP Warranty",
+    "p2Desc": "1-for-1 on-site replacement in the first 30 days. Loaner device support during warranty service.",
+    "p3Badge": "2H EXPRESS",
+    "p3Title": "Ultra-Fast & Safe Delivery",
+    "p3Desc": "2-hour inner-city delivery with multi-layer shockproof packaging and 100% order insurance.",
+    "p4Badge": "24/7 EXPERTS",
+    "p4Title": "In-Depth Tech Consultation",
+    "p4Desc": "Technology engineers help build PCs and optimize setups for creative, AI & gaming workloads for free."
+  },
+  "smartRecommendations": {
+    "title": "Related Products & AI Setup Picks",
+    "subtitle": "Compatible gear and tailored recommendations for your tech setup",
+    "exploreAll": "Explore all"
   }
 }

@@ -91,7 +91,7 @@ export default function OmniSearchModal({
         try {
           setLoading(true);
           const res = await searchSuggestionsApi(searchQuery);
-          if (res?.errCode === 0) {
+          if (res?.errCode === 0 || res?.success === true) {
             const suggestData = res.suggestions || res.data || {};
             setSuggestions({
               products: suggestData.products || [],
@@ -112,6 +112,7 @@ export default function OmniSearchModal({
   const handleInputChange = (e) => {
     const value = e.target.value;
     setQuery(value);
+    setLoading(Boolean(value.trim()));
     fetchSuggestions(value);
   };
 
@@ -181,6 +182,7 @@ export default function OmniSearchModal({
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         setQuery(transcript);
+        setLoading(Boolean(transcript.trim()));
         fetchSuggestions(transcript);
         showSuccessToast(`Đã nhận diện: "${transcript}"`);
       };

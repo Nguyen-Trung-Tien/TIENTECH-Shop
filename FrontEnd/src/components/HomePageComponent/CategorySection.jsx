@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";
 import { useCategoriesQuery } from "../../features/shared/queries/catalogQueries";
@@ -10,6 +11,7 @@ const CategorySection = React.memo(
     loading: propLoading,
     parentLoading = false,
   }) => {
+    const { t } = useTranslation("catalog");
     const navigate = useNavigate();
     const shouldFetch = !parentLoading && !Array.isArray(propCategories);
     const { data: fetchedCategories = [], isLoading: queryLoading } =
@@ -26,8 +28,8 @@ const CategorySection = React.memo(
         <section className="py-8 bg-slate-50/50 dark:bg-black/50 transition-colors duration-300">
           <div className="container-custom">
             <div className="flex flex-col items-center mb-8 text-center">
-              <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight uppercase">
-                Danh Mục Nổi Bật
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight uppercase">
+                {t("categoriesSection.loadingTitle")}
               </h2>
               <div className="h-1.5 w-16 bg-blue-600 mt-2 rounded-full shadow-lg shadow-blue-500/20"></div>
             </div>
@@ -49,9 +51,9 @@ const CategorySection = React.memo(
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-4 gap-3">
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Danh Mục Công Nghệ{" "}
+                {t("categoriesSection.titlePrefix")}{" "}
                 <span className="text-primary dark:text-blue-400">
-                  Tiên Phong
+                  {t("categoriesSection.titleHighlight")}
                 </span>
               </h2>
             </div>
@@ -88,7 +90,7 @@ const CategorySection = React.memo(
                       {cat.name}
                     </h3>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block truncate mt-1 group-hover:text-primary transition-colors">
-                      Xem sản phẩm &rarr;
+                      {t("categoriesSection.viewProducts")} &rarr;
                     </span>
                   </div>
                 </div>

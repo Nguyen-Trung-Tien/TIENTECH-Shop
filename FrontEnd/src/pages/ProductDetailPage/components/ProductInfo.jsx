@@ -189,7 +189,7 @@ const ProductInfo = ({
   }, [product?.variants, activeStock]);
 
   return (
-    <div className="lg:col-span-5 flex flex-col space-y-5 min-w-0">
+    <div className="lg:col-span-7 flex flex-col space-y-4 min-w-0">
       {/* Brand & Auspicious Tags */}
       <div className="space-y-2.5">
         <div className="flex items-center flex-wrap gap-2 min-w-0">

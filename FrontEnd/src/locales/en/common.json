@@ -60,6 +60,7 @@
     "tradeIn": "Trade-In",
     "warranty": "Warranty Lookup",
     "contact": "Contact",
+    "support": "Support",
     "cart": "Cart",
     "orders": "Orders",
     "profile": "Profile",
@@ -259,5 +260,31 @@
     "ctaDesc": "Equip yourself with genuine devices backed by our 1-for-1 replacement policy and dedicated technical support.",
     "shopNow": "Shop now",
     "contactAdvice": "Get consultation"
+  },
+  "header": {
+    "searchPlaceholder": "Search products, brands, components...",
+    "visualSearchAria": "AI Vision image search",
+    "quickSearchAria": "Quick AI search",
+    "accountMenuAria": "Personal account menu",
+    "mobileNavAria": "Mobile navigation"
+  },
+  "supportNav": {
+    "hubBack": "Support Center",
+    "tocTitle": "Contents"
+  },
+  "notificationsPage": {
+    "title": "Your Notifications",
+    "subtitle": "Track order updates, promotions, and account security alerts.",
+    "markAllRead": "Mark all as read",
+    "clearAll": "Clear all",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread",
+      "order": "Orders",
+      "promotion": "Promotions",
+      "system": "System"
+    },
+    "emptyTitle": "No notifications",
+    "emptyDesc": "No matching notifications found in this category."
   }
 }

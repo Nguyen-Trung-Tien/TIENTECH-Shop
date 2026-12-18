@@ -100,7 +100,7 @@ const WishlistPage = () => {
       title={t("wishlist.title")}
       actions={wishlistActions}
     >
-      {wishlist.length > 0 && (
+      {wishlist.length > 0 && error && (
         <AlertBanner variant="error" message={error} onRetry={fetchWishlist} className="mb-4" />
       )}
       <AnimatePresence mode="wait">

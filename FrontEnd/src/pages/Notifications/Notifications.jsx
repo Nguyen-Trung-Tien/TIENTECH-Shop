@@ -1,6 +1,7 @@
 import { Bell as FiBell, Package as FiPackage, Info as FiInfo, Check as FiCheck, ArrowLeft as FiArrowLeft, Clock as FiClock, Trash2 as FiTrash2, Tag as FiTag, Shield as FiShield, ExternalLink as FiExternalLink, Copy as FiCopy } from "lucide-react";
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import {
   getNotificationsApi,
   markAsReadApi,
@@ -23,6 +24,7 @@ import {
 } from "../../utils/notificationHelpers";
 
 const Notifications = () => {
+  const { t } = useTranslation("common");
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
@@ -286,16 +288,16 @@ const Notifications = () => {
 
   return (
     <AccountLayout
-      title="Thông báo của bạn"
-      subtitle="Cập nhật trạng thái đơn hàng, ưu đãi và cảnh báo bảo mật tài khoản."
+      title={t("notificationsPage.title")}
+      subtitle={t("notificationsPage.subtitle")}
       actions={
         notifications.length > 0 && (
           <>
             <Button variant="outline" size="sm" onClick={handleMarkAllRead}>
-              <FiCheck className="size-3.5" aria-hidden="true" /> Đánh dấu đã đọc
+              <FiCheck className="size-3.5" aria-hidden="true" /> {t("notificationsPage.markAllRead")}
             </Button>
             <Button variant="danger" size="sm" onClick={() => setShowClearModal(true)}>
-              <FiTrash2 className="size-3.5" aria-hidden="true" /> Xóa tất cả
+              <FiTrash2 className="size-3.5" aria-hidden="true" /> {t("notificationsPage.clearAll")}
             </Button>
           </>
         )
@@ -306,11 +308,11 @@ const Notifications = () => {
         {/* Tab Filters */}
         <div className="flex items-center gap-1.5 mb-4 bg-[var(--surface-1)] p-1.5 rounded-lg border border-[var(--border-subtle)] overflow-x-auto scrollbar-hide">
           {[
-            { id: "all", label: "Tất cả" },
-            { id: "unread", label: "Chưa đọc" },
-            { id: "order", label: "Đơn hàng" },
-            { id: "promotion", label: "Khuyến mãi" },
-            { id: "system", label: "Hệ thống" },
+            { id: "all", label: t("notificationsPage.tabs.all") },
+            { id: "unread", label: t("notificationsPage.tabs.unread") },
+            { id: "order", label: t("notificationsPage.tabs.order") },
+            { id: "promotion", label: t("notificationsPage.tabs.promotion") },
+            { id: "system", label: t("notificationsPage.tabs.system") },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -518,8 +520,8 @@ const Notifications = () => {
             <div className="p-6">
               <EmptyState
                 icon={FiBell}
-                title="Không có thông báo nào"
-                description="Không tìm thấy thông báo phù hợp trong mục này."
+                title={t("notificationsPage.emptyTitle")}
+                description={t("notificationsPage.emptyDesc")}
               />
             </div>
           )}

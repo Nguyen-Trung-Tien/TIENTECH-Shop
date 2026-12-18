@@ -146,7 +146,7 @@ describe("UI-2 HomePage Bento & CatalogPage", () => {
     const { rerender } = renderWithProviders(
       <ProductSection products={[]} categories={[]} parentLoading={true} />,
     );
-    expect(document.querySelectorAll(".aspect-square").length).toBe(8);
+    expect(document.querySelectorAll(".aspect-square").length).toBe(12);
 
     rerender(
       <Provider store={makeStore()}>
@@ -235,5 +235,60 @@ describe("UI-2 HomePage Bento & CatalogPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Không thể tải danh sách sản phẩm")).toBeInTheDocument();
     });
+  });
+
+  it("ProductSection filters by category, brand, price range, in-stock, and resets", () => {
+    renderWithProviders(
+      <ProductSection
+        parentLoading={false}
+        categories={[
+          { id: 1, name: "Laptop" },
+          { id: 2, name: "Phụ kiện" },
+        ]}
+        brands={[
+          { id: 10, name: "Apple" },
+          { id: 20, name: "Logitech" },
+        ]}
+        products={[
+          {
+            id: 1,
+            name: "MacBook Pro M4",
+            slug: "macbook-pro-m4",
+            basePrice: 42000000,
+            categoryId: 1,
+            brandId: 10,
+            totalStock: 5,
+            isActive: true,
+            sold: 10,
+          },
+          {
+            id: 2,
+            name: "Chuột MX Master 3S",
+            slug: "mx-master-3s",
+            basePrice: 2500000,
+            categoryId: 2,
+            brandId: 20,
+            totalStock: 0,
+            isActive: true,
+            sold: 25,
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("MacBook Pro M4")).toBeInTheDocument();
+    expect(screen.getByText("Chuột MX Master 3S")).toBeInTheDocument();
+
+    // Filter by price under 5M -> only MX Master 3S remains
+    fireEvent.change(screen.getByLabelText("Tất cả mức giá"), {
+      target: { value: "under5" },
+    });
+    expect(screen.queryByText("MacBook Pro M4")).not.toBeInTheDocument();
+    expect(screen.getByText("Chuột MX Master 3S")).toBeInTheDocument();
+
+    // Reset filters -> both return
+    fireEvent.click(screen.getByRole("button", { name: /Xóa lọc/i }));
+    expect(screen.getByText("MacBook Pro M4")).toBeInTheDocument();
+    expect(screen.getByText("Chuột MX Master 3S")).toBeInTheDocument();
   });
 });

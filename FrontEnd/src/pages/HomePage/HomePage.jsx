@@ -38,9 +38,6 @@ const HomePage = () => {
 
   return (
     <div className="bg-slate-50 dark:bg-dark-bg transition-colors duration-300 flex-1 overflow-x-clip">
-      {/* Bento Hero Grid */}
-      <HeroSection homeData={homeData} loading={homeLoading} />
-
       <div className="min-w-0">
         {homeError && (
           <div className="container-custom pt-4">
@@ -48,15 +45,19 @@ const HomePage = () => {
           </div>
         )}
 
-        {/* Quick Categories */}
-        <CategorySection
+        {/* Top Product Filter & Grid */}
+        <ProductSection
+          products={homeData?.products}
           categories={homeData?.categories}
+          brands={homeData?.brands}
           parentLoading={homeLoading}
         />
 
-        {/* Featured & Newest Products Grid */}
-        <ProductSection
-          products={homeData?.products}
+        {/* Bento Hero Grid */}
+        <HeroSection homeData={homeData} loading={homeLoading} />
+
+        {/* Quick Categories */}
+        <CategorySection
           categories={homeData?.categories}
           parentLoading={homeLoading}
         />

@@ -25,7 +25,24 @@
       "subtitle": "Tuyển chọn thiết bị chính hãng được quan tâm nhất tại TIENTECH",
       "tabFeatured": "Nổi bật",
       "tabNewest": "Mới nhất",
+      "tabDiscount": "Giảm giá",
       "allCategories": "Tất cả",
+      "filterBrandAll": "Tất cả thương hiệu",
+      "filterPriceAll": "Tất cả mức giá",
+      "priceUnder5": "Dưới 5 triệu",
+      "price5to15": "5 - 15 triệu",
+      "price15to30": "15 - 30 triệu",
+      "priceOver30": "Trên 30 triệu",
+      "sortDefault": "Sắp xếp: Mặc định",
+      "sortPriceAsc": "Giá: Thấp đến cao",
+      "sortPriceDesc": "Giá: Cao đến thấp",
+      "sortBestselling": "Bán chạy nhất",
+      "sortNewest": "Mới nhất",
+      "inStockOnly": "Còn hàng",
+      "resetFilters": "Xóa lọc",
+      "showingCount": "{{count}} sản phẩm",
+      "showMore": "Xem thêm {{count}} sản phẩm",
+      "showLess": "Thu gọn",
       "viewAllProducts": "Xem tất cả sản phẩm",
       "emptyTitle": "Chưa có sản phẩm hiển thị",
       "emptyDescription": "Vui lòng quay lại sau hoặc khám phá toàn bộ danh mục."
@@ -77,6 +94,7 @@
     "applyFilters": "Xem kết quả",
     "closeFilters": "Đóng bộ lọc",
     "resultsCount": "Hiển thị {{count}} / {{total}} sản phẩm",
+    "searching": "Đang lọc sản phẩm...",
     "inStock": "Còn hàng",
     "outOfStock": "Hết hàng",
     "outOfStockShort": "Tạm hết",
@@ -178,5 +196,32 @@
     "writeTitle": "Viết đánh giá của bạn",
     "writeSubtitleAuth": "Chia sẻ trải nghiệm thực tế của bạn với sản phẩm này",
     "writeSubtitleGuest": "Đăng nhập để gửi đánh giá"
+  },
+  "categoriesSection": {
+    "loadingTitle": "Danh Mục Nổi Bật",
+    "titlePrefix": "Danh Mục Công Nghệ",
+    "titleHighlight": "Tiên Phong",
+    "viewProducts": "Xem sản phẩm"
+  },
+  "trustBanner": {
+    "titlePrefix": "Đặc Quyền An Tâm Khi Mua Sắm Tại",
+    "subtitle": "Mỗi thiết bị đến tay khách hàng là một cam kết bền vững về chất lượng và dịch vụ hậu mãi",
+    "p1Badge": "CAM KẾT 200%",
+    "p1Title": "100% Chính Hãng Hàng Đầu",
+    "p1Desc": "Nhập khẩu và phân phối trực tiếp từ Apple, Samsung, Asus, Sony... Bồi hoàn gấp đôi nếu phát hiện hàng nhái.",
+    "p2Badge": "TIÊU CHUẨN VIP",
+    "p2Title": "Bảo Hành VIP 24 Tháng",
+    "p2Desc": "Chính sách 1 đổi 1 tận nơi trong 30 ngày đầu tiên. Hỗ trợ mượn máy thay thế trong suốt thời gian bảo hành.",
+    "p3Badge": "HỎA TỐC 2H",
+    "p3Title": "Giao Siêu Tốc & An Toàn",
+    "p3Desc": "Giao nhanh 2 giờ tại nội thành. Đóng gói chuyên dụng chống sốc đa tầng và bảo hiểm đơn hàng 100% giá trị.",
+    "p4Badge": "CHUYÊN GIA 24/7",
+    "p4Title": "Tư Vấn Kỹ Thuật Chuyên Sâu",
+    "p4Desc": "Đội ngũ kỹ sư công nghệ hỗ trợ build PC, cấu hình tối ưu đồ họa, AI & gaming hoàn toàn miễn phí trọn đời."
+  },
+  "smartRecommendations": {
+    "title": "Sản Phẩm Liên Quan & Gợi Ý Setup AI",
+    "subtitle": "Sản phẩm đồng bộ và gợi ý phù hợp cho nhu cầu công nghệ của bạn",
+    "exploreAll": "Khám phá tất cả"
   }
 }

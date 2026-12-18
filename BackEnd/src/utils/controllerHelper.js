@@ -318,7 +318,7 @@ const handleResponse = (res, result, successStatus = HTTP_STATUS.OK) => {
     if (sanitizedResult.pagination && typeof sanitizedResult.pagination === "object") {
       Object.assign(meta, sanitizedResult.pagination);
     }
-    for (const pKey of ["page", "limit", "total", "totalPages"]) {
+    for (const pKey of ["page", "limit", "total", "totalPages", "unreadCount"]) {
       if (sanitizedResult[pKey] !== undefined) {
         meta[pKey] = sanitizedResult[pKey];
       }
@@ -339,6 +339,7 @@ const handleResponse = (res, result, successStatus = HTTP_STATUS.OK) => {
         "limit",
         "total",
         "totalPages",
+        "unreadCount",
       ]);
       const extraKeys = Object.keys(sanitizedResult).filter(
         (k) => !IGNORED.has(k),

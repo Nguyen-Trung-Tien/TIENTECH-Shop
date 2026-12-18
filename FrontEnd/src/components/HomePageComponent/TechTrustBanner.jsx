@@ -1,78 +1,74 @@
 import { Shield as FiShield, Truck as FiTruck, RefreshCw as FiRefreshCw, Headphones as FiHeadphones, Lock as FiLock, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 
-const TRUST_PILLARS = [
-  {
-    icon: <FiShield className="size-6 text-cyan-400" />,
-    badge: "CAM KẾT 200%",
-    title: "100% Chính Hãng Hàng Đầu",
-    desc: "Nhập khẩu và phân phối trực tiếp từ Apple, Samsung, Asus, Sony... Bồi hoàn gấp đôi nếu phát hiện hàng nhái.",
-    borderHover: "hover:border-cyan-500/50",
-    glowColor: "from-cyan-500/10 to-transparent",
-  },
-  {
-    icon: <FiRefreshCw className="size-6 text-indigo-400" />,
-    badge: "TIÊU CHUẨN VIP",
-    title: "Bảo Hành VIP 24 Tháng",
-    desc: "Chính sách 1 đổi 1 tận nơi trong 30 ngày đầu tiên. Hỗ trợ mượn máy thay thế trong suốt thời gian bảo hành.",
-    borderHover: "hover:border-indigo-500/50",
-    glowColor: "from-indigo-500/10 to-transparent",
-  },
-  {
-    icon: <FiTruck className="size-6 text-emerald-400" />,
-    badge: "HỎA TỐC 2H",
-    title: "Giao Siêu Tốc & An Toàn",
-    desc: "Giao nhanh 2 giờ tại nội thành. Đóng gói chuyên dụng chống sốc đa tầng và bảo hiểm đơn hàng 100% giá trị.",
-    borderHover: "hover:border-emerald-500/50",
-    glowColor: "from-emerald-500/10 to-transparent",
-  },
-  {
-    icon: <FiHeadphones className="size-6 text-violet-400" />,
-    badge: "CHUYÊN GIA 24/7",
-    title: "Tư Vấn Kỹ Thuật Chuyên Sâu",
-    desc: "Đội ngũ kỹ sư công nghệ hỗ trợ build PC, cấu hình tối ưu đồ họa, AI & gaming hoàn toàn miễn phí trọn đời.",
-    borderHover: "hover:border-violet-500/50",
-    glowColor: "from-violet-500/10 to-transparent",
-  },
-];
-
 const TechTrustBanner = () => {
-  return (
-    <section className="py-8 md:py-12 relative overflow-hidden bg-slate-100/60 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
-      {/* Ambient background blur */}
-      <div className="absolute top-1/2 left-1/3 w-[500px] h-[250px] bg-cyan-500/5 dark:bg-cyan-500/10 blur-[130px] rounded-full pointer-events-none"></div>
+  const { t } = useTranslation("catalog");
 
+  const trustPillars = [
+    {
+      icon: <FiShield className="size-4 text-cyan-500" aria-hidden="true" />,
+      badge: t("trustBanner.p1Badge"),
+      title: t("trustBanner.p1Title"),
+      desc: t("trustBanner.p1Desc"),
+      borderHover: "hover:border-cyan-500/50",
+    },
+    {
+      icon: <FiRefreshCw className="size-4 text-indigo-500" aria-hidden="true" />,
+      badge: t("trustBanner.p2Badge"),
+      title: t("trustBanner.p2Title"),
+      desc: t("trustBanner.p2Desc"),
+      borderHover: "hover:border-indigo-500/50",
+    },
+    {
+      icon: <FiTruck className="size-4 text-emerald-500" aria-hidden="true" />,
+      badge: t("trustBanner.p3Badge"),
+      title: t("trustBanner.p3Title"),
+      desc: t("trustBanner.p3Desc"),
+      borderHover: "hover:border-emerald-500/50",
+    },
+    {
+      icon: <FiHeadphones className="size-4 text-violet-500" aria-hidden="true" />,
+      badge: t("trustBanner.p4Badge"),
+      title: t("trustBanner.p4Title"),
+      desc: t("trustBanner.p4Desc"),
+      borderHover: "hover:border-violet-500/50",
+    },
+  ];
+
+  return (
+    <section className="py-6 sm:py-8 relative overflow-hidden bg-[var(--surface-0)] border-b border-[var(--border-subtle)] transition-colors duration-200">
       <div className="container-custom relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-            Đặc Quyền An Tâm Khi Mua Sắm Tại{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-500">
+        <div className="text-center max-w-2xl mx-auto mb-5">
+          <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight">
+            {t("trustBanner.titlePrefix")}{" "}
+            <span className="text-primary dark:text-blue-400">
               TIENTECH
             </span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-2">
-            Mỗi thiết bị đến tay khách hàng là một cam kết bền vững về chất lượng và dịch vụ hậu mãi
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
+            {t("trustBanner.subtitle")}
           </p>
         </div>
 
         {/* 4 Trust Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-          {TRUST_PILLARS.map((item, idx) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {trustPillars.map((item, idx) => (
             <Motion.div
               key={idx}
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: idx * 0.05 }}
+              transition={{ delay: idx * 0.04 }}
               className="min-w-0"
             >
               <div
-                className={`relative p-5 rounded-2xl bg-white/90 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full group hover:-translate-y-1 ${item.borderHover}`}
+                className={`relative p-4 rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)] transition-colors duration-200 flex flex-col justify-between h-full group ${item.borderHover}`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="size-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-inner">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="size-9 rounded-md bg-[var(--surface-2)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
                       {item.icon}
                     </div>
                     <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">

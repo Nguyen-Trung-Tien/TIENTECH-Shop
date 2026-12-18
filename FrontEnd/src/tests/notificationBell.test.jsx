@@ -189,4 +189,46 @@ describe("NotificationBell Component Tests", () => {
       })
     );
   });
+
+  it("renders unread badge from Envelope response (success + meta.unreadCount)", async () => {
+    const notificationApi = await import("../api/notificationApi");
+    notificationApi.getNotificationsApi.mockResolvedValueOnce({
+      success: true,
+      data: [{ id: 1, title: "Đơn mới", message: "Test", isRead: false }],
+      meta: { unreadCount: 4, total: 1, totalPages: 1 },
+    });
+
+    await act(async () => {
+      render(
+        <Provider store={store}>
+          <MemoryRouter>
+            <NotificationBell />
+          </MemoryRouter>
+        </Provider>
+      );
+    });
+
+    expect(screen.getByText("4")).toBeInTheDocument();
+  });
+
+  it("renders 9+ unread badge from legacy response (errCode: 0 + unreadCount > 9)", async () => {
+    const notificationApi = await import("../api/notificationApi");
+    notificationApi.getNotificationsApi.mockResolvedValueOnce({
+      errCode: 0,
+      data: [],
+      unreadCount: 12,
+    });
+
+    await act(async () => {
+      render(
+        <Provider store={store}>
+          <MemoryRouter>
+            <NotificationBell />
+          </MemoryRouter>
+        </Provider>
+      );
+    });
+
+    expect(screen.getByText("9+")).toBeInTheDocument();
+  });
 });

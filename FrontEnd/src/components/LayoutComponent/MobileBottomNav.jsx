@@ -2,11 +2,13 @@ import { Home as FiHome, LayoutGrid as FiGrid, ShoppingCart as FiShoppingCart, P
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 
 const HIDE_BOTTOM_NAV_PREFIXES = ["/product-detail", "/checkout"];
 
 const MobileBottomNav = () => {
+  const { t } = useTranslation("common");
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
   const cartItemCount = useSelector(
@@ -19,29 +21,29 @@ const MobileBottomNav = () => {
   }
 
   const navItems = [
-    { to: "/", label: "Trang chủ", icon: FiHome, match: (p) => p === "/" },
+    { to: "/", label: t("nav.home"), icon: FiHome, match: (p) => p === "/" },
     {
       to: "/products",
-      label: "Sản phẩm",
+      label: t("nav.products"),
       icon: FiGrid,
       match: (p) => p.startsWith("/products") || p.startsWith("/product-"),
     },
     {
       to: "/cart",
-      label: "Giỏ hàng",
+      label: t("nav.cart"),
       icon: FiShoppingCart,
       badge: cartItemCount,
       match: (p) => p.startsWith("/cart"),
     },
     {
       to: user ? "/orders" : "/login",
-      label: "Đơn hàng",
+      label: t("nav.orders"),
       icon: FiPackage,
       match: (p) => p.startsWith("/order"),
     },
     {
       to: user ? "/profile" : "/login",
-      label: user ? "Tài khoản" : "Đăng nhập",
+      label: user ? t("nav.account") : t("nav.login"),
       icon: FiUser,
       match: (p) => p.startsWith("/profile") || p.startsWith("/login"),
     },
@@ -49,7 +51,7 @@ const MobileBottomNav = () => {
 
   return (
     <nav
-      aria-label="Điều hướng di động"
+      aria-label={t("header.mobileNavAria")}
       className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-dark-surface/95 backdrop-blur-lg border-t border-surface-200 dark:border-dark-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
     >
       <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">

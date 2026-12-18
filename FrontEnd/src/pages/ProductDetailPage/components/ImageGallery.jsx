@@ -48,9 +48,9 @@ const ImageGallery = ({
   };
 
   return (
-    <div className="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+    <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
       {/* Main Preview Container - Precision Tech Hybrid */}
-      <div className="relative aspect-square rounded-[var(--radius-md)] overflow-hidden bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-center group p-6 transition-colors duration-150">
+      <div className="relative h-[260px] sm:h-[320px] lg:h-[360px] rounded-[var(--radius-md)] overflow-hidden bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-center group p-4 transition-colors duration-150">
         {/* Subtle Decorative Aura */}
         <div className="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent opacity-70 pointer-events-none" />
 
@@ -116,7 +116,7 @@ const ImageGallery = ({
                 key={idx}
                 type="button"
                 onClick={() => setMainImage(img.imageUrl)}
-                className={`flex-shrink-0 size-16 rounded-2xl border-2 overflow-hidden transition-all p-1 bg-white dark:bg-dark-card cursor-pointer ${
+                className={`flex-shrink-0 size-12 rounded-lg border-2 overflow-hidden transition-all p-1 bg-white dark:bg-dark-card cursor-pointer ${
                   isActive
                     ? "border-primary scale-105 shadow-md shadow-primary/20 ring-2 ring-primary/20"
                     : "border-slate-200/70 dark:border-dark-border opacity-70 hover:opacity-100 hover:border-slate-300"

@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, BookOpen } from "lucide-react";
 
 /**
@@ -13,6 +14,7 @@ const EditorialPolicyLayout = ({
   toc = [],
   children,
 }) => {
+  const { t } = useTranslation("common");
   return (
     <div className="flex-1 bg-[var(--surface-0)] text-[var(--text-primary)] py-6 sm:py-8 transition-colors duration-200">
       <div className="w-full max-w-[1140px] mx-auto px-3 sm:px-6 min-w-0">
@@ -23,7 +25,7 @@ const EditorialPolicyLayout = ({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-primary transition-colors mb-3"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
-            <span>Trung tâm hỗ trợ</span>
+            <span>{t("supportNav.hubBack")}</span>
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -55,7 +57,7 @@ const EditorialPolicyLayout = ({
               <div className="rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)] p-3">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2.5">
                   <BookOpen className="size-3.5" aria-hidden="true" />
-                  <span>Mục lục</span>
+                  <span>{t("supportNav.tocTitle")}</span>
                 </p>
                 <nav className="space-y-1">
                   {toc.map((item) => (

@@ -165,8 +165,10 @@ const ProductCard = ({ product, variant = "default" }) => {
       let fullP = null;
       try {
         const res = await getProductByIdApi(id);
-        if (res.errCode === 0 && res.product) {
-          fullP = res.product;
+        const fetchedProduct =
+          res?.product || (res?.data && res.data.id ? res.data : null);
+        if ((res?.errCode === 0 || res?.success === true) && fetchedProduct) {
+          fullP = fetchedProduct;
           const checkHasVariants =
             fullP.hasVariants === true ||
             fullP.hasVariants === 1 ||
@@ -181,11 +183,22 @@ const ProductCard = ({ product, variant = "default" }) => {
         }
       } catch (err) {
         console.error("Fetch product for cart error:", err);
+        if (Array.isArray(product?.variants) && product.variants.length > 0) {
+          setFullProduct(product);
+          setShowQuickModal(true);
+          return;
+        }
         if (hasVariants) {
           showErrorToast("Vui lòng chọn phiên bản sản phẩm ở trang chi tiết!");
           navigate(`/product-detail/${slug || id}`);
           return;
         }
+      }
+
+      if (!fullP && Array.isArray(product?.variants) && product.variants.length > 0) {
+        setFullProduct(product);
+        setShowQuickModal(true);
+        return;
       }
 
       if (!fullP && hasVariants) {
@@ -323,7 +336,7 @@ const ProductCard = ({ product, variant = "default" }) => {
           variant === "swiss"
             ? "rounded-none border-0 hover:bg-[var(--surface-2)]/40"
             : "rounded-[var(--radius-md)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)]"
-        } ${!isActive ? "opacity-60 grayscale pointer-events-none" : ""}`}
+        } ${isActive === false ? "opacity-60 grayscale pointer-events-none" : ""}`}
         onMouseEnter={() => {
           const targetSlug = slug || id;
           if (!targetSlug) return;
@@ -342,7 +355,7 @@ const ProductCard = ({ product, variant = "default" }) => {
         onClick={() => navigate(`/product-detail/${slug || id}`)}
       >
         {/* Image Container */}
-        <div className="relative h-40 sm:h-44 overflow-hidden bg-[var(--surface-0)] p-2.5 flex items-center justify-center border-b border-[var(--border-subtle)]">
+        <div className="relative h-32 sm:h-36 overflow-hidden bg-[var(--surface-0)] p-2 flex items-center justify-center border-b border-[var(--border-subtle)]">
           <img
             src={image || "/images/no-image.png"}
             alt={name}
@@ -371,13 +384,13 @@ const ProductCard = ({ product, variant = "default" }) => {
           </div>
 
           {/* Wishlist & Compare Buttons (Progressive Disclosure on desktop hover/focus) */}
-          <div className="absolute top-3 right-3 z-20 flex flex-col gap-1.5">
+          <div className="absolute top-2 right-2 z-20 flex flex-col gap-1">
             <Tooltip content={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")} side="left">
               <button
                 type="button"
                 onClick={handleWishlist}
                 aria-label={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")}
-                className={`size-9 sm:size-8 flex items-center justify-center bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-[var(--radius-sm)] transition-all active:scale-95 group/heart cursor-pointer ${
+                className={`size-7 flex items-center justify-center bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-[var(--radius-sm)] transition-all active:scale-95 group/heart cursor-pointer ${
                   isWishlisted ? "opacity-100" : "sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                 }`}
               >
@@ -398,7 +411,7 @@ const ProductCard = ({ product, variant = "default" }) => {
                 type="button"
                 onClick={handleToggleCompare}
                 aria-label={isInCompare ? t("products.removeFromCompare") : t("products.addToCompare")}
-                className={`size-9 sm:size-8 flex items-center justify-center border rounded-[var(--radius-sm)] transition-all active:scale-95 cursor-pointer ${
+                className={`size-7 flex items-center justify-center border rounded-[var(--radius-sm)] transition-all active:scale-95 cursor-pointer ${
                   isInCompare
                     ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] opacity-100"
                     : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--accent-primary)] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"

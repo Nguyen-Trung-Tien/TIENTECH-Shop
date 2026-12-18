@@ -68,9 +68,10 @@ const AlertBanner = ({
 }) => {
   const cleanTitle = typeof title === "string" ? title.trim() : title;
   const rawMessage = normalizeMessage(message);
+  const hasExplicitMessageProp = message !== undefined && message !== null && message !== false && message !== "";
   const resolvedMessage =
     rawMessage ||
-    (!cleanTitle && !children && variant === "error"
+    (!cleanTitle && !children && variant === "error" && hasExplicitMessageProp
       ? "Đã xảy ra sự cố khi tải dữ liệu. Vui lòng thử lại."
       : "");
 
@@ -98,7 +99,7 @@ const AlertBanner = ({
     );
   }
 
-  if (!cleanTitle && !resolvedMessage && !children && !resolvedActionHandler) {
+  if (!cleanTitle && !resolvedMessage && !children) {
     return null;
   }
 

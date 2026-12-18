@@ -60,6 +60,7 @@
     "tradeIn": "Thu cũ đổi mới",
     "warranty": "Tra cứu bảo hành",
     "contact": "Liên hệ",
+    "support": "Hỗ trợ",
     "cart": "Giỏ hàng",
     "orders": "Đơn hàng",
     "profile": "Tài khoản",
@@ -259,5 +260,31 @@
     "ctaDesc": "Trang bị các thiết bị công nghệ chính hãng với chính sách đổi mới 1-1 và hỗ trợ kỹ thuật tận tâm từ TienTech.",
     "shopNow": "Mua sắm ngay",
     "contactAdvice": "Liên hệ tư vấn"
+  },
+  "header": {
+    "searchPlaceholder": "Tìm sản phẩm, thương hiệu, linh kiện...",
+    "visualSearchAria": "Tìm kiếm bằng ảnh AI Vision",
+    "quickSearchAria": "Tìm kiếm nhanh AI",
+    "accountMenuAria": "Menu tài khoản cá nhân",
+    "mobileNavAria": "Điều hướng di động"
+  },
+  "supportNav": {
+    "hubBack": "Trung tâm hỗ trợ",
+    "tocTitle": "Mục lục"
+  },
+  "notificationsPage": {
+    "title": "Thông báo của bạn",
+    "subtitle": "Cập nhật trạng thái đơn hàng, ưu đãi và cảnh báo bảo mật tài khoản.",
+    "markAllRead": "Đánh dấu đã đọc",
+    "clearAll": "Xóa tất cả",
+    "tabs": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "order": "Đơn hàng",
+      "promotion": "Khuyến mãi",
+      "system": "Hệ thống"
+    },
+    "emptyTitle": "Không có thông báo nào",
+    "emptyDesc": "Không tìm thấy thông báo phù hợp trong mục này."
   }
 }

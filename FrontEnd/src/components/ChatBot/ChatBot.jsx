@@ -267,16 +267,16 @@ const ChatBot = () => {
           whileTap={{ scale: 0.92 }}
           onClick={() => setIsOpen(!isOpen)}
           aria-label={isOpen ? "Đóng Chatbot AI" : "Mở Chatbot AI"}
-          className={`relative size-12 sm:size-13 md:size-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 cursor-pointer ${
+          className={`relative size-11 rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-200 cursor-pointer ${
             isOpen
-              ? "bg-gray-900 dark:bg-gray-800 rotate-90 shadow-gray-900/30"
-              : "bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 shadow-blue-600/40"
+              ? "bg-slate-900 dark:bg-slate-800 rotate-90"
+              : "bg-primary hover:bg-primary-hover"
           }`}
         >
           {isOpen ? (
-            <X className="size-6" />
+            <X className="size-5" aria-hidden="true" />
           ) : (
-            <MessageSquare className="size-6" />
+            <MessageSquare className="size-5" aria-hidden="true" />
           )}
 
           {!isOpen && unreadCount > 0 && (

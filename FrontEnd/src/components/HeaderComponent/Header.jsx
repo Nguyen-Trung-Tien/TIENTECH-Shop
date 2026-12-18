@@ -118,16 +118,16 @@ function Header() {
   };
 
   const navLinks = [
-    { name: "Trang chủ", path: "/", icon: <FiCompass className="size-3.5" /> },
-    { name: "Sản phẩm", path: "/product-list", icon: <FiPackage className="size-3.5" /> },
-    { name: "So sánh", path: "/compare", icon: <FiSliders className="size-3.5" /> },
-    { name: "Hỗ trợ", path: "/support", icon: <FiHelpCircle className="size-3.5" /> },
+    { name: t("nav.home"), path: "/", icon: <FiCompass className="size-3.5" /> },
+    { name: t("nav.products"), path: "/product-list", icon: <FiPackage className="size-3.5" /> },
+    { name: t("nav.compare"), path: "/compare", icon: <FiSliders className="size-3.5" /> },
+    { name: t("nav.support"), path: "/support", icon: <FiHelpCircle className="size-3.5" /> },
   ];
 
   return (
     <>
       <header
-        className={`sticky top-0 z-[100] w-full max-w-full h-14 flex items-center overflow-x-clip transition-colors duration-200 ${
+        className={`sticky top-0 z-[100] w-full max-w-full h-14 flex items-center transition-colors duration-200 ${
           isScrolled
             ? "bg-[#fbfbfa]/95 dark:bg-[#090d16]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#1e2638] shadow-xs"
             : "bg-[#fbfbfa] dark:bg-[#090d16] border-b border-slate-200/70 dark:border-[#1e2638]/70"
@@ -183,7 +183,7 @@ function Header() {
               <input
                 type="text"
                 readOnly
-                placeholder="Tìm sản phẩm, thương hiệu, linh kiện..."
+                placeholder={t("header.searchPlaceholder")}
                 className="w-full h-9 bg-slate-100/70 dark:bg-[#0f1523] border border-slate-200/80 dark:border-[#1e2638] rounded-lg pl-9 pr-24 text-xs font-medium cursor-pointer group-hover:border-blue-500/50 group-hover:bg-white dark:group-hover:bg-[#131926] outline-none transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
 
@@ -201,7 +201,7 @@ function Header() {
                     Ctrl K
                   </button>
                 </Tooltip>
-                <Tooltip content="Tìm kiếm bằng ảnh AI Vision" side="bottom">
+                <Tooltip content={t("header.visualSearchAria")} side="bottom">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -209,7 +209,7 @@ function Header() {
                       setIsVisualSearchOpen(true);
                     }}
                     className="p-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white rounded-xl shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center justify-center"
-                    aria-label="Tìm kiếm bằng ảnh AI Vision"
+                    aria-label={t("header.visualSearchAria")}
                   >
                     <FiCamera className="size-3.5" strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -221,12 +221,12 @@ function Header() {
           {/* Action Buttons Header */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Quick Search Button for Mobile & Tablet */}
-            <Tooltip content="Tìm kiếm nhanh" side="bottom">
+            <Tooltip content={t("header.quickSearchAria")} side="bottom">
               <button
                 type="button"
                 onClick={() => setIsOmniSearchOpen(true)}
                 className="lg:hidden size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer shrink-0"
-                aria-label="Tìm kiếm nhanh AI"
+                aria-label={t("header.quickSearchAria")}
               >
                 <FiSearch className="size-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -297,9 +297,9 @@ function Header() {
                   aria-label="Menu tài khoản cá nhân"
                   aria-expanded={isUserMenuOpen}
                   aria-haspopup="true"
-                  className="flex items-center gap-1.5 p-1 pr-2 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 hover:bg-white dark:hover:bg-slate-800 hover:border-blue-500/30 transition-all cursor-pointer active:scale-95 shadow-xs shrink-0"
+                  className="h-9 flex items-center gap-1.5 px-1.5 rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] hover:border-blue-500/40 transition-colors cursor-pointer shrink-0"
                 >
-                  <div className="relative size-8 rounded-xl overflow-hidden ring-2 ring-blue-500/20">
+                  <div className="relative size-6 rounded-sm overflow-hidden">
                     <img
                       src={avatarUrl}
                       alt="Avatar"
@@ -307,7 +307,7 @@ function Header() {
                     />
                   </div>
                   <FiChevronDown
-                    className={`text-slate-400 transition-transform duration-300 text-xs ${
+                    className={`size-3.5 text-slate-400 transition-transform duration-200 ${
                       isUserMenuOpen ? "rotate-180" : ""
                     }`}
                   />

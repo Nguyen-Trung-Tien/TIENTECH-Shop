@@ -229,7 +229,7 @@ const getSmartRecommendations = async (productId, limit = 6) => {
   try {
     const { getCache, setCache } = require("../../config/redis");
     const VectorIndexService = require("../ai/VectorIndexService");
-    const cacheKey = `smart_recs_${productId}_${limit}`;
+    const cacheKey = `smart_recs_v2_${productId}_${limit}`;
     const cached = await getCache(cacheKey);
     if (cached) return cached;
 
@@ -253,6 +253,10 @@ const getSmartRecommendations = async (productId, limit = 6) => {
           "slug",
           "basePrice",
           "discount",
+          "totalStock",
+          "hasVariants",
+          "isActive",
+          "sold",
           "isFlashSale",
           "flashSalePrice",
           "flashSaleStart",
@@ -263,6 +267,16 @@ const getSmartRecommendations = async (productId, limit = 6) => {
             model: db.ProductImage,
             as: "images",
             attributes: ["imageUrl", "isPrimary"],
+          },
+          {
+            model: db.ProductVariant,
+            as: "variants",
+            attributes: ["id", "stock", "price"],
+          },
+          {
+            model: db.ProductVariant,
+            as: "variants",
+            attributes: ["id", "stock", "price"],
           },
         ],
       });
@@ -303,6 +317,10 @@ const getSmartRecommendations = async (productId, limit = 6) => {
             "slug",
             "basePrice",
             "discount",
+            "totalStock",
+            "hasVariants",
+            "isActive",
+            "sold",
             "embedding",
           ],
           limit: 150,
@@ -312,6 +330,16 @@ const getSmartRecommendations = async (productId, limit = 6) => {
               model: db.ProductImage,
               as: "images",
               attributes: ["imageUrl", "isPrimary"],
+            },
+            {
+              model: db.ProductVariant,
+              as: "variants",
+              attributes: ["id", "stock", "price"],
+            },
+            {
+              model: db.ProductVariant,
+              as: "variants",
+              attributes: ["id", "stock", "price"],
             },
           ],
         });
@@ -333,6 +361,11 @@ const getSmartRecommendations = async (productId, limit = 6) => {
                 slug: plain.slug,
                 basePrice: plain.basePrice,
                 discount: plain.discount,
+                totalStock: plain.totalStock,
+                hasVariants: plain.hasVariants,
+                isActive: plain.isActive,
+                sold: plain.sold,
+                variants: plain.variants,
                 image: primary?.imageUrl || null,
                 similarity: cosineSimilarity(queryEmbedding, pEmbedding),
                 reason: "Cùng phong cách",
@@ -375,7 +408,7 @@ const getSmartRecommendations = async (productId, limit = 6) => {
       if (productIds.length > 0) {
         const products = await db.Product.findAll({
           where: { id: { [Op.in]: productIds }, isActive: true },
-          attributes: ["id", "name", "slug", "basePrice", "discount"],
+          attributes: ["id", "name", "slug", "basePrice", "discount", "totalStock", "hasVariants", "isActive", "sold"],
           include: [
             {
               model: db.ProductImage,
@@ -396,6 +429,11 @@ const getSmartRecommendations = async (productId, limit = 6) => {
             slug: plain.slug,
             basePrice: plain.basePrice,
             discount: plain.discount,
+            totalStock: plain.totalStock,
+            hasVariants: plain.hasVariants,
+            isActive: plain.isActive,
+            sold: plain.sold,
+            variants: plain.variants,
             image: primary?.imageUrl || null,
           });
         });
@@ -443,6 +481,10 @@ const getSmartRecommendations = async (productId, limit = 6) => {
           "slug",
           "basePrice",
           "discount",
+          "totalStock",
+          "hasVariants",
+          "isActive",
+          "sold",
           "isFlashSale",
           "flashSalePrice",
           "flashSaleStart",

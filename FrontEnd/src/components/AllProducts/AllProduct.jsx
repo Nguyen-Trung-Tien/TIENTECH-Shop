@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Search,
+  Loader2,
   X,
   SlidersHorizontal,
   RotateCcw,
@@ -37,6 +38,7 @@ const AllProducts = () => {
     products,
     total,
     loading,
+    isFetching,
     isPlaceholderData,
     currentPage,
     totalPages,
@@ -54,6 +56,8 @@ const AllProducts = () => {
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [searchInput, setSearchInput] = useState(filters.q || "");
+  const isDebouncing = searchInput.trim() !== (filters.q || "");
+  const isFiltering = isDebouncing || Boolean(isFetching) || Boolean(isPlaceholderData);
 
   // Keep local search input aligned with URL (e.g. Back/Forward or Clear All)
   useEffect(() => {
@@ -240,10 +244,17 @@ const AllProducts = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-dark-surface p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-dark-border shadow-xs">
             {/* Search Input (300ms debounce) */}
             <div className="relative flex-1 min-w-0">
-              <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
-                aria-hidden="true"
-              />
+              {searchInput.trim() !== (filters.q || "") || isPlaceholderData ? (
+                <Loader2
+                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-primary animate-spin pointer-events-none"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Search
+                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
+                  aria-hidden="true"
+                />
+              )}
               <input
                 type="search"
                 value={searchInput}
@@ -367,19 +378,27 @@ const AllProducts = () => {
               </div>
 
               {!loading && !error && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
-                  {t("products.resultsCount", {
-                    count: products.length,
-                    total,
-                  })}
-                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  {isFiltering && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      <span>{t("products.searching")}</span>
+                    </span>
+                  )}
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {t("products.resultsCount", {
+                      count: products.length,
+                      total,
+                    })}
+                  </p>
+                </div>
               )}
             </div>
           )}
 
           {/* Product Grid / States */}
           {loading ? (
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductCardSkeleton key={`catalog-skeleton-${i}`} />
               ))}
@@ -407,13 +426,22 @@ const AllProducts = () => {
             )
           ) : (
             <>
+              {isFiltering && (
+                <div
+                  role="progressbar"
+                  aria-label={t("products.searching")}
+                  className="h-0.5 w-full bg-slate-200 dark:bg-dark-border overflow-hidden rounded-full"
+                >
+                  <div className="h-full w-1/3 bg-primary animate-pulse rounded-full" />
+                </div>
+              )}
               <div
-                className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] overflow-hidden transition-opacity duration-200 ${
-                  isPlaceholderData ? "opacity-60" : "opacity-100"
+                className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 transition-opacity duration-200 ${
+                  isFiltering ? "opacity-60 pointer-events-none" : "opacity-100"
                 }`}
               >
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} variant="swiss" />
+                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
 

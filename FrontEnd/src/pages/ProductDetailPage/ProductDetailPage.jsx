@@ -531,9 +531,9 @@ const ProductDetailPage = () => {
   }
 
   return (
-    <div className="container-custom py-6 md:py-10 flex-1 [overflow-anchor:none]">
+    <div className="container-custom py-4 sm:py-6 flex-1 [overflow-anchor:none]">
       {/* Editorial Breadcrumb with Auspicious Status */}
-      <nav className="flex items-center justify-between text-xs text-slate-400 dark:text-dark-text-secondary mb-6 pb-3 border-b border-slate-100 dark:border-dark-border">
+      <nav className="flex items-center justify-between text-xs text-slate-400 dark:text-dark-text-secondary mb-4 pb-2.5 border-b border-slate-100 dark:border-dark-border">
         <div className="flex items-center space-x-2 truncate min-w-0">
           <Link
             to="/"
@@ -559,8 +559,8 @@ const ProductDetailPage = () => {
         </div>
       </nav>
 
-      {/* Tier 1: Hero Showcase & Buy Center (Golden Ratio 5 : 7) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      {/* Tier 1: Hero Showcase & Buy Center (5 : 7) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <ImageGallery
           mainImage={mainImage}
           setMainImage={setMainImage}

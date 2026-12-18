@@ -66,9 +66,15 @@ export const useNotificationBell = () => {
     try {
       setLoading(true);
       const res = await getNotificationsApi(1, 15, activeFilter);
-      if (res.errCode === 0) {
-        setNotifications(res.data || []);
-        setUnreadCount(res.unreadCount || 0);
+      if (res?.errCode === 0 || res?.success === true) {
+        const items = Array.isArray(res?.data) ? res.data : [];
+        const rawUnread = res?.unreadCount ?? res?.meta?.unreadCount;
+        const nextUnread =
+          typeof rawUnread === "number"
+            ? rawUnread
+            : items.filter((item) => !item?.isRead).length;
+        setNotifications(items);
+        setUnreadCount(nextUnread);
       }
     } catch (error) {
       console.error(error);
@@ -336,7 +342,7 @@ export const useNotificationBell = () => {
         }
         if (!String(id).startsWith("temp_")) {
           const res = await deleteNotificationApi(id);
-          if (res?.errCode === 0) {
+          if (res?.errCode === 0 || res?.success === true) {
             notifySync();
             fetchNotifications();
           }
@@ -353,7 +359,7 @@ export const useNotificationBell = () => {
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
       const res = await markAllReadApi();
-      if (res?.errCode === 0) {
+      if (res?.errCode === 0 || res?.success === true) {
         showSuccessToast("Đã đánh dấu tất cả là đã đọc!");
         notifySync();
       }
