@@ -1,5 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ArrowRight } from "lucide-react";
 import Carousel from "../../features/shared/components/Carousel";
 import { useBrandsQuery } from "../../features/shared/queries/catalogQueries";
 
@@ -19,6 +20,18 @@ const BrandSection = ({ brands: propBrands, parentLoading = false }) => {
 
   return (
     <div className="container-custom py-6">
+      <div className="flex items-center justify-between gap-3 mb-3 px-1">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+          {t("brandSection.title")}
+        </h2>
+        <Link
+          to="/brand"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-cyan-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-1.5 py-0.5"
+        >
+          <span>{t("brandSection.viewAll")}</span>
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
       <div className="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
         <Carousel
           items={brands}

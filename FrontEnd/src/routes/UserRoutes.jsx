@@ -25,6 +25,7 @@ const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
 const ServerErrorPage = lazy(() => import("../pages/ServerError/ServerErrorPage"));
 const ProductDetailPage = lazy(() => import("../pages/ProductDetailPage/ProductDetailPage"));
 const ProductListPage = lazy(() => import("../pages/ProductListPage/ProductListPage"));
+const BrandPage = lazy(() => import("../pages/BrandPage/BrandPage"));
 const FortuneProducts = lazy(() => import("../components/FortuneProducts/FortuneProducts"));
 const OrderPage = lazy(() => import("../pages/OrderPage/OrderPage"));
 const OrderDetail = lazy(() => import("../pages/OrderDetail/OrderDetail"));
@@ -232,6 +233,14 @@ const UserRoutes = () => {
         element={
           <LayoutComponent isShowHeader={true} isShowFooter={true}>
             <ProductListPage />
+          </LayoutComponent>
+        }
+      />
+      <Route
+        path="brand"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <BrandPage />
           </LayoutComponent>
         }
       />

@@ -361,7 +361,8 @@
     "logoutNow": "Đăng xuất ngay ({{seconds}}s)"
   },
   "breadcrumbs": {
-    "home": "Trang chủ"
+    "home": "Trang chủ",
+    "brand": "Thương hiệu"
   },
   "loadMore": {
     "defaultText": "Xem thêm sản phẩm",

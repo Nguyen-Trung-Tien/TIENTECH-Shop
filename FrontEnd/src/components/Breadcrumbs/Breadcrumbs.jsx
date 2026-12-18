@@ -33,7 +33,12 @@ const Breadcrumbs = ({ customPaths = [] }) => {
 
         // Kiểm tra xem có tên custom không (ví dụ lấy từ API)
         const customPath = customPaths.find(p => p.path === to || p.slug === value);
-        const displayName = customPath ? customPath.name : formatName(value);
+        const segmentLabels = {
+          brand: t("breadcrumbs.brand"),
+        };
+        const displayName = customPath
+          ? customPath.name
+          : segmentLabels[value] || formatName(value);
 
         return (
           <React.Fragment key={to}>

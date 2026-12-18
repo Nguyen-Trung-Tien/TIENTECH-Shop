@@ -361,7 +361,8 @@
     "logoutNow": "Log out now ({{seconds}}s)"
   },
   "breadcrumbs": {
-    "home": "Home"
+    "home": "Home",
+    "brand": "Brands"
   },
   "loadMore": {
     "defaultText": "Load more products",

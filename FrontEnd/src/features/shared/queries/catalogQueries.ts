@@ -25,6 +25,8 @@ export interface BrandOption {
   name: string;
   slug: string;
   image?: string;
+  description?: string;
+  productCount?: number;
 }
 
 export interface CategoryOption {
