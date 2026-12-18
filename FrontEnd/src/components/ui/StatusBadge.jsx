@@ -45,7 +45,7 @@ export const StatusBadge = ({ map = defaultStatusMap, status, className = "", lo
           className={`w-1.5 h-1.5 rounded-full ${dotStyle} animate-pulse shadow-[0_0_8px_rgba(0,0,0,0.1)]`}
         />
       )}
-      {loading ? t("ui.statusBadge.updating") : current.label}
+      {loading ? t("ui.statusBadge.updating") : current.labelKey ? t(current.labelKey) : current.label}
     </span>
   );
 };

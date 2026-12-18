@@ -59,7 +59,7 @@ const NotificationItemRow = ({
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2 mb-1">
           <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary">
-            {meta.badge}
+            {t(meta.badgeKey)}
           </span>
           <span className="text-[9px] font-bold text-slate-400">
             {formatRelativeTimeVi(n.createdAt)}

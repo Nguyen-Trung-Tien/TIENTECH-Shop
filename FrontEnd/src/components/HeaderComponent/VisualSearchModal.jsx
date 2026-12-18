@@ -10,7 +10,7 @@ import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import { formatCurrency } from "../../utils/format";
 
 export default function VisualSearchModal({ isOpen, onClose }) {
-  const { t } = useTranslation(["errors", "common"]);
+  const { t } = useTranslation(["common", "errors"]);
   const [isSearching, setIsSearching] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
   const [aiDescription, setAiDescription] = useState("");
@@ -60,13 +60,13 @@ export default function VisualSearchModal({ isOpen, onClose }) {
             setHasSearched(true);
             showSuccessToast(
               products.length > 0
-                ? `Tìm thấy ${products.length} thiết bị tương tự!`
-                : "AI đã nhận diện ảnh thành công!",
+                ? t("visualSearch.foundSimilar", { count: products.length })
+                : t("visualSearch.recognizedSuccess"),
             );
           } else {
             const code = res?.error?.code;
             showErrorToast(
-              code ? t(`errors:${code}`) : res?.errMessage || "Không thể phân tích hình ảnh.",
+              code ? t(`errors:${code}`) : res?.errMessage || t("visualSearch.analyzeFailed"),
             );
           }
         } catch (error) {
@@ -81,12 +81,12 @@ export default function VisualSearchModal({ isOpen, onClose }) {
       };
       reader.onerror = () => {
         setIsSearching(false);
-        showErrorToast("Không thể đọc file hình ảnh.");
+        showErrorToast(t("visualSearch.readFileError"));
       };
       reader.readAsDataURL(file);
     } catch (err) {
       setIsSearching(false);
-      showErrorToast(err, "Có lỗi xảy ra, vui lòng thử lại!");
+      showErrorToast(err, t("visualSearch.genericError"));
     }
   };
 
@@ -147,17 +147,17 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                     <div className="size-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                       <FiCamera size={20} />
                     </div>
-                    Tìm kiếm bằng hình ảnh AI
+                    {t("visualSearch.title")}
                   </h2>
                   <p className="text-[11px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mt-1.5">
-                    Nhận diện thiết bị & gợi ý sản phẩm tương đồng ngay lập tức
+                    {t("visualSearch.subtitle")}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={isSearching}
-                  aria-label="Đóng hộp thoại tìm kiếm hình ảnh"
+                  aria-label={t("visualSearch.closeAria")}
                   className="size-10 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-dark-bg transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
                 >
                   <FiX size={20} />
@@ -188,10 +188,10 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                       <UnifiedSpinner size="lg" variant="primary" />
                       <div>
                         <p className="text-sm font-black text-slate-900 dark:text-white">
-                          AI Vision đang phân tích hình ảnh...
+                          {t("visualSearch.analyzingTitle")}
                         </p>
                         <p className="text-[11px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mt-1">
-                          Đang đối chiếu kho thiết bị TienTech
+                          {t("visualSearch.analyzingSubtitle")}
                         </p>
                       </div>
                     </div>
@@ -199,15 +199,15 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                     <div className="flex items-center gap-4 px-4 w-full">
                       <img
                         src={previewImage}
-                        alt="Ảnh đã tải lên"
+                        alt={t("visualSearch.uploadedAlt")}
                         className="size-24 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                       />
                       <div className="text-left min-w-0 flex-1">
                         <p className="text-sm font-black text-slate-800 dark:text-white">
-                          Chọn hoặc kéo thả ảnh khác
+                          {t("visualSearch.changeImage")}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 break-words">
-                          {aiDescription || "Nhấn để thử lại với góc chụp rõ hơn."}
+                          {aiDescription || t("visualSearch.retryHint")}
                         </p>
                       </div>
                     </div>
@@ -218,10 +218,10 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                       </div>
                       <div>
                         <p className="text-sm font-black text-slate-700 dark:text-white">
-                          Kéo thả hình ảnh vào đây
+                          {t("visualSearch.dropTitle")}
                         </p>
                         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary mt-1">
-                          hoặc click để chọn ảnh từ thiết bị
+                          {t("visualSearch.dropSubtitle")}
                         </p>
                       </div>
                     </div>
@@ -233,7 +233,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                     {aiDescription && (
                       <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
                         <p className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-1">
-                          AI nhận diện thiết bị
+                          {t("visualSearch.aiDetected")}
                         </p>
                         <p className="text-xs text-slate-700 dark:text-slate-200 break-words">
                           {aiDescription}
@@ -244,7 +244,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                     {matchedProducts.length > 0 ? (
                       <div className="space-y-2.5">
                         <p className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          Sản phẩm phù hợp ({matchedProducts.length})
+                          {t("visualSearch.matchedProducts", { count: matchedProducts.length })}
                         </p>
                         <div className="space-y-2">
                           {matchedProducts.map((item) => {
@@ -279,7 +279,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                       </div>
                     ) : (
                       <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-bg text-center text-xs text-slate-500 dark:text-slate-400">
-                        Chưa tìm thấy sản phẩm khớp chính xác trong kho. Bạn có thể tìm theo từ khóa gợi ý bên dưới.
+                        {t("visualSearch.noMatch")}
                       </div>
                     )}
                   </div>
@@ -294,7 +294,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                     className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-primary hover:bg-primary-hover transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <FiSearch size={14} />
-                    Mở trong danh mục
+                    {t("visualSearch.openInCatalog")}
                   </button>
                 )}
                 <button
@@ -303,7 +303,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                   disabled={isSearching}
                   className="px-5 py-2.5 rounded-xl font-bold text-xs text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-dark-bg transition-all disabled:opacity-50 cursor-pointer"
                 >
-                  Đóng
+                  {t("actions.close")}
                 </button>
               </div>
             </Motion.div>

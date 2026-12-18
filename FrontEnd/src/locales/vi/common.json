@@ -294,7 +294,25 @@
     "visualSearchAria": "Tìm kiếm bằng ảnh AI Vision",
     "quickSearchAria": "Tìm kiếm nhanh AI",
     "accountMenuAria": "Menu tài khoản cá nhân",
-    "mobileNavAria": "Điều hướng di động"
+    "mobileNavAria": "Điều hướng di động",
+    "logoutSuccess": "Đăng xuất thành công!",
+    "adminDashboard": "Dashboard Quản trị",
+    "profile": "Thông tin cá nhân",
+    "myOrders": "Đơn mua của tôi",
+    "supportFeedback": "Hỗ trợ & Phản hồi",
+    "loggingOut": "ĐANG ĐĂNG XUẤT...",
+    "logout": "Đăng xuất",
+    "login": "ĐĂNG NHẬP",
+    "openQuickSearchAria": "Mở tìm kiếm nhanh thông minh",
+    "searchProductsBrands": "Tìm sản phẩm, thương hiệu...",
+    "switchToDarkAria": "Chuyển sang giao diện tối",
+    "switchToLightAria": "Chuyển sang giao diện sáng",
+    "darkTheme": "Giao diện tối",
+    "lightTheme": "Giao diện sáng",
+    "wishlistAria": "Xem danh sách yêu thích",
+    "wishlist": "Yêu thích",
+    "visualSearchLabel": "Tìm bằng ảnh",
+    "visualSearchMobileAria": "Tìm kiếm bằng ảnh chụp với AI Vision"
   },
   "supportNav": {
     "hubBack": "Trung tâm hỗ trợ",
@@ -505,6 +523,113 @@
     "cancelBtn": "Hủy bỏ",
     "sendToUserBtn": "Gửi Riêng Cho {{name}}",
     "sendToAllBtn": "Gửi Ngay Cho Tất Cả",
-    "personalFallback": "Cá Nhân"
+    "personalFallback": "Cá Nhân",
+    "filters": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "order": "Đơn hàng",
+      "promotion": "Ưu đãi"
+    },
+    "badges": {
+      "order": "Đơn hàng",
+      "promotion": "Ưu đãi",
+      "security": "Bảo mật",
+      "system": "Hệ thống"
+    },
+    "toasts": {
+      "newOrder": "Có đơn hàng mới từ khách hàng!",
+      "batchOrders": "Hệ thống vừa nhận thêm {{count}} đơn hàng mới!",
+      "markedAllRead": "Đã đánh dấu tất cả là đã đọc!",
+      "markAllReadError": "Lỗi khi đánh dấu đã đọc",
+      "missingTitleContent": "Vui lòng nhập tiêu đề và nội dung!",
+      "selectRecipient": "Vui lòng chọn người dùng nhận thông báo!",
+      "sentSuccess": "Đã gửi thông báo thành công!",
+      "sendFailed": "Không thể gửi thông báo",
+      "sendError": "Lỗi gửi thông báo",
+      "copiedVoucher": "Đã sao chép mã ưu đãi: {{code}}"
+    }
+  },
+  "visualSearch": {
+    "title": "Tìm kiếm bằng hình ảnh AI",
+    "subtitle": "Nhận diện thiết bị & gợi ý sản phẩm tương đồng ngay lập tức",
+    "closeAria": "Đóng hộp thoại tìm kiếm hình ảnh",
+    "analyzingTitle": "AI Vision đang phân tích hình ảnh...",
+    "analyzingSubtitle": "Đang đối chiếu kho thiết bị TienTech",
+    "uploadedAlt": "Ảnh đã tải lên",
+    "changeImage": "Chọn hoặc kéo thả ảnh khác",
+    "retryHint": "Nhấn để thử lại với góc chụp rõ hơn.",
+    "dropTitle": "Kéo thả hình ảnh vào đây",
+    "dropSubtitle": "hoặc click để chọn ảnh từ thiết bị",
+    "aiDetected": "AI nhận diện thiết bị",
+    "matchedProducts": "Sản phẩm phù hợp ({{count}})",
+    "noMatch": "Chưa tìm thấy sản phẩm khớp chính xác trong kho. Bạn có thể tìm theo từ khóa gợi ý bên dưới.",
+    "openInCatalog": "Mở trong danh mục",
+    "foundSimilar": "Tìm thấy {{count}} thiết bị tương tự!",
+    "recognizedSuccess": "AI đã nhận diện ảnh thành công!",
+    "analyzeFailed": "Không thể phân tích hình ảnh.",
+    "readFileError": "Không thể đọc file hình ảnh.",
+    "genericError": "Có lỗi xảy ra, vui lòng thử lại!"
+  },
+  "statusMap": {
+    "order": {
+      "pending": "Chờ xử lý",
+      "confirmed": "Đã xác nhận",
+      "processing": "Đang xử lý",
+      "shipped": "Đang giao",
+      "shipping": "Đang giao hàng",
+      "delivered": "Đã giao",
+      "completed": "Đã nhận hàng",
+      "cancelled": "Đã hủy",
+      "cancel_requested": "Yêu cầu hủy",
+      "returned": "Trả hàng"
+    },
+    "payment": {
+      "unpaid": "Chưa thanh toán",
+      "paid": "Đã thanh toán",
+      "refunded": "Hoàn tiền"
+    },
+    "return": {
+      "none": "Không trả",
+      "requested": "Đã yêu cầu",
+      "approved": "Được duyệt",
+      "rejected": "Bị từ chối",
+      "completed": "Hoàn tất"
+    }
+  },
+  "shortcuts": {
+    "title": "Phím tắt hệ thống",
+    "openSearch": "Mở tìm kiếm nhanh / Command Palette",
+    "showShortcuts": "Xem danh sách phím tắt",
+    "closeModal": "Đóng hộp thoại / Ngăn kéo / Bảng lệnh",
+    "printInvoice": "In hóa đơn đơn hàng"
+  },
+  "pricePrediction": {
+    "title": "AI Price Analytics",
+    "subtitle": "Dự đoán xu hướng giá TienTech Engine",
+    "closeAria": "Đóng hộp thoại dự báo giá",
+    "analyzing": "AI đang phân tích thị trường...",
+    "aiAdvice": "Khuyến nghị AI",
+    "buyNow": "Mua ngay",
+    "wait": "Nên chờ",
+    "skip": "Cân nhắc bỏ qua",
+    "unknown": "Chưa rõ",
+    "fairPriceLabel": "Giá hợp lý nên mua",
+    "lowerPct": "Thấp hơn {{pct}}% so với hiện tại",
+    "currentLowerPct": "Giá hiện tại thấp hơn mức hợp lý {{pct}}%",
+    "atFairPrice": "Đang ở mức giá hợp lý",
+    "updatingCompare": "Đang cập nhật đối chiếu giá",
+    "reliabilityLabel": "Độ tin cậy dự báo",
+    "marketAnalysis": "Phân tích thị trường",
+    "volatilityRisk": "Rủi ro biến động",
+    "fallbackNote": "Ước tính định lượng theo chu kỳ thị trường (Chế độ dự phòng)",
+    "aiNote": "Phân tích tham khảo bởi AI dựa trên chu kỳ sản phẩm hiện hành",
+    "trendTitle": "Xu hướng giá dự kiến",
+    "trendSubtitle": "Biểu đồ biến động giá trong 90 ngày tới",
+    "currentLabel": "Hiện tại:",
+    "now": "Hiện tại",
+    "days30": "30 ngày",
+    "days60": "60 ngày",
+    "days90": "90 ngày",
+    "predictedPrice": "Giá dự kiến"
   }
 }

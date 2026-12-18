@@ -67,16 +67,17 @@ const StatCard = ({
 );
 
 const TrendChart = ({ data }) => {
+  const { t } = useTranslation("common");
   const { isDark } = useOptionalTheme();
   const chartData = useMemo(
     () =>
       data?.aiAnalysis?.chartData || [
-        { name: "Hiện tại", price: data?.currentPrice },
-        { name: "30 ngày", price: data?.predicted30 },
-        { name: "60 ngày", price: data?.predicted60 },
-        { name: "90 ngày", price: data?.predicted90 },
+        { name: t("pricePrediction.now"), price: data?.currentPrice },
+        { name: t("pricePrediction.days30"), price: data?.predicted30 },
+        { name: t("pricePrediction.days60"), price: data?.predicted60 },
+        { name: t("pricePrediction.days90"), price: data?.predicted90 },
       ],
-    [data],
+    [data, t],
   );
 
   return (
@@ -84,15 +85,15 @@ const TrendChart = ({ data }) => {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h4 className="text-base font-semibold text-slate-900 dark:text-white uppercase tracking-tight flex items-center gap-2">
-            <FiTrendingDown className="size-4 text-indigo-600 shrink-0" /> Xu hướng giá dự kiến
+            <FiTrendingDown className="size-4 text-indigo-600 shrink-0" /> {t("pricePrediction.trendTitle")}
           </h4>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-            Biểu đồ biến động giá trong 90 ngày tới
+            {t("pricePrediction.trendSubtitle")}
           </p>
         </div>
         <div className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
           <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest mr-2">
-            Hiện tại:
+            {t("pricePrediction.currentLabel")}
           </span>
           <span className="text-sm font-black text-indigo-600">
             {data?.currentPrice?.toLocaleString()}đ
@@ -138,7 +139,7 @@ const TrendChart = ({ data }) => {
               }}
               formatter={(value) => [
                 Number(value).toLocaleString() + "đ",
-                "Giá dự kiến",
+                t("pricePrediction.predictedPrice"),
               ]}
             />
             <Area
@@ -191,7 +192,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           bg: "bg-emerald-50 dark:bg-emerald-900/10",
           text: "text-emerald-600",
           border: "border-emerald-100 dark:border-emerald-900/30",
-          label: "Mua ngay",
+          label: t("common:pricePrediction.buyNow"),
           icon: <FiCheckCircle className="size-5" />,
           suggestion: data?.aiAnalysis?.suggestion,
         };
@@ -200,7 +201,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           bg: "bg-amber-50 dark:bg-amber-900/10",
           text: "text-amber-600",
           border: "border-amber-100 dark:border-amber-900/30",
-          label: "Nên chờ",
+          label: t("common:pricePrediction.wait"),
           icon: <FiClock className="size-5" />,
           suggestion: data?.aiAnalysis?.suggestion,
         };
@@ -209,7 +210,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           bg: "bg-rose-50 dark:bg-rose-900/10",
           text: "text-rose-600",
           border: "border-rose-100 dark:border-rose-900/30",
-          label: "Cân nhắc bỏ qua",
+          label: t("common:pricePrediction.skip"),
           icon: <FiAlertTriangle className="size-5" />,
           suggestion: data?.aiAnalysis?.suggestion,
         };
@@ -218,11 +219,11 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           bg: "bg-slate-50 dark:bg-dark-bg",
           text: "text-slate-600 dark:text-dark-text-secondary",
           border: "border-slate-100 dark:border-dark-border",
-          label: "Chưa rõ",
+          label: t("common:pricePrediction.unknown"),
           icon: <FiInfo className="size-5" />,
         };
     }
-  }, [data]);
+  }, [data, t]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -238,17 +239,17 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
   const fairPriceComparisonText = useMemo(() => {
     if (currentPrice > 0 && fairPrice > 0 && fairPrice < currentPrice) {
       const pct = Math.round(((currentPrice - fairPrice) / currentPrice) * 100);
-      return `Thấp hơn ${pct}% so với hiện tại`;
+      return t("common:pricePrediction.lowerPct", { pct });
     }
     if (currentPrice > 0 && fairPrice > currentPrice) {
       const pct = Math.round(((fairPrice - currentPrice) / currentPrice) * 100);
-      return `Giá hiện tại thấp hơn mức hợp lý ${pct}%`;
+      return t("common:pricePrediction.currentLowerPct", { pct });
     }
     if (currentPrice > 0 && fairPrice === currentPrice) {
-      return "Đang ở mức giá hợp lý";
+      return t("common:pricePrediction.atFairPrice");
     }
-    return "Đang cập nhật đối chiếu giá";
-  }, [fairPrice, currentPrice]);
+    return t("common:pricePrediction.updatingCompare");
+  }, [fairPrice, currentPrice, t]);
 
   if (!isOpen) return null;
 
@@ -286,14 +287,14 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
                   AI Price Analytics
                 </h3>
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1 truncate">
-                  Dự đoán xu hướng giá TienTech Engine
+                  {t("common:pricePrediction.subtitle")}
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng hộp thoại dự báo giá"
+              aria-label={t("common:pricePrediction.closeAria")}
               className="size-10 rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-700 transition-all text-slate-400 shrink-0 cursor-pointer"
             >
               <FiX size={24} />
@@ -305,7 +306,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
               <div className="flex flex-col items-center justify-center py-20 gap-4">
                 <Loader size="lg" className="text-indigo-600" />
                 <p className="text-xs font-black text-slate-400 uppercase tracking-widest animate-pulse">
-                  AI đang phân tích thị trường...
+                  {t("common:pricePrediction.analyzing")}
                 </p>
               </div>
             ) : isError ? (
@@ -320,14 +321,14 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <StatCard
                     icon={adviceStyle.icon}
-                    label="AI Advice"
+                    label={t("common:pricePrediction.aiAdvice")}
                     value={adviceStyle.label}
                     advice={adviceStyle}
                   />
 
                   <StatCard
                     icon={<FiShoppingBag className="size-5" />}
-                    label="Giá hợp lý nên mua"
+                    label={t("common:pricePrediction.fairPriceLabel")}
                     value={`${fairPrice > 0 ? fairPrice.toLocaleString() : "---"}đ`}
                     subValue={
                       <>
@@ -338,7 +339,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
 
                   <StatCard
                     icon={<FiShield className="size-5" />}
-                    label="Độ tin cậy dự báo"
+                    label={t("common:pricePrediction.reliabilityLabel")}
                     value={`${data?.aiAnalysis?.reliability || data?.reliability}%`}
                     reliability={
                       data?.aiAnalysis?.reliability || data?.reliability || 0
@@ -352,13 +353,13 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <AnalysisDetail
                     icon={FiActivity}
-                    title="Phân tích thị trường"
+                    title={t("common:pricePrediction.marketAnalysis")}
                     content={data?.aiAnalysis?.trend}
                     colorClass="text-indigo-600"
                   />
                   <AnalysisDetail
                     icon={FiAlertTriangle}
-                    title="Rủi ro biến động"
+                    title={t("common:pricePrediction.volatilityRisk")}
                     content={data?.aiAnalysis?.risk}
                     colorClass="text-rose-500"
                   />
@@ -372,8 +373,8 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
               <FiInfo size={14} className="shrink-0" />
               <span className="text-[9px] font-black uppercase tracking-widest break-words [overflow-wrap:anywhere]">
                 {data?.aiAnalysis?.isFallback
-                  ? "Ước tính định lượng theo chu kỳ thị trường (Chế độ dự phòng)"
-                  : "Phân tích tham khảo bởi AI dựa trên chu kỳ sản phẩm hiện hành"}
+                  ? t("common:pricePrediction.fallbackNote")
+                  : t("common:pricePrediction.aiNote")}
               </span>
             </div>
             <Button
@@ -381,7 +382,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
               variant="primary"
               className="px-8 !rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-xl shadow-slate-900/10"
             >
-              Đã hiểu
+              {t("common:actions.understood")}
             </Button>
           </div>
         </Motion.div>

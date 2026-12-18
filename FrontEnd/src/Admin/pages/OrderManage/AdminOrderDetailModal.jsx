@@ -116,8 +116,8 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
       }
       showSuccessToast(
         approve
-          ? `Đã duyệt trả hàng cho ${requestedItems.length} sản phẩm (Kho đã cập nhật)!`
-          : `Đã từ chối yêu cầu trả hàng của ${requestedItems.length} sản phẩm!`,
+          ? t("ordersUi.approveReturnSuccess", { count: requestedItems.length })
+          : t("ordersUi.rejectReturnSuccess", { count: requestedItems.length }),
       );
       if (onOrderUpdated) onOrderUpdated();
     } catch (err) {
@@ -189,10 +189,10 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
             onClick={() => printInvoice(order)}
             icon={FiPrinter}
           >
-            In hóa đơn
+            {t("ordersUi.printInvoice")}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>
-            Đóng
+            {t("ordersUi.close")}
           </Button>
         </div>
       }
@@ -249,7 +249,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                           disabled={processingAction}
                           className="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900 transition-colors shrink-0"
                         >
-                          Xác nhận
+                          {t("ordersUi.confirm")}
                         </button>
                       </div>
                     )}
@@ -414,7 +414,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                           disabled={processingAction}
                           className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold cursor-pointer"
                         >
-                          Duyệt
+                          {t("ordersUi.approveBtn")}
                         </button>
                         <button
                           onClick={() =>
@@ -423,7 +423,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                           disabled={processingAction}
                           className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-bold cursor-pointer"
                         >
-                          Từ chối
+                          {t("ordersUi.rejectBtn")}
                         </button>
                       </div>
                     </div>
@@ -438,7 +438,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
             <div className="text-xs text-slate-500 dark:text-dark-text-secondary space-y-1">
               <p>
                 <span className="font-bold text-slate-700 dark:text-dark-text-primary">
-                  Phương thức:
+                  {t("ordersUi.methodColon")}
                 </span>{" "}
                 <span className="uppercase font-black">
                   {order.paymentMethod || "COD"}
@@ -447,7 +447,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
               {order.voucherCode && (
                 <p>
                   <span className="font-bold text-slate-700 dark:text-dark-text-primary">
-                    Mã giảm giá:
+                    {t("ordersUi.voucherColon")}
                   </span>{" "}
                   <span className="text-primary font-bold">
                     {order.voucherCode}
@@ -458,7 +458,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
 
             <div className="text-right self-end sm:self-auto space-y-1">
               <p className="text-xs text-slate-400 dark:text-dark-text-secondary font-medium uppercase">
-                Tổng thanh toán
+                {t("ordersUi.totalPayment")}
               </p>
               <p className="text-xl sm:text-2xl font-black text-primary">
                 {formatCurrency(order.totalPrice)}

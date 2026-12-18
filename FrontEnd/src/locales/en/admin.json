@@ -222,7 +222,12 @@
       "contacts": "Contacts & Support",
       "liveChat": "Live Chat Support",
       "settings": "System Settings"
-    }
+    },
+    "logoutSuccess": "Signed out successfully!",
+    "closeAria": "Close admin navigation sidebar",
+    "logoutAria": "Sign out from admin panel",
+    "logout": "Sign Out",
+    "processing": "Processing..."
   },
   "login": {
     "notAdminGoogle": "This Google account does not have administrator privileges!",
@@ -375,7 +380,27 @@
     "bulkDesc": "This action will be applied sequentially to selected accounts. Your own account is automatically skipped for safety.",
     "bulkReasonLabel": "Bulk action reason (logged to Audit Log):",
     "bulkReasonAria": "Bulk action reason",
-    "bulkReasonPlaceholder": "Enter reason for bulk action..."
+    "bulkReasonPlaceholder": "Enter reason for bulk action...",
+    "statusLabels": {
+      "active": "Active",
+      "pendingOtp": "Pending OTP",
+      "locked": "Locked"
+    },
+    "form": {
+      "username": "Username",
+      "usernamePlaceholder": "Enter username...",
+      "password": "Password",
+      "passwordPlaceholder": "At least 8 chars (upper, lower, number, special)",
+      "phone": "Phone Number",
+      "phonePlaceholder": "Enter phone number...",
+      "address": "Address",
+      "addressPlaceholder": "Enter address...",
+      "role": "Role",
+      "roleAdmin": "Administrator",
+      "roleCustomer": "Customer",
+      "avatar": "Avatar"
+    },
+    "confirmDeactivateTitle": "Confirm Account Deactivation"
   },
   "settings": {
     "modifiedUnsaved": "Modified - Unsaved",
@@ -500,7 +525,34 @@
     "confirmRefundMsg": "Refund customer?",
     "confirmDeleteMsg": "Permanently delete?",
     "confirmRefundTxMsg": "Confirm refund for this transaction?",
-    "paginationInfo": "Page {{page}} of {{totalPages}} — {{totalItems}} Transactions"
+    "paginationInfo": "Page {{page}} of {{totalPages}} — {{totalItems}} Transactions",
+    "statusText": {
+      "pending": "Pending",
+      "completed": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded"
+    },
+    "noDataToExport": "No data to export",
+    "csvHeaders": {
+      "orderCode": "Order Code",
+      "transactionId": "Transaction ID",
+      "date": "Date",
+      "customer": "Customer",
+      "amountVnd": "Amount (VND)",
+      "method": "Method",
+      "status": "Status"
+    },
+    "modal": {
+      "customer": "Customer",
+      "amount": "Amount",
+      "method": "Method",
+      "status": "Status",
+      "createdAt": "Created At",
+      "transactionId": "Transaction ID",
+      "refundNote": "Refund Note",
+      "refundBtn": "Refund",
+      "closeBtn": "Close"
+    }
   },
   "contacts": {
     "statusOpen": "Open",
@@ -564,8 +616,8 @@
     "adminRejectCancelNote": "Admin rejected cancellation request",
     "rejectCancelSuccess": "Cancellation rejected and order moved to Confirmed!",
     "rejectCancelFail": "Error rejecting request",
-    "approveReturnSuccess": "Return approved and stock restored!",
-    "rejectReturnSuccess": "Return request rejected!",
+    "approveReturnSuccess": "Approved return for {{count}} item(s) (stock updated)!",
+    "rejectReturnSuccess": "Rejected return request for {{count}} item(s)!",
     "returnHandleFail": "Error processing return",
     "approveAllReturnSuccess": "Approved return for {{count}} items (Stock updated)!",
     "rejectAllReturnSuccess": "Rejected return request for {{count}} items!",
@@ -683,7 +735,53 @@
     "selectNewStatus": "Select new status",
     "currentBadge": "Current",
     "cancelReasonTitle": "Cancellation reason",
-    "cancelReasonPlaceholder": "Enter cancellation reason (e.g. Out of stock, Customer changed mind...)"
+    "cancelReasonPlaceholder": "Enter cancellation reason (e.g. Out of stock, Customer changed mind...)",
+    "tabs": {
+      "all": "All",
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "cancel_requested": "Cancel Requests",
+      "return_requested": "Return Requests",
+      "cancelled": "Cancelled"
+    },
+    "timeline": {
+      "pending": {
+        "label": "Pending",
+        "desc": "Order created, awaiting confirmation"
+      },
+      "confirmed": {
+        "label": "Confirmed",
+        "desc": "Order information confirmed"
+      },
+      "processing": {
+        "label": "Processing",
+        "desc": "Packing and preparing items"
+      },
+      "shipped": {
+        "label": "Shipped",
+        "desc": "Handed over to shipping carrier"
+      },
+      "delivered": {
+        "label": "Delivered",
+        "desc": "Customer received the order"
+      },
+      "completed": {
+        "label": "Completed",
+        "desc": "Order transaction completed"
+      },
+      "cancelled": {
+        "label": "Cancelled",
+        "desc": "Order cancelled and stock restored"
+      }
+    },
+    "approveBtn": "Approve",
+    "rejectBtn": "Reject",
+    "methodColon": "Method:",
+    "voucherColon": "Voucher:"
   },
   "liveChatUi": {
     "tabAll": "All",
@@ -824,6 +922,81 @@
     "deleteVariantTitle": "Delete variant",
     "deleteVariantModalTitle": "Delete variant?",
     "deleteVariantModalMsg": "Are you sure you want to delete this variant?",
-    "deleteVariantConfirm": "Delete Variant"
+    "deleteVariantConfirm": "Delete Variant",
+    "readyToPublish": "Ready to Publish",
+    "modalSubtitle": "Fast product creation & advanced specification setup",
+    "closeAria": "Close dialog",
+    "tabs": {
+      "basic": "1. Basic Info",
+      "specs": "2. Specs & AI",
+      "variants": "3. Product Variants",
+      "sale": "4. Sale Config"
+    },
+    "missingFieldsError": "Please check missing fields: {{fields}}"
+  },
+  "header": {
+    "routes": {
+      "/admin": "Dashboard",
+      "/admin/dashboard": "Dashboard",
+      "/admin/orders": "Order Management",
+      "/admin/products": "Product Management",
+      "/admin/revenue": "Revenue Analytics",
+      "/admin/categories": "Product Categories",
+      "/admin/brands": "Partner Brands",
+      "/admin/users": "Customers & Users",
+      "/admin/vouchers": "Vouchers & Promotions",
+      "/admin/reviews": "Reviews & Feedback",
+      "/admin/payment": "Payment Transactions",
+      "/admin/settings": "Settings & Operations",
+      "/admin/search": "Global Search"
+    },
+    "orderDetail": "Order Details",
+    "editProduct": "Edit Product",
+    "overview": "Overview",
+    "logoutSuccess": "Signed out successfully!",
+    "menuAria": "Admin navigation menu",
+    "expandSidebar": "Expand navigation sidebar",
+    "collapseSidebar": "Collapse navigation sidebar",
+    "homeTitle": "Go to TienTech Shop homepage",
+    "commandPaletteTitle": "Open command palette or global search (Ctrl + K)",
+    "searchPlaceholder": "Search products, orders, customers...",
+    "searchTitle": "Search",
+    "searchAria": "Global system search",
+    "addProductTitle": "Manage & Add new product",
+    "addProductShort": "Add Item",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode",
+    "toggleThemeAria": "Toggle color theme",
+    "storefrontHomeTitle": "Go to customer storefront",
+    "roleAdmin": "Administrator",
+    "profile": "My Profile",
+    "loggingOut": "Signing out...",
+    "logout": "Sign Out"
+  },
+  "commandPalette": {
+    "navItems": {
+      "dashboard": "Dashboard",
+      "products": "Product Management",
+      "orders": "Order Management",
+      "inventory": "Inventory & Stock",
+      "users": "Customers & Accounts",
+      "vouchers": "Vouchers & Discounts",
+      "categories": "Product Categories",
+      "brands": "Partner Brands",
+      "revenue": "Revenue & Cashflow Reports",
+      "payment": "Payment Transactions",
+      "audit": "Audit Logs",
+      "settings": "System Settings & Operations"
+    },
+    "groups": {
+      "products": "Products",
+      "orders": "Orders",
+      "users": "Customers & Accounts"
+    },
+    "stockLabel": "Stock: {{count}}",
+    "exportReportLabel": "Export Revenue Report (.xlsx)",
+    "exportGenerating": "Generating revenue report...",
+    "exportSuccess": "Revenue report exported successfully!",
+    "exportError": "Failed to export revenue report!"
   }
 }

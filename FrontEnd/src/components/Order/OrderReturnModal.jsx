@@ -4,14 +4,6 @@ import { RotateCcw as FiRotateCcw } from "lucide-react";
 import { ConfirmModal } from "../ui";
 import { formatCurrency } from "../../utils/format";
 
-const RETURN_REASONS = [
-  "Sản phẩm bị lỗi/hỏng",
-  "Giao sai sản phẩm",
-  "Sản phẩm không giống mô tả",
-  "Không còn nhu cầu sử dụng",
-  "Lý do khác",
-];
-
 /**
  * Shared Order Return Modal used by both OrderPage and OrderDetail.
  * Manages selected item IDs and return reason internally.

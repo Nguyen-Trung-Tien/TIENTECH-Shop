@@ -222,7 +222,12 @@
       "contacts": "Liên hệ & Hỗ trợ",
       "liveChat": "Live Chat CSKH",
       "settings": "Cài đặt hệ thống"
-    }
+    },
+    "logoutSuccess": "Đăng xuất thành công!",
+    "closeAria": "Đóng thanh điều hướng quản trị",
+    "logoutAria": "Đăng xuất khỏi trang quản trị",
+    "logout": "Đăng xuất",
+    "processing": "Đang xử lý..."
   },
   "login": {
     "notAdminGoogle": "Tài khoản Google này không có quyền quản trị viên!",
@@ -375,7 +380,27 @@
     "bulkDesc": "Thao tác sẽ được áp dụng tuần tự cho từng tài khoản đã chọn. Hệ thống tự động bỏ qua tài khoản của chính bạn để bảo đảm an toàn.",
     "bulkReasonLabel": "Lý do thao tác hàng loạt (ghi vào Audit Log):",
     "bulkReasonAria": "Lý do thao tác hàng loạt",
-    "bulkReasonPlaceholder": "Nhập lý do thao tác hàng loạt..."
+    "bulkReasonPlaceholder": "Nhập lý do thao tác hàng loạt...",
+    "statusLabels": {
+      "active": "Hoạt động",
+      "pendingOtp": "Chờ OTP",
+      "locked": "Đã khóa"
+    },
+    "form": {
+      "username": "Tên đăng nhập",
+      "usernamePlaceholder": "Nhập tên người dùng...",
+      "password": "Mật khẩu",
+      "passwordPlaceholder": "Tối thiểu 8 ký tự (hoa, thường, số, ký tự đặc biệt)",
+      "phone": "Số điện thoại",
+      "phonePlaceholder": "Nhập số điện thoại...",
+      "address": "Địa chỉ",
+      "addressPlaceholder": "Nhập địa chỉ...",
+      "role": "Phân quyền",
+      "roleAdmin": "Quản trị viên",
+      "roleCustomer": "Khách hàng",
+      "avatar": "Ảnh đại diện"
+    },
+    "confirmDeactivateTitle": "Xác nhận vô hiệu hóa tài khoản"
   },
   "settings": {
     "modifiedUnsaved": "Đã sửa - Chưa lưu",
@@ -500,7 +525,34 @@
     "confirmRefundMsg": "Hoàn tiền cho khách?",
     "confirmDeleteMsg": "Xóa vĩnh viễn?",
     "confirmRefundTxMsg": "Xác nhận hoàn tiền cho giao dịch này?",
-    "paginationInfo": "Trang {{page}} của {{totalPages}} — {{totalItems}} Giao dịch"
+    "paginationInfo": "Trang {{page}} của {{totalPages}} — {{totalItems}} Giao dịch",
+    "statusText": {
+      "pending": "Chờ xử lý",
+      "completed": "Đã thanh toán",
+      "failed": "Thất bại",
+      "refunded": "Đã hoàn tiền"
+    },
+    "noDataToExport": "Không có dữ liệu để xuất",
+    "csvHeaders": {
+      "orderCode": "Mã Đơn",
+      "transactionId": "Mã Giao Dịch",
+      "date": "Ngày",
+      "customer": "Khách Hàng",
+      "amountVnd": "Số Tiền (VND)",
+      "method": "Phương Thức",
+      "status": "Trạng Thái"
+    },
+    "modal": {
+      "customer": "Khách hàng",
+      "amount": "Số tiền",
+      "method": "Phương thức",
+      "status": "Trạng thái",
+      "createdAt": "Ngày tạo",
+      "transactionId": "Mã giao dịch",
+      "refundNote": "Ghi chú hoàn tiền",
+      "refundBtn": "Hoàn tiền",
+      "closeBtn": "Đóng"
+    }
   },
   "contacts": {
     "statusOpen": "Chờ xử lý",
@@ -564,8 +616,8 @@
     "adminRejectCancelNote": "Admin từ chối yêu cầu hủy đơn",
     "rejectCancelSuccess": "Đã từ chối yêu cầu hủy đơn và chuyển về Đã xác nhận!",
     "rejectCancelFail": "Lỗi khi từ chối yêu cầu",
-    "approveReturnSuccess": "Đã duyệt và nhập lại kho sản phẩm!",
-    "rejectReturnSuccess": "Đã từ chối yêu cầu trả hàng!",
+    "approveReturnSuccess": "Đã duyệt trả hàng cho {{count}} sản phẩm (Kho đã cập nhật)!",
+    "rejectReturnSuccess": "Đã từ chối yêu cầu trả hàng của {{count}} sản phẩm!",
     "returnHandleFail": "Lỗi khi xử lý trả hàng",
     "approveAllReturnSuccess": "Đã duyệt trả hàng cho {{count}} sản phẩm (Kho đã cập nhật)!",
     "rejectAllReturnSuccess": "Đã từ chối yêu cầu trả hàng của {{count}} sản phẩm!",
@@ -683,7 +735,53 @@
     "selectNewStatus": "Chọn trạng thái mới",
     "currentBadge": "Hiện tại",
     "cancelReasonTitle": "Lý do hủy đơn hàng",
-    "cancelReasonPlaceholder": "Nhập lý do hủy đơn (ví dụ: Hết hàng, Khách đổi ý...)"
+    "cancelReasonPlaceholder": "Nhập lý do hủy đơn (ví dụ: Hết hàng, Khách đổi ý...)",
+    "tabs": {
+      "all": "Tất cả",
+      "pending": "Chờ xử lý",
+      "confirmed": "Đã xác nhận",
+      "processing": "Đang xử lý",
+      "shipped": "Đang giao",
+      "delivered": "Đã giao",
+      "completed": "Hoàn tất",
+      "cancel_requested": "Duyệt hủy đơn",
+      "return_requested": "Duyệt trả hàng",
+      "cancelled": "Đã hủy"
+    },
+    "timeline": {
+      "pending": {
+        "label": "Chờ xử lý",
+        "desc": "Đơn hàng mới tạo, chờ xác nhận"
+      },
+      "confirmed": {
+        "label": "Đã xác nhận",
+        "desc": "Đã xác nhận thông tin đơn hàng"
+      },
+      "processing": {
+        "label": "Đang xử lý",
+        "desc": "Đang đóng gói và chuẩn bị sản phẩm"
+      },
+      "shipped": {
+        "label": "Đang giao",
+        "desc": "Đang bàn giao cho đơn vị vận chuyển"
+      },
+      "delivered": {
+        "label": "Đã giao",
+        "desc": "Khách hàng đã nhận hàng thành công"
+      },
+      "completed": {
+        "label": "Hoàn tất",
+        "desc": "Đơn hàng hoàn tất giao dịch"
+      },
+      "cancelled": {
+        "label": "Đã hủy",
+        "desc": "Hủy đơn hàng và hoàn stock"
+      }
+    },
+    "approveBtn": "Duyệt",
+    "rejectBtn": "Từ chối",
+    "methodColon": "Phương thức:",
+    "voucherColon": "Mã giảm giá:"
   },
   "liveChatUi": {
     "tabAll": "Tất cả",
@@ -824,6 +922,81 @@
     "deleteVariantTitle": "Xóa biến thể",
     "deleteVariantModalTitle": "Xóa phiên bản biến thể?",
     "deleteVariantModalMsg": "Bạn có chắc chắn muốn xóa phiên bản biến thể này?",
-    "deleteVariantConfirm": "Xóa phiên bản"
+    "deleteVariantConfirm": "Xóa phiên bản",
+    "readyToPublish": "Sẵn sàng đăng",
+    "modalSubtitle": "Tối ưu giao diện tạo sản phẩm siêu tốc & cấu hình thông số chuyên sâu",
+    "closeAria": "Đóng hộp thoại",
+    "tabs": {
+      "basic": "1. Thông tin cơ bản",
+      "specs": "2. Thông số & AI",
+      "variants": "3. Biến thể sản phẩm",
+      "sale": "4. Cấu hình Sale"
+    },
+    "missingFieldsError": "Vui lòng kiểm tra lại thông tin bị thiếu: {{fields}}"
+  },
+  "header": {
+    "routes": {
+      "/admin": "Bảng điều khiển",
+      "/admin/dashboard": "Bảng điều khiển",
+      "/admin/orders": "Quản lý đơn hàng",
+      "/admin/products": "Quản lý sản phẩm",
+      "/admin/revenue": "Báo cáo doanh thu",
+      "/admin/categories": "Danh mục sản phẩm",
+      "/admin/brands": "Thương hiệu đối tác",
+      "/admin/users": "Khách hàng & Người dùng",
+      "/admin/vouchers": "Mã giảm giá & Khuyến mãi",
+      "/admin/reviews": "Đánh giá & Phản hồi",
+      "/admin/payment": "Giao dịch thanh toán",
+      "/admin/settings": "Cài đặt & Vận hành",
+      "/admin/search": "Tìm kiếm toàn cục"
+    },
+    "orderDetail": "Chi tiết đơn hàng",
+    "editProduct": "Chỉnh sửa sản phẩm",
+    "overview": "Tổng quan",
+    "logoutSuccess": "Đăng xuất thành công!",
+    "menuAria": "Menu điều hướng quản trị",
+    "expandSidebar": "Mở rộng thanh điều hướng",
+    "collapseSidebar": "Thu gọn thanh điều hướng",
+    "homeTitle": "Về trang chủ TienTech Shop",
+    "commandPaletteTitle": "Mở bảng lệnh hoặc tìm kiếm toàn hệ thống (Ctrl + K)",
+    "searchPlaceholder": "Tìm sản phẩm, đơn hàng, khách hàng...",
+    "searchTitle": "Tìm kiếm",
+    "searchAria": "Tìm kiếm toàn hệ thống",
+    "addProductTitle": "Quản lý & Thêm sản phẩm mới",
+    "addProductShort": "Thêm hàng",
+    "switchToLight": "Chuyển sang chế độ sáng",
+    "switchToDark": "Chuyển sang chế độ tối",
+    "toggleThemeAria": "Chuyển chế độ màu sắc",
+    "storefrontHomeTitle": "Về trang chủ khách hàng",
+    "roleAdmin": "Quản trị viên",
+    "profile": "Hồ sơ cá nhân",
+    "loggingOut": "Đang đăng xuất...",
+    "logout": "Đăng xuất"
+  },
+  "commandPalette": {
+    "navItems": {
+      "dashboard": "Bảng điều khiển (Dashboard)",
+      "products": "Quản lý sản phẩm",
+      "orders": "Quản lý đơn hàng",
+      "inventory": "Kho hàng & Tồn kho",
+      "users": "Khách hàng & Tài khoản",
+      "vouchers": "Mã giảm giá (Vouchers)",
+      "categories": "Danh mục sản phẩm",
+      "brands": "Thương hiệu đối tác",
+      "revenue": "Báo cáo doanh thu & Dòng tiền",
+      "payment": "Giao dịch thanh toán",
+      "audit": "Nhật ký kiểm toán (Audit Logs)",
+      "settings": "Cài đặt & Vận hành hệ thống"
+    },
+    "groups": {
+      "products": "Sản phẩm",
+      "orders": "Đơn hàng",
+      "users": "Khách hàng & Tài khoản"
+    },
+    "stockLabel": "Tồn kho: {{count}}",
+    "exportReportLabel": "Xuất báo cáo doanh thu (.xlsx)",
+    "exportGenerating": "Đang tạo file báo cáo doanh thu...",
+    "exportSuccess": "Xuất báo cáo doanh thu thành công!",
+    "exportError": "Không thể xuất báo cáo doanh thu!"
   }
 }

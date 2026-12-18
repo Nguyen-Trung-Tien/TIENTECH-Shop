@@ -76,7 +76,7 @@ const NotificationDetailModal = ({ notification, onClose, onNavigate }) => {
             size="sm"
             onClick={onClose}
           >
-            Đóng
+            {t("notificationsWidget.close")}
           </Button>
         </div>
       </div>

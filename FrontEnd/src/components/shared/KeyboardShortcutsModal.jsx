@@ -7,8 +7,7 @@ import Modal from "../ui/Modal";
  * Global Keyboard Shortcuts Modal triggered by pressing `?` outside editable inputs.
  */
 const KeyboardShortcutsModal = () => {
-  const { i18n } = useTranslation("common");
-  const isEn = i18n.language === "en";
+  const { t } = useTranslation("common");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -37,19 +36,19 @@ const KeyboardShortcutsModal = () => {
     {
       keys: ["Ctrl", "K"],
       altKeys: ["⌘", "K"],
-      label: isEn ? "Open Quick Command / Search" : "Mở tìm kiếm nhanh / Command Palette",
+      label: t("shortcuts.openSearch"),
     },
     {
       keys: ["?"],
-      label: isEn ? "Show Keyboard Shortcuts" : "Xem danh sách phím tắt",
+      label: t("shortcuts.showShortcuts"),
     },
     {
       keys: ["Esc"],
-      label: isEn ? "Close Modal / Drawer / Palette" : "Đóng hộp thoại / Ngăn kéo / Bảng lệnh",
+      label: t("shortcuts.closeModal"),
     },
     {
       keys: ["Ctrl", "P"],
-      label: isEn ? "Print Order Invoice" : "In hóa đơn đơn hàng",
+      label: t("shortcuts.printInvoice"),
     },
   ];
 
@@ -61,7 +60,7 @@ const KeyboardShortcutsModal = () => {
       title={
         <span className="inline-flex items-center gap-2">
           <Keyboard className="size-4 text-primary" aria-hidden="true" />
-          <span>{isEn ? "Keyboard Shortcuts" : "Phím tắt hệ thống"}</span>
+          <span>{t("shortcuts.title")}</span>
         </span>
       }
     >

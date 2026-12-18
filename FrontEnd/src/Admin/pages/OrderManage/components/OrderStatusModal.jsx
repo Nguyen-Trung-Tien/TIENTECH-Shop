@@ -32,7 +32,7 @@ const OrderStatusModal = ({
             onClick={onClose}
             className="flex-1 h-12 uppercase tracking-wider text-xs"
           >
-            Hủy bỏ
+            {t("ordersUi.cancel")}
           </Button>
           <Button
             type="button"
@@ -139,7 +139,7 @@ const OrderStatusModal = ({
                               : "text-slate-800 dark:text-white"
                         }`}
                       >
-                        {item.label}
+                        {item.labelKey ? t(item.labelKey) : item.label}
                       </p>
                       <p
                         className={`text-[10px] truncate ${
@@ -148,7 +148,7 @@ const OrderStatusModal = ({
                             : "text-slate-400 dark:text-dark-text-secondary"
                         }`}
                       >
-                        {item.desc}
+                        {item.descKey ? t(item.descKey) : item.desc}
                       </p>
                     </div>
                   </div>
@@ -161,7 +161,7 @@ const OrderStatusModal = ({
                     )}
                     {isCurrent && !isSelected && (
                       <span className="text-[10px] font-black uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-md">
-                        Hiện tại
+                        {t("ordersUi.currentBadge")}
                       </span>
                     )}
                     {!isValid && !isCurrent && (

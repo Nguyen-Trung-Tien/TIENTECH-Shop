@@ -341,7 +341,8 @@
     "reviewed": "Reviewed",
     "reviewBtn": "REVIEW",
     "cancelBtn": "Cancel",
-    "closeBtn": "CLOSE"
+    "closeBtn": "Close",
+    "intro": "Thank you for shopping with us! Share your experience with the products in this order."
   },
   "productAlert": {
     "subscribedSuccess": "Notification alert enabled!",

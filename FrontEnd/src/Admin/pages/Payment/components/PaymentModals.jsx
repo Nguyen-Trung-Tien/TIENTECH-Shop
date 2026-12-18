@@ -72,7 +72,7 @@ const PaymentModals = ({
             <div className="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-6 overflow-y-auto custom-scrollbar">
               <div className="space-y-1 min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-                  Khách hàng
+                  {t("payments.modal.customer")}
                 </p>
                 <p className="text-sm font-bold text-slate-900 dark:text-dark-text-primary break-words [overflow-wrap:anywhere]">
                   {selectedPayment.user?.username || "—"}
@@ -81,7 +81,7 @@ const PaymentModals = ({
 
               <div className="space-y-1 sm:text-right">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-                  Số tiền
+                  {t("payments.modal.amount")}
                 </p>
                 <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
                   {Number(selectedPayment.amount).toLocaleString("vi-VN")} ₫
@@ -99,7 +99,7 @@ const PaymentModals = ({
 
               <div className="space-y-1 sm:text-right">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-                  Phương thức
+                  {t("payments.modal.method")}
                 </p>
                 <span
                   className={`inline-flex px-3 py-1 rounded-lg text-[10px] font-black uppercase border ${METHOD_BADGE[selectedPayment.method] || ""}`}
@@ -110,20 +110,20 @@ const PaymentModals = ({
 
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-                  Trạng thái
+                  {t("payments.modal.status")}
                 </p>
                 <Badge
                   variant={getBadgeVariant(selectedPayment.status)}
                   size="md"
                   className="font-black uppercase tracking-wider"
                 >
-                  {STATUS_LABELS[selectedPayment.status]?.text || selectedPayment.status}
+                  {STATUS_LABELS[selectedPayment.status]?.textKey ? t(STATUS_LABELS[selectedPayment.status].textKey) : STATUS_LABELS[selectedPayment.status]?.text || selectedPayment.status}
                 </Badge>
               </div>
 
               <div className="space-y-1 sm:text-right">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-                  Ngày tạo
+                  {t("payments.modal.createdAt")}
                 </p>
                 <p className="text-sm font-bold text-slate-900 dark:text-dark-text-primary">
                   {new Date(selectedPayment.createdAt).toLocaleString("vi-VN")}
@@ -132,7 +132,7 @@ const PaymentModals = ({
 
               <div className="sm:col-span-2 space-y-1 pt-4 border-t border-slate-100 dark:border-dark-border min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">
-                  Mã giao dịch
+                  {t("payments.modal.transactionId")}
                 </p>
                 <p className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-3 py-2 rounded-xl break-all">
                   {formatPaymentTxnCode(selectedPayment)}
@@ -143,7 +143,7 @@ const PaymentModals = ({
                 <div className="sm:col-span-2 space-y-1.5 pt-4 border-t border-slate-100 dark:border-dark-border min-w-0">
                   <p className="text-[10px] font-black uppercase tracking-widest text-rose-500 flex items-center gap-1.5">
                     <span className="size-1.5 rounded-full bg-rose-500 animate-pulse" />
-                    Ghi chú hoàn tiền
+                    {t("payments.modal.refundNote")}
                   </p>
                   <div className="p-3 bg-rose-50/70 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 rounded-xl">
                     <p className="text-xs font-bold text-rose-700 dark:text-rose-300 italic break-words [overflow-wrap:anywhere]">
@@ -173,7 +173,7 @@ const PaymentModals = ({
                     size="sm"
                     onClick={() => onRefundFromDetail(selectedPayment.id)}
                   >
-                    Hoàn tiền
+                    {t("payments.modal.refundBtn")}
                   </Button>
                 )}
                 <Button
@@ -182,7 +182,7 @@ const PaymentModals = ({
                   size="sm"
                   onClick={onCloseDetail}
                 >
-                  Đóng
+                  {t("payments.modal.closeBtn")}
                 </Button>
               </div>
             </div>

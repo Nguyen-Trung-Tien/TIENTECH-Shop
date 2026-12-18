@@ -1,22 +1,27 @@
+import i18n from "../../../../i18n";
 import { showInfoToast } from "../../../../utils/toastHelper";
 
 export const STATUS_LABELS = {
   pending: {
+    textKey: "payments.statusText.pending",
     text: "Chờ xử lý",
     class:
       "bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-900/30",
   },
   completed: {
+    textKey: "payments.statusText.completed",
     text: "Đã thanh toán",
     class:
       "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-900/30",
   },
   failed: {
+    textKey: "payments.statusText.failed",
     text: "Thất bại",
     class:
       "bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-900/30",
   },
   refunded: {
+    textKey: "payments.statusText.refunded",
     text: "Đã hoàn tiền",
     class:
       "bg-slate-100 text-slate-600 border-slate-200 dark:bg-dark-card dark:text-dark-text-secondary dark:border-dark-border",
@@ -43,18 +48,18 @@ export const formatPaymentTxnCode = (payment) =>
 
 export const exportPaymentsCsv = (payments) => {
   if (!payments || payments.length === 0) {
-    showInfoToast("Không có dữ liệu để xuất");
+    showInfoToast(i18n.t("admin:payments.noDataToExport"));
     return;
   }
   const headers = [
-    "Mã Đơn",
-    "Mã Giao Dịch",
-    "Ngày",
-    "Khách Hàng",
+    i18n.t("admin:payments.csvHeaders.orderCode"),
+    i18n.t("admin:payments.csvHeaders.transactionId"),
+    i18n.t("admin:payments.csvHeaders.date"),
+    i18n.t("admin:payments.csvHeaders.customer"),
     "Email",
-    "Số Tiền (VND)",
-    "Phương Thức",
-    "Trạng Thái",
+    i18n.t("admin:payments.csvHeaders.amountVnd"),
+    i18n.t("admin:payments.csvHeaders.method"),
+    i18n.t("admin:payments.csvHeaders.status"),
   ];
   const csvRows = payments.map((p) => [
     p.order?.orderCode || p.id,

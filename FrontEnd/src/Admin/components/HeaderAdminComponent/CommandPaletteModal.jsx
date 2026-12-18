@@ -32,22 +32,22 @@ import debounce from "../../../utils/debounce";
 import { formatCurrency } from "../../../utils/format";
 
 const ADMIN_NAV_ITEMS = [
-  { key: "dashboard", label: "Bảng điều khiển (Dashboard)", path: "/admin/dashboard", icon: LayoutDashboard },
-  { key: "products", label: "Quản lý sản phẩm", path: "/admin/products", icon: Box },
-  { key: "orders", label: "Quản lý đơn hàng", path: "/admin/orders", icon: ClipboardList },
-  { key: "inventory", label: "Kho hàng & Tồn kho", path: "/admin/inventory", icon: Warehouse },
-  { key: "users", label: "Khách hàng & Tài khoản", path: "/admin/users", icon: Users },
-  { key: "vouchers", label: "Mã giảm giá (Vouchers)", path: "/admin/vouchers", icon: TicketPercent },
-  { key: "categories", label: "Danh mục sản phẩm", path: "/admin/categories", icon: Layers },
-  { key: "brands", label: "Thương hiệu đối tác", path: "/admin/brands", icon: Tag },
-  { key: "revenue", label: "Báo cáo doanh thu & Dòng tiền", path: "/admin/revenue", icon: BarChart2 },
-  { key: "payment", label: "Giao dịch thanh toán", path: "/admin/payment", icon: DollarSign },
-  { key: "audit", label: "Nhật ký kiểm toán (Audit Logs)", path: "/admin/audit-logs", icon: History },
-  { key: "settings", label: "Cài đặt & Vận hành hệ thống", path: "/admin/settings", icon: Settings },
+  { key: "dashboard", labelKey: "admin:commandPalette.navItems.dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+  { key: "products", labelKey: "admin:commandPalette.navItems.products", path: "/admin/products", icon: Box },
+  { key: "orders", labelKey: "admin:commandPalette.navItems.orders", path: "/admin/orders", icon: ClipboardList },
+  { key: "inventory", labelKey: "admin:commandPalette.navItems.inventory", path: "/admin/inventory", icon: Warehouse },
+  { key: "users", labelKey: "admin:commandPalette.navItems.users", path: "/admin/users", icon: Users },
+  { key: "vouchers", labelKey: "admin:commandPalette.navItems.vouchers", path: "/admin/vouchers", icon: TicketPercent },
+  { key: "categories", labelKey: "admin:commandPalette.navItems.categories", path: "/admin/categories", icon: Layers },
+  { key: "brands", labelKey: "admin:commandPalette.navItems.brands", path: "/admin/brands", icon: Tag },
+  { key: "revenue", labelKey: "admin:commandPalette.navItems.revenue", path: "/admin/revenue", icon: BarChart2 },
+  { key: "payment", labelKey: "admin:commandPalette.navItems.payment", path: "/admin/payment", icon: DollarSign },
+  { key: "audit", labelKey: "admin:commandPalette.navItems.audit", path: "/admin/audit-logs", icon: History },
+  { key: "settings", labelKey: "admin:commandPalette.navItems.settings", path: "/admin/settings", icon: Settings },
 ];
 
 const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
-  const { t, i18n } = useTranslation("common");
+  const { t, i18n } = useTranslation(["common", "admin"]);
   const navigate = useNavigate();
 
   const [query, setQuery] = useState("");
@@ -105,7 +105,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
 
   const handleExportExcel = async () => {
     try {
-      showInfoToast("Đang tạo file báo cáo doanh thu...");
+      showInfoToast(t("admin:commandPalette.exportGenerating"));
       const blob = await exportRevenue();
       const url = window.URL.createObjectURL(new Blob([blob]));
       const link = document.createElement("a");
@@ -118,9 +118,9 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      showSuccessToast("Xuất báo cáo doanh thu thành công!");
+      showSuccessToast(t("admin:commandPalette.exportSuccess"));
     } catch {
-      showErrorToast("Không thể xuất báo cáo doanh thu!");
+      showErrorToast(t("admin:commandPalette.exportError"));
     }
   };
 
@@ -144,7 +144,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       ariaLabel={t("commandPalette.title")}
     >
       {results.products.length > 0 && (
-        <CommandGroup heading="Sản phẩm">
+        <CommandGroup heading={t("admin:commandPalette.groups.products")}>
           {results.products.map((p) => (
             <CommandItem
               key={`admin-prod-${p.id}`}
@@ -160,7 +160,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
                 <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2 tabular-nums">
                   <span>SKU: {p.sku || "N/A"}</span>
                   <span aria-hidden="true">/</span>
-                  <span>Tồn kho: {p.totalStock ?? 0}</span>
+                  <span>{t("admin:commandPalette.stockLabel", { count: p.totalStock ?? 0 })}</span>
                 </p>
               </div>
             </CommandItem>
@@ -169,7 +169,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       )}
 
       {results.orders.length > 0 && (
-        <CommandGroup heading="Đơn hàng">
+        <CommandGroup heading={t("admin:commandPalette.groups.orders")}>
           {results.orders.map((o) => (
             <CommandItem
               key={`admin-order-${o.id}`}
@@ -192,7 +192,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       )}
 
       {results.users.length > 0 && (
-        <CommandGroup heading="Khách hàng & Tài khoản">
+        <CommandGroup heading={t("admin:commandPalette.groups.users")}>
           {results.users.map((u) => (
             <CommandItem
               key={`admin-user-${u.id}`}
@@ -215,16 +215,19 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       )}
 
       <CommandGroup heading={t("commandPalette.groups.navigation")}>
-        {ADMIN_NAV_ITEMS.map((item) => (
-          <CommandItem
-            key={item.key}
-            value={`nav-${item.key}-${item.label}`}
-            icon={item.icon}
-            onSelect={() => runAndClose(() => navigate(item.path))}
-          >
-            <span>{item.label}</span>
-          </CommandItem>
-        ))}
+        {ADMIN_NAV_ITEMS.map((item) => {
+          const itemLabel = t(item.labelKey);
+          return (
+            <CommandItem
+              key={item.key}
+              value={`nav-${item.key}-${itemLabel}`}
+              icon={item.icon}
+              onSelect={() => runAndClose(() => navigate(item.path))}
+            >
+              <span>{itemLabel}</span>
+            </CommandItem>
+          );
+        })}
       </CommandGroup>
 
       <CommandGroup heading={t("commandPalette.groups.quickActions")}>
@@ -251,7 +254,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
           icon={FileText}
           onSelect={() => runAndClose(handleExportExcel)}
         >
-          <span>Xuất báo cáo doanh thu (.xlsx)</span>
+          <span>{t("admin:commandPalette.exportReportLabel")}</span>
         </CommandItem>
       </CommandGroup>
     </CommandPalette>

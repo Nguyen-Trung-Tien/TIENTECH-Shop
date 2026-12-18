@@ -146,7 +146,7 @@ const PaymentTable = ({
                     size="sm"
                     className="font-black uppercase tracking-wider"
                   >
-                    {STATUS_LABELS[p.status]?.text || p.status}
+                    {STATUS_LABELS[p.status]?.textKey ? t(STATUS_LABELS[p.status].textKey) : STATUS_LABELS[p.status]?.text || p.status}
                   </Badge>
                   {p.status === "refunded" && (p.refundNote || p.note) && (
                     <p

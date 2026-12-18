@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -33,6 +34,7 @@ const INITIAL_BROADCAST_FORM = {
 };
 
 export const useNotificationBell = () => {
+  const { t } = useTranslation("common");
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
@@ -144,11 +146,11 @@ export const useNotificationBell = () => {
           batchOrderCountRef.current = 1;
         } else if (batchOrderCountRef.current === 0) {
           batchOrderCountRef.current = 1;
-          const msg = data?.message || "Có đơn hàng mới từ khách hàng!";
+          const msg = data?.message || t("notificationsWidget.toasts.newOrder");
           showInfoToast(msg, { toastId: "active_order_batch" });
         } else {
           batchOrderCountRef.current += 1;
-          const batchMsg = `Hệ thống vừa nhận thêm ${batchOrderCountRef.current} đơn hàng mới!`;
+          const batchMsg = t("notificationsWidget.toasts.batchOrders", { count: batchOrderCountRef.current });
           if (toast.isActive("active_order_batch")) {
             toast.update("active_order_batch", {
               render: batchMsg,
@@ -256,7 +258,7 @@ export const useNotificationBell = () => {
       if (batchTimerRef.current) clearTimeout(batchTimerRef.current);
       if (fetchDebounceRef.current) clearTimeout(fetchDebounceRef.current);
     };
-  }, [user, activeFilter, fetchNotifications, triggerDebouncedFetch, shouldSuppressDuplicate]);
+  }, [user, activeFilter, fetchNotifications, triggerDebouncedFetch, shouldSuppressDuplicate, t]);
 
   // Auto close dropdown on route change
   useEffect(() => {
@@ -360,15 +362,15 @@ export const useNotificationBell = () => {
       setUnreadCount(0);
       const res = await markAllReadApi();
       if (res?.errCode === 0 || res?.success === true) {
-        showSuccessToast("Đã đánh dấu tất cả là đã đọc!");
+        showSuccessToast(t("notificationsWidget.toasts.markedAllRead"));
         notifySync();
       }
       fetchNotifications();
     } catch (err) {
       console.error("Error marking all read:", err);
-      showErrorToast(err, "Lỗi khi đánh dấu đã đọc");
+      showErrorToast(err, t("notificationsWidget.toasts.markAllReadError"));
     }
-  }, [notifySync, fetchNotifications]);
+  }, [notifySync, fetchNotifications, t]);
 
   useEffect(() => {
     const handleOpenNotificationModal = (event) => {
@@ -396,10 +398,10 @@ export const useNotificationBell = () => {
     async (e) => {
       e.preventDefault();
       if (!broadcastForm.title.trim() || !broadcastForm.message.trim()) {
-        return showWarningToast("Vui lòng nhập tiêu đề và nội dung!");
+        return showWarningToast(t("notificationsWidget.toasts.missingTitleContent"));
       }
       if (broadcastForm.target === "user" && !broadcastForm.targetUserId) {
-        return showWarningToast("Vui lòng chọn người dùng nhận thông báo!");
+        return showWarningToast(t("notificationsWidget.toasts.selectRecipient"));
       }
       setSendingBroadcast(true);
       try {
@@ -414,30 +416,30 @@ export const useNotificationBell = () => {
         };
         const res = await sendBroadcastNotificationApi(payload);
         if (res.errCode === 0) {
-          showSuccessToast(res.message, "Đã gửi thông báo thành công!");
+          showSuccessToast(res.message, t("notificationsWidget.toasts.sentSuccess"));
           setShowAdminModal(false);
           setBroadcastForm(INITIAL_BROADCAST_FORM);
           fetchNotifications();
         } else {
-          showErrorToast(res.errMessage, "Không thể gửi thông báo");
+          showErrorToast(res.errMessage, t("notificationsWidget.toasts.sendFailed"));
         }
       } catch (err) {
         console.error(err);
-        showErrorToast(err, "Lỗi gửi thông báo");
+        showErrorToast(err, t("notificationsWidget.toasts.sendError"));
       } finally {
         setSendingBroadcast(false);
       }
     },
-    [broadcastForm, fetchNotifications],
+    [broadcastForm, fetchNotifications, t],
   );
 
   const handleCopyVoucher = useCallback((e, voucherCode) => {
     e.stopPropagation();
     navigator.clipboard.writeText(voucherCode);
     setCopiedCode(voucherCode);
-    showSuccessToast(`Đã sao chép mã ưu đãi: ${voucherCode}`);
+    showSuccessToast(t("notificationsWidget.toasts.copiedVoucher", { code: voucherCode }));
     setTimeout(() => setCopiedCode(null), 2500);
-  }, []);
+  }, [t]);
 
   const handleNavigateNotificationLink = useCallback(
     (e, n) => {

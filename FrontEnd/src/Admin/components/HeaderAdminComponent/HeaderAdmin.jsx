@@ -14,20 +14,20 @@ import NotificationBell from "../../../components/HeaderComponent/NotificationBe
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import CommandPaletteModal from "./CommandPaletteModal";
 
-const ROUTE_LABELS = {
-  "/admin": "Bảng điều khiển",
-  "/admin/dashboard": "Bảng điều khiển",
-  "/admin/orders": "Quản lý đơn hàng",
-  "/admin/products": "Quản lý sản phẩm",
-  "/admin/revenue": "Báo cáo doanh thu",
-  "/admin/categories": "Danh mục sản phẩm",
-  "/admin/brands": "Thương hiệu đối tác",
-  "/admin/users": "Khách hàng & Người dùng",
-  "/admin/vouchers": "Mã giảm giá & Khuyến mãi",
-  "/admin/reviews": "Đánh giá & Phản hồi",
-  "/admin/payment": "Giao dịch thanh toán",
-  "/admin/settings": "Cài đặt & Vận hành",
-  "/admin/search": "Tìm kiếm toàn cục",
+const ROUTE_LABEL_KEYS = {
+  "/admin": "header.routes./admin",
+  "/admin/dashboard": "header.routes./admin/dashboard",
+  "/admin/orders": "header.routes./admin/orders",
+  "/admin/products": "header.routes./admin/products",
+  "/admin/revenue": "header.routes./admin/revenue",
+  "/admin/categories": "header.routes./admin/categories",
+  "/admin/brands": "header.routes./admin/brands",
+  "/admin/users": "header.routes./admin/users",
+  "/admin/vouchers": "header.routes./admin/vouchers",
+  "/admin/reviews": "header.routes./admin/reviews",
+  "/admin/payment": "header.routes./admin/payment",
+  "/admin/settings": "header.routes./admin/settings",
+  "/admin/search": "header.routes./admin/search",
 };
 
 const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
@@ -101,7 +101,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
       dispatch(removeUser());
       dispatch(clearCart());
       navigate("/admin/login", { replace: true });
-      showSuccessToast("Đăng xuất thành công!");
+      showSuccessToast(t("header.logoutSuccess"));
       setLoggingOut(false);
       setShowProfileMenu(false);
     }
@@ -109,10 +109,10 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
 
   const getBreadcrumb = () => {
     const path = location.pathname;
-    if (ROUTE_LABELS[path]) return ROUTE_LABELS[path];
-    if (path.startsWith("/admin/order")) return "Chi tiết đơn hàng";
-    if (path.startsWith("/admin/product")) return "Chỉnh sửa sản phẩm";
-    return "Tổng quan";
+    if (ROUTE_LABEL_KEYS[path]) return t(ROUTE_LABEL_KEYS[path]);
+    if (path.startsWith("/admin/order")) return t("header.orderDetail");
+    if (path.startsWith("/admin/product")) return t("header.editProduct");
+    return t("header.overview");
   };
 
   return (
@@ -122,12 +122,12 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <button
           type="button"
           onClick={toggleSidebar}
-          aria-label="Menu điều hướng quản trị"
+          aria-label={t("header.menuAria")}
           className="flex size-10 items-center justify-center rounded-xl text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-bg transition-colors cursor-pointer active:scale-95 border border-transparent hover:border-slate-200 dark:hover:border-dark-border shrink-0"
           title={
             isCollapsed
-              ? "Mở rộng thanh điều hướng"
-              : "Thu gọn thanh điều hướng"
+              ? t("header.expandSidebar")
+              : t("header.collapseSidebar")
           }
         >
           <FiMenu className="size-5" />
@@ -137,7 +137,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <Link
           to="/"
           className="flex items-center gap-2 cursor-pointer hover:opacity-85 transition-opacity shrink-0"
-          title="Về trang chủ TienTech Shop"
+          title={t("header.homeTitle")}
         >
           <Logo
             size="sm"
@@ -163,12 +163,12 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           type="button"
           onClick={() => setShowCommandPalette(true)}
           className="w-full flex items-center justify-between h-10 px-3.5 bg-slate-100/70 dark:bg-dark-bg/70 hover:bg-white dark:hover:bg-dark-surface border border-slate-200/70 dark:border-dark-border rounded-xl text-xs text-slate-400 dark:text-dark-text-secondary hover:text-slate-700 dark:hover:text-white hover:border-primary/50 transition-all cursor-pointer shadow-2xs group"
-          title="Mở bảng lệnh hoặc tìm kiếm toàn hệ thống (Ctrl + K)"
+          title={t("header.commandPaletteTitle")}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <FiSearch className="size-4 text-slate-400 group-hover:text-primary transition-colors shrink-0" />
             <span className="truncate font-medium">
-              Tìm sản phẩm, đơn hàng, khách hàng...
+              {t("header.searchPlaceholder")}
             </span>
           </div>
           <span className="px-1.5 py-0.5 text-[9px] font-mono font-black text-slate-400 dark:text-dark-text-secondary bg-white dark:bg-dark-card rounded border border-slate-200 dark:border-dark-border shadow-xs shrink-0 group-hover:border-primary/40">
@@ -184,8 +184,8 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           type="button"
           onClick={() => setShowCommandPalette(true)}
           className="flex md:hidden size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
-          title="Tìm kiếm"
-          aria-label="Tìm kiếm toàn hệ thống"
+          title={t("header.searchTitle")}
+          aria-label={t("header.searchAria")}
         >
           <FiSearch className="size-4.5" />
         </button>
@@ -194,10 +194,10 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <Link
           to="/admin/products"
           className="hidden xl:flex items-center gap-1.5 h-9 px-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-bold transition-all active:scale-95"
-          title="Quản lý & Thêm sản phẩm mới"
+          title={t("header.addProductTitle")}
         >
           <FiPlus className="size-4" />
-          <span>Thêm hàng</span>
+          <span>{t("header.addProductShort")}</span>
         </Link>
 
         {/* Language Switcher */}
@@ -210,10 +210,10 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           className="flex size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
           title={
             theme === "dark"
-              ? "Chuyển sang chế độ sáng"
-              : "Chuyển sang chế độ tối"
+              ? t("header.switchToLight")
+              : t("header.switchToDark")
           }
-          aria-label="Chuyển chế độ màu sắc"
+          aria-label={t("header.toggleThemeAria")}
         >
           {theme === "dark" ? (
             <FiSun className="size-4.5 text-amber-400 hover:rotate-90 transition-transform duration-300" />
@@ -227,8 +227,8 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           type="button"
           onClick={() => navigate("/")}
           className="hidden sm:flex size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
-          title="Về trang chủ khách hàng"
-          aria-label="Về trang chủ khách hàng"
+          title={t("header.storefrontHomeTitle")}
+          aria-label={t("header.storefrontHomeTitle")}
         >
           <FiHome className="size-4.5" />
         </button>
@@ -263,7 +263,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
                 {displayName}
               </p>
               <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary uppercase font-bold tracking-wider">
-                Quản trị viên
+                {t("header.roleAdmin")}
               </p>
             </div>
             <FiChevronDown className="size-3.5 text-slate-400 hidden md:block" />
@@ -288,7 +288,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
                 className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-dark-text-primary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-colors cursor-pointer"
               >
                 <FiUser className="size-4" />
-                <span>Hồ sơ cá nhân</span>
+                <span>{t("header.profile")}</span>
               </button>
 
               <div className="my-1 border-t border-slate-100 dark:border-dark-border"></div>
@@ -301,12 +301,12 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
                   {loggingOut ? (
                     <>
                       <UnifiedSpinner size="xs" variant="danger" />
-                      <span>Đang đăng xuất...</span>
+                      <span>{t("header.loggingOut")}</span>
                     </>
                   ) : (
                     <>
                       <FiLogOut className="size-4" />
-                      <span>Đăng xuất</span>
+                      <span>{t("header.logout")}</span>
                     </>
                   )}
                 </button>

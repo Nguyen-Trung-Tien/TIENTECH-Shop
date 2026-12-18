@@ -1,4 +1,5 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import "../i18n";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { Provider } from "react-redux";

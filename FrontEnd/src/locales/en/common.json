@@ -294,7 +294,25 @@
     "visualSearchAria": "AI Vision image search",
     "quickSearchAria": "Quick AI search",
     "accountMenuAria": "Personal account menu",
-    "mobileNavAria": "Mobile navigation"
+    "mobileNavAria": "Mobile navigation",
+    "logoutSuccess": "Signed out successfully!",
+    "adminDashboard": "Admin Dashboard",
+    "profile": "My Profile",
+    "myOrders": "My Orders",
+    "supportFeedback": "Support & Feedback",
+    "loggingOut": "SIGNING OUT...",
+    "logout": "Sign Out",
+    "login": "SIGN IN",
+    "openQuickSearchAria": "Open smart quick search",
+    "searchProductsBrands": "Search products, brands...",
+    "switchToDarkAria": "Switch to dark mode",
+    "switchToLightAria": "Switch to light mode",
+    "darkTheme": "Dark Mode",
+    "lightTheme": "Light Mode",
+    "wishlistAria": "View wishlist",
+    "wishlist": "Wishlist",
+    "visualSearchLabel": "Visual Search",
+    "visualSearchMobileAria": "Search by photo with AI Vision"
   },
   "supportNav": {
     "hubBack": "Support Center",
@@ -505,6 +523,113 @@
     "cancelBtn": "Cancel",
     "sendToUserBtn": "Send to {{name}}",
     "sendToAllBtn": "Send to All Now",
-    "personalFallback": "User"
+    "personalFallback": "User",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "order": "Orders",
+      "promotion": "Promotions"
+    },
+    "badges": {
+      "order": "Order",
+      "promotion": "Promotion",
+      "security": "Security",
+      "system": "System"
+    },
+    "toasts": {
+      "newOrder": "New customer order received!",
+      "batchOrders": "{{count}} new orders just arrived!",
+      "markedAllRead": "Marked all notifications as read!",
+      "markAllReadError": "Failed to mark all as read",
+      "missingTitleContent": "Please enter both title and message!",
+      "selectRecipient": "Please select a recipient!",
+      "sentSuccess": "Notification sent successfully!",
+      "sendFailed": "Unable to send notification",
+      "sendError": "Error sending notification",
+      "copiedVoucher": "Copied voucher code: {{code}}"
+    }
+  },
+  "visualSearch": {
+    "title": "AI Visual Search",
+    "subtitle": "Identify devices & suggest matching products instantly",
+    "closeAria": "Close visual search dialog",
+    "analyzingTitle": "AI Vision is analyzing your image...",
+    "analyzingSubtitle": "Matching against TienTech catalog",
+    "uploadedAlt": "Uploaded image",
+    "changeImage": "Choose or drop another image",
+    "retryHint": "Click to retry with a clearer angle.",
+    "dropTitle": "Drop an image here",
+    "dropSubtitle": "or click to choose an image from your device",
+    "aiDetected": "AI detected device",
+    "matchedProducts": "Matching products ({{count}})",
+    "noMatch": "No exact match found in stock. Try searching with suggested keywords below.",
+    "openInCatalog": "Open in catalog",
+    "foundSimilar": "Found {{count}} similar devices!",
+    "recognizedSuccess": "AI recognized the image!",
+    "analyzeFailed": "Unable to analyze the image.",
+    "readFileError": "Unable to read the image file.",
+    "genericError": "Something went wrong, please try again!"
+  },
+  "statusMap": {
+    "order": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "shipping": "Shipping",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "cancel_requested": "Cancel Requested",
+      "returned": "Returned"
+    },
+    "payment": {
+      "unpaid": "Unpaid",
+      "paid": "Paid",
+      "refunded": "Refunded"
+    },
+    "return": {
+      "none": "None",
+      "requested": "Requested",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "completed": "Completed"
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "openSearch": "Open Quick Command / Search",
+    "showShortcuts": "Show Keyboard Shortcuts",
+    "closeModal": "Close Modal / Drawer / Palette",
+    "printInvoice": "Print Order Invoice"
+  },
+  "pricePrediction": {
+    "title": "AI Price Analytics",
+    "subtitle": "TienTech Engine Price Trend Forecast",
+    "closeAria": "Close price prediction dialog",
+    "analyzing": "AI is analyzing the market...",
+    "aiAdvice": "AI Advice",
+    "buyNow": "Buy Now",
+    "wait": "Wait",
+    "skip": "Consider Skipping",
+    "unknown": "Unknown",
+    "fairPriceLabel": "Fair Target Price",
+    "lowerPct": "{{pct}}% lower than current",
+    "currentLowerPct": "Current price is {{pct}}% below fair value",
+    "atFairPrice": "Currently at fair price",
+    "updatingCompare": "Updating price comparison",
+    "reliabilityLabel": "Forecast Reliability",
+    "marketAnalysis": "Market Analysis",
+    "volatilityRisk": "Volatility Risk",
+    "fallbackNote": "Quantitative estimate by market cycle (Fallback mode)",
+    "aiNote": "AI reference analysis based on current product lifecycle",
+    "trendTitle": "Expected Price Trend",
+    "trendSubtitle": "90-day price movement forecast chart",
+    "currentLabel": "Current:",
+    "now": "Now",
+    "days30": "30 days",
+    "days60": "60 days",
+    "days90": "90 days",
+    "predictedPrice": "Predicted Price"
   }
 }

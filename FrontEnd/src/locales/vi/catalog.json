@@ -341,7 +341,8 @@
     "reviewed": "Đã đánh giá",
     "reviewBtn": "ĐÁNH GIÁ",
     "cancelBtn": "Hủy",
-    "closeBtn": "ĐÓNG"
+    "closeBtn": "Đóng",
+    "intro": "Cảm ơn bạn đã mua sắm! Hãy chia sẻ trải nghiệm của bạn về các sản phẩm trong đơn hàng này."
   },
   "productAlert": {
     "subscribedSuccess": "Đã đăng ký nhận thông báo!",

@@ -112,7 +112,7 @@ function Header() {
       dispatch(removeUser());
       dispatch(clearCart());
       navigate("/login");
-      showSuccessToast("Đăng xuất thành công!");
+      showSuccessToast(t("header.logoutSuccess"));
       setIsLoggingOut(false);
     }
   };
@@ -294,7 +294,7 @@ function Header() {
                 <button
                   type="button"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  aria-label="Menu tài khoản cá nhân"
+                  aria-label={t("header.accountMenuAria")}
                   aria-expanded={isUserMenuOpen}
                   aria-haspopup="true"
                   className="h-9 flex items-center gap-1.5 px-1.5 rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] hover:border-blue-500/40 transition-colors cursor-pointer shrink-0"
@@ -337,7 +337,7 @@ function Header() {
                             onClick={() => setIsUserMenuOpen(false)}
                             className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                           >
-                            <FiBox className="size-4 text-blue-500 shrink-0" /> Dashboard Quản trị
+                            <FiBox className="size-4 text-blue-500 shrink-0" /> {t("header.adminDashboard")}
                           </Link>
                         )}
 
@@ -346,7 +346,7 @@ function Header() {
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
-                          <FiUser className="size-4 text-slate-400 shrink-0" /> Thông tin cá nhân
+                          <FiUser className="size-4 text-slate-400 shrink-0" /> {t("header.profile")}
                         </Link>
 
                         <Link
@@ -354,7 +354,7 @@ function Header() {
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
-                          <FiShoppingBag className="size-4 text-slate-400 shrink-0" /> Đơn mua của tôi
+                          <FiShoppingBag className="size-4 text-slate-400 shrink-0" /> {t("header.myOrders")}
                         </Link>
 
                         <Link
@@ -362,7 +362,7 @@ function Header() {
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
-                          <FiHelpCircle className="size-4 text-slate-400 shrink-0" /> Hỗ trợ & Phản hồi
+                          <FiHelpCircle className="size-4 text-slate-400 shrink-0" /> {t("header.supportFeedback")}
                         </Link>
 
                         <div className="my-2 border-t border-slate-100 dark:border-slate-800" />
@@ -375,12 +375,12 @@ function Header() {
                           {isLoggingOut ? (
                             <>
                               <UnifiedSpinner size="xs" variant="danger" />
-                              <span>ĐANG ĐĂNG XUẤT...</span>
+                              <span>{t("header.loggingOut")}</span>
                             </>
                           ) : (
                             <>
                               <FiLogOut className="size-4 shrink-0" />
-                              <span>Đăng xuất</span>
+                              <span>{t("header.logout")}</span>
                             </>
                           )}
                         </button>
@@ -395,7 +395,7 @@ function Header() {
                 className="flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-[11px] font-bold uppercase tracking-wide shadow-md shadow-blue-500/20 transition-all active:scale-95 whitespace-nowrap shrink-0"
               >
                 <FiUser className="size-4 shrink-0" />
-                <span className="hidden sm:inline whitespace-nowrap">ĐĂNG NHẬP</span>
+                <span className="hidden sm:inline whitespace-nowrap">{t("header.login")}</span>
               </Link>
             )}
 
@@ -403,7 +403,7 @@ function Header() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Menu điều hướng chính"
+              aria-label={t("header.mobileNavAria")}
               aria-expanded={isMobileMenuOpen}
               className="lg:hidden size-10 sm:size-11 min-h-[40px] min-w-[40px] rounded-2xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors flex items-center justify-center cursor-pointer active:scale-95 shrink-0"
               title="Menu"
@@ -434,12 +434,12 @@ function Header() {
                     setIsMobileMenuOpen(false);
                     setIsOmniSearchOpen(true);
                   }}
-                  aria-label="Mở tìm kiếm nhanh thông minh"
+                  aria-label={t("header.openQuickSearchAria")}
                   className="w-full min-h-[44px] flex items-center justify-between bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-pointer active:scale-98 transition-all"
                 >
                   <div className="flex items-center gap-3">
                     <FiSearch className="size-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                    <span>Tìm sản phẩm, thương hiệu...</span>
+                    <span>{t("header.searchProductsBrands")}</span>
                   </div>
                   <span className="px-2 py-0.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-black rounded-lg uppercase">
                     AI Search
@@ -451,23 +451,23 @@ function Header() {
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    aria-label={theme === "light" ? "Chuyển sang giao diện tối" : "Chuyển sang giao diện sáng"}
+                    aria-label={theme === "light" ? t("header.switchToDarkAria") : t("header.switchToLightAria")}
                     className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-400 border border-slate-200/60 dark:border-slate-700/60 active:scale-95 transition-all cursor-pointer"
                   >
                     {theme === "light" ? <FiMoon size={18} /> : <FiSun size={18} />}
                     <span className="text-[10px] font-bold mt-1 text-slate-600 dark:text-slate-300">
-                      {theme === "light" ? "Giao diện tối" : "Giao diện sáng"}
+                      {theme === "light" ? t("header.darkTheme") : t("header.lightTheme")}
                     </span>
                   </button>
 
                   <Link
                     to="/wishlist"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    aria-label="Xem danh sách yêu thích"
+                    aria-label={t("header.wishlistAria")}
                     className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white dark:bg-slate-800 text-rose-500 border border-slate-200/60 dark:border-slate-700/60 active:scale-95 transition-all cursor-pointer"
                   >
                     <FiHeart size={18} />
-                    <span className="text-[10px] font-bold mt-1 text-slate-600 dark:text-slate-300">Yêu thích</span>
+                    <span className="text-[10px] font-bold mt-1 text-slate-600 dark:text-slate-300">{t("header.wishlist")}</span>
                   </Link>
 
                   <button
@@ -476,11 +476,11 @@ function Header() {
                       setIsMobileMenuOpen(false);
                       setIsVisualSearchOpen(true);
                     }}
-                    aria-label="Tìm kiếm bằng ảnh chụp với AI Vision"
+                    aria-label={t("header.visualSearchMobileAria")}
                     className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 border border-slate-200/60 dark:border-slate-700/60 active:scale-95 transition-all cursor-pointer"
                   >
                     <FiCamera size={18} />
-                    <span className="text-[10px] font-bold mt-1 text-slate-600 dark:text-slate-300">Tìm bằng ảnh</span>
+                    <span className="text-[10px] font-bold mt-1 text-slate-600 dark:text-slate-300">{t("header.visualSearchLabel")}</span>
                   </button>
                 </div>
 

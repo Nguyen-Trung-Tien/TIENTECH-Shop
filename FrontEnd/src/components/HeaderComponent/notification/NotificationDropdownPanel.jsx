@@ -104,7 +104,7 @@ const NotificationDropdownPanel = ({
                       : "bg-white dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-surface border border-slate-200/60 dark:border-dark-border"
                   }`}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </button>
               ))}
             </div>

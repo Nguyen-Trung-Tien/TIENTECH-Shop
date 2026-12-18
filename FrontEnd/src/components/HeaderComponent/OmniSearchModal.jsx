@@ -378,7 +378,7 @@ export default function OmniSearchModal({
                       {suggestions.brands.length > 0 && (
                         <div>
                           <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5 px-1">
-                            Thương hiệu
+                            {t("omniSearch.brands")}
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {suggestions.brands.map((brand) => (

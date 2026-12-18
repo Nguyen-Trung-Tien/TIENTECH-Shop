@@ -31,7 +31,7 @@ const OrderFiltersBar = ({
                     : "text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-bg"
                 }`}
               >
-                {tab.label}
+                {tab.labelKey ? t(tab.labelKey) : tab.label}
               </button>
             );
           })}

@@ -85,8 +85,8 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
     >
       <div className="space-y-4 sm:space-y-6">
         <p className="text-xs sm:text-sm text-slate-500 dark:text-dark-text-secondary font-medium">
-          Cảm ơn bạn đã mua sắm! Hãy chia sẻ trải nghiệm của bạn về các sản phẩm
-          trong đơn hàng này.
+          {t("reviews.intro")}
+
         </p>
 
         <div className="space-y-3 sm:space-y-4 max-h-[60vh] overflow-y-auto pr-1 sm:pr-2 custom-scrollbar">
@@ -159,7 +159,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
                         onClick={() => setReviewingProductId(null)}
                         className="px-4 py-2 rounded-xl text-[10px] font-black text-slate-400 dark:text-dark-text-secondary hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 uppercase tracking-[0.2em] transition-all"
                       >
-                        Hủy
+                        {t("reviews.cancelBtn")}
                       </button>
                     )}
                   </div>
@@ -182,7 +182,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
 
         <div className="flex justify-end pt-4">
           <Button variant="secondary" onClick={onClose}>
-            ĐÓNG
+            {t("reviews.closeBtn")}
           </Button>
         </div>
       </div>

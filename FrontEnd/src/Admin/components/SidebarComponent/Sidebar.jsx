@@ -157,7 +157,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
       dispatch(removeUser());
       dispatch(clearCart());
       navigate("/admin/login", { replace: true });
-      showSuccessToast("Đăng xuất thành công!");
+      showSuccessToast(t("sidebar.logoutSuccess"));
       setLoggingOut(false);
     }
   };
@@ -198,7 +198,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
             <button
               type="button"
               onClick={onCloseMobile}
-              aria-label="Đóng thanh điều hướng quản trị"
+              aria-label={t("sidebar.closeAria")}
               className="md:hidden size-10 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
             >
               <FiX className="size-5" />
@@ -423,11 +423,11 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            aria-label="Đăng xuất khỏi trang quản trị"
+            aria-label={t("sidebar.logoutAria")}
             className={`flex items-center gap-2.5 px-3 py-2 w-full rounded-lg text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/20 hover:bg-rose-600 hover:text-white transition-all duration-150 group disabled:opacity-60 cursor-pointer text-xs font-semibold border border-rose-200/60 dark:border-rose-900/40 ${
               collapsed && !mobileOpen ? "justify-center" : ""
             }`}
-            title={collapsed ? "Đăng xuất" : ""}
+            title={collapsed ? t("sidebar.logout") : ""}
           >
             {loggingOut ? (
               <UnifiedSpinner size="xs" variant="danger" />
@@ -436,7 +436,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
             )}
             {(mobileOpen || !collapsed) && (
               <span className="truncate">
-                {loggingOut ? "Đang xử lý..." : "Đăng xuất"}
+                {loggingOut ? t("sidebar.processing") : t("sidebar.logout")}
               </span>
             )}
           </button>

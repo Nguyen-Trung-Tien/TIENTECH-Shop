@@ -54,8 +54,8 @@ const UserStatusModals = ({
             </span>
             <span className="min-w-0 flex-1 truncate">
               {targetNextStatus === "active"
-                ? "Xác nhận kích hoạt tài khoản"
-                : "Xác nhận vô hiệu hóa tài khoản"}
+                ? t("usersUi.confirmActivateTitle")
+                : t("usersUi.confirmDeactivateTitle")}
             </span>
           </span>
         }
@@ -72,7 +72,7 @@ const UserStatusModals = ({
               disabled={statusProcessing}
               onClick={onCloseStatusModal}
             >
-              Hủy bỏ
+              {t("usersUi.cancel")}
             </Button>
             <Button
               type="button"
@@ -149,7 +149,7 @@ const UserStatusModals = ({
               disabled={bulkProcessing}
               onClick={onCloseBulkModal}
             >
-              Hủy bỏ
+              {t("usersUi.cancel")}
             </Button>
             <Button
               type="button"

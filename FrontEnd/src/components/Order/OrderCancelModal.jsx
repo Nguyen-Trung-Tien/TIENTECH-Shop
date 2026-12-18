@@ -3,15 +3,6 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle as FiAlertTriangle } from "lucide-react";
 import { ConfirmModal } from "../ui";
 
-const CANCEL_REASONS = [
-  "Thay đổi ý định mua hàng",
-  "Tìm thấy giá rẻ hơn ở nơi khác",
-  "Đặt nhầm sản phẩm",
-  "Phí vận chuyển quá cao",
-  "Thời gian giao hàng quá lâu",
-  "Lý do khác",
-];
-
 /**
  * Shared Order Cancellation Modal used by both OrderPage and OrderDetail.
  * Manages its own form state internally and resets on open.
