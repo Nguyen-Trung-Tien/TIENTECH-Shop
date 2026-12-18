@@ -631,5 +631,350 @@
     "days60": "60 days",
     "days90": "90 days",
     "predictedPrice": "Predicted Price"
+  },
+  "support": {
+    "hub": {
+      "heroTitle": "How can we help you today?",
+      "heroSubtitle": "Search for quick answers or choose a support topic below",
+      "searchPlaceholder": "Enter keywords (e.g., warranty, returns, shipping, payment...)",
+      "searchBtn": "Search",
+      "mainCategoriesTitle": "Main Support Categories",
+      "viewDetails": "View details",
+      "articlesTitle": "Helpful Guide Articles",
+      "directBadge": "Direct Consultation",
+      "needHelpTitle": "Need dedicated support?",
+      "needHelpDesc": "TienTech's tech & setup specialists are ready to provide 1-on-1 consultation for your hardware configuration and workspace aesthetics.",
+      "requestConsultBtn": "Request Consultation",
+      "hotlineBtn": "Hotline: 0123 456 789",
+      "categories": {
+        "faq": {
+          "title": "Frequently Asked Questions (FAQ)",
+          "desc": "Quick answers to common questions about orders, product specs & accounts.",
+          "badge": "Most Popular"
+        },
+        "warranty": {
+          "title": "Warranty Policy",
+          "desc": "100% genuine factory-sealed commitment, e-warranty & periodic hardware maintenance.",
+          "badge": "100% Genuine"
+        },
+        "shipping": {
+          "title": "Shipping & Returns",
+          "desc": "Nationwide shipping, 7-day 1-for-1 replacement policy for manufacturer defects.",
+          "badge": "7-Day Return"
+        },
+        "payment": {
+          "title": "Online Payment",
+          "desc": "Secure payment guides for VNPay, PayPal, QR bank transfer & Cash on Delivery.",
+          "badge": "SSL Secured"
+        }
+      },
+      "articles": {
+        "aiColor": "How to pick device colors & setup layouts with AI Tech Advisor",
+        "serialWarranty": "How to look up serial numbers and activate official e-warranty",
+        "returnProcess": "How to request an order return or refund",
+        "paymentGuide": "Guide to VNPay, PayPal & loyalty points redemption"
+      }
+    },
+    "faq": {
+      "title": "Frequently Asked Questions (FAQ)",
+      "subtitle": "Detailed answers to the most common customer questions",
+      "searchPlaceholder": "Search questions (e.g., warranty, returns, payment...)",
+      "empty": "No questions match your search keywords.",
+      "ctaTitle": "Still haven't found your answer?",
+      "ctaDesc": "Contact the TienTech support team for fast, direct assistance.",
+      "sendContact": "Contact Us",
+      "hotline": "Hotline 0123 456 789",
+      "categories": {
+        "all": "All Questions",
+        "product": "Products & AI Setup",
+        "order": "Orders & Delivery",
+        "payment": "Payment",
+        "warranty": "Warranty & Returns"
+      },
+      "items": [
+        {
+          "category": "product",
+          "question": "How does TienTech guarantee hardware quality?",
+          "answer": "100% of tech devices, components, and setup accessories at TienTech are genuine, factory-sealed, complete with VAT invoices and official e-warranty from authorized distributors."
+        },
+        {
+          "category": "product",
+          "question": "How does AI Tech Color & Setup Advisor work?",
+          "answer": "Open the 'AI Color & Setup' tool on our site to get color-matching recommendations (keyboards, mice, laptops, monitors) tailored to your style and workspace. Our technicians also offer 1-on-1 consultations via hotline or live chat."
+        },
+        {
+          "category": "order",
+          "question": "How long does delivery take?",
+          "answer": "Inner-city HCMC & Hanoi: 1–2 business days. Other provinces: 2–4 business days via express shipping partners."
+        },
+        {
+          "category": "order",
+          "question": "Can I inspect the package before paying?",
+          "answer": "Yes! TienTech supports open-box inspection on all orders. You can verify the exact model, specs, and inspection certificate before paying the courier."
+        },
+        {
+          "category": "payment",
+          "question": "What payment methods does TienTech accept?",
+          "answer": "We support Cash on Delivery (COD), QR bank transfer (5% discount), VNPay, PayPal, and credit card installments."
+        },
+        {
+          "category": "payment",
+          "question": "Is online payment on the website secure?",
+          "answer": "TienTech's payment gateway uses 256-bit SSL encryption. We never store your bank card numbers or sensitive credentials on our servers."
+        },
+        {
+          "category": "warranty",
+          "question": "What is covered under the hardware warranty policy?",
+          "answer": "All genuine devices include 12–36 months manufacturer hardware warranty plus FREE LIFETIME cleaning, inspection, and software optimization. Technical issues are processed within 24–48 hours."
+        },
+        {
+          "category": "warranty",
+          "question": "What if I want to exchange colors, specs, or upgrade to another model?",
+          "answer": "Within 7 days of delivery (with intact seals and packaging), we support free exchanges for color, configuration, or upgrades to an equal or higher-value model."
+        }
+      ]
+    },
+    "payment": {
+      "badge": "Online Payment",
+      "title": "Online Payment Guide",
+      "subtitle": "TienTech uses industry-leading payment security to provide a flexible, fast, and trustworthy checkout experience.",
+      "tocMethods": "Payment Methods",
+      "tocSecurity": "Security Commitment",
+      "methods": {
+        "cod": {
+          "name": "Cash on Delivery (COD)",
+          "desc": "Receive your order, inspect the product, and pay cash directly to the delivery courier.",
+          "badge": "Popular"
+        },
+        "qr": {
+          "name": "QR Code Bank Transfer",
+          "desc": "Scan VietQR via your banking app (MB, Vietcombank, Techcombank, TPBank...) for instant 5% discount.",
+          "badge": "Save 5%"
+        },
+        "vnpay": {
+          "name": "E-Wallets & VNPay Gateway",
+          "desc": "Fast and secure checkout via VNPay-QR, MoMo, and ZaloPay.",
+          "badge": "Convenient"
+        },
+        "paypal": {
+          "name": "International PayPal / Visa",
+          "desc": "Accepts Visa, Mastercard, JCB credit cards and global PayPal accounts.",
+          "badge": "Global"
+        }
+      },
+      "securityTitle": "Transaction Security Commitment",
+      "securitySubtitle": "International payment data protection standards",
+      "securityItems": [
+        {
+          "title": "256-Bit SSL Encryption",
+          "desc": "All data transmitted between your browser and banking gateways is encrypted at the highest standard."
+        },
+        {
+          "title": "Zero Card Storage",
+          "desc": "TienTech never stores your card number, CVC, or OTP codes on our servers."
+        },
+        {
+          "title": "2-Factor OTP Verification",
+          "desc": "All online transactions require OTP verification sent to your registered phone number."
+        }
+      ]
+    },
+    "shipping": {
+      "badge": "Shipping & Returns",
+      "title": "Shipping & Return Policy",
+      "subtitle": "TienTech offers nationwide express delivery, pre-payment inspection, and hassle-free 7-day returns.",
+      "tocRates": "Rates & Delivery Time",
+      "tocReturn": "7-Day Return Conditions",
+      "tocInspection": "Inspection Rules",
+      "ratesTitle": "Shipping Rates & Estimated Delivery",
+      "colArea": "Delivery Area",
+      "colTime": "Estimated Time",
+      "colFee": "Shipping Fee",
+      "rates": [
+        {
+          "area": "HCMC & Hanoi Inner City",
+          "time": "1 - 2 Business Days",
+          "fee": "20,000 VND (Free > 500k)"
+        },
+        {
+          "area": "Other Provinces",
+          "time": "2 - 4 Business Days",
+          "fee": "30,000 VND (Free > 500k)"
+        },
+        {
+          "area": "Express Delivery (2H)",
+          "time": "Within 2 Hours",
+          "fee": "AhaMove / Grab carrier rate"
+        }
+      ],
+      "returnTitle": "7-Day Return & Exchange Conditions",
+      "returnRules": [
+        "Product must retain original seals, packaging, warranty card, and inspection certificate.",
+        "No signs of heavy wear, drops, or physical impact damage.",
+        "Free exchange for color/spec or upgrade to an equal or higher-value model."
+      ],
+      "inspectionTitle": "Package Inspection Rules",
+      "inspectionBody": "Upon delivery, you may open the outer shipping carton to verify the exact model, color, standard accessories, and warranty slip.",
+      "inspectionNote": "Note: If you notice box damage or missing items, please refuse delivery and call Hotline 0123 456 789 immediately for a 5-minute replacement."
+    },
+    "warranty": {
+      "badge": "Warranty Policy",
+      "title": "Warranty & Inspection Policy",
+      "subtitle": "TienTech guarantees total peace of mind with official manufacturer warranty and trusted hardware maintenance.",
+      "tocCommitment": "Warranty Commitment",
+      "tocTerms": "Detailed Terms",
+      "tocProcess": "Warranty Process",
+      "tocContact": "Request Support",
+      "policies": [
+        {
+          "title": "100% Genuine Commitment",
+          "desc": "All devices and parts at TienTech are factory-sealed genuine products with full serial numbers and authorized warranty."
+        },
+        {
+          "title": "Hardware Cleaning & Maintenance",
+          "desc": "Free laptop cleaning, thermal paste replacement, keyboard tuning & battery health check during the first 12 months."
+        },
+        {
+          "title": "7-Day 1-for-1 Replacement",
+          "desc": "Instant replacement for any manufacturer hardware defect or shipping damage."
+        },
+        {
+          "title": "Electronic Warranty Card",
+          "desc": "All orders are tracked electronically by phone number or order code for effortless lookup."
+        }
+      ],
+      "termsTitle": "Detailed Warranty Terms",
+      "standardScopeTitle": "Standard Warranty & Maintenance Scope",
+      "standardScopeItems": [
+        "Official hardware defect coverage for 12–36 months depending on product line.",
+        "Free periodic dust cleaning, thermal check, and maintenance during the first year.",
+        "Complimentary firmware updates, performance tuning, and display color calibration at our showroom."
+      ],
+      "paidSupportTitle": "Paid Support Cases (Customer Discount)",
+      "paidSupportItems": [
+        "Damage caused by drops, heavy impacts, or liquid spills.",
+        "RAM, SSD upgrades, or component replacements outside warranty scope.",
+        "Out-of-warranty repair and restoration at subsidized TienTech service rates."
+      ],
+      "processTitle": "Warranty Process",
+      "steps": [
+        {
+          "title": "Provide Information",
+          "desc": "Share your purchase phone number, order code, or device serial number with our support team."
+        },
+        {
+          "title": "Submit Device",
+          "desc": "Bring it directly to our Showroom or ship via insured courier as guided."
+        },
+        {
+          "title": "Diagnosis & Repair",
+          "desc": "Technicians inspect hardware, clean, and process official warranty within 24–48h."
+        },
+        {
+          "title": "Return to Customer",
+          "desc": "Shock-proof sealed return delivery with official acceptance report."
+        }
+      ],
+      "ctaTitle": "Need immediate warranty support?",
+      "ctaDesc": "Contact Customer Care or look up your coverage directly by Serial / Order Code.",
+      "lookupBtn": "Warranty Lookup",
+      "requestBtn": "Request Warranty"
+    }
+  },
+  "chatbot": {
+    "quickActions": [
+      "Find graphic laptops",
+      "Deeply discounted phones",
+      "Track my order",
+      "Warranty policy"
+    ],
+    "agentPrefix": "**[Support Agent]:** {{content}}",
+    "liveSessionEnded": "_Live support session has ended._",
+    "userRoleLabel": "Customer",
+    "aiRoleLabel": "AI",
+    "handoffQueuedMsg": "Connected to Support queue! An agent will reply here shortly.",
+    "handoffQueuedToast": "Connected to Support queue! An agent will reply shortly.",
+    "handoffErrorToast": "Unable to connect to an agent right now.",
+    "liveChatEndedMsg": "_You ended the live support session and returned to TienTech AI mode._",
+    "liveSendErrorToast": "Failed to send support message.",
+    "openAria": "Open AI Chatbot",
+    "closeAria": "Close AI Chatbot",
+    "liveTitle": "Live Support",
+    "aiTitle": "TienTech AI",
+    "agentSupporting": "Support agent is assisting",
+    "connectingAgent": "Connecting to an agent...",
+    "ready247": "Ready to help 24/7",
+    "connectedAgentTitle": "Connected to Support",
+    "meetAgentTitle": "Talk to Support Agent",
+    "connectingShort": "Connecting...",
+    "supportingShort": "Assisting",
+    "waitingAgentShort": "Waiting",
+    "agentShort": "Agent",
+    "clearHistoryTitle": "Clear chat history",
+    "minimizeTitle": "Minimize",
+    "maximizeTitle": "Maximize",
+    "minimizeAria": "Minimize chat window",
+    "maximizeAria": "Maximize chat window",
+    "closeTitle": "Close chat",
+    "bannerConnected": "Connected with Support Agent",
+    "bannerWaiting": "Waiting for a Support Agent to join...",
+    "endLiveChat": "End",
+    "analyzingImage": "Analyzing image...",
+    "scrollBottomAria": "Scroll to bottom of chat",
+    "clearConfirmTitle": "Clear chat history?",
+    "clearConfirmMessage": "All current conversation messages with the AI assistant will be deleted.",
+    "clearConfirmBtn": "Clear History",
+    "input": {
+      "attachedImage": "Image attached (Ready to send)",
+      "removeImageAria": "Remove attached image",
+      "visualSearchTitle": "Search products by image",
+      "listeningTitle": "Listening...",
+      "voiceTitle": "Voice input",
+      "stopVoiceAria": "Stop voice input",
+      "livePlaceholder": "Message Support Agent directly...",
+      "listeningPlaceholder": "Listening to your voice...",
+      "defaultPlaceholder": "Ask a question or attach an image...",
+      "sendAria": "Send message"
+    },
+    "bubble": {
+      "copyTitle": "Copy response",
+      "copied": "Copied",
+      "recommendedProducts": "Recommended products:"
+    },
+    "session": {
+      "speechNotSupported": "Your browser does not support voice recognition (Web Speech API).",
+      "greeting": "Hello! I am **TienTech AI Assistant**.\nI can help you search products, recommend specs, check promotions, and search by image!",
+      "uploadedImageMsg": "Uploaded 1 image to search...",
+      "visualResultPrefix": "**TienTech Visual AI** found similar products ({{desc}}):",
+      "visualAnalysisDone": "Analysis complete",
+      "visualAnalyzeError": "Unable to analyze this image. Please try another photo!",
+      "noSpecificReply": "I received your message but couldn't generate a specific reply.",
+      "genericError": "Sorry, I cannot process your request right now.",
+      "clearedToast": "Chat history cleared."
+    }
+  },
+  "fengShuiChat": {
+    "welcome1": "Hello! I am TienTech's **AI Tech Color & Setup Advisor**.",
+    "welcome2": "To recommend device colors & desk setup styles matching your personality, please enter your birth year (e.g. **1998**):",
+    "invalidYear": "Invalid birth year. Please enter a valid year (e.g. **1995**):",
+    "askGender": "Birth year received. Please select your gender so I can calculate your profile accurately:",
+    "confirmGender": "Profile confirmed ({{gender}}). What device or setup style are you looking for?",
+    "femaleLabel": "Female",
+    "maleLabel": "Male",
+    "analyzing": "Analyzing color palette & tech setup...",
+    "analyzeError": "Sorry, I couldn't analyze recommendations right now.",
+    "connectError": "Sorry, unable to reach AI advisor right now. Please try again later!",
+    "openAria": "Open AI Tech Color & Setup Advisor",
+    "resetTitle": "Restart consultation",
+    "closeTitle": "Close",
+    "statusHeader": "Trigram {{cung}} • Element {{element}}",
+    "elementLabel": "Element",
+    "elementName": "{{element}}",
+    "cungPhiLabel": "Trigram",
+    "luckyColorsTitle": "Primary Colors",
+    "supportColorsTitle": "Support Colors",
+    "recommendedTitle": "AI Color & Setup Recommended Devices:",
+    "birthPlaceholder": "Enter birth year (e.g. 1998)...",
+    "answerPlaceholder": "Type your answer..."
   }
 }

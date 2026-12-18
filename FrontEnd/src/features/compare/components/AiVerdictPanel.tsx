@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Bot,
   CheckCircle2,
@@ -14,13 +15,13 @@ import type {
 } from "../types";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 
-const USE_CASES: Array<{ key: CompareUseCase; label: string }> = [
-  { key: "general", label: "Đa năng" },
-  { key: "gaming", label: "Gaming & Đồ họa" },
-  { key: "office", label: "Văn phòng" },
-  { key: "creative", label: "Sáng tạo nội dung" },
-  { key: "student", label: "Sinh viên / P-P" },
-  { key: "battery", label: "Pin bền bỉ" },
+const USE_CASES: Array<{ key: CompareUseCase; labelKey: string }> = [
+  { key: "general", labelKey: "compare.aiVerdict.useCases.general" },
+  { key: "gaming", labelKey: "compare.aiVerdict.useCases.gaming" },
+  { key: "office", labelKey: "compare.aiVerdict.useCases.office" },
+  { key: "creative", labelKey: "compare.aiVerdict.useCases.creative" },
+  { key: "student", labelKey: "compare.aiVerdict.useCases.student" },
+  { key: "battery", labelKey: "compare.aiVerdict.useCases.battery" },
 ];
 
 interface AiVerdictPanelProps {
@@ -32,6 +33,7 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
   productIds,
   products,
 }) => {
+  const { t } = useTranslation("catalog");
   const [useCase, setUseCase] = useState<CompareUseCase>("general");
   const [verdict, setVerdict] = useState<CompareAiVerdict | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -48,10 +50,10 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
       if (res?.errCode === 0 && res.data) {
         setVerdict(res.data);
       } else {
-        setError(res?.errMessage || "Không thể tạo nhận định AI.");
+        setError(res?.errMessage || t("compare.aiVerdict.errorGenerate"));
       }
     } catch {
-      setError("Hệ thống AI tạm thời bận, vui lòng thử lại.");
+      setError(t("compare.aiVerdict.errorBusy"));
     } finally {
       setLoading(false);
     }
@@ -67,7 +69,7 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
   }
 
   const getProductName = (id: number): string =>
-    products.find((p) => p.id === id)?.name || `Sản phẩm #${id}`;
+    products.find((p) => p.id === id)?.name || t("compare.aiVerdict.productFallback", { id });
 
   return (
     <section className="bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/60 dark:from-slate-900 dark:via-dark-surface dark:to-indigo-950/30 border border-blue-200/80 dark:border-dark-border rounded-3xl p-5 sm:p-6 shadow-xs space-y-5">
@@ -75,10 +77,10 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
         <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-primary">
             <Bot className="w-4 h-4" />
-            <span>TienTech AI Verdict — Tư vấn theo nhu cầu</span>
+            <span>{t("compare.aiVerdict.title")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 break-words [overflow-wrap:anywhere]">
-            Chọn mục đích sử dụng để nhận đánh giá ưu/nhược điểm và khuyến nghị chuẩn xác.
+            {t("compare.aiVerdict.subtitle")}
           </p>
         </div>
 
@@ -89,7 +91,7 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-dark-bg border border-slate-200 dark:border-dark-border text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-primary/60 transition cursor-pointer shrink-0 disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Phân tích lại</span>
+          <span>{t("compare.aiVerdict.reanalyze")}</span>
         </button>
       </div>
 
@@ -108,7 +110,7 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
                   : "bg-white dark:bg-dark-bg text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-dark-border hover:border-primary/50"
               }`}
             >
-              {uc.label}
+              {t(uc.labelKey)}
             </button>
           );
         })}
@@ -118,7 +120,7 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
         <div className="flex items-center justify-center gap-3 py-10">
           <UnifiedSpinner size="md" variant="primary" />
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            AI đang phân tích thông số &amp; đối chiếu benchmark...
+            {t("compare.aiVerdict.analyzing")}
           </span>
         </div>
       ) : error ? (
@@ -132,7 +134,7 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-black">
                 <Sparkles className="w-3.5 h-3.5" />
-                Khuyến nghị: {getProductName(verdict.winnerId)}
+                {t("compare.aiVerdict.recommendedPrefix")} {getProductName(verdict.winnerId)}
               </span>
               <span className="text-[10px] font-mono uppercase text-slate-400">
                 {verdict.source === "gemini_ai" ? "Gemini AI" : "Benchmark Engine"}
@@ -146,7 +148,7 @@ const AiVerdictPanel: React.FC<AiVerdictPanelProps> = ({
             </p>
             {verdict.note && (
               <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 rounded-xl px-3 py-2 break-words [overflow-wrap:anywhere]">
-                Lưu ý: {verdict.note}
+                {t("compare.aiVerdict.notePrefix")} {verdict.note}
               </p>
             )}
           </div>

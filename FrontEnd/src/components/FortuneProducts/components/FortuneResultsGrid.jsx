@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { Layers, RefreshCw } from "lucide-react";
 import ProductCard from "../../ProductCard/ProductCard";
@@ -20,34 +21,35 @@ const FortuneResultsGrid = ({
   onPageChange,
   onResetFilters,
 }) => {
+  const { t } = useTranslation("catalog");
   return (
     <div className="lg:col-span-9 space-y-6 min-w-0">
       <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
           <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 break-words [overflow-wrap:anywhere]">
-            Tìm thấy{" "}
+            {t("fortune.results.foundPrefix")}{" "}
             <strong className="text-slate-900 dark:text-white font-black">
               {totalItems}
             </strong>{" "}
-            thiết bị phối màu hợp cá tính{" "}
-            {fsElement ? `Nhóm ${fsElement}` : ""}
+            {t("fortune.results.foundSuffix")}{" "}
+            {fsElement ? t("fortune.results.elementGroup", { element: fsElement }) : ""}
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Sắp xếp:
+            {t("fortune.results.sortLabel")}
           </span>
           <select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
-            aria-label="Sắp xếp kết quả"
+            aria-label={t("fortune.results.sortAria")}
             className="bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
           >
             {FORTUNE_SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {opt.labelKey ? t(opt.labelKey) : opt.label}
               </option>
             ))}
           </select>
@@ -59,7 +61,7 @@ const FortuneResultsGrid = ({
           <div className="flex flex-col items-center justify-center py-36 gap-4">
             <UnifiedSpinner size="lg" variant="primary" />
             <p className="text-xs font-black uppercase tracking-widest text-slate-400 animate-pulse">
-              Đang phân tích gam màu &amp; đối chiếu thiết bị...
+              {t("fortune.results.loading")}
             </p>
           </div>
         ) : products.length === 0 ? (
@@ -68,10 +70,10 @@ const FortuneResultsGrid = ({
               <Layers className="size-7" />
             </div>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-              Không tìm thấy sản phẩm phù hợp bộ lọc
+              {t("fortune.results.emptyTitle")}
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm max-w-sm mx-auto mb-6">
-              Hãy thử mở rộng khoảng giá hoặc chọn thương hiệu / danh mục khác để xem thêm nhiều gợi ý phối màu phù hợp.
+              {t("fortune.results.emptyDesc")}
             </p>
             <Button
               variant="primary"
@@ -79,7 +81,7 @@ const FortuneResultsGrid = ({
               icon={RefreshCw}
               className="!rounded-xl text-xs font-bold uppercase tracking-wider"
             >
-              Xoá bộ lọc tìm kiếm
+              {t("fortune.results.clearSearchFilters")}
             </Button>
           </div>
         ) : (

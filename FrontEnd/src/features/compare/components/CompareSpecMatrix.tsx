@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Check, Cpu } from "lucide-react";
 import type { CompareMatrixSection, CompareProductDetail } from "../types";
 
@@ -15,6 +16,7 @@ const CompareSpecMatrix: React.FC<CompareSpecMatrixProps> = ({
   viewMode,
   highlightDiff,
 }) => {
+  const { t } = useTranslation("catalog");
   if (!products.length || !matrix.length) return null;
 
   return (
@@ -83,12 +85,12 @@ const CompareSpecMatrix: React.FC<CompareSpecMatrixProps> = ({
                                     isBest ? "font-black text-emerald-700 dark:text-emerald-400" : "font-medium"
                                   }`}
                                 >
-                                  {cell?.display || "Đang cập nhật"}
+                                  {cell?.display || t("compare.matrix.updating")}
                                 </span>
                                 {isBest && (
                                   <span className="inline-flex items-center gap-1 w-fit px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                                     <Check className="w-3 h-3" />
-                                    Tốt nhất
+                                    {t("compare.matrix.best")}
                                   </span>
                                 )}
                               </div>

@@ -66,7 +66,7 @@ export const useChatBotSession = () => {
   const toggleListening = useCallback(() => {
     if (!recognitionRef.current) {
       showWarningToast(
-        "Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói (Web Speech API).",
+        t("common:chatbot.session.speechNotSupported"),
       );
       return;
     }
@@ -82,7 +82,7 @@ export const useChatBotSession = () => {
         console.error(err);
       }
     }
-  }, [isListening]);
+  }, [isListening, t]);
 
   const scrollToBottom = useCallback((smooth = true) => {
     messagesEndRef.current?.scrollIntoView({
@@ -130,12 +130,12 @@ export const useChatBotSession = () => {
       timer = setTimeout(() => {
         addMessage(
           "assistant",
-          "Xin chào! Tôi là **TienTech AI Assistant**.\nTôi có thể hỗ trợ bạn tìm kiếm sản phẩm, tư vấn cấu hình, tra cứu khuyến mãi và tìm kiếm bằng hình ảnh!",
+          t("common:chatbot.session.greeting"),
         );
       }, 400);
     }
     return () => clearTimeout(timer);
-  }, [isOpen, messages.length, hasGreeted, addMessage]);
+  }, [isOpen, messages.length, hasGreeted, addMessage, t]);
 
   const streamText = useCallback(
     async (text, recommendedProducts = []) => {
@@ -175,7 +175,7 @@ export const useChatBotSession = () => {
       if (imageToSend) {
         addMessage(
           "user",
-          messageContent || "Đã tải lên 1 hình ảnh để tìm kiếm...",
+          messageContent || t("common:chatbot.session.uploadedImageMsg"),
         );
         setImagePreview(imageToSend);
         try {
@@ -183,15 +183,15 @@ export const useChatBotSession = () => {
           setImagePreview(null);
           if (res.errCode === 0) {
             await streamText(
-              `**TienTech Visual AI** tìm thấy các sản phẩm tương tự (${
-                res.data.description || "Phân tích hoàn tất"
-              }):`,
+              t("common:chatbot.session.visualResultPrefix", {
+                desc: res.data.description || t("common:chatbot.session.visualAnalysisDone"),
+              }),
               res.data.products || [],
             );
           } else {
             await streamText(
               res.errMessage ||
-                "Không thể phân tích hình ảnh này. Bạn vui lòng thử ảnh khác nhé!",
+                t("common:chatbot.session.visualAnalyzeError"),
             );
           }
         } catch (err) {
@@ -223,13 +223,13 @@ export const useChatBotSession = () => {
             await streamText(data.reply, data.recommendedProducts || []);
           } else {
             await streamText(
-              "Tôi đã nhận được thông tin nhưng không có phản hồi cụ thể.",
+              t("common:chatbot.session.noSpecificReply"),
             );
           }
         } else {
           await streamText(
             res.errMessage ||
-              "Xin lỗi, tôi không thể xử lý yêu cầu của bạn lúc này.",
+              t("common:chatbot.session.genericError"),
           );
         }
       } catch (err) {
@@ -261,8 +261,8 @@ export const useChatBotSession = () => {
     setMessages([]);
     setHasGreeted(false);
     setShowClearConfirm(false);
-    showSuccessToast("Đã xóa lịch sử trò chuyện.");
-  }, []);
+    showSuccessToast(t("common:chatbot.session.clearedToast"));
+  }, [t]);
 
   return {
     isAiEnabled,

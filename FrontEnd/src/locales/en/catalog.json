@@ -125,7 +125,91 @@
     "emptyTitle": "No products to compare yet",
     "emptyDescription": "Select up to 4 products from the store to compare technical specs.",
     "browseProducts": "Browse products",
-    "clearAll": "Clear all"
+    "clearAll": "Clear all",
+    "metaTitleWithProducts": "Compare {{names}}",
+    "metaTitleDefault": "Specs & Performance Comparison",
+    "metaDescription": "Compare technical specifications, 5-axis benchmark scores, and AI verdicts side by side at TIENTECH Shop.",
+    "connectionError": "Connection error while analyzing product comparison.",
+    "maxItemsToast": "You can compare up to 4 products at a time.",
+    "addedToast": "Added \"{{name}}\" to comparison",
+    "clearedToast": "Cleared all compared products.",
+    "heroTitle": "Specs & Performance Benchmark Comparison",
+    "heroSubtitle": "Compare detailed specs, 5-axis hardware benchmark scores, and tailored AI recommendations.",
+    "addProductCount": "Add Product ({{count}}/{{max}})",
+    "emptyTrayTitle": "No products in comparison table",
+    "emptyTrayDesc": "Select up to 4 products from the store or click below to quickly compare 2 top devices.",
+    "quickComparePair": "Quick compare top 2 products",
+    "chooseFirstProduct": "Choose first product",
+    "viewAllProducts": "View all products",
+    "starterHeading": "Featured suggestions for quick comparison",
+    "exploreCatalog": "Explore catalog",
+    "selectCompareBtn": "Compare",
+    "loadingBenchmark": "Aggregating specifications & calculating benchmarks...",
+    "removeItemAria": "Remove {{name}} from comparison",
+    "scoreOutOf100": "{{score}}/100 pts",
+    "addCompareCard": "Add product to compare",
+    "tabs": {
+      "all": "All Specs",
+      "diffOnly": "Differences Only",
+      "keySpecs": "Key Specs"
+    },
+    "highlightDiff": "Highlight differences",
+    "refresh": "Refresh",
+    "drawer": {
+      "dialogAria": "Add product to comparison",
+      "title": "Select product to compare",
+      "maxReachedDesc": "Maximum of 4 products reached.",
+      "searchDesc": "Search by device name or SKU.",
+      "closeAria": "Close product selector",
+      "searchPlaceholder": "Search laptops, phones, headphones...",
+      "searching": "Searching products...",
+      "empty": "No matching products found.",
+      "selected": "Selected",
+      "add": "Add"
+    },
+    "aiVerdict": {
+      "title": "TienTech AI Verdict — Need-Based Advice",
+      "subtitle": "Choose a use case to receive pros/cons analysis and accurate recommendations.",
+      "reanalyze": "Re-analyze",
+      "analyzing": "AI is analyzing specs & comparing benchmarks...",
+      "recommendedPrefix": "Recommended:",
+      "notePrefix": "Note:",
+      "errorGenerate": "Unable to generate AI verdict.",
+      "errorBusy": "AI service is temporarily busy, please try again.",
+      "productFallback": "Product #{{id}}",
+      "useCases": {
+        "general": "All-Round",
+        "gaming": "Gaming & Graphics",
+        "office": "Office",
+        "creative": "Content Creation",
+        "student": "Student / Value",
+        "battery": "Long Battery"
+      }
+    },
+    "charts": {
+      "title": "5-Axis Benchmark (0 – 100 Scale)",
+      "subtitle": "Deterministic scoring from real hardware specs, battery capacity, display technology, and price-to-performance.",
+      "axes": {
+        "performance": "Performance",
+        "display": "Display",
+        "battery": "Battery & Charging",
+        "cameraBuild": "Camera/Build",
+        "value": "Value P/P"
+      },
+      "barOverall": "Overall",
+      "barValue": "Value P/P",
+      "winners": {
+        "overall": "Best Overall",
+        "performance": "Strongest Performance",
+        "battery": "Best Battery",
+        "bestValue": "Best Value (P/P)"
+      },
+      "coveragePill": "{{score}} pts • Spec Cov: {{pct}}%"
+    },
+    "matrix": {
+      "updating": "Updating",
+      "best": "Best"
+    }
   },
   "tradeIn": {
     "title": "Trade-In Program",
@@ -371,5 +455,67 @@
     "viewImageAria": "View image {{name}}",
     "closeLightboxAria": "Close image viewer",
     "closeLightboxTitle": "Close (Esc)"
+  },
+  "fortune": {
+    "metaTitle": "Tech Color & Setup Advisor",
+    "metaDescription": "Choose tech device colors matching your Five Elements profile and personal style with TIENTECH AI.",
+    "backHome": "Back to Home",
+    "sort": {
+      "popular": "Popular / Featured",
+      "price_asc": "Price: Low to High",
+      "price_desc": "Price: High to Low"
+    },
+    "hero": {
+      "titlePrefix": "Pick Colors &",
+      "titleHighlight": "Setup Style",
+      "titleTagline": "Tailored Personality • Harmonized Workspace",
+      "subtitle": "AI Tech Color & Setup Advisor combines your personal profile and aesthetic preferences to recommend the best device finishes and desk setup.",
+      "elementsLabel": "Five Elements:"
+    },
+    "console": {
+      "title": "Personal Color & Setup Profile",
+      "subtitle": "Device color & workspace setup recommendations personalized by AI Tech Color & Setup Advisor.",
+      "birthYearLabel": "Birth Year:",
+      "birthYearAria": "Select birth year",
+      "male": "Male",
+      "female": "Female",
+      "analyzing": "Analyzing color & setup profile from server...",
+      "badgeAi": "AI Color & Setup Profile",
+      "bornYearGender": "Born {{year}} ({{gender}})",
+      "elementTitle": "Element {{element}}",
+      "cungPrefix": "• Trigram {{cung}}",
+      "menhNien": "(Year Element: {{value}})",
+      "setupIndex": "Recommended Setup Numbers:",
+      "elementFilterLabel": "Element Filter",
+      "elementMatchingColor": "Colors for {{element}}",
+      "luckyColorsTitle": "Primary Lucky Colors",
+      "supportColorsTitle": "Supportive Colors",
+      "badColorsTitle": "Colors to Avoid:",
+      "workspaceTipLabel": "Desk placement tip:"
+    },
+    "sidebar": {
+      "title": "Product Filters",
+      "clearFilters": "Clear",
+      "brandLabel": "Brand",
+      "allBrands": "All Brands",
+      "categoryLabel": "Category",
+      "allCategories": "All Categories",
+      "priceRangeLabel": "Price Range (VND)",
+      "priceFrom": "From",
+      "priceTo": "To",
+      "advisorTitle": "AI Tech Color & Setup Advisor",
+      "advisorDesc": "Click the chat bubble on the bottom right to chat directly with our AI assistant for smart color-matching setup advice."
+    },
+    "results": {
+      "foundPrefix": "Found",
+      "foundSuffix": "color-matched devices",
+      "elementGroup": "Element {{element}}",
+      "sortLabel": "Sort:",
+      "sortAria": "Sort results",
+      "loading": "Analyzing color palettes & matching devices...",
+      "emptyTitle": "No products match your filters",
+      "emptyDesc": "Try widening your price range or choosing another brand/category to see more color-matched recommendations.",
+      "clearSearchFilters": "Clear search filters"
+    }
   }
 }

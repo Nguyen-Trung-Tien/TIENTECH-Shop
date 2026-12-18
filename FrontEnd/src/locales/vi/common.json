@@ -631,5 +631,350 @@
     "days60": "60 ngày",
     "days90": "90 ngày",
     "predictedPrice": "Giá dự kiến"
+  },
+  "support": {
+    "hub": {
+      "heroTitle": "Chúng tôi có thể giúp gì cho bạn hôm nay?",
+      "heroSubtitle": "Tìm kiếm câu trả lời nhanh chóng hoặc chọn chủ đề hỗ trợ bên dưới",
+      "searchPlaceholder": "Nhập từ khóa tìm kiếm (vd: bảo hành, đổi trả, vận chuyển, thanh toán...)",
+      "searchBtn": "Tìm Kiếm",
+      "mainCategoriesTitle": "Danh Mục Hỗ Trợ Chính",
+      "viewDetails": "Xem chi tiết",
+      "articlesTitle": "Bài Viết Hướng Dẫn Hữu Ích",
+      "directBadge": "Tư vấn trực tiếp",
+      "needHelpTitle": "Cần hỗ trợ đặc biệt?",
+      "needHelpDesc": "Đội ngũ chuyên gia công nghệ & setup TienTech luôn sẵn sàng tư vấn trực tiếp 1-1 cho bạn về cấu hình và thẩm mỹ không gian làm việc.",
+      "requestConsultBtn": "Gửi Yêu Cầu Tư Vấn",
+      "hotlineBtn": "Hotline: 0123 456 789",
+      "categories": {
+        "faq": {
+          "title": "Câu Hỏi Thường Gặp (FAQ)",
+          "desc": "Giải đáp nhanh các thắc mắc phổ biến về đơn hàng, cấu hình sản phẩm & tài khoản.",
+          "badge": "Phổ biến nhất"
+        },
+        "warranty": {
+          "title": "Chính Sách Bảo Hành",
+          "desc": "Cam kết chính hãng nguyên seal 100%, bảo hành điện tử & vệ sinh phần cứng định kỳ.",
+          "badge": "Cam kết 100%"
+        },
+        "shipping": {
+          "title": "Vận Chuyển & Đổi Trả",
+          "desc": "Miễn phí giao hàng toàn quốc, chính sách 1 đổi 1 trong 7 ngày nếu lỗi nhà sản xuất.",
+          "badge": "7 Ngày đổi trả"
+        },
+        "payment": {
+          "title": "Thanh Toán Trực Tuyến",
+          "desc": "Hướng dẫn thanh toán qua VNPay, PayPal, Chuyển khoản QR code & COD an toàn.",
+          "badge": "Bảo mật SSL"
+        }
+      },
+      "articles": {
+        "aiColor": "Cách chọn màu sắc thiết bị & góc setup chuẩn cùng AI Tech Advisor",
+        "serialWarranty": "Hướng dẫn tra cứu serial và kích hoạt bảo hành điện tử chính hãng",
+        "returnProcess": "Quy trình yêu cầu đổi trả hoặc hoàn tiền đơn hàng",
+        "paymentGuide": "Hướng dẫn thanh toán VNPay, PayPal & đổi điểm thành viên"
+      }
+    },
+    "faq": {
+      "title": "Câu Hỏi Thường Gặp (FAQ)",
+      "subtitle": "Tổng hợp giải đáp chi tiết nhất cho các câu hỏi thường gặp của khách hàng",
+      "searchPlaceholder": "Tìm kiếm câu hỏi (vd: bảo hành, đổi trả, thanh toán...)",
+      "empty": "Không tìm thấy câu hỏi phù hợp với từ khóa của bạn.",
+      "ctaTitle": "Vẫn chưa tìm thấy câu trả lời?",
+      "ctaDesc": "Hãy liên hệ với đội ngũ hỗ trợ TienTech để nhận tư vấn trực tiếp và nhanh chóng nhất.",
+      "sendContact": "Gửi Liên Hệ",
+      "hotline": "Hotline 0123 456 789",
+      "categories": {
+        "all": "Tất cả câu hỏi",
+        "product": "Sản phẩm & AI Setup",
+        "order": "Đơn hàng & Giao hàng",
+        "payment": "Thanh toán",
+        "warranty": "Bảo hành & Đổi trả"
+      },
+      "items": [
+        {
+          "category": "product",
+          "question": "TienTech cam kết chất lượng thiết bị công nghệ như thế nào?",
+          "answer": "100% thiết bị công nghệ, linh kiện và phụ kiện setup tại TienTech đều là hàng chính hãng nguyên seal, đầy đủ hóa đơn VAT và tem bảo hành điện tử từ nhà phân phối ủy quyền tại Việt Nam."
+        },
+        {
+          "category": "product",
+          "question": "AI Tech Color & Setup Advisor hoạt động như thế nào?",
+          "answer": "Bạn có thể mở công cụ 'AI Color & Setup' trên website để nhận gợi ý phối màu thiết bị (bàn phím, chuột, laptop, màn hình) hợp cá tính và tối ưu không gian bàn làm việc. Ngoài ra, đội ngũ kỹ thuật viên TienTech luôn sẵn sàng tư vấn 1-1 qua hotline hoặc khung chat."
+        },
+        {
+          "category": "order",
+          "question": "Thời gian giao hàng mất bao lâu?",
+          "answer": "Nội thành TP.HCM và Hà Nội: Giao nhanh từ 1 - 2 ngày làm việc. Các tỉnh thành khác: Giao từ 2 - 4 ngày làm việc thông qua đối tác vận chuyển hỏa tốc."
+        },
+        {
+          "category": "order",
+          "question": "Tôi có được kiểm tra hàng trước khi thanh toán không?",
+          "answer": "Có! TienTech áp dụng chính sách ĐỒNG KIỂM áp dụng cho tất cả đơn hàng. Bạn có quyền mở hộp kiểm tra đúng mẫu mã, kích thước và giấy kiểm định trước khi thanh toán cho nhân viên giao hàng."
+        },
+        {
+          "category": "payment",
+          "question": "TienTech hỗ trợ các hình thức thanh toán nào?",
+          "answer": "Chúng tôi hỗ trợ nhiều hình thức linh hoạt: Thanh toán khi nhận hàng (COD), Chuyển khoản ngân hàng qua mã QR (giảm 5%), Cổng thanh toán quét mã VNPay, PayPal và trả góp qua thẻ tín dụng."
+        },
+        {
+          "category": "payment",
+          "question": "Thanh toán qua website có đảm bảo an toàn không?",
+          "answer": "Hệ thống thanh toán trực tuyến của TienTech đạt chuẩn bảo mật mã hóa SSL 256-bit cao nhất. Chúng tôi tuyệt đối không lưu trữ thông tin thẻ ngân hàng hay tài khoản cá nhân của quý khách."
+        },
+        {
+          "category": "warranty",
+          "question": "Chính sách bảo hành thiết bị công nghệ quy định như thế nào?",
+          "answer": "Mọi thiết bị chính hãng tại TienTech đều được bảo hành phần cứng theo tiêu chuẩn nhà sản xuất (12–36 tháng), hỗ trợ vệ sinh, kiểm tra và tối ưu phần mềm MIỄN PHÍ TRỌN ĐỜI. Lỗi kỹ thuật phát sinh được xử lý tiếp nhận nhanh trong 24–48h."
+        },
+        {
+          "category": "warranty",
+          "question": "Nếu muốn đổi màu sắc, phiên bản hoặc nâng cấp mẫu khác thì sao?",
+          "answer": "Trong vòng 7 ngày kể từ khi nhận hàng (sản phẩm còn nguyên tem/hộp), bạn được hỗ trợ đổi màu sắc, đổi cấu hình hoặc nâng cấp sang mẫu mới có giá trị bằng hoặc cao hơn hoàn toàn miễn phí."
+        }
+      ]
+    },
+    "payment": {
+      "badge": "Thanh toán trực tuyến",
+      "title": "Hướng Dẫn Thanh Toán Trực Tuyến",
+      "subtitle": "TienTech áp dụng các công nghệ bảo mật thanh toán tiên tiến nhất, mang tới trải nghiệm mua sắm linh hoạt, nhanh chóng và tin cậy.",
+      "tocMethods": "Phương thức thanh toán",
+      "tocSecurity": "Cam kết bảo mật",
+      "methods": {
+        "cod": {
+          "name": "Thanh Toán Khi Nhận Hàng (COD)",
+          "desc": "Nhận hàng, mở hộp kiểm tra đúng mẫu mã và thanh toán tiền mặt trực tiếp cho nhân viên giao hàng.",
+          "badge": "Phổ biến"
+        },
+        "qr": {
+          "name": "Chuyển Khoản Ngân Hàng QR Code",
+          "desc": "Quét mã VietQR thanh toán nhanh qua ứng dụng ngân hàng (MB, Vietcombank, Techcombank, TPBank...). Chiết khấu ngay 5%.",
+          "badge": "Ưu đãi -5%"
+        },
+        "vnpay": {
+          "name": "Ví Điện Tử & Cổng VNPay",
+          "desc": "Hỗ trợ thanh toán qua VNPay-QR, Ví MoMo, ZaloPay nhanh chóng và an toàn tuyệt đối.",
+          "badge": "Tiện lợi"
+        },
+        "paypal": {
+          "name": "Thanh Toán Quốc Tế PayPal / Visa",
+          "desc": "Chấp nhận các loại thẻ tín dụng quốc tế Visa, Mastercard, JCB và tài khoản PayPal toàn cầu.",
+          "badge": "Quốc tế"
+        }
+      },
+      "securityTitle": "Cam Kết Bảo Mật Thông Tin Giao Dịch",
+      "securitySubtitle": "Tiêu chuẩn an toàn thông tin thanh toán chuẩn quốc tế",
+      "securityItems": [
+        {
+          "title": "Mã Hóa SSL 256-Bit",
+          "desc": "Toàn bộ thông tin đường truyền giữa khách hàng và ngân hàng được bảo mật mã hóa mức cao nhất."
+        },
+        {
+          "title": "Không Lưu Thẻ Ngân Hàng",
+          "desc": "TienTech tuyệt đối không lưu giữ số thẻ hay mã CVC/OTP của quý khách trên hệ thống máy chủ."
+        },
+        {
+          "title": "Xác Thực OTP 2 Lớp",
+          "desc": "Mọi giao dịch trực tuyến đều yêu cầu xác thực OTP gửi về số điện thoại chính chủ của quý khách."
+        }
+      ]
+    },
+    "shipping": {
+      "badge": "Vận chuyển & Đổi trả",
+      "title": "Chính Sách Vận Chuyển & Đổi Trả",
+      "subtitle": "TienTech hỗ trợ giao hàng hỏa tốc toàn quốc, quyền lợi kiểm tra hàng trước khi thanh toán và đổi trả dễ dàng trong vòng 7 ngày.",
+      "tocRates": "Bảng phí & Thời gian",
+      "tocReturn": "Điều kiện đổi trả 7 ngày",
+      "tocInspection": "Quy định đồng kiểm",
+      "ratesTitle": "Bảng Phí & Thời Gian Vận Chuyển",
+      "colArea": "Khu Vực Giao Hàng",
+      "colTime": "Thời Gian Dự Kiến",
+      "colFee": "Phí Vận Chuyển",
+      "rates": [
+        {
+          "area": "Nội Thành TP.HCM & Hà Nội",
+          "time": "1 - 2 Ngày làm việc",
+          "fee": "20.000 VNĐ (Freeship đơn > 500k)"
+        },
+        {
+          "area": "Các Tỉnh/Thành Khác",
+          "time": "2 - 4 Ngày làm việc",
+          "fee": "30.000 VNĐ (Freeship đơn > 500k)"
+        },
+        {
+          "area": "Giao Hàng Hỏa Tốc (2H)",
+          "time": "Trong vòng 2 Giờ",
+          "fee": "Theo cước phí AhaMove / Grab"
+        }
+      ],
+      "returnTitle": "Điều Kiện Đổi Trả Hàng (7 Ngày)",
+      "returnRules": [
+        "Sản phẩm còn nguyên tem mác, hộp đựng, thẻ bảo hành và chứng thư kiểm định đi kèm.",
+        "Sản phẩm không có dấu hiệu đã qua sử dụng nặng hoặc rơi vỡ do tác động ngoại lực.",
+        "Miễn phí đổi màu sắc/cấu hình hoặc nâng cấp sang mẫu mới có giá trị tương đương hoặc cao hơn."
+      ],
+      "inspectionTitle": "Quy Định Kiểm Hàng (Đồng Kiểm)",
+      "inspectionBody": "Khi shipper giao hàng đến, quý khách được quyền mở niêm phong hộp carton bên ngoài để kiểm tra đúng model, màu sắc thiết bị, phụ kiện tiêu chuẩn và phiếu bảo hành đi kèm.",
+      "inspectionNote": "Lưu ý: Nếu phát hiện móp vỡ hộp hoặc thiếu hàng, quý khách vui lòng từ chối nhận hàng và gọi ngay Hotline 0123 456 789 để được hỗ trợ xử lý đổi mới trong 5 phút."
+    },
+    "warranty": {
+      "badge": "Chính sách bảo hành",
+      "title": "Chính Sách Bảo Hành & Kiểm Định",
+      "subtitle": "TienTech tự hào mang đến trải nghiệm an tâm tuyệt đối với chính sách bảo hành chính hãng và bảo dưỡng thiết bị công nghệ uy tín.",
+      "tocCommitment": "Cam kết bảo hành",
+      "tocTerms": "Điều khoản chi tiết",
+      "tocProcess": "Quy trình bảo hành",
+      "tocContact": "Yêu cầu hỗ trợ",
+      "policies": [
+        {
+          "title": "Cam Kết Chính Hãng 100%",
+          "desc": "Tất cả thiết bị và linh kiện tại TienTech đều là hàng chính hãng nguyên seal, đầy đủ số serial & bảo hành ủy quyền."
+        },
+        {
+          "title": "Vệ Sinh & Bảo Dưỡng Phần Cứng",
+          "desc": "Miễn phí vệ sinh laptop, tra keo tản nhiệt, cân chỉnh phím cơ & kiểm tra sức khỏe pin định kỳ trong 12 tháng đầu."
+        },
+        {
+          "title": "Bảo Hành 1 Đổi 1 Trong 7 Ngày",
+          "desc": "Đổi mới lập tức thiết bị nếu phát sinh lỗi phần cứng từ nhà sản xuất hoặc hư hại trong quá trình vận chuyển."
+        },
+        {
+          "title": "Thẻ Bảo Hành Điện Tử",
+          "desc": "Tất cả đơn hàng đều được lưu trữ thông tin bảo hành điện tử theo Số điện thoại / Mã đơn hàng cực kỳ tiện lợi."
+        }
+      ],
+      "termsTitle": "Điều Khoản Bảo Hành Chi Tiết",
+      "standardScopeTitle": "Phạm Vi Bảo Hành & Bảo Dưỡng Tiêu Chuẩn",
+      "standardScopeItems": [
+        "Bảo hành lỗi kỹ thuật phần cứng chính hãng 12 - 36 tháng theo từng dòng máy.",
+        "Vệ sinh bụi bẩn, kiểm tra tản nhiệt và bảo dưỡng thiết bị định kỳ miễn phí trong năm đầu.",
+        "Hỗ trợ cập nhật firmware, tối ưu hiệu năng và cân chỉnh màn hình chuẩn màu tại showroom."
+      ],
+      "paidSupportTitle": "Trường Hợp Hỗ Trợ Có Tính Phí (Ưu Đãi Khách Hàng)",
+      "paidSupportItems": [
+        "Thiết bị hư hỏng do rơi vỡ, va đập mạnh hoặc vào nước từ phía người sử dụng.",
+        "Khách hàng có nhu cầu nâng cấp RAM, SSD hoặc thay thế linh kiện ngoài phạm vi bảo hành.",
+        "Sửa chữa, khôi phục thiết bị đã hết hạn bảo hành chính hãng với chi phí trợ giá từ TienTech."
+      ],
+      "processTitle": "Quy Trình Bảo Hành",
+      "steps": [
+        {
+          "title": "Cung Cấp Thông Tin",
+          "desc": "Khách hàng đọc Số Điện Thoại mua hàng hoặc Mã đơn hàng / Serial máy cho nhân viên chăm sóc."
+        },
+        {
+          "title": "Gửi Thiết Bị Kiểm Tra",
+          "desc": "Mang trực tiếp tới Showroom hoặc gửi chuyển phát bảo hiểm theo hướng dẫn của tổng đài."
+        },
+        {
+          "title": "Chẩn Đoán & Bảo Hành",
+          "desc": "Kỹ thuật viên tiến hành kiểm tra phần cứng, vệ sinh, xử lý bảo hành chính hãng trong 24-48h."
+        },
+        {
+          "title": "Bàn Giao Cho Khách",
+          "desc": "Gửi lại thiết bị hoàn thiện, niêm phong chống sốc tận tay quý khách kèm biên bản nghiệm thu."
+        }
+      ],
+      "ctaTitle": "Cần hỗ trợ bảo hành sản phẩm ngay?",
+      "ctaDesc": "Liên hệ với bộ phận CSKH hoặc tra cứu trực tiếp bằng số Serial / Mã đơn hàng.",
+      "lookupBtn": "Tra Cứu Bảo Hành",
+      "requestBtn": "Yêu Cầu Bảo Hành"
+    }
+  },
+  "chatbot": {
+    "quickActions": [
+      "Tìm laptop đồ họa",
+      "Điện thoại giảm giá sâu",
+      "Tra cứu đơn hàng",
+      "Chính sách bảo hành"
+    ],
+    "agentPrefix": "**[Nhân viên CSKH]:** {{content}}",
+    "liveSessionEnded": "_Phiên hỗ trợ trực tuyến đã kết thúc._",
+    "userRoleLabel": "Khách",
+    "aiRoleLabel": "AI",
+    "handoffQueuedMsg": "Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi bạn ngay tại đây.",
+    "handoffQueuedToast": "Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi ngay.",
+    "handoffErrorToast": "Không thể kết nối nhân viên lúc này.",
+    "liveChatEndedMsg": "_Bạn đã kết thúc phiên CSKH và quay lại chế độ TienTech AI._",
+    "liveSendErrorToast": "Gửi tin nhắn CSKH thất bại.",
+    "openAria": "Mở Chatbot AI",
+    "closeAria": "Đóng Chatbot AI",
+    "liveTitle": "CSKH Trực Tuyến",
+    "aiTitle": "TienTech AI",
+    "agentSupporting": "Nhân viên tư vấn đang hỗ trợ",
+    "connectingAgent": "Đang kết nối nhân viên...",
+    "ready247": "Sẵn sàng hỗ trợ 24/7",
+    "connectedAgentTitle": "Đã kết nối CSKH",
+    "meetAgentTitle": "Gặp nhân viên CSKH",
+    "connectingShort": "Đang kết nối...",
+    "supportingShort": "Đang hỗ trợ",
+    "waitingAgentShort": "Đang chờ CSKH",
+    "agentShort": "CSKH",
+    "clearHistoryTitle": "Xóa lịch sử chat",
+    "minimizeTitle": "Thu nhỏ",
+    "maximizeTitle": "Phóng to",
+    "minimizeAria": "Thu nhỏ cửa sổ chat",
+    "maximizeAria": "Phóng to cửa sổ chat",
+    "closeTitle": "Đóng chat",
+    "bannerConnected": "Đã kết nối với nhân viên CSKH",
+    "bannerWaiting": "Đang chờ nhân viên CSKH tiếp nhận...",
+    "endLiveChat": "Kết thúc",
+    "analyzingImage": "Đang phân tích hình ảnh...",
+    "scrollBottomAria": "Cuộn xuống cuối cuộc trò chuyện",
+    "clearConfirmTitle": "Xóa lịch sử trò chuyện?",
+    "clearConfirmMessage": "Toàn bộ nội dung hội thoại hiện tại với trợ lý AI sẽ bị xóa.",
+    "clearConfirmBtn": "Xóa lịch sử",
+    "input": {
+      "attachedImage": "Đã đính kèm ảnh (Sẵn sàng gửi)",
+      "removeImageAria": "Xóa ảnh đính kèm",
+      "visualSearchTitle": "Tìm sản phẩm bằng hình ảnh",
+      "listeningTitle": "Đang lắng nghe...",
+      "voiceTitle": "Nhập bằng giọng nói",
+      "stopVoiceAria": "Dừng nhập giọng nói",
+      "livePlaceholder": "Nhắn tin trực tiếp với nhân viên CSKH...",
+      "listeningPlaceholder": "Đang lắng nghe giọng nói...",
+      "defaultPlaceholder": "Nhập câu hỏi hoặc đính kèm ảnh...",
+      "sendAria": "Gửi tin nhắn"
+    },
+    "bubble": {
+      "copyTitle": "Sao chép câu trả lời",
+      "copied": "Đã chép",
+      "recommendedProducts": "Sản phẩm đề xuất:"
+    },
+    "session": {
+      "speechNotSupported": "Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói (Web Speech API).",
+      "greeting": "Xin chào! Tôi là **TienTech AI Assistant**.\nTôi có thể hỗ trợ bạn tìm kiếm sản phẩm, tư vấn cấu hình, tra cứu khuyến mãi và tìm kiếm bằng hình ảnh!",
+      "uploadedImageMsg": "Đã tải lên 1 hình ảnh để tìm kiếm...",
+      "visualResultPrefix": "**TienTech Visual AI** tìm thấy các sản phẩm tương tự ({{desc}}):",
+      "visualAnalysisDone": "Phân tích hoàn tất",
+      "visualAnalyzeError": "Không thể phân tích hình ảnh này. Bạn vui lòng thử ảnh khác nhé!",
+      "noSpecificReply": "Tôi đã nhận được thông tin nhưng không có phản hồi cụ thể.",
+      "genericError": "Xin lỗi, tôi không thể xử lý yêu cầu của bạn lúc này.",
+      "clearedToast": "Đã xóa lịch sử trò chuyện."
+    }
+  },
+  "fengShuiChat": {
+    "welcome1": "Xin chào bạn! Tôi là **AI Tech Color & Setup Advisor** của TienTech.",
+    "welcome2": "Để gợi ý bảng màu thiết bị & phong cách bàn làm việc hợp cá tính/bản mệnh, vui lòng cho biết năm sinh của bạn (Ví dụ: **1998**):",
+    "invalidYear": "Năm sinh không hợp lệ. Vui lòng nhập số năm hợp lệ (Ví dụ: **1995**):",
+    "askGender": "Năm sinh đã nhận. Xin hãy chọn giới tính để tôi tính toán Cung Phi chính xác nhất:",
+    "confirmGender": "Đã xác nhận hồ sơ ({{gender}}). Bạn đang tìm dòng thiết bị hay phong cách setup nào?",
+    "femaleLabel": "Nữ",
+    "maleLabel": "Nam",
+    "analyzing": "Đang phân tích bảng màu hợp cá tính & góc setup công nghệ...",
+    "analyzeError": "Xin lỗi, tôi chưa thể phân tích gợi ý lúc này.",
+    "connectError": "Xin lỗi, hiện tại không thể kết nối tới cố vấn AI. Vui lòng thử lại sau!",
+    "openAria": "Mở AI Tech Color & Setup Advisor",
+    "resetTitle": "Tư vấn lại",
+    "closeTitle": "Đóng",
+    "statusHeader": "Cung {{cung}} • Mệnh {{element}}",
+    "elementLabel": "Bản Mệnh",
+    "elementName": "Hành {{element}}",
+    "cungPhiLabel": "Cung Phi",
+    "luckyColorsTitle": "Màu Đại Cát",
+    "supportColorsTitle": "Màu Bình An",
+    "recommendedTitle": "Thiết bị gợi ý theo AI Color & Setup:",
+    "birthPlaceholder": "Nhập năm sinh (VD: 1998)...",
+    "answerPlaceholder": "Nhập câu trả lời..."
   }
 }

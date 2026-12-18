@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -41,7 +42,7 @@ const readStoredLiveSession = () => {
   }
 };
 
-const mapServerMessageToBubble = (m) => {
+const mapServerMessageToBubble = (m, t) => {
   const time = m.createdAt ? new Date(m.createdAt) : new Date();
   if (m.senderRole === "user") {
     return { role: "user", content: m.content, time, recommendedProducts: [] };
@@ -49,7 +50,7 @@ const mapServerMessageToBubble = (m) => {
   if (m.senderRole === "agent") {
     return {
       role: "assistant",
-      content: `**[Nhân viên CSKH]:** ${m.content}`,
+      content: t("chatbot.agentPrefix", { content: m.content }),
       time,
       recommendedProducts: [],
     };
@@ -61,6 +62,7 @@ const mapServerMessageToBubble = (m) => {
 };
 
 const ChatBot = () => {
+  const { t } = useTranslation("common");
   const {
     isAiEnabled,
     isOpen,
@@ -129,7 +131,7 @@ const ChatBot = () => {
           }
           setAgentJoined(res.data.session.status === "active_agent");
           if (Array.isArray(res.data.messages) && res.data.messages.length > 0) {
-            setMessages(res.data.messages.map(mapServerMessageToBubble));
+            setMessages(res.data.messages.map((m) => mapServerMessageToBubble(m, t)));
           }
         } else {
           setLiveSession(null);
@@ -165,7 +167,7 @@ const ChatBot = () => {
       if (!msg || msg.sessionId !== liveSession.id) return;
       if (msg.senderRole === "agent") {
         setAgentJoined(true);
-        addMessage("assistant", `**[Nhân viên CSKH]:** ${msg.content}`);
+        addMessage("assistant", t("chatbot.agentPrefix", { content: msg.content }));
       } else if (msg.senderRole === "system") {
         if (String(msg.content || "").toLowerCase().includes("tham gia")) {
           setAgentJoined(true);
@@ -179,7 +181,7 @@ const ChatBot = () => {
       if (payload?.systemMessage?.content) {
         addMessage("assistant", `_${payload.systemMessage.content}_`);
       } else if (payload?.deleted) {
-        addMessage("assistant", "_Phiên hỗ trợ trực tuyến đã kết thúc._");
+        addMessage("assistant", t("chatbot.liveSessionEnded"));
       }
       setLiveSession(null);
       setAgentJoined(false);
@@ -194,7 +196,7 @@ const ChatBot = () => {
       socket.off("chat:message", onChatMessage);
       socket.off("chat:closed", onChatClosed);
     };
-  }, [liveSession, addMessage, setMessages]);
+  }, [liveSession, addMessage, setMessages, t]);
 
   if (!isAiEnabled) {
     return null;
@@ -206,7 +208,7 @@ const ChatBot = () => {
     try {
       const summary = messages
         .slice(-4)
-        .map((m) => `${m.role === "user" ? "Khách" : "AI"}: ${m.content}`)
+        .map((m) => `${m.role === "user" ? t("chatbot.userRoleLabel") : t("chatbot.aiRoleLabel")}: ${m.content}`)
         .join(" | ");
       const res = await createHandoffApi({
         aiContextSummary: summary,
@@ -219,11 +221,11 @@ const ChatBot = () => {
         const s = res.data.session;
         setAgentJoined(false);
         setLiveSession({ id: s.id, guestToken: res.data.guestToken || null });
-        addMessage("assistant", "Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi bạn ngay tại đây.");
-        showSuccessToast("Đã kết nối hàng đợi CSKH! Nhân viên sẽ phản hồi ngay.");
+        addMessage("assistant", t("chatbot.handoffQueuedMsg"));
+        showSuccessToast(t("chatbot.handoffQueuedToast"));
       }
     } catch (err) {
-      showErrorToast(err, "Không thể kết nối nhân viên lúc này.");
+      showErrorToast(err, t("chatbot.handoffErrorToast"));
     } finally {
       setHandoffLoading(false);
     }
@@ -238,7 +240,7 @@ const ChatBot = () => {
     } finally {
       setLiveSession(null);
       setAgentJoined(false);
-      addMessage("assistant", "_Bạn đã kết thúc phiên CSKH và quay lại chế độ TienTech AI._");
+      addMessage("assistant", t("chatbot.liveChatEndedMsg"));
     }
   };
 
@@ -251,7 +253,7 @@ const ChatBot = () => {
       try {
         await sendLiveChatMessageApi(liveSession.id, text, liveSession.guestToken);
       } catch (err) {
-        showErrorToast(err, "Gửi tin nhắn CSKH thất bại.");
+        showErrorToast(err, t("chatbot.liveSendErrorToast"));
       }
       return;
     }
@@ -266,7 +268,7 @@ const ChatBot = () => {
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Đóng Chatbot AI" : "Mở Chatbot AI"}
+          aria-label={isOpen ? t("chatbot.closeAria") : t("chatbot.openAria")}
           className={`relative size-11 rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-200 cursor-pointer ${
             isOpen
               ? "bg-slate-900 dark:bg-slate-800 rotate-90"
@@ -330,7 +332,7 @@ const ChatBot = () => {
                 </Motion.div>
                 <div>
                   <h3 className="text-sm font-black tracking-wide uppercase">
-                    {liveSession ? "CSKH Trực Tuyến" : "TienTech AI"}
+                    {liveSession ? t("chatbot.liveTitle") : t("chatbot.aiTitle")}
                   </h3>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span
@@ -341,9 +343,9 @@ const ChatBot = () => {
                     <span className="text-[10px] text-blue-100 font-semibold opacity-90">
                       {liveSession
                         ? agentJoined
-                          ? "Nhân viên tư vấn đang hỗ trợ"
-                          : "Đang kết nối nhân viên..."
-                        : "Sẵn sàng hỗ trợ 24/7"}
+                          ? t("chatbot.agentSupporting")
+                          : t("chatbot.connectingAgent")
+                        : t("chatbot.ready247")}
                     </span>
                   </div>
                 </div>
@@ -355,8 +357,8 @@ const ChatBot = () => {
                   whileTap={{ scale: 0.94 }}
                   onClick={handleRequestAgent}
                   disabled={handoffLoading || Boolean(liveSession)}
-                  title={liveSession ? "Đã kết nối CSKH" : "Gặp nhân viên CSKH"}
-                  aria-label="Gặp nhân viên CSKH"
+                  title={liveSession ? t("chatbot.connectedAgentTitle") : t("chatbot.meetAgentTitle")}
+                  aria-label={t("chatbot.meetAgentTitle")}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:cursor-default ${
                     liveSession
                       ? "bg-white/25 text-white ring-1 ring-white/40"
@@ -370,20 +372,20 @@ const ChatBot = () => {
                   )}
                   <span className="hidden sm:inline">
                     {handoffLoading
-                      ? "Đang kết nối..."
+                      ? t("chatbot.connectingShort")
                       : liveSession
                         ? agentJoined
-                          ? "Đang hỗ trợ"
-                          : "Đang chờ CSKH"
-                        : "CSKH"}
+                          ? t("chatbot.supportingShort")
+                          : t("chatbot.waitingAgentShort")
+                        : t("chatbot.agentShort")}
                   </span>
                 </Motion.button>
                 {messages.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setShowClearConfirm(true)}
-                    title="Xóa lịch sử chat"
-                    aria-label="Xóa lịch sử chat"
+                    title={t("chatbot.clearHistoryTitle")}
+                    aria-label={t("chatbot.clearHistoryTitle")}
                     className="size-10 sm:size-8 flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors text-white/80 hover:text-white cursor-pointer"
                   >
                     <Trash2 className="size-4" />
@@ -392,9 +394,9 @@ const ChatBot = () => {
                 <button
                   type="button"
                   onClick={() => setFullMode(!fullMode)}
-                  title={fullMode ? "Thu nhỏ" : "Phóng to"}
+                  title={fullMode ? t("chatbot.minimizeTitle") : t("chatbot.maximizeTitle")}
                   aria-label={
-                    fullMode ? "Thu nhỏ cửa sổ chat" : "Phóng to cửa sổ chat"
+                    fullMode ? t("chatbot.minimizeAria") : t("chatbot.maximizeAria")
                   }
                   className="hidden md:flex p-2 hover:bg-white/10 rounded-xl transition-colors text-white/80 hover:text-white cursor-pointer"
                 >
@@ -407,8 +409,8 @@ const ChatBot = () => {
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  title="Đóng chat"
-                  aria-label="Đóng Chatbot AI"
+                  title={t("chatbot.closeTitle")}
+                  aria-label={t("chatbot.closeAria")}
                   className="p-2 hover:bg-white/10 rounded-xl transition-colors text-white/80 hover:text-white cursor-pointer"
                 >
                   <X className="size-5" />
@@ -433,8 +435,8 @@ const ChatBot = () => {
                       </span>
                       <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-200 truncate">
                         {agentJoined
-                          ? "Đã kết nối với nhân viên CSKH"
-                          : "Đang chờ nhân viên CSKH tiếp nhận..."}
+                          ? t("chatbot.bannerConnected")
+                          : t("chatbot.bannerWaiting")}
                       </span>
                     </div>
                     <button
@@ -442,7 +444,7 @@ const ChatBot = () => {
                       onClick={handleEndLiveChat}
                       className="text-[11px] font-bold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-2 py-0.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shrink-0 cursor-pointer"
                     >
-                      Kết thúc
+                      {t("chatbot.endLiveChat")}
                     </button>
                   </div>
                 </Motion.div>
@@ -474,7 +476,7 @@ const ChatBot = () => {
                     />
                     <p className="text-[10px] text-center text-blue-600 dark:text-blue-400 font-semibold flex items-center justify-center gap-1">
                       <Search className="size-3" aria-hidden="true" />
-                      <span>Đang phân tích hình ảnh...</span>
+                      <span>{t("chatbot.analyzingImage")}</span>
                     </p>
                   </div>
                 </div>
@@ -507,7 +509,7 @@ const ChatBot = () => {
               <button
                 type="button"
                 onClick={() => scrollToBottom(true)}
-                aria-label="Cuộn xuống cuối cuộc trò chuyện"
+                aria-label={t("chatbot.scrollBottomAria")}
                 className="absolute bottom-36 right-6 p-2 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-all z-10 animate-bounce cursor-pointer"
               >
                 <ArrowDown className="size-4" />
@@ -537,9 +539,9 @@ const ChatBot = () => {
         isOpen={showClearConfirm}
         onClose={() => setShowClearConfirm(false)}
         onConfirm={confirmClearHistory}
-        title="Xóa lịch sử trò chuyện?"
-        message="Toàn bộ nội dung hội thoại hiện tại với trợ lý AI sẽ bị xóa."
-        confirmText="Xóa lịch sử"
+        title={t("chatbot.clearConfirmTitle")}
+        message={t("chatbot.clearConfirmMessage")}
+        confirmText={t("chatbot.clearConfirmBtn")}
         variant="danger"
       />
     </>

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Compass, Award, CheckCircle2, Zap, XCircle, Info } from "lucide-react";
 import UnifiedSpinner from "../../Loading/UnifiedSpinner";
 
@@ -11,6 +12,7 @@ const FortuneElementConsole = ({
   loadingFengShui,
   fsDetail,
 }) => {
+  const { t } = useTranslation("catalog");
   return (
     <section className="mb-10 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xl relative">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
@@ -20,10 +22,10 @@ const FortuneElementConsole = ({
           </div>
           <div className="min-w-0">
             <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">
-              Thiết Lập Hồ Sơ Màu Sắc &amp; Setup Cá Nhân
+              {t("fortune.console.title")}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Gợi ý màu sắc thiết bị &amp; không gian setup được cá nhân hóa trực tiếp từ AI Tech Color &amp; Setup Advisor.
+              {t("fortune.console.subtitle")}
             </p>
           </div>
         </div>
@@ -31,12 +33,12 @@ const FortuneElementConsole = ({
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 pl-3">
-              Năm sinh:
+              {t("fortune.console.birthYearLabel")}
             </span>
             <select
               value={birthYear}
               onChange={(e) => onBirthYearChange(Number(e.target.value))}
-              aria-label="Chọn năm sinh"
+              aria-label={t("fortune.console.birthYearAria")}
               className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-sm px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             >
               {yearOptions.map((yr) => (
@@ -57,7 +59,7 @@ const FortuneElementConsole = ({
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              Nam Mạng
+              {t("fortune.console.male")}
             </button>
             <button
               type="button"
@@ -68,7 +70,7 @@ const FortuneElementConsole = ({
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              Nữ Mạng
+              {t("fortune.console.female")}
             </button>
           </div>
         </div>
@@ -79,7 +81,7 @@ const FortuneElementConsole = ({
           <div className="py-10 flex flex-col items-center justify-center gap-3">
             <UnifiedSpinner size="md" variant="primary" />
             <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Đang phân tích hồ sơ màu sắc &amp; setup từ máy chủ...
+              {t("fortune.console.analyzing")}
             </span>
           </div>
         ) : fsDetail ? (
@@ -91,22 +93,22 @@ const FortuneElementConsole = ({
                 <div className="flex items-center justify-between gap-4 mb-4">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:bg-white/10 dark:text-amber-300 text-[11px] font-black uppercase tracking-wider border border-amber-500/20 dark:border-white/15">
                     <Award className="size-3.5" />
-                    Hồ Sơ Màu &amp; Setup Chuẩn AI
+                    {t("fortune.console.badgeAi")}
                   </div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Sinh năm {fsDetail.year} ({fsDetail.gender})
+                    {t("fortune.console.bornYearGender", { year: fsDetail.year, gender: fsDetail.gender })}
                   </span>
                 </div>
 
                 <div className="flex flex-wrap items-baseline gap-2.5 mb-2">
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                    Mệnh {fsDetail.element}
+                    {t("fortune.console.elementTitle", { element: fsDetail.element })}
                   </h3>
                   <span className="text-sm font-semibold text-primary dark:text-blue-300">
-                    • Cung {fsDetail.cungPhi}
+                    {t("fortune.console.cungPrefix", { cung: fsDetail.cungPhi })}
                   </span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
-                    (Mệnh Niên: {fsDetail.menhNien})
+                    {t("fortune.console.menhNien", { value: fsDetail.menhNien })}
                   </span>
                 </div>
 
@@ -118,7 +120,7 @@ const FortuneElementConsole = ({
               <div className="mt-6 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                    Chỉ Số Gợi Ý Setup:
+                    {t("fortune.console.setupIndex")}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {fsDetail.luckyNumbers?.map((num) => (
@@ -133,10 +135,10 @@ const FortuneElementConsole = ({
                 </div>
                 <div className="text-right">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                    Bộ Lọc Ngũ Hành
+                    {t("fortune.console.elementFilterLabel")}
                   </span>
                   <span className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400">
-                    Màu hợp mệnh {fsDetail.element}
+                    {t("fortune.console.elementMatchingColor", { element: fsDetail.element })}
                   </span>
                 </div>
               </div>
@@ -147,7 +149,7 @@ const FortuneElementConsole = ({
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mb-2.5">
                     <CheckCircle2 className="size-4" />
-                    Màu Bản Mệnh (Đại Cát)
+                    {t("fortune.console.luckyColorsTitle")}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {fsDetail.luckyColors?.map((c, i) => (
@@ -164,7 +166,7 @@ const FortuneElementConsole = ({
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-xs font-black uppercase tracking-wider mb-2.5">
                     <Zap className="size-4" />
-                    Màu Tương Sinh (Bổ Trợ)
+                    {t("fortune.console.supportColorsTitle")}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {fsDetail.supportColors?.map((c, i) => (
@@ -183,7 +185,7 @@ const FortuneElementConsole = ({
                 <div className="flex flex-wrap items-center gap-2 text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 px-3.5 py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/50">
                   <div className="flex items-center gap-1.5 font-black uppercase tracking-wider shrink-0">
                     <XCircle className="size-3.5" />
-                    Màu Kỵ Cần Hạn Chế:
+                    {t("fortune.console.badColorsTitle")}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {fsDetail.badColors.map((bc, idx) => (
@@ -202,7 +204,7 @@ const FortuneElementConsole = ({
                 <Info className="text-blue-500 shrink-0 mt-0.5 size-4" />
                 <div className="min-w-0 break-words [overflow-wrap:anywhere]">
                   <span className="font-bold text-slate-900 dark:text-white mr-1">
-                    Mẹo đặt bàn làm việc:
+                    {t("fortune.console.workspaceTipLabel")}
                   </span>
                   {fsDetail.workspaceTip}
                 </div>

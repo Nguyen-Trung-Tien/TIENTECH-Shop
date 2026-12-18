@@ -1,71 +1,25 @@
 import { HelpCircle as FiHelpCircle, ChevronDown as FiChevronDown, Search as FiSearch, Package as FiPackage, Shield as FiShield, CreditCard as FiCreditCard, RefreshCw as FiRefreshCw, PhoneCall as FiPhoneCall } from "lucide-react";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { m, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 
 const FAQPage = () => {
+  const { t } = useTranslation("common");
   const [activeCategory, setActiveCategory] = useState("all");
   const [openIndex, setOpenIndex] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   const categories = [
-    { id: "all", label: "Tất cả câu hỏi", icon: <FiHelpCircle className="size-3.5 shrink-0" /> },
-    { id: "product", label: "Sản phẩm & AI Setup", icon: <FiShield className="size-3.5 shrink-0" /> },
-    { id: "order", label: "Đơn hàng & Giao hàng", icon: <FiPackage className="size-3.5 shrink-0" /> },
-    { id: "payment", label: "Thanh toán", icon: <FiCreditCard className="size-3.5 shrink-0" /> },
-    { id: "warranty", label: "Bảo hành & Đổi trả", icon: <FiRefreshCw className="size-3.5 shrink-0" /> },
+    { id: "all", label: t("support.faq.categories.all"), icon: <FiHelpCircle className="size-3.5 shrink-0" /> },
+    { id: "product", label: t("support.faq.categories.product"), icon: <FiShield className="size-3.5 shrink-0" /> },
+    { id: "order", label: t("support.faq.categories.order"), icon: <FiPackage className="size-3.5 shrink-0" /> },
+    { id: "payment", label: t("support.faq.categories.payment"), icon: <FiCreditCard className="size-3.5 shrink-0" /> },
+    { id: "warranty", label: t("support.faq.categories.warranty"), icon: <FiRefreshCw className="size-3.5 shrink-0" /> },
   ];
 
-  const faqs = [
-    {
-      category: "product",
-      question: "TienTech cam kết chất lượng thiết bị công nghệ như thế nào?",
-      answer:
-        "100% thiết bị công nghệ, linh kiện và phụ kiện setup tại TienTech đều là hàng chính hãng nguyên seal, đầy đủ hóa đơn VAT và tem bảo hành điện tử từ nhà phân phối ủy quyền tại Việt Nam.",
-    },
-    {
-      category: "product",
-      question: "AI Tech Color & Setup Advisor hoạt động như thế nào?",
-      answer:
-        "Bạn có thể mở công cụ 'AI Color & Setup' trên website để nhận gợi ý phối màu thiết bị (bàn phím, chuột, laptop, màn hình) hợp cá tính và tối ưu không gian bàn làm việc. Ngoài ra, đội ngũ kỹ thuật viên TienTech luôn sẵn sàng tư vấn 1-1 qua hotline hoặc khung chat.",
-    },
-    {
-      category: "order",
-      question: "Thời gian giao hàng mất bao lâu?",
-      answer:
-        "Nội thành TP.HCM và Hà Nội: Giao nhanh từ 1 - 2 ngày làm việc. Các tỉnh thành khác: Giao từ 2 - 4 ngày làm việc thông qua đối tác vận chuyển hỏa tốc.",
-    },
-    {
-      category: "order",
-      question: "Tôi có được kiểm tra hàng trước khi thanh toán không?",
-      answer:
-        "Có! TienTech áp dụng chính sách ĐỒNG KIỂM áp dụng cho tất cả đơn hàng. Bạn có quyền mở hộp kiểm tra đúng mẫu mã, kích thước và giấy kiểm định trước khi thanh toán cho nhân viên giao hàng.",
-    },
-    {
-      category: "payment",
-      question: "TienTech hỗ trợ các hình thức thanh toán nào?",
-      answer:
-        "Chúng tôi hỗ trợ nhiều hình thức linh hoạt: Thanh toán khi nhận hàng (COD), Chuyển khoản ngân hàng qua mã QR (giảm 5%), Cổng thanh toán quét mã VNPay, PayPal và trả góp qua thẻ tín dụng.",
-    },
-    {
-      category: "payment",
-      question: "Thanh toán qua website có đảm bảo an toàn không?",
-      answer:
-        "Hệ thống thanh toán trực tuyến của TienTech đạt chuẩn bảo mật mã hóa SSL 256-bit cao nhất. Chúng tôi tuyệt đối không lưu trữ thông tin thẻ ngân hàng hay tài khoản cá nhân của quý khách.",
-    },
-    {
-      category: "warranty",
-      question: "Chính sách bảo hành thiết bị công nghệ quy định như thế nào?",
-      answer:
-        "Mọi thiết bị chính hãng tại TienTech đều được bảo hành phần cứng theo tiêu chuẩn nhà sản xuất (12–36 tháng), hỗ trợ vệ sinh, kiểm tra và tối ưu phần mềm MIỄN PHÍ TRỌN ĐỜI. Lỗi kỹ thuật phát sinh được xử lý tiếp nhận nhanh trong 24–48h.",
-    },
-    {
-      category: "warranty",
-      question: "Nếu muốn đổi màu sắc, phiên bản hoặc nâng cấp mẫu khác thì sao?",
-      answer:
-        "Trong vòng 7 ngày kể từ khi nhận hàng (sản phẩm còn nguyên tem/hộp), bạn được hỗ trợ đổi màu sắc, đổi cấu hình hoặc nâng cấp sang mẫu mới có giá trị bằng hoặc cao hơn hoàn toàn miễn phí.",
-    },
-  ];
+  const rawFaqs = t("support.faq.items", { returnObjects: true });
+  const faqs = Array.isArray(rawFaqs) ? rawFaqs : [];
 
   const filteredFaqs = faqs.filter((item) => {
     const matchesCategory =
@@ -85,10 +39,10 @@ const FAQPage = () => {
       <div className="w-full max-w-[1140px] mx-auto px-3 sm:px-6 min-w-0">
         <div className="text-center max-w-2xl mx-auto space-y-2 mb-6">
           <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">
-            Câu Hỏi Thường Gặp (FAQ)
+            {t("support.faq.title")}
           </h1>
           <p className="text-[var(--text-secondary)] text-sm">
-            Tổng hợp giải đáp chi tiết nhất cho các câu hỏi thường gặp của khách hàng
+            {t("support.faq.subtitle")}
           </p>
         </div>
 
@@ -97,7 +51,7 @@ const FAQPage = () => {
           <div className="relative">
             <input
               type="search"
-              placeholder="Tìm kiếm câu hỏi (vd: bảo hành, đổi trả, thanh toán...)"
+              placeholder={t("support.faq.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-10 pl-10 pr-4 bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-md text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-primary"
@@ -133,7 +87,7 @@ const FAQPage = () => {
             <div className="text-center py-8 bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)]">
               <FiHelpCircle className="size-8 text-[var(--text-muted)] mx-auto mb-2" aria-hidden="true" />
               <p className="font-semibold text-[var(--text-secondary)] text-sm">
-                Không tìm thấy câu hỏi phù hợp với từ khóa của bạn.
+                {t("support.faq.empty")}
               </p>
             </div>
           ) : (
@@ -184,23 +138,23 @@ const FAQPage = () => {
 
         {/* Bottom CTA */}
         <div className="max-w-3xl mx-auto mt-8 p-5 rounded-lg bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-center space-y-3 transition-colors duration-200">
-          <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">Vẫn chưa tìm thấy câu trả lời?</h3>
+          <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">{t("support.faq.ctaTitle")}</h3>
           <p className="text-[var(--text-secondary)] text-sm max-w-md mx-auto">
-            Hãy liên hệ với đội ngũ hỗ trợ TienTech để nhận tư vấn trực tiếp và nhanh chóng nhất.
+            {t("support.faq.ctaDesc")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
             <Link
               to="/contact"
               className="inline-flex items-center justify-center h-9 px-4 bg-primary hover:bg-primary-hover text-white font-semibold text-xs rounded-md transition-colors cursor-pointer"
             >
-              Gửi Liên Hệ
+              {t("support.faq.sendContact")}
             </Link>
             <a
               href="tel:0123456789"
               className="inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-[var(--surface-0)] text-[var(--text-primary)] font-semibold text-xs rounded-md border border-[var(--border-subtle)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             >
               <FiPhoneCall className="size-3.5" aria-hidden="true" />
-              <span>Hotline 0123 456 789</span>
+              <span>{t("support.faq.hotline")}</span>
             </a>
           </div>
         </div>

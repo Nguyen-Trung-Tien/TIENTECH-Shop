@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   RadarChart,
   PolarGrid,
@@ -25,6 +26,7 @@ interface BenchmarkChartsProps {
 }
 
 const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({ products, winners }) => {
+  const { t } = useTranslation("catalog");
   if (!products.length) return null;
 
   const findName = (id: number | null): string =>
@@ -32,54 +34,56 @@ const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({ products, winners }) 
 
   const radarData = [
     {
-      axis: "Hiệu năng",
+      axis: t("compare.charts.axes.performance"),
       ...Object.fromEntries(products.map((p) => [`p_${p.id}`, p.benchmark?.performance || 0])),
     },
     {
-      axis: "Màn hình",
+      axis: t("compare.charts.axes.display"),
       ...Object.fromEntries(products.map((p) => [`p_${p.id}`, p.benchmark?.display || 0])),
     },
     {
-      axis: "Pin & Sạc",
+      axis: t("compare.charts.axes.battery"),
       ...Object.fromEntries(products.map((p) => [`p_${p.id}`, p.benchmark?.battery || 0])),
     },
     {
-      axis: "Camera/Build",
+      axis: t("compare.charts.axes.cameraBuild"),
       ...Object.fromEntries(products.map((p) => [`p_${p.id}`, p.benchmark?.cameraBuild || 0])),
     },
     {
-      axis: "Giá trị P/P",
+      axis: t("compare.charts.axes.value"),
       ...Object.fromEntries(products.map((p) => [`p_${p.id}`, p.benchmark?.value || 0])),
     },
   ];
 
+  const overallKey = t("compare.charts.barOverall");
+  const valueKey = t("compare.charts.barValue");
   const barData = products.map((p) => ({
     name: p.name.length > 22 ? `${p.name.slice(0, 20)}…` : p.name,
-    "Tổng hợp": p.benchmark?.overallScore || 0,
-    "Giá trị P/P": p.benchmark?.value || 0,
+    [overallKey]: p.benchmark?.overallScore || 0,
+    [valueKey]: p.benchmark?.value || 0,
   }));
 
   const winnerCards = [
     {
-      label: "Tổng thể tốt nhất",
+      label: t("compare.charts.winners.overall"),
       productId: winners.overall,
       icon: <Award className="w-4 h-4 text-amber-500 shrink-0" />,
       tone: "border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20",
     },
     {
-      label: "Hiệu năng mạnh nhất",
+      label: t("compare.charts.winners.performance"),
       productId: winners.performance,
       icon: <Cpu className="w-4 h-4 text-blue-600 shrink-0" />,
       tone: "border-blue-200 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/20",
     },
     {
-      label: "Pin bền bỉ nhất",
+      label: t("compare.charts.winners.battery"),
       productId: winners.battery,
       icon: <BatteryCharging className="w-4 h-4 text-emerald-600 shrink-0" />,
       tone: "border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/70 dark:bg-emerald-950/20",
     },
     {
-      label: "Tối ưu giá trị (P/P)",
+      label: t("compare.charts.winners.bestValue"),
       productId: winners.bestValue,
       icon: <TrendingUp className="w-4 h-4 text-purple-600 shrink-0" />,
       tone: "border-purple-200 dark:border-purple-900/50 bg-purple-50/70 dark:bg-purple-950/20",
@@ -92,10 +96,10 @@ const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({ products, winners }) 
         <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-primary">
             <Sparkles className="w-4 h-4" />
-            <span>Benchmark 5 Trục (Thang điểm 0 – 100)</span>
+            <span>{t("compare.charts.title")}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 break-words [overflow-wrap:anywhere]">
-            Chấm điểm tất định từ thông số phần cứng thực tế, dung lượng pin, công nghệ hiển thị và hiệu quả trên giá bán.
+            {t("compare.charts.subtitle")}
           </p>
         </div>
       </div>
@@ -156,8 +160,8 @@ const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({ products, winners }) 
               <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: "11px" }} />
-              <Bar dataKey="Tổng hợp" fill="#2563eb" radius={[8, 8, 0, 0]} />
-              <Bar dataKey="Giá trị P/P" fill="#10b981" radius={[8, 8, 0, 0]} />
+              <Bar dataKey={overallKey} fill="#2563eb" radius={[8, 8, 0, 0]} />
+              <Bar dataKey={valueKey} fill="#10b981" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -178,7 +182,7 @@ const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({ products, winners }) 
               {prod.name}
             </span>
             <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              {prod.benchmark?.overallScore || 0}đ • Phủ TS: {prod.specCoveragePct}%
+              {t("compare.charts.coveragePill", { score: prod.benchmark?.overallScore || 0, pct: prod.specCoveragePct })}
             </span>
           </div>
         ))}

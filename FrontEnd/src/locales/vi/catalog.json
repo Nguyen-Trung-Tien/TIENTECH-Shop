@@ -125,7 +125,91 @@
     "emptyTitle": "Chưa có sản phẩm nào để so sánh",
     "emptyDescription": "Chọn tối đa 4 sản phẩm từ cửa hàng để đối chiếu thông số kỹ thuật.",
     "browseProducts": "Khám phá sản phẩm",
-    "clearAll": "Xóa tất cả"
+    "clearAll": "Xóa tất cả",
+    "metaTitleWithProducts": "So sánh {{names}}",
+    "metaTitleDefault": "So sánh thông số & hiệu năng",
+    "metaDescription": "So sánh trực tiếp thông số kỹ thuật, chấm điểm benchmark 5 trục và đánh giá AI cho từng sản phẩm tại TIENTECH Shop.",
+    "connectionError": "Lỗi kết nối khi phân tích so sánh sản phẩm.",
+    "maxItemsToast": "Chỉ hỗ trợ so sánh tối đa 4 sản phẩm cùng lúc.",
+    "addedToast": "Đã thêm \"{{name}}\" vào bảng so sánh",
+    "clearedToast": "Đã xóa toàn bộ sản phẩm so sánh.",
+    "heroTitle": "So sánh Thông số & Benchmark Hiệu năng",
+    "heroSubtitle": "Đối chiếu cấu hình chi tiết, chấm điểm 5 trục từ dữ liệu phần cứng thực tế và nhận tư vấn AI theo nhu cầu.",
+    "addProductCount": "Thêm sản phẩm ({{count}}/{{max}})",
+    "emptyTrayTitle": "Chưa có sản phẩm nào trong bảng so sánh",
+    "emptyTrayDesc": "Chọn tối đa 4 sản phẩm từ cửa hàng hoặc nhấn nút bên dưới để chọn nhanh 2 thiết bị tiêu biểu.",
+    "quickComparePair": "So sánh nhanh 2 sản phẩm đầu bảng",
+    "chooseFirstProduct": "Chọn sản phẩm đầu tiên",
+    "viewAllProducts": "Xem tất cả sản phẩm",
+    "starterHeading": "Gợi ý sản phẩm nổi bật để đối chiếu nhanh",
+    "exploreCatalog": "Khám phá kho hàng",
+    "selectCompareBtn": "Chọn so sánh",
+    "loadingBenchmark": "Đang tổng hợp thông số & tính toán benchmark...",
+    "removeItemAria": "Bỏ {{name}} khỏi bảng so sánh",
+    "scoreOutOf100": "{{score}}/100 điểm",
+    "addCompareCard": "Thêm sản phẩm đối chiếu",
+    "tabs": {
+      "all": "Tất cả thông số",
+      "diffOnly": "Chỉ điểm khác biệt",
+      "keySpecs": "Thông số cốt lõi"
+    },
+    "highlightDiff": "Làm nổi bật điểm khác biệt",
+    "refresh": "Làm mới",
+    "drawer": {
+      "dialogAria": "Thêm sản phẩm vào so sánh",
+      "title": "Chọn sản phẩm để so sánh",
+      "maxReachedDesc": "Đã đủ 4 sản phẩm trong bảng so sánh.",
+      "searchDesc": "Tìm kiếm theo tên thiết bị hoặc SKU.",
+      "closeAria": "Đóng hộp thoại chọn sản phẩm",
+      "searchPlaceholder": "Tìm laptop, điện thoại, tai nghe...",
+      "searching": "Đang tìm sản phẩm...",
+      "empty": "Không tìm thấy sản phẩm phù hợp.",
+      "selected": "Đã chọn",
+      "add": "Thêm"
+    },
+    "aiVerdict": {
+      "title": "TienTech AI Verdict — Tư vấn theo nhu cầu",
+      "subtitle": "Chọn mục đích sử dụng để nhận đánh giá ưu/nhược điểm và khuyến nghị chuẩn xác.",
+      "reanalyze": "Phân tích lại",
+      "analyzing": "AI đang phân tích thông số & đối chiếu benchmark...",
+      "recommendedPrefix": "Khuyến nghị:",
+      "notePrefix": "Lưu ý:",
+      "errorGenerate": "Không thể tạo nhận định AI.",
+      "errorBusy": "Hệ thống AI tạm thời bận, vui lòng thử lại.",
+      "productFallback": "Sản phẩm #{{id}}",
+      "useCases": {
+        "general": "Đa năng",
+        "gaming": "Gaming & Đồ họa",
+        "office": "Văn phòng",
+        "creative": "Sáng tạo nội dung",
+        "student": "Sinh viên / P-P",
+        "battery": "Pin bền bỉ"
+      }
+    },
+    "charts": {
+      "title": "Benchmark 5 Trục (Thang điểm 0 – 100)",
+      "subtitle": "Chấm điểm tất định từ thông số phần cứng thực tế, dung lượng pin, công nghệ hiển thị và hiệu quả trên giá bán.",
+      "axes": {
+        "performance": "Hiệu năng",
+        "display": "Màn hình",
+        "battery": "Pin & Sạc",
+        "cameraBuild": "Camera/Build",
+        "value": "Giá trị P/P"
+      },
+      "barOverall": "Tổng hợp",
+      "barValue": "Giá trị P/P",
+      "winners": {
+        "overall": "Tổng thể tốt nhất",
+        "performance": "Hiệu năng mạnh nhất",
+        "battery": "Pin bền bỉ nhất",
+        "bestValue": "Tối ưu giá trị (P/P)"
+      },
+      "coveragePill": "{{score}}đ • Phủ TS: {{pct}}%"
+    },
+    "matrix": {
+      "updating": "Đang cập nhật",
+      "best": "Tốt nhất"
+    }
   },
   "tradeIn": {
     "title": "Thu cũ đổi mới",
@@ -371,5 +455,67 @@
     "viewImageAria": "Xem ảnh {{name}}",
     "closeLightboxAria": "Đóng xem ảnh",
     "closeLightboxTitle": "Đóng (Esc)"
+  },
+  "fortune": {
+    "metaTitle": "Tư vấn Phong Thủy Công Nghệ",
+    "metaDescription": "Chọn màu sắc thiết bị công nghệ hợp bản mệnh Ngũ Hành và cá tính cùng trợ lý AI TIENTECH.",
+    "backHome": "Quay lại trang chủ",
+    "sort": {
+      "popular": "Bán chạy / Nổi bật",
+      "price_asc": "Giá: Thấp đến cao",
+      "price_desc": "Giá: Cao đến thấp"
+    },
+    "hero": {
+      "titlePrefix": "Chọn Màu Sắc &",
+      "titleHighlight": "Góc Setup",
+      "titleTagline": "Chuẩn Cá Tính • Đồng Bộ Không Gian Làm Việc",
+      "subtitle": "AI Tech Color & Setup Advisor kết hợp hồ sơ cá nhân và sở thích thẩm mỹ để gợi ý phiên bản màu sắc thiết bị và phong cách bàn làm việc tối ưu nhất cho bạn.",
+      "elementsLabel": "Ngũ Hành:"
+    },
+    "console": {
+      "title": "Thiết Lập Hồ Sơ Màu Sắc & Setup Cá Nhân",
+      "subtitle": "Gợi ý màu sắc thiết bị & không gian setup được cá nhân hóa trực tiếp từ AI Tech Color & Setup Advisor.",
+      "birthYearLabel": "Năm sinh:",
+      "birthYearAria": "Chọn năm sinh",
+      "male": "Nam Mạng",
+      "female": "Nữ Mạng",
+      "analyzing": "Đang phân tích hồ sơ màu sắc & setup từ máy chủ...",
+      "badgeAi": "Hồ Sơ Màu & Setup Chuẩn AI",
+      "bornYearGender": "Sinh năm {{year}} ({{gender}})",
+      "elementTitle": "Mệnh {{element}}",
+      "cungPrefix": "• Cung {{cung}}",
+      "menhNien": "(Mệnh Niên: {{value}})",
+      "setupIndex": "Chỉ Số Gợi Ý Setup:",
+      "elementFilterLabel": "Bộ Lọc Ngũ Hành",
+      "elementMatchingColor": "Màu hợp mệnh {{element}}",
+      "luckyColorsTitle": "Màu Bản Mệnh (Đại Cát)",
+      "supportColorsTitle": "Màu Tương Sinh (Bổ Trợ)",
+      "badColorsTitle": "Màu Kỵ Cần Hạn Chế:",
+      "workspaceTipLabel": "Mẹo đặt bàn làm việc:"
+    },
+    "sidebar": {
+      "title": "Bộ Lọc Sản Phẩm",
+      "clearFilters": "Xoá lọc",
+      "brandLabel": "Thương Hiệu",
+      "allBrands": "Tất cả thương hiệu",
+      "categoryLabel": "Danh Mục",
+      "allCategories": "Tất cả danh mục",
+      "priceRangeLabel": "Mức Giá (VNĐ)",
+      "priceFrom": "Từ",
+      "priceTo": "Đến",
+      "advisorTitle": "AI Tech Color & Setup Advisor",
+      "advisorDesc": "Bạn có thể bấm vào bong bóng chat góc phải để trò chuyện trực tiếp với trợ lý AI và nhận gợi ý phối màu setup thông minh nhất."
+    },
+    "results": {
+      "foundPrefix": "Tìm thấy",
+      "foundSuffix": "thiết bị phối màu hợp cá tính",
+      "elementGroup": "Nhóm {{element}}",
+      "sortLabel": "Sắp xếp:",
+      "sortAria": "Sắp xếp kết quả",
+      "loading": "Đang phân tích gam màu & đối chiếu thiết bị...",
+      "emptyTitle": "Không tìm thấy sản phẩm phù hợp bộ lọc",
+      "emptyDesc": "Hãy thử mở rộng khoảng giá hoặc chọn thương hiệu / danh mục khác để xem thêm nhiều gợi ý phối màu phù hợp.",
+      "clearSearchFilters": "Xoá bộ lọc tìm kiếm"
+    }
   }
 }

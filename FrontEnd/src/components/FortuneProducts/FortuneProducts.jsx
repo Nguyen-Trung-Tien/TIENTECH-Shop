@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import FengShuiChat from "../ChatBot/FengShui";
@@ -18,10 +19,10 @@ import FortuneFilterSidebar from "./components/FortuneFilterSidebar";
 import FortuneResultsGrid from "./components/FortuneResultsGrid";
 
 const FortuneProducts = () => {
+  const { t } = useTranslation("catalog");
   useDocumentMeta({
-    title: "Tư vấn Phong Thủy Công Nghệ",
-    description:
-      "Chọn màu sắc thiết bị công nghệ hợp bản mệnh Ngũ Hành và cá tính cùng trợ lý AI TIENTECH.",
+    title: t("fortune.metaTitle"),
+    description: t("fortune.metaDescription"),
     canonicalPath: "/fortune",
   });
 
@@ -108,7 +109,7 @@ const FortuneProducts = () => {
             to="/"
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors bg-white/60 dark:bg-slate-900/60 backdrop-blur-md px-4 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs"
           >
-            <ArrowLeft className="size-4" /> Quay lại trang chủ
+            <ArrowLeft className="size-4" /> {t("fortune.backHome")}
           </Link>
         </div>
 

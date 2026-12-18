@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { m as Motion } from "framer-motion";
 import { User, Cpu, Check, Copy, ShoppingBag, ChevronRight } from "lucide-react";
@@ -6,6 +7,7 @@ import FormattedText from "./FormattedText";
 import { formatChatTime } from "./chatBotHelpers";
 
 const ChatMessageBubble = ({ msg, index, copiedIdx, onCopy }) => {
+  const { t } = useTranslation("common");
   return (
     <Motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -45,14 +47,14 @@ const ChatMessageBubble = ({ msg, index, copiedIdx, onCopy }) => {
               <button
                 type="button"
                 onClick={() => onCopy(msg.content, index)}
-                title="Sao chép câu trả lời"
-                aria-label="Sao chép câu trả lời"
+                title={t("chatbot.bubble.copyTitle")}
+                aria-label={t("chatbot.bubble.copyTitle")}
                 className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 p-1 rounded-md bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:text-blue-600 transition-all text-xs flex items-center gap-1 cursor-pointer"
               >
                 {copiedIdx === index ? (
                   <>
                     <Check className="size-3 text-emerald-500" />
-                    <span className="text-[10px] text-emerald-500">Đã chép</span>
+                    <span className="text-[10px] text-emerald-500">{t("chatbot.bubble.copied")}</span>
                   </>
                 ) : (
                   <Copy className="size-3" />
@@ -63,7 +65,7 @@ const ChatMessageBubble = ({ msg, index, copiedIdx, onCopy }) => {
             {msg.recommendedProducts && msg.recommendedProducts.length > 0 && (
               <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-gray-700 space-y-2.5">
                 <p className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1">
-                  <ShoppingBag className="size-3" /> Sản phẩm đề xuất:
+                  <ShoppingBag className="size-3" /> {t("chatbot.bubble.recommendedProducts")}
                 </p>
                 <div className="grid gap-2">
                   {msg.recommendedProducts.map((prod) => (

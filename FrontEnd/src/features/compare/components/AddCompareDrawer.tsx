@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Plus, Search, X } from "lucide-react";
 import { searchCompareProductsApi } from "../compareApi";
 import type { CompareTrayItem } from "../types";
@@ -20,6 +21,7 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
   maxReached,
   onSelectProduct,
 }) => {
+  const { t } = useTranslation("catalog");
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState<CompareTrayItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -71,24 +73,24 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Thêm sản phẩm vào so sánh"
+        aria-label={t("compare.drawer.dialogAria")}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md h-full max-h-[100dvh] bg-white dark:bg-dark-surface border-l border-slate-200 dark:border-dark-border shadow-2xl flex flex-col"
       >
         <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-dark-border flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0 flex-1">
             <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
-              Chọn sản phẩm để so sánh
+              {t("compare.drawer.title")}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {maxReached
-                ? "Đã đủ 4 sản phẩm trong bảng so sánh."
-                : "Tìm kiếm theo tên thiết bị hoặc SKU."}
+                ? t("compare.drawer.maxReachedDesc")
+                : t("compare.drawer.searchDesc")}
             </p>
           </div>
           <button
             type="button"
-            aria-label="Đóng hộp thoại chọn sản phẩm"
+            aria-label={t("compare.drawer.closeAria")}
             onClick={onClose}
             className="size-10 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer shrink-0"
           >
@@ -103,7 +105,7 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Tìm laptop, điện thoại, tai nghe..."
+              placeholder={t("compare.drawer.searchPlaceholder")}
               className="w-full h-11 pl-10 pr-4 rounded-2xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg text-sm text-slate-900 dark:text-white outline-none focus:border-primary"
             />
           </div>
@@ -113,11 +115,11 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-2">
               <UnifiedSpinner size="md" variant="primary" />
-              <span className="text-xs text-slate-400">Đang tìm sản phẩm...</span>
+              <span className="text-xs text-slate-400">{t("compare.drawer.searching")}</span>
             </div>
           ) : results.length === 0 ? (
             <p className="text-center text-xs text-slate-400 py-12">
-              Không tìm thấy sản phẩm phù hợp.
+              {t("compare.drawer.empty")}
             </p>
           ) : (
             results.map((item) => {
@@ -156,7 +158,7 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>{alreadyAdded ? "Đã chọn" : "Thêm"}</span>
+                    <span>{alreadyAdded ? t("compare.drawer.selected") : t("compare.drawer.add")}</span>
                   </button>
                 </div>
               );

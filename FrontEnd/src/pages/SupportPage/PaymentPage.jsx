@@ -1,45 +1,50 @@
 import { CreditCard as FiCreditCard, Shield as FiShield, Check as FiCheck, Lock as FiLock, Zap as FiZap, DollarSign as FiDollarSign } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import EditorialPolicyLayout from "./EditorialPolicyLayout";
 
 const PaymentPage = () => {
+  const { t } = useTranslation("common");
   const toc = [
-    { id: "phuong-thuc", label: "Phương thức thanh toán" },
-    { id: "bao-mat", label: "Cam kết bảo mật" },
+    { id: "phuong-thuc", label: t("support.payment.tocMethods") },
+    { id: "bao-mat", label: t("support.payment.tocSecurity") },
   ];
 
   const paymentMethods = [
     {
-      name: "Thanh Toán Khi Nhận Hàng (COD)",
-      desc: "Nhận hàng, mở hộp kiểm tra đúng mẫu mã và thanh toán tiền mặt trực tiếp cho nhân viên giao hàng.",
-      badge: "Phổ biến",
+      name: t("support.payment.methods.cod.name"),
+      desc: t("support.payment.methods.cod.desc"),
+      badge: t("support.payment.methods.cod.badge"),
       icon: <FiDollarSign className="size-5 text-emerald-500" aria-hidden="true" />,
     },
     {
-      name: "Chuyển Khoản Ngân Hàng QR Code",
-      desc: "Quét mã VietQR thanh toán nhanh qua ứng dụng ngân hàng (MB, Vietcombank, Techcombank, TPBank...). Chiết khấu ngay 5%.",
-      badge: "Ưu đãi -5%",
+      name: t("support.payment.methods.qr.name"),
+      desc: t("support.payment.methods.qr.desc"),
+      badge: t("support.payment.methods.qr.badge"),
       icon: <FiZap className="size-5 text-amber-500" aria-hidden="true" />,
     },
     {
-      name: "Ví Điện Tử & Cổng VNPay",
-      desc: "Hỗ trợ thanh toán qua VNPay-QR, Ví MoMo, ZaloPay nhanh chóng và an toàn tuyệt đối.",
-      badge: "Tiện lợi",
+      name: t("support.payment.methods.vnpay.name"),
+      desc: t("support.payment.methods.vnpay.desc"),
+      badge: t("support.payment.methods.vnpay.badge"),
       icon: <FiCreditCard className="size-5 text-blue-500" aria-hidden="true" />,
     },
     {
-      name: "Thanh Toán Quốc Tế PayPal / Visa",
-      desc: "Chấp nhận các loại thẻ tín dụng quốc tế Visa, Mastercard, JCB và tài khoản PayPal toàn cầu.",
-      badge: "Quốc tế",
+      name: t("support.payment.methods.paypal.name"),
+      desc: t("support.payment.methods.paypal.desc"),
+      badge: t("support.payment.methods.paypal.badge"),
       icon: <FiLock className="size-5 text-primary" aria-hidden="true" />,
     },
   ];
 
+  const rawSecurityItems = t("support.payment.securityItems", { returnObjects: true });
+  const securityItems = Array.isArray(rawSecurityItems) ? rawSecurityItems : [];
+
   return (
     <EditorialPolicyLayout
-      badge="Thanh toán trực tuyến"
-      title="Hướng Dẫn Thanh Toán Trực Tuyến"
-      subtitle="TienTech áp dụng các công nghệ bảo mật thanh toán tiên tiến nhất, mang tới trải nghiệm mua sắm linh hoạt, nhanh chóng và tin cậy."
+      badge={t("support.payment.badge")}
+      title={t("support.payment.title")}
+      subtitle={t("support.payment.subtitle")}
       toc={toc}
     >
       {/* Payment Methods Grid */}
@@ -76,29 +81,16 @@ const PaymentPage = () => {
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
-              Cam Kết Bảo Mật Thông Tin Giao Dịch
+              {t("support.payment.securityTitle")}
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Tiêu chuẩn an toàn thông tin thanh toán chuẩn quốc tế
+              {t("support.payment.securitySubtitle")}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            {
-              title: "Mã Hóa SSL 256-Bit",
-              desc: "Toàn bộ thông tin đường truyền giữa khách hàng và ngân hàng được bảo mật mã hóa mức cao nhất.",
-            },
-            {
-              title: "Không Lưu Thẻ Ngân Hàng",
-              desc: "TienTech tuyệt đối không lưu giữ số thẻ hay mã CVC/OTP của quý khách trên hệ thống máy chủ.",
-            },
-            {
-              title: "Xác Thực OTP 2 Lớp",
-              desc: "Mọi giao dịch trực tuyến đều yêu cầu xác thực OTP gửi về số điện thoại chính chủ của quý khách.",
-            },
-          ].map((item, idx) => (
+          {securityItems.map((item, idx) => (
             <div key={idx} className="p-3 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)]">
               <h4 className="font-bold text-[var(--text-primary)] text-xs sm:text-sm mb-1 flex items-center gap-1.5">
                 <FiCheck className="size-3.5 text-emerald-500 shrink-0" aria-hidden="true" /> {item.title}

@@ -1,6 +1,6 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { X, Camera, MicOff, Mic, Send } from "lucide-react";
-import { QUICK_ACTIONS } from "./chatBotHelpers";
 
 const ChatInputBar = ({
   input,
@@ -17,11 +17,14 @@ const ChatInputBar = ({
   onSubmit,
   isLiveChat = false,
 }) => {
+  const { t } = useTranslation("common");
+  const rawQuickActions = t("chatbot.quickActions", { returnObjects: true });
+  const quickActions = Array.isArray(rawQuickActions) ? rawQuickActions : [];
   return (
     <>
       {!isLiveChat && (
         <div className="px-4 py-2.5 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
-          {QUICK_ACTIONS.map((q) => (
+          {quickActions.map((q) => (
             <button
               key={q}
               type="button"
@@ -43,13 +46,13 @@ const ChatInputBar = ({
               className="size-10 object-cover rounded-lg border border-blue-200 dark:border-blue-800"
             />
             <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">
-              Đã đính kèm ảnh (Sẵn sàng gửi)
+              {t("chatbot.input.attachedImage")}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setAttachedImage(null)}
-            aria-label="Xóa ảnh đính kèm"
+            aria-label={t("chatbot.input.removeImageAria")}
             className="p-1 text-gray-400 hover:text-rose-500 rounded-lg transition-colors cursor-pointer"
           >
             <X className="size-4" />
@@ -75,8 +78,8 @@ const ChatInputBar = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                title="Tìm sản phẩm bằng hình ảnh"
-                aria-label="Tìm sản phẩm bằng hình ảnh"
+                title={t("chatbot.input.visualSearchTitle")}
+                aria-label={t("chatbot.input.visualSearchTitle")}
                 className="size-11 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-gray-800 rounded-xl transition-colors cursor-pointer shrink-0"
               >
                 <Camera className="size-5" />
@@ -85,8 +88,8 @@ const ChatInputBar = ({
               <button
                 type="button"
                 onClick={onToggleListening}
-                title={isListening ? "Đang lắng nghe..." : "Nhập bằng giọng nói"}
-                aria-label={isListening ? "Dừng nhập giọng nói" : "Nhập bằng giọng nói"}
+                title={isListening ? t("chatbot.input.listeningTitle") : t("chatbot.input.voiceTitle")}
+                aria-label={isListening ? t("chatbot.input.stopVoiceAria") : t("chatbot.input.voiceTitle")}
                 className={`size-11 flex items-center justify-center rounded-xl transition-all cursor-pointer shrink-0 ${
                   isListening
                     ? "bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/30"
@@ -108,10 +111,10 @@ const ChatInputBar = ({
             onChange={(e) => setInput(e.target.value)}
             placeholder={
               isLiveChat
-                ? "Nhắn tin trực tiếp với nhân viên CSKH..."
+                ? t("chatbot.input.livePlaceholder")
                 : isListening
-                  ? "Đang lắng nghe giọng nói..."
-                  : "Nhập câu hỏi hoặc đính kèm ảnh..."
+                  ? t("chatbot.input.listeningPlaceholder")
+                  : t("chatbot.input.defaultPlaceholder")
             }
             disabled={loading}
             className={`flex-1 min-w-0 h-11 px-3.5 bg-slate-100 dark:bg-gray-800 border border-transparent rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:bg-white dark:focus:bg-gray-800 outline-none transition-all placeholder:text-gray-400 ${
@@ -122,7 +125,7 @@ const ChatInputBar = ({
           <button
             type="submit"
             disabled={loading || (!input.trim() && !attachedImage)}
-            aria-label="Gửi tin nhắn"
+            aria-label={t("chatbot.input.sendAria")}
             className={`size-11 rounded-xl flex items-center justify-center transition-all shrink-0 cursor-pointer ${
               input.trim() || attachedImage
                 ? isLiveChat

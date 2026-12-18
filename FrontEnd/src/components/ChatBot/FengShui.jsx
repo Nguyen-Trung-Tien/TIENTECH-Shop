@@ -1,5 +1,6 @@
 import { X as FiX, Send as FiSend, Zap as FiZap, Star as FiStar, RefreshCw as FiRefreshCw } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { fengShuiChatApi } from "../../api/chatApi";
@@ -8,6 +9,7 @@ import UnifiedSpinner from "../Loading/UnifiedSpinner";
 const STEP = { WELCOME: 0, BIRTH: 1, GENDER: 2, GOAL: 3 };
 
 const FengShuiChat = ({ setGlobalBirthYear }) => {
+  const { t } = useTranslation("common");
   const [show, setShow] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -28,11 +30,11 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
     setMessages([
       {
         sender: "bot",
-        text: "Xin chào bạn! Tôi là **AI Tech Color & Setup Advisor** của TienTech.",
+        text: t("fengShuiChat.welcome1"),
       },
       {
         sender: "bot",
-        text: "Để gợi ý bảng màu thiết bị & phong cách bàn làm việc hợp cá tính/bản mệnh, vui lòng cho biết năm sinh của bạn (Ví dụ: **1998**):",
+        text: t("fengShuiChat.welcome2"),
       },
     ]);
     setStep(STEP.BIRTH);
@@ -65,7 +67,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
             ...prev,
             {
               sender: "bot",
-              text: "Năm sinh không hợp lệ. Vui lòng nhập số năm hợp lệ (Ví dụ: **1995**):",
+              text: t("fengShuiChat.invalidYear"),
             },
           ]);
           return;
@@ -76,20 +78,23 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
           ...prev,
           {
             sender: "bot",
-            text: "Năm sinh đã nhận. Xin hãy chọn giới tính để tôi tính toán Cung Phi chính xác nhất:",
+            text: t("fengShuiChat.askGender"),
           },
         ]);
         setStep(STEP.GENDER);
         break;
       }
       case STEP.GENDER: {
-        const gender = text.toLowerCase().includes("nữ") ? "female" : "male";
+        const lower = text.toLowerCase();
+        const gender = lower.includes("nữ") || lower.includes("female") ? "female" : "male";
         setUserData((prev) => ({ ...prev, gender }));
         setMessages((prev) => [
           ...prev,
           {
             sender: "bot",
-            text: `Đã xác nhận hồ sơ (${text === "female" ? "Nữ" : text}). Bạn đang tìm dòng thiết bị hay phong cách setup nào?`,
+            text: t("fengShuiChat.confirmGender", {
+              gender: gender === "female" ? t("fengShuiChat.femaleLabel") : t("fengShuiChat.maleLabel"),
+            }),
           },
         ]);
         setStep(STEP.GOAL);
@@ -102,7 +107,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
           {
             sender: "bot",
             type: "loading",
-            text: "Đang phân tích bảng màu hợp cá tính & góc setup công nghệ...",
+            text: t("fengShuiChat.analyzing"),
           },
         ]);
         try {
@@ -131,7 +136,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
               {
                 sender: "bot",
                 text:
-                  res.errMessage || "Xin lỗi, tôi chưa thể phân tích gợi ý lúc này.",
+                  res.errMessage || t("fengShuiChat.analyzeError"),
               },
             ]);
           }
@@ -140,7 +145,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
             ...prev.filter((m) => m.type !== "loading"),
             {
               sender: "bot",
-              text: "Xin lỗi, hiện tại không thể kết nối tới cố vấn AI. Vui lòng thử lại sau!",
+              text: t("fengShuiChat.connectError"),
             },
           ]);
         }
@@ -155,7 +160,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
       {/* Floating AI Tech Color & Setup Advisor Button */}
       <button
         onClick={handleShow}
-        aria-label="Mở AI Tech Color & Setup Advisor"
+        aria-label={t("fengShuiChat.openAria")}
         className="fixed bottom-20 right-4 md:bottom-24 md:right-6 size-12 md:size-14 bg-gradient-to-tr from-indigo-700 via-blue-600 to-cyan-600 text-white rounded-full shadow-xl shadow-indigo-900/30 flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-[999] border-2 border-white dark:border-slate-800 overflow-hidden group cursor-pointer"
       >
         <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -205,14 +210,14 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={handleReset}
-                    title="Tư vấn lại"
+                    title={t("fengShuiChat.resetTitle")}
                     className="p-2 hover:bg-white/15 rounded-xl transition-colors text-white/80 hover:text-white cursor-pointer"
                   >
                     <FiRefreshCw size={17} />
                   </button>
                   <button
                     onClick={handleClose}
-                    title="Đóng"
+                    title={t("fengShuiChat.closeTitle")}
                     className="p-2 hover:bg-white/15 rounded-xl transition-colors text-white/80 hover:text-white"
                   >
                     <FiX size={20} />
@@ -229,7 +234,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                       style={{ backgroundColor: fsData.hex || "#3b82f6" }}
                     />
                     <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
-                      Cung {fsData.cungPhi} • Mệnh {fsData.element}
+                      {t("fengShuiChat.statusHeader", { cung: fsData.cungPhi, element: fsData.element })}
                     </span>
                   </div>
                   <div className="flex gap-1">
@@ -287,15 +292,15 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                             <div className="flex justify-between items-end">
                               <div>
                                 <p className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                  Bản Mệnh
+                                  {t("fengShuiChat.elementLabel")}
                                 </p>
                                 <h4 className="text-lg font-black text-indigo-900 dark:text-indigo-200 uppercase italic">
-                                  Hành {msg.fsInfo.element}
+                                  {t("fengShuiChat.elementName", { element: msg.fsInfo.element })}
                                 </h4>
                               </div>
                               <div className="text-right">
                                 <p className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                  Cung Phi
+                                  {t("fengShuiChat.cungPhiLabel")}
                                 </p>
                                 <p className="text-xs font-black text-indigo-600 dark:text-indigo-400">
                                   {msg.fsInfo.cungPhi}
@@ -305,7 +310,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                             <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-700">
                               <div className="space-y-0.5">
                                 <p className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase">
-                                  Màu Đại Cát
+                                  {t("fengShuiChat.luckyColorsTitle")}
                                 </p>
                                 <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                                   {msg.fsInfo.supportColors?.join(", ")}
@@ -313,7 +318,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                               </div>
                               <div className="space-y-0.5 text-right">
                                 <p className="text-[9px] font-black text-amber-600 dark:text-amber-400 uppercase">
-                                  Màu Bình An
+                                  {t("fengShuiChat.supportColorsTitle")}
                                 </p>
                                 <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                                   {msg.fsInfo.luckyColors?.join(", ")}
@@ -329,7 +334,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                         msg.recommendedProducts.length > 0 && (
                           <div className="grid gap-2 pt-1">
                             <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wider ml-1">
-                              Thiết bị gợi ý theo AI Color &amp; Setup:
+                              {t("fengShuiChat.recommendedTitle")}
                             </p>
                             {msg.recommendedProducts.map((prod) => (
                               <Link
@@ -378,7 +383,7 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                     className="p-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2"
                   >
                     {(step === STEP.GENDER
-                      ? ["Nam", "Nữ"]
+                      ? [t("fengShuiChat.maleLabel"), t("fengShuiChat.femaleLabel")]
                       : ["iPhone", "Laptop", "MacBook", "Apple Watch", "iPad"]
                     ).map((item, i) => (
                       <button
@@ -399,8 +404,8 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                   <input
                     placeholder={
                       step === STEP.BIRTH
-                        ? "Nhập năm sinh (VD: 1998)..."
-                        : "Nhập câu trả lời..."
+                        ? t("fengShuiChat.birthPlaceholder")
+                        : t("fengShuiChat.answerPlaceholder")
                     }
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500/40 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-all pr-12"
                     value={input}
