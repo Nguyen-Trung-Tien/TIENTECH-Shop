@@ -74,3 +74,22 @@ kubectl port-forward service/backend-service 8080:8080 -n project-app
 # Liveness:  http://localhost:8080/healthz
 minikube service frontend-service -n project-app
 ```
+
+## 9. Quy trình Zero-Downtime Migration & Rollback nhanh
+
+1. **Zero-Downtime Migration (Append-Only):**
+   - Mọi migration mới trong `BackEnd/src/migrations/` đều tuân thủ **append-only** (chỉ thêm bảng/cột/index mới, không phá schema cũ đang phục vụ traffic).
+   - Trước khi chuyển traffic sang image mới, chạy:
+     ```bash
+     npm run db:migrate
+     ```
+   - Chờ Pod/Container mới đạt trạng thái `Ready` qua `/readyz` (kiểm tra kết nối MySQL & Redis) trước khi rút Pod cũ.
+
+2. **Rollback nhanh khi Release gặp sự cố:**
+   - **Rollback Kubernetes Deployment:**
+     ```powershell
+     kubectl rollout undo deployment/backend -n project-app
+     kubectl rollout undo deployment/frontend -n project-app
+     ```
+   - **Rollback Container Image Tag (GHCR):** Chuyển tag image về commit SHA ổn định trước đó (`ghcr.io/<owner>/tientech-shop/backend:<previous-sha>`).
+   - **Rollback Git & DB (nếu cần):** Dùng `git revert <commit-sha>` để giữ lịch sử sạch; chỉ chạy `npx sequelize-cli db:migrate:undo` nếu migration vừa áp dụng chưa có dữ liệu phụ thuộc mới.

@@ -1,0 +1,22 @@
+#!/bin/sh
+node -e '
+const fs = require("fs");
+const msgFile = process.argv[1];
+const raw = fs.readFileSync(msgFile, "utf8");
+const firstLine = raw
+  .split(/\r?\n/)
+  .map((l) => l.trim())
+  .find((l) => l && !l.startsWith("#")) || "";
+
+if (/^(Merge |Revert "|fixup! |squash! )/.test(firstLine)) {
+  process.exit(0);
+}
+
+const pattern = /^(feat|fix|perf|refactor|style|docs|test|chore|ci|build|revert)(\([a-z0-9._-]+\))?!?: .+/;
+if (!pattern.test(firstLine)) {
+  console.error("❌ Commit message must follow Conventional Commits: <type>(<scope>): <description>");
+  console.error("   Allowed types: feat, fix, perf, refactor, style, docs, test, chore, ci, build, revert");
+  console.error("   Received: " + JSON.stringify(firstLine));
+  process.exit(1);
+}
+' "$1"
