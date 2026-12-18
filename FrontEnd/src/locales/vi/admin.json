@@ -234,5 +234,87 @@
     "success": "Đăng nhập quản trị thành công!",
     "failed": "Đăng nhập thất bại",
     "error": "Đã xảy ra lỗi đăng nhập"
+  },
+  "aiInsights": {
+    "title": "AI Business Consultant",
+    "subtitle": "Gợi ý chiến lược thông minh từ TienTech AI",
+    "clickToExpand": "Nhấn để mở phân tích",
+    "loading": "Đang phân tích dữ liệu hệ thống...",
+    "errorTitle": "Không thể tải phân tích AI",
+    "errorDescription": "Dịch vụ AI tạm thời gián đoạn. Các phần khác của Dashboard vẫn hoạt động bình thường.",
+    "retry": "Thử lại",
+    "emptyTitle": "Chưa có dữ liệu phân tích",
+    "emptyDescription": "Hệ thống chưa đủ dữ liệu giao dịch để tạo gợi ý.",
+    "promotionTitle": "Đẩy mạnh doanh số",
+    "restockTitle": "Quản lý tồn kho",
+    "strategicAdvice": "Lời khuyên chiến lược từ AI",
+    "oneClickFlashSale": "1-Click Tạo Flash Sale AI",
+    "flashSaleToast": "AI đã đề xuất cấu hình Flash Sale 15% cho bạn tại trang Vouchers!"
+  },
+  "revenueForecast": {
+    "title": "AI Revenue Forecast",
+    "subtitle": "Dự báo doanh thu & Chiến lược tài chính",
+    "loading": "Đang chạy mô hình dự báo...",
+    "errorTitle": "Không thể tải dự báo doanh thu",
+    "errorDescription": "Dịch vụ dự báo AI tạm thời gián đoạn. Vui lòng thử lại sau.",
+    "retry": "Thử lại",
+    "emptyTitle": "Chưa đủ dữ liệu dự báo",
+    "emptyDescription": "Cần thêm dữ liệu lịch sử doanh thu để chạy mô hình dự báo.",
+    "actualSeries": "Thực tế",
+    "forecastSeries": "Dự báo",
+    "marketingBudget": "Ngân sách Marketing",
+    "growthStrategy": "Chiến lược tăng trưởng",
+    "aiConclusion": "Kết luận của AI"
+  },
+  "auditLogs": {
+    "titleUser": "Lịch sử thao tác: {{username}}",
+    "titleSystem": "Nhật ký quản trị tài khoản hệ thống",
+    "subtitle": "Bảo đảm tính toàn vẹn và minh bạch dữ liệu",
+    "prevPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "pageLabel": "Trang",
+    "totalRecords": "(Tổng {{count}} bản ghi)",
+    "close": "Đóng",
+    "errorTitle": "Không thể tải nhật ký thao tác",
+    "emptyTitle": "Chưa có bản ghi nhật ký nào",
+    "emptyDescription": "Chưa có lịch sử thao tác quản trị cho mục tiêu này.",
+    "activated": "Kích hoạt",
+    "deactivated": "Vô hiệu hóa",
+    "targetLabel": "Mục tiêu: {{name}}",
+    "reasonLabel": "Lý do:",
+    "noNote": "Không ghi chú",
+    "actorLabel": "Người thực hiện:"
+  },
+  "search": {
+    "errorTitle": "Không thể thực hiện tìm kiếm"
+  },
+  "revenue": {
+    "title": "Phân tích Doanh thu",
+    "subtitle": "Theo dõi dòng tiền và hiệu suất kinh doanh của cửa hàng trong thời gian thực.",
+    "loadError": "Lỗi tải báo cáo doanh thu",
+    "exportSuccess": "Đã xuất báo cáo!",
+    "exportError": "Lỗi khi xuất file",
+    "exportExcel": "Xuất Excel",
+    "periods": {
+      "today": "Hôm nay",
+      "week": "Tuần",
+      "month": "Tháng",
+      "year": "Năm"
+    },
+    "cards": {
+      "totalRevenue": "Tổng doanh thu",
+      "estimatedProfit": "Lợi nhuận ước tính",
+      "totalOrders": "Tổng đơn hàng",
+      "newCustomers": "Khách hàng mới"
+    },
+    "vsPrevPeriod": "so với kỳ trước",
+    "growthChartTitle": "Biểu đồ tăng trưởng",
+    "growthChartSubtitle": "Dữ liệu doanh thu thực tế theo thời gian",
+    "live": "LIVE",
+    "topProductsTitle": "Top sản phẩm bán chạy",
+    "topProductsSubtitle": "Dựa trên số lượng đơn hàng hoàn tất",
+    "soldOrders": "{{count}} đơn đã bán",
+    "emptyProducts": "Chưa có dữ liệu sản phẩm",
+    "manageInventory": "Quản lý kho hàng"
   }
 }

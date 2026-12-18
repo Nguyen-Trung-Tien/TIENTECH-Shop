@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Plus } from "lucide-react";
 import { MotionConfig } from "framer-motion";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Button } from "../components/ui/Button";
 import DataTable from "../components/shared/DataTable";
 import GenericAdminTable from "../Admin/components/GenericAdminTable";
@@ -127,12 +128,17 @@ describe("Mobile Responsive & Icon Standardization", () => {
   });
 
   it("toggles mobile master-detail back button in LiveChatConsole", async () => {
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     render(
-      <MotionConfig reducedMotion="user">
-        <DialogProvider>
-          <LiveChatConsole />
-        </DialogProvider>
-      </MotionConfig>
+      <QueryClientProvider client={qc}>
+        <MotionConfig reducedMotion="user">
+          <DialogProvider>
+            <LiveChatConsole />
+          </DialogProvider>
+        </MotionConfig>
+      </QueryClientProvider>
     );
 
     const sessionCard = await screen.findByText("Nguyễn Văn A");

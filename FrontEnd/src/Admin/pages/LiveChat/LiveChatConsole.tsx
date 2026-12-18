@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2, Bot, Sparkles, ArrowLeft } from "lucide-react";
 import {
   listLiveChatSessionsApi,
@@ -12,6 +13,7 @@ import {
   LiveChatSessionItem,
   LiveChatMessageItem,
 } from "../../../features/live-chat/liveChatApi";
+import { queryKeys } from "../../../features/shared/queries/queryKeys";
 import { Button, Input } from "../../../components/ui";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { useDialog } from "../../../context/useDialog";
@@ -62,16 +64,12 @@ const formatShortTime = (iso?: string) => {
 
 export const LiveChatConsole: React.FC = () => {
   const { confirm } = useDialog();
-  const [sessions, setSessions] = useState<LiveChatSessionItem[]>([]);
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
   const [selectedId, setSelectedId] = useState<string>("");
-  const [messages, setMessages] = useState<LiveChatMessageItem[]>([]);
   const [reply, setReply] = useState("");
-  const [loading, setLoading] = useState(false);
   const [assigningId, setAssigningId] = useState<string>("");
   const [closing, setClosing] = useState(false);
   const [deletingId, setDeletingId] = useState<string>("");
@@ -79,54 +77,76 @@ export const LiveChatConsole: React.FC = () => {
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
-  }, [messages]);
-
-  const loadSessions = useCallback(async (targetPage = page, targetStatus = statusFilter) => {
-    setLoading(true);
-    try {
-      const res = (await listLiveChatSessionsApi(targetStatus, targetPage, PAGE_LIMIT)) as unknown as {
+  const { data: sessionsRes, isFetching: loading } = useQuery({
+    queryKey: queryKeys.liveChat.sessions(statusFilter, page),
+    placeholderData: keepPreviousData,
+    staleTime: 10 * 1000,
+    queryFn: async () => {
+      const res = (await listLiveChatSessionsApi(statusFilter, page, PAGE_LIMIT)) as unknown as {
         errCode?: number;
         data?: LiveChatSessionItem[];
         pagination?: { totalItems?: number; totalPages?: number; currentPage?: number };
       };
-      if (res?.errCode === 0 && Array.isArray(res.data)) {
-        setSessions(res.data);
-        setSelectedIds([]);
-        setTotalPages(res.pagination?.totalPages || 1);
-        setTotalItems(res.pagination?.totalItems ?? res.data.length);
-      }
-    } catch {
-      // Ignore
-    } finally {
-      setLoading(false);
-    }
-  }, [page, statusFilter]);
+      return res;
+    },
+  });
 
-  const loadMessages = useCallback(async (sessionId: string) => {
-    if (!sessionId) return;
-    try {
-      const res = (await getLiveChatMessagesApi(sessionId)) as unknown as {
+  const sessions: LiveChatSessionItem[] =
+    sessionsRes?.errCode === 0 && Array.isArray(sessionsRes.data) ? sessionsRes.data : [];
+  const totalPages = sessionsRes?.pagination?.totalPages || 1;
+  const totalItems = sessionsRes?.pagination?.totalItems ?? sessions.length;
+
+  const { data: messagesRes } = useQuery({
+    queryKey: queryKeys.liveChat.messages(selectedId),
+    enabled: Boolean(selectedId),
+    staleTime: 5 * 1000,
+    queryFn: async () => {
+      const res = (await getLiveChatMessagesApi(selectedId)) as unknown as {
         errCode?: number;
         data?: { messages?: LiveChatMessageItem[] };
       };
-      if (res?.errCode === 0 && Array.isArray(res.data?.messages)) {
-        setMessages(res.data.messages);
-      }
-    } catch {
-      // Ignore
-    }
-  }, []);
+      return res;
+    },
+  });
+
+  const messages: LiveChatMessageItem[] = useMemo(
+    () =>
+      messagesRes?.errCode === 0 && Array.isArray(messagesRes.data?.messages)
+        ? messagesRes.data.messages
+        : [],
+    [messagesRes]
+  );
 
   useEffect(() => {
-    loadSessions(page, statusFilter);
-  }, [loadSessions, page, statusFilter]);
+    messagesEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
+  }, [messages]);
+
+  const loadSessions = useCallback(
+    async (targetPage = page, targetStatus = statusFilter) => {
+      setSelectedIds([]);
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.liveChat.sessions(targetStatus, targetPage),
+      });
+    },
+    [queryClient, page, statusFilter]
+  );
+
+  const loadMessages = useCallback(
+    async (sessionId: string) => {
+      if (!sessionId) return;
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.liveChat.messages(sessionId),
+      });
+    },
+    [queryClient]
+  );
 
   useEffect(() => {
     const socket = getSocket();
     if (!socket) return;
-    const onRefresh = () => loadSessions(page, statusFilter);
+    const onRefresh = () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.liveChat.all });
+    };
     socket.on("chat:new_handoff", onRefresh);
     socket.on("chat:session_updated", onRefresh);
     socket.on("chat:session_deleted", onRefresh);
@@ -135,17 +155,25 @@ export const LiveChatConsole: React.FC = () => {
       socket.off("chat:session_updated", onRefresh);
       socket.off("chat:session_deleted", onRefresh);
     };
-  }, [loadSessions, page, statusFilter]);
+  }, [queryClient]);
 
   useEffect(() => {
     if (!selectedId) return;
-    loadMessages(selectedId);
     const socket = getSocket();
     if (socket) {
       socket.emit("chat:join", { sessionId: selectedId });
       const onMsg = (msg: LiveChatMessageItem) => {
         if (msg.sessionId === selectedId) {
-          setMessages((prev) => [...prev, msg]);
+          queryClient.setQueryData(
+            queryKeys.liveChat.messages(selectedId),
+            (prev: { errCode?: number; data?: { messages?: LiveChatMessageItem[] } } | undefined) => {
+              const prevList = prev?.data?.messages || [];
+              return {
+                ...(prev || { errCode: 0 }),
+                data: { ...(prev?.data || {}), messages: [...prevList, msg] },
+              };
+            }
+          );
         }
       };
       socket.on("chat:message", onMsg);
@@ -153,7 +181,7 @@ export const LiveChatConsole: React.FC = () => {
         socket.off("chat:message", onMsg);
       };
     }
-  }, [selectedId, loadMessages]);
+  }, [selectedId, queryClient]);
 
   const handleAssign = async (sessionId: string) => {
     setAssigningId(sessionId);
@@ -165,8 +193,7 @@ export const LiveChatConsole: React.FC = () => {
       if (res?.errCode === 0) {
         showSuccessToast("Đã tiếp nhận phiên chat!");
         setSelectedId(sessionId);
-        loadSessions(page, statusFilter);
-        loadMessages(sessionId);
+        await Promise.all([loadSessions(page, statusFilter), loadMessages(sessionId)]);
       } else {
         showErrorToast(res?.errMessage || "Không thể tiếp nhận phiên.");
       }
@@ -189,7 +216,16 @@ export const LiveChatConsole: React.FC = () => {
       if (res?.errCode === 0 && res.data) {
         setReply("");
         if (!getSocket()) {
-          setMessages((prev) => [...prev, res.data!]);
+          queryClient.setQueryData(
+            queryKeys.liveChat.messages(selectedId),
+            (prev: { errCode?: number; data?: { messages?: LiveChatMessageItem[] } } | undefined) => {
+              const prevList = prev?.data?.messages || [];
+              return {
+                ...(prev || { errCode: 0 }),
+                data: { ...(prev?.data || {}), messages: [...prevList, res.data!] },
+              };
+            }
+          );
         }
       }
     } catch (err) {
@@ -204,8 +240,15 @@ export const LiveChatConsole: React.FC = () => {
     setClosing(true);
     try {
       await closeLiveChatSessionApi(selectedId);
-      setSessions((prev) =>
-        prev.map((s) => (s.id === selectedId ? { ...s, status: "closed" } : s))
+      queryClient.setQueryData(
+        queryKeys.liveChat.sessions(statusFilter, page),
+        (prev: { errCode?: number; data?: LiveChatSessionItem[]; pagination?: unknown } | undefined) =>
+          prev?.data
+            ? {
+                ...prev,
+                data: prev.data.map((s) => (s.id === selectedId ? { ...s, status: "closed" } : s)),
+              }
+            : prev
       );
       showSuccessToast("Đã đóng phiên hỗ trợ.");
       await Promise.all([loadSessions(page, statusFilter), loadMessages(selectedId)]);
@@ -234,7 +277,6 @@ export const LiveChatConsole: React.FC = () => {
             showSuccessToast("Đã xóa phiên hỗ trợ.");
             if (selectedId === sessionId) {
               setSelectedId("");
-              setMessages([]);
             }
             const nextPage = sessions.length === 1 && page > 1 ? page - 1 : page;
             if (nextPage !== page) {
@@ -272,8 +314,8 @@ export const LiveChatConsole: React.FC = () => {
             showSuccessToast(res.errMessage || `Đã xóa ${selectedIds.length} phiên hỗ trợ.`);
             if (selectedIds.includes(selectedId)) {
               setSelectedId("");
-              setMessages([]);
             }
+            setSelectedIds([]);
             const remaining = sessions.length - selectedIds.length;
             const nextPage = remaining <= 0 && page > 1 ? page - 1 : page;
             if (nextPage !== page) {

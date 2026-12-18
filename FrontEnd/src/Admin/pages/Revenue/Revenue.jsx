@@ -1,24 +1,59 @@
-import { DollarSign as FiDollarSign, TrendingUp as FiTrendingUp, ShoppingBag as FiShoppingBag, Users as FiUsers, Download as FiDownload, ArrowUpRight as FiArrowUpRight, ArrowDownRight as FiArrowDownRight, BarChart2 as FiBarChart2 } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import {
+  DollarSign as FiDollarSign,
+  TrendingUp as FiTrendingUp,
+  ShoppingBag as FiShoppingBag,
+  Users as FiUsers,
+  Download as FiDownload,
+  ArrowUpRight as FiArrowUpRight,
+  ArrowDownRight as FiArrowDownRight,
+  BarChart2 as FiBarChart2,
+} from "lucide-react";
+import React, { useEffect } from "react";
 import { m as Motion } from "framer-motion";
+import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { exportRevenue } from "../../../api/adminApi";
 import { useAdminRevenueQuery } from "../../../features/shared/queries/adminQueries";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import ChartCard from "../../components/ChartCardComponent/ChartCard";
-import { Link } from "react-router-dom";
 import RevenueForecastWidget from "../../components/RevenueForecastWidget/RevenueForecastWidget";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Button } from "../../../components/ui";
+import { Button, EmptyState, ErrorState, Skeleton } from "../../../components/ui";
+
+const VALID_PERIODS = ["today", "week", "month", "year"];
+
+const formatVnd = (value) =>
+  new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }).format(Number(value || 0));
 
 const Revenue = () => {
-  const [period, setPagePeriod] = useState("month");
-  const { data: stats = null, isLoading: loading, error } = useAdminRevenueQuery(period);
+  const { t } = useTranslation("admin");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawPeriod = searchParams.get("period") || "month";
+  const period = VALID_PERIODS.includes(rawPeriod) ? rawPeriod : "month";
+
+  const setPagePeriod = (nextPeriod) => {
+    const params = new URLSearchParams(searchParams);
+    if (nextPeriod === "month") params.delete("period");
+    else params.set("period", nextPeriod);
+    setSearchParams(params, { replace: true });
+  };
+
+  const {
+    data: stats = null,
+    isLoading: loading,
+    isError,
+    error,
+    refetch,
+  } = useAdminRevenueQuery(period);
 
   useEffect(() => {
     if (error) {
-      showErrorToast(error, "Lỗi tải báo cáo doanh thu");
+      showErrorToast(error, t("revenue.loadError"));
     }
-  }, [error]);
+  }, [error, t]);
 
   const handleExport = async () => {
     try {
@@ -34,9 +69,9 @@ const Revenue = () => {
       link.click();
       link.parentNode.removeChild(link);
       window.URL.revokeObjectURL(url);
-      showSuccessToast("Đã xuất báo cáo!");
+      showSuccessToast(t("revenue.exportSuccess"));
     } catch (e) {
-      showErrorToast(e, "Lỗi khi xuất file");
+      showErrorToast(e, t("revenue.exportError"));
     }
   };
 
@@ -56,33 +91,37 @@ const Revenue = () => {
 
   const statCards = [
     {
-      title: "Tổng doanh thu",
+      title: t("revenue.cards.totalRevenue"),
       value: stats?.totalRevenue || 0,
-      icon: <FiDollarSign />,
+      isCurrency: true,
+      icon: <FiDollarSign className="size-5 sm:size-6" aria-hidden="true" />,
       color: "bg-primary",
       trend: revenueTrend.trend,
       isUp: revenueTrend.isUp,
     },
     {
-      title: "Lợi nhuận ước tính",
+      title: t("revenue.cards.estimatedProfit"),
       value: stats?.totalProfit || 0,
-      icon: <FiTrendingUp />,
+      isCurrency: true,
+      icon: <FiTrendingUp className="size-5 sm:size-6" aria-hidden="true" />,
       color: "bg-emerald-500",
       trend: profitTrend.trend,
       isUp: profitTrend.isUp,
     },
     {
-      title: "Tổng đơn hàng",
+      title: t("revenue.cards.totalOrders"),
       value: stats?.totalOrders || 0,
-      icon: <FiShoppingBag />,
+      isCurrency: false,
+      icon: <FiShoppingBag className="size-5 sm:size-6" aria-hidden="true" />,
       color: "bg-orange-500",
       trend: ordersTrend.trend,
       isUp: ordersTrend.isUp,
     },
     {
-      title: "Khách hàng mới",
+      title: t("revenue.cards.newCustomers"),
       value: stats?.newUsers || 0,
-      icon: <FiUsers />,
+      isCurrency: false,
+      icon: <FiUsers className="size-5 sm:size-6" aria-hidden="true" />,
       color: "bg-violet-500",
       trend: usersTrend.trend,
       isUp: usersTrend.isUp,
@@ -92,24 +131,29 @@ const Revenue = () => {
   return (
     <AdminPageShell
       title={
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-3 min-w-0">
           <span className="size-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-md shadow-primary/20 shrink-0">
-            <FiBarChart2 className="size-5" />
+            <FiBarChart2 className="size-5" aria-hidden="true" />
           </span>
-          <span>Phân tích Doanh thu</span>
+          <span className="min-w-0 truncate">{t("revenue.title")}</span>
         </span>
       }
-      subtitle="Theo dõi dòng tiền và hiệu suất kinh doanh của cửa hàng trong thời gian thực."
+      subtitle={t("revenue.subtitle")}
       actions={
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-          <div className="bg-white dark:bg-dark-surface border border-slate-100 dark:border-dark-border p-1 sm:p-1.5 rounded-2xl flex items-center justify-between sm:justify-start shadow-sm overflow-x-auto touch-pan-x">
-            {["today", "week", "month", "year"].map((p) => (
+          <div className="glass-card p-1 sm:p-1.5 flex items-center justify-between sm:justify-start overflow-x-auto touch-pan-x">
+            {VALID_PERIODS.map((p) => (
               <button
                 key={p}
+                type="button"
                 onClick={() => setPagePeriod(p)}
-                className={`px-3 sm:px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${period === p ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-slate-400 dark:text-dark-text-secondary hover:text-slate-600 dark:hover:text-white"}`}
+                className={`px-3 sm:px-5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer min-h-[36px] ${
+                  period === p
+                    ? "bg-primary text-white shadow-md shadow-primary/20"
+                    : "text-slate-500 dark:text-dark-text-secondary hover:text-slate-800 dark:hover:text-white"
+                }`}
               >
-                {p === "today" ? "Hôm nay" : p === "week" ? "Tuần" : p === "month" ? "Tháng" : "Năm"}
+                {t(`revenue.periods.${p}`)}
               </button>
             ))}
           </div>
@@ -117,133 +161,161 @@ const Revenue = () => {
             type="button"
             variant="secondary"
             onClick={handleExport}
-            icon={<FiDownload className="size-4.5" />}
-            className="font-bold text-xs sm:text-sm h-11 sm:h-12 px-5 sm:px-6 rounded-2xl"
+            icon={<FiDownload className="size-4.5" aria-hidden="true" />}
+            className="font-bold text-xs sm:text-sm min-h-[44px] px-5 sm:px-6 rounded-xl"
           >
-            Xuất Excel
+            {t("revenue.exportExcel")}
           </Button>
         </div>
       }
     >
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {statCards.map((card, i) => (
-          <Motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            key={i}
-            className="bg-white dark:bg-dark-surface p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border border-slate-100 dark:border-dark-border shadow-sm relative overflow-hidden group hover:shadow-xl transition-all duration-500"
-          >
-            <div
-              className={`size-11 sm:size-14 ${card.color} text-white rounded-xl sm:rounded-2xl flex items-center justify-center text-xl sm:text-2xl mb-4 sm:mb-6 shadow-lg group-hover:scale-110 transition-transform`}
-            >
-              {card.icon}
-            </div>
-            <p className="text-[10px] sm:text-[11px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-              {card.title}
-            </p>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 truncate">
-              {typeof card.value === "number" &&
-              (card.title.toLowerCase().includes("doanh thu") ||
-                card.title.toLowerCase().includes("lợi nhuận"))
-                ? card.value.toLocaleString() + "₫"
-                : card.value.toLocaleString()}
-            </h3>
-            <div className="flex items-center gap-2 mt-3 sm:mt-4">
-              <span
-                className={`flex items-center gap-1 text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg ${card.isUp ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400"}`}
-              >
-                {card.isUp ? <FiArrowUpRight /> : <FiArrowDownRight />}{" "}
-                {card.trend}
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase">
-                so với kỳ trước
-              </span>
-            </div>
-          </Motion.div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-        <div className="lg:col-span-2 bg-white dark:bg-dark-surface p-4 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border border-slate-100 dark:border-dark-border shadow-sm">
-          <div className="flex items-center justify-between mb-6 sm:mb-10 pb-4 sm:pb-6 border-b border-slate-50 dark:border-dark-border">
-            <div>
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-                Biểu đồ tăng trưởng
-              </h3>
-              <p className="text-[9px] sm:text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mt-0.5 sm:mt-1">
-                Dữ liệu doanh thu thực tế theo thời gian
-              </p>
-            </div>
-            <div className="flex items-center gap-2 text-primary dark:text-primary-light bg-primary/5 dark:bg-primary/10 px-3 py-1 rounded-full text-[10px] font-black tracking-widest">
-              <div className="w-1.5 h-1.5 bg-primary dark:bg-primary-light rounded-full animate-pulse"></div>{" "}
-              LIVE
-            </div>
+      {isError ? (
+        <ErrorState
+          title={t("revenue.loadError")}
+          retryText={t("aiInsights.retry")}
+          onRetry={() => refetch()}
+        />
+      ) : loading ? (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-44 w-full" rounded="rounded-2xl" />
+            ))}
           </div>
-          <div className="w-full">
-            <ChartCard embedded={true} />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+            <Skeleton className="lg:col-span-2 h-80 w-full" rounded="rounded-2xl" />
+            <Skeleton className="h-80 w-full" rounded="rounded-2xl" />
           </div>
         </div>
-
-        <div className="bg-white dark:bg-dark-surface p-4 sm:p-8 rounded-2xl sm:rounded-[2.5rem] text-slate-900 dark:text-white border border-slate-100 dark:border-dark-border shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 right-0 size-64 bg-primary/5 dark:bg-primary/5 rounded-full blur-[80px] -mr-32 -mt-32"></div>
-
-          <div className="relative z-10 space-y-6 sm:space-y-10">
-            <div>
-              <h3 className="text-lg sm:text-xl font-black">Top sản phẩm bán chạy</h3>
-              <p className="text-[9px] sm:text-[10px] font-black text-slate-500 dark:text-dark-text-secondary uppercase tracking-widest mt-0.5 sm:mt-1">
-                Dựa trên số lượng đơn hàng hoàn tất
-              </p>
-            </div>
-
-            <div className="space-y-4 sm:space-y-6">
-              {(stats?.topProducts || []).length > 0 ? (
-                stats.topProducts.map((product, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-3 sm:gap-4 group cursor-pointer"
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {statCards.map((card, i) => (
+              <Motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.06 }}
+                key={i}
+                className="glass-card p-4 sm:p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300"
+              >
+                <div
+                  className={`size-11 sm:size-12 ${card.color} text-white rounded-xl flex items-center justify-center mb-4 shadow-md group-hover:scale-105 transition-transform`}
+                >
+                  {card.icon}
+                </div>
+                <p className="text-[11px] font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
+                  {card.title}
+                </p>
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 truncate">
+                  {card.isCurrency
+                    ? formatVnd(card.value)
+                    : Number(card.value || 0).toLocaleString("vi-VN")}
+                </h3>
+                <div className="flex items-center gap-2 mt-3 sm:mt-4">
+                  <span
+                    className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg ${
+                      card.isUp
+                        ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : "bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                    }`}
                   >
-                    <div className="size-10 sm:size-12 rounded-xl bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border flex items-center justify-center font-black text-primary text-xs sm:text-sm group-hover:bg-primary group-hover:text-white transition-all shadow-sm shrink-0">
-                      #{i + 1}
-                    </div>
+                    {card.isUp ? (
+                      <FiArrowUpRight className="size-3" aria-hidden="true" />
+                    ) : (
+                      <FiArrowDownRight className="size-3" aria-hidden="true" />
+                    )}{" "}
+                    {card.trend}
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-dark-text-secondary uppercase">
+                    {t("revenue.vsPrevPeriod")}
+                  </span>
+                </div>
+              </Motion.div>
+            ))}
+          </div>
 
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs sm:text-sm font-bold truncate group-hover:text-primary dark:group-hover:text-primary-light transition-colors">
-                        {product.productName}
-                      </p>
-                      <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                        {product.totalSold} đơn đã bán
-                      </p>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <p className="text-xs font-black text-primary dark:text-primary-light">
-                        {Number(product.totalRevenue).toLocaleString()}₫
-                      </p>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="py-8 text-center">
-                  <p className="text-slate-400 dark:text-dark-text-secondary text-xs sm:text-sm italic">
-                    Chưa có dữ liệu sản phẩm
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="lg:col-span-2 glass-card p-4 sm:p-8 min-w-0">
+              <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200/70 dark:border-dark-border">
+                <div className="min-w-0">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
+                    {t("revenue.growthChartTitle")}
+                  </h3>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider mt-0.5">
+                    {t("revenue.growthChartSubtitle")}
                   </p>
                 </div>
-              )}
+                <div className="flex items-center gap-2 text-primary dark:text-primary-light bg-primary/10 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider shrink-0">
+                  <span className="w-1.5 h-1.5 bg-primary dark:bg-primary-light rounded-full animate-pulse" />
+                  <span>{t("revenue.live")}</span>
+                </div>
+              </div>
+              <div className="w-full min-w-0">
+                <ChartCard embedded={true} />
+              </div>
             </div>
 
-            <div className="pt-4 sm:pt-6 border-t border-slate-100 dark:border-dark-border">
-              <Link
-                to="/admin/products"
-                className="flex items-center justify-center gap-2 w-full py-3 bg-slate-50 dark:bg-dark-bg text-slate-600 dark:text-dark-text-secondary text-[10px] font-black uppercase tracking-[0.2em] hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white rounded-xl transition-all min-h-[44px]"
-              >
-                Quản lý kho hàng <FiArrowUpRight />
-              </Link>
+            <div className="glass-card p-4 sm:p-8 text-slate-900 dark:text-white relative overflow-hidden min-w-0">
+              <div className="relative z-10 space-y-6">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold">
+                    {t("revenue.topProductsTitle")}
+                  </h3>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider mt-0.5">
+                    {t("revenue.topProductsSubtitle")}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  {(stats?.topProducts || []).length > 0 ? (
+                    stats.topProducts.map((product, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-3 sm:gap-4 group min-w-0"
+                      >
+                        <div className="size-10 sm:size-11 rounded-xl bg-slate-50 dark:bg-dark-bg border border-slate-200/70 dark:border-dark-border flex items-center justify-center font-bold text-primary text-xs sm:text-sm group-hover:bg-primary group-hover:text-white transition-all shrink-0">
+                          #{i + 1}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs sm:text-sm font-bold truncate group-hover:text-primary dark:group-hover:text-primary-light transition-colors">
+                            {product.productName}
+                          </p>
+                          <p className="text-[10px] font-semibold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
+                            {t("revenue.soldOrders", { count: product.totalSold })}
+                          </p>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <p className="text-xs font-bold text-primary dark:text-primary-light">
+                            {formatVnd(product.totalRevenue)}
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <EmptyState
+                      size="sm"
+                      icon={FiShoppingBag}
+                      title={t("revenue.emptyProducts")}
+                    />
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-slate-200/70 dark:border-dark-border">
+                  <Link
+                    to="/admin/products"
+                    className="flex items-center justify-center gap-2 w-full py-3 bg-slate-100/80 dark:bg-dark-bg text-slate-700 dark:text-dark-text-secondary text-xs font-bold uppercase tracking-wider hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white rounded-xl transition-all min-h-[44px]"
+                  >
+                    <span>{t("revenue.manageInventory")}</span>
+                    <FiArrowUpRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
       <RevenueForecastWidget />
     </AdminPageShell>
   );

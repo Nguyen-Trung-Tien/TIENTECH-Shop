@@ -1,9 +1,8 @@
-import { LayoutGrid as FiGrid } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { m as Motion } from "framer-motion";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";
-import { getAllCategoryApi } from "../../api/categoryApi";
+import { useCategoriesQuery } from "../../features/shared/queries/catalogQueries";
 
 const CategorySection = React.memo(
   ({
@@ -12,43 +11,15 @@ const CategorySection = React.memo(
     parentLoading = false,
   }) => {
     const navigate = useNavigate();
-    const [categories, setCategories] = useState(propCategories || []);
-    const [loading, setLoading] = useState(
-      parentLoading || propLoading || !propCategories,
-    );
+    const shouldFetch = !parentLoading && !Array.isArray(propCategories);
+    const { data: fetchedCategories = [], isLoading: queryLoading } =
+      useCategoriesQuery(undefined, shouldFetch);
 
-    useEffect(() => {
-      if (parentLoading) {
-        setLoading(true);
-        return;
-      }
-      if (Array.isArray(propCategories)) {
-        setCategories(propCategories);
-        setLoading(false);
-        return;
-      }
-
-      let isMounted = true;
-      const fetchCategories = async () => {
-        setLoading(true);
-        try {
-          const res = await getAllCategoryApi();
-          if (isMounted && res?.errCode === 0) {
-            setCategories(res.data || []);
-          }
-        } catch (err) {
-          console.error("Failed to load categories", err);
-        } finally {
-          if (isMounted) setLoading(false);
-        }
-      };
-
-      fetchCategories();
-
-      return () => {
-        isMounted = false;
-      };
-    }, [propCategories, parentLoading]);
+    const categories = Array.isArray(propCategories)
+      ? propCategories
+      : fetchedCategories;
+    const loading =
+      parentLoading || Boolean(propLoading) || (shouldFetch && queryLoading);
 
     if (loading) {
       return (
@@ -74,7 +45,6 @@ const CategorySection = React.memo(
 
     return (
       <section className="py-8 md:py-12 bg-white dark:bg-dark-bg border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300 relative overflow-hidden">
-        {/* Subtle ambient accent glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[250px] bg-cyan-500/5 dark:bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none"></div>
 
         <div className="container-custom relative z-10">
@@ -100,8 +70,7 @@ const CategorySection = React.memo(
                 onClick={() => navigate(`/category/${cat.slug}`)}
                 className="group cursor-pointer min-w-0"
               >
-                <div className="relative p-4 bg-white/90 dark:bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs hover:shadow-[0_10px_25px_rgba(6,182,212,0.15)] dark:hover:shadow-[0_10px_25px_rgba(6,182,212,0.25)] hover:border-cyan-500/50 dark:hover:border-cyan-500/50 transition-all duration-300 flex flex-col justify-between h-full group-hover:-translate-y-1">
-                  {/* Image showcase */}
+                <div className="relative p-4 glass-card hover:shadow-md hover:border-primary/40 transition-all duration-300 flex flex-col justify-between h-full group-hover:-translate-y-1">
                   <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-slate-50 dark:bg-dark-card mb-3 flex items-center justify-center p-3 border border-slate-100 dark:border-slate-800/60">
                     <img
                       src={cat.image || cat.imageUrl || "/images/no-image.png"}
@@ -117,10 +86,10 @@ const CategorySection = React.memo(
                   </div>
 
                   <div className="text-center mt-auto min-w-0 px-1">
-                    <h3 className="text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm tracking-tight truncate group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+                    <h3 className="text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm tracking-tight truncate group-hover:text-primary dark:group-hover:text-primary-light transition-colors">
                       {cat.name}
                     </h3>
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500 font-semibold block truncate mt-1 group-hover:text-cyan-500 transition-colors">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block truncate mt-1 group-hover:text-primary transition-colors">
                       Xem sản phẩm &rarr;
                     </span>
                   </div>

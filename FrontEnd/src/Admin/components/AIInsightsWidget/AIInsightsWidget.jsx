@@ -1,15 +1,20 @@
-import { Cpu as FiCpu, TrendingUp as FiTrendingUp, AlertCircle as FiAlertCircle, ShoppingBag as FiShoppingBag, ChevronUp as FiChevronUp } from "lucide-react";
+import {
+  Cpu as FiCpu,
+  TrendingUp as FiTrendingUp,
+  AlertCircle as FiAlertCircle,
+  ShoppingBag as FiShoppingBag,
+  ChevronUp as FiChevronUp,
+} from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { getAIInsights } from "../../../api/adminApi";
+import { useTranslation } from "react-i18next";
 import { m as Motion, AnimatePresence } from "framer-motion";
+import { useAIInsightsQuery } from "../../../features/shared/queries/adminQueries";
 import { showSuccessToast } from "../../../utils/toastHelper";
-import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
+import { EmptyState, ErrorState, Skeleton, SkeletonText } from "../../../components/ui";
 
 const AIInsightsWidget = () => {
-  const [insights, setInsights] = useState(null);
-  const [loading, setLoading] = useState(true);
-  // Khởi tạo trạng thái đóng/mở từ localStorage để ghi nhớ lựa chọn của người dùng
+  const { t } = useTranslation("admin");
   const [isExpanded, setIsExpanded] = useState(() => {
     const saved = localStorage.getItem("ai_consultant_expanded");
     return saved !== null ? JSON.parse(saved) : false;
@@ -19,134 +24,144 @@ const AIInsightsWidget = () => {
     localStorage.setItem("ai_consultant_expanded", JSON.stringify(isExpanded));
   }, [isExpanded]);
 
-  useEffect(() => {
-    if (!isExpanded) {
-      setLoading(false);
-      return;
-    }
-
-    const fetchInsights = async () => {
-      setLoading(true);
-      try {
-        const res = await getAIInsights();
-        if (res.errCode === 0) {
-          setInsights(res.data);
-        }
-      } catch {
-        console.error("Failed to load AI insights");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchInsights();
-  }, [isExpanded]);
+  const {
+    data: insights,
+    isLoading: loading,
+    isError,
+    refetch,
+  } = useAIInsightsQuery(isExpanded);
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border shadow-soft overflow-hidden transition-all duration-500">
-      {/* Header - Luôn hiển thị để Bật/Tắt */}
-      <div
-        className="p-6 cursor-pointer flex items-center justify-between bg-slate-50/50 dark:bg-dark-bg/50 hover:bg-slate-100 dark:hover:bg-dark-bg transition-all"
-        onClick={() => setIsExpanded(!isExpanded)}
+    <div className="glass-card overflow-hidden">
+      <button
+        type="button"
+        aria-expanded={isExpanded}
+        className="w-full p-5 sm:p-6 cursor-pointer flex items-center justify-between gap-4 bg-slate-50/40 dark:bg-dark-bg/40 hover:bg-slate-100/60 dark:hover:bg-dark-bg/70 transition-colors text-left"
+        onClick={() => setIsExpanded((prev) => !prev)}
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0 flex-1">
           <div
-            className={`size-10 rounded-xl flex items-center justify-center shadow-lg transition-all ${isExpanded ? "bg-indigo-600 text-white scale-110 shadow-indigo-600/20" : "bg-slate-200 dark:bg-dark-card border border-transparent dark:border-dark-border text-slate-500 dark:text-dark-text-secondary"}`}
+            className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+              isExpanded
+                ? "bg-primary text-white shadow-md shadow-primary/20"
+                : "bg-slate-200/80 dark:bg-dark-card border border-transparent dark:border-dark-border text-slate-600 dark:text-dark-text-secondary"
+            }`}
           >
-            <FiCpu className={isExpanded ? "animate-pulse" : ""} />
+            <FiCpu className="size-5" aria-hidden="true" />
           </div>
-          <div>
-            <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight uppercase">
-              AI Business Consultant
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+              {t("aiInsights.title")}
             </h3>
-            <p className="text-[9px] font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-widest">
-              Gợi ý chiến lược thông minh từ TienTech AI
+            <p className="text-xs font-medium text-slate-500 dark:text-dark-text-secondary truncate">
+              {t("aiInsights.subtitle")}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 shrink-0">
           {!isExpanded && (
-            <span className="hidden md:inline text-[9px] font-black text-slate-500 dark:text-dark-text-secondary bg-white dark:bg-dark-bg px-3 py-1 rounded-full uppercase tracking-widest border border-slate-200 dark:border-dark-border">
-              Nhấn để mở phân tích
+            <span className="hidden md:inline text-[11px] font-semibold text-slate-600 dark:text-dark-text-secondary bg-white/80 dark:bg-dark-bg/80 px-3 py-1 rounded-full border border-slate-200/80 dark:border-dark-border">
+              {t("aiInsights.clickToExpand")}
             </span>
           )}
           <div
-            className={`size-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-white/5 text-slate-400 transition-transform ${isExpanded ? "rotate-0" : "rotate-180"}`}
+            className={`size-8 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 transition-transform ${
+              isExpanded ? "rotate-0" : "rotate-180"
+            }`}
           >
-            <FiChevronUp className="size-4" />
+            <FiChevronUp className="size-4" aria-hidden="true" />
           </div>
         </div>
-      </div>
+      </button>
 
       <AnimatePresence>
         {isExpanded && (
           <Motion.div
-            layout
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="overflow-hidden"
+            className="overflow-hidden border-t border-slate-200/70 dark:border-dark-border"
           >
             {loading ? (
-              <div className="p-12 flex flex-col items-center justify-center gap-4">
-                <UnifiedSpinner size="md" variant="primary" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-dark-text-secondary">
-                  Đang phân tích dữ liệu hệ thống...
-                </p>
+              <div className="p-5 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-36" rounded="rounded-md" />
+                  <div className="rounded-2xl p-4 border border-slate-200/60 dark:border-dark-border">
+                    <SkeletonText lines={3} />
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-36" rounded="rounded-md" />
+                  <div className="rounded-2xl p-4 border border-slate-200/60 dark:border-dark-border">
+                    <SkeletonText lines={3} />
+                  </div>
+                </div>
+                <div className="md:col-span-2">
+                  <Skeleton className="h-20 w-full" rounded="rounded-2xl" />
+                </div>
+              </div>
+            ) : isError ? (
+              <div className="p-5 sm:p-6">
+                <ErrorState
+                  title={t("aiInsights.errorTitle")}
+                  description={t("aiInsights.errorDescription")}
+                  retryText={t("aiInsights.retry")}
+                  onRetry={() => refetch()}
+                />
               </div>
             ) : insights ? (
-              <div className="p-4 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8 border-t border-slate-100 dark:border-dark-border">
-                {/* Promotion Suggestions */}
-                <div className="space-y-4">
-                  <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                    <FiTrendingUp className="text-rose-500" /> Đẩy mạnh doanh số
+              <div className="p-4 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
+                <div className="space-y-3 min-w-0">
+                  <h4 className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
+                    <FiTrendingUp className="size-4 text-rose-500 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t("aiInsights.promotionTitle")}</span>
                   </h4>
-                  <div className="bg-slate-50 dark:bg-dark-bg/50 rounded-2xl p-4 sm:p-5 border border-slate-100 dark:border-dark-border">
+                  <div className="bg-slate-50/80 dark:bg-dark-bg/50 rounded-2xl p-4 sm:p-5 border border-slate-200/60 dark:border-dark-border">
                     <ul className="space-y-3">
                       {insights.promotionSuggestions?.map((item, i) => (
                         <li
                           key={i}
-                          className="flex items-start gap-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                          className="flex items-start gap-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed min-w-0"
                         >
-                          <span className="size-1 rounded-full bg-rose-500 mt-1.5 flex-shrink-0"></span>
-                          {item}
+                          <span className="size-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />
+                          <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
 
-                {/* Restock Suggestions */}
-                <div className="space-y-4">
-                  <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                    <FiShoppingBag className="text-sky-500" /> Quản lý tồn kho
+                <div className="space-y-3 min-w-0">
+                  <h4 className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
+                    <FiShoppingBag className="size-4 text-sky-500 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t("aiInsights.restockTitle")}</span>
                   </h4>
-                  <div className="bg-slate-50 dark:bg-dark-bg/50 rounded-2xl p-4 sm:p-5 border border-slate-100 dark:border-dark-border">
+                  <div className="bg-slate-50/80 dark:bg-dark-bg/50 rounded-2xl p-4 sm:p-5 border border-slate-200/60 dark:border-dark-border">
                     <ul className="space-y-3">
                       {insights.restockSuggestions?.map((item, i) => (
                         <li
                           key={i}
-                          className="flex items-start gap-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                          className="flex items-start gap-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed min-w-0"
                         >
-                          <span className="size-1 rounded-full bg-sky-500 mt-1.5 flex-shrink-0"></span>
-                          {item}
+                          <span className="size-1.5 rounded-full bg-sky-500 mt-1.5 shrink-0" />
+                          <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
 
-                {/* Strategic Advice & 1-Click Action */}
-                <div className="md:col-span-2 border-t border-slate-100 dark:border-dark-border pt-4 sm:pt-6 mt-2">
-                  <div className="bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-500/10 rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div className="md:col-span-2 border-t border-slate-200/70 dark:border-dark-border pt-4 sm:pt-6">
+                  <div className="bg-primary/5 dark:bg-primary/10 border border-primary/15 dark:border-primary/20 rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                     <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
-                      <div className="size-10 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                        <FiAlertCircle size={20} />
+                      <div className="size-10 rounded-xl bg-primary/15 text-primary dark:text-primary-light flex items-center justify-center shrink-0">
+                        <FiAlertCircle className="size-5" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">
-                          Lời khuyên chiến lược từ AI
+                        <p className="text-[11px] font-bold text-primary dark:text-primary-light uppercase tracking-wider mb-1">
+                          {t("aiInsights.strategicAdvice")}
                         </p>
-                        <p className="text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
+                        <p className="text-sm text-slate-700 dark:text-slate-200 font-medium leading-relaxed break-words [overflow-wrap:anywhere]">
                           {insights.strategicAdvice}
                         </p>
                       </div>
@@ -154,17 +169,23 @@ const AIInsightsWidget = () => {
 
                     <Link
                       to="/admin/vouchers"
-                      onClick={() => showSuccessToast("AI đã đề xuất cấu hình Flash Sale 15% cho bạn tại trang Vouchers!")}
-                      className="w-full md:w-auto text-center justify-center px-5 py-2.5 text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-primary to-blue-600 hover:from-primary-hover hover:to-blue-700 rounded-xl shadow-md shrink-0 flex items-center gap-2 transition cursor-pointer"
+                      onClick={() => showSuccessToast(t("aiInsights.flashSaleToast"))}
+                      className="w-full md:w-auto min-h-[44px] text-center justify-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-primary hover:bg-primary-hover rounded-xl shadow-sm shrink-0 flex items-center gap-2 transition cursor-pointer"
                     >
-                      <FiCpu className="w-4 h-4 animate-spin" /> 1-Click Tạo Flash Sale AI
+                      <FiCpu className="size-4" aria-hidden="true" />
+                      <span>{t("aiInsights.oneClickFlashSale")}</span>
                     </Link>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center text-slate-500 dark:text-dark-text-secondary text-xs italic">
-                Không có dữ liệu phân tích.
+              <div className="p-5 sm:p-6">
+                <EmptyState
+                  size="sm"
+                  icon={FiCpu}
+                  title={t("aiInsights.emptyTitle")}
+                  description={t("aiInsights.emptyDescription")}
+                />
               </div>
             )}
           </Motion.div>

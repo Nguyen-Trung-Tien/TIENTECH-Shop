@@ -1,12 +1,15 @@
 import { Search as FiSearch, Package as FiPackage, ShoppingBag as FiShoppingBag, Users as FiUsers, Pencil as FiEdit2, Eye as FiEye, X as FiX } from "lucide-react";
-import React, { useState, useEffect, useCallback } from "react";
+import React from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { globalSearchApi } from "../../../api/adminApi";
+import { queryKeys } from "../../../features/shared/queries/queryKeys";
 import { getProductImage, handleImageError } from "../../../utils/imageHelper";
 import { AdminTableSkeleton } from "../../../components/Loading";
 import { m as Motion } from "framer-motion";
 import AdminPageShell from "../../components/AdminPageShell";
-import { EmptyState } from "../../../components/ui";
+import { EmptyState, ErrorState } from "../../../components/ui";
 
 const priceFormatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -28,49 +31,33 @@ const SectionHeader = React.memo(({ icon: Icon, title, count, colorClass }) => (
 ));
 
 const AdminSearch = () => {
+  const { t } = useTranslation("admin");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = searchParams.get("q") || "";
-  
-  const [results, setResults] = useState({
-    products: [],
-    orders: [],
-    users: [],
-  });
-  const [loading, setLoading] = useState(false);
+  const trimmedQuery = query.trim();
 
-  useEffect(() => {
-    let timerId;
-    let cancelled = false;
-    if (!query.trim()) return undefined;
-    
-    setLoading(true);
-    const doSearch = async () => {
-      try {
-        const res = await globalSearchApi(query);
-        if (cancelled) return;
-        if (res && res.errCode === 0) {
-          setResults({
-            products: res.data?.products || [],
-            orders: res.data?.orders || [],
-            users: res.data?.users || [],
-          });
-        }
-      } catch (err) {
-        console.error("Search error:", err);
-      } finally {
-        if (!cancelled) {
-          timerId = setTimeout(() => setLoading(false), 500);
-        }
+  const {
+    data: results = { products: [], orders: [], users: [] },
+    isLoading: loading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.admin.search(trimmedQuery),
+    enabled: Boolean(trimmedQuery),
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const res = await globalSearchApi(trimmedQuery);
+      if (res && res.errCode === 0) {
+        return {
+          products: res.data?.products || [],
+          orders: res.data?.orders || [],
+          users: res.data?.users || [],
+        };
       }
-    };
-    doSearch();
-
-    return () => {
-      cancelled = true;
-      if (timerId) clearTimeout(timerId);
-    };
-  }, [query]);
+      throw new Error(res?.errMessage || "ADMIN_SEARCH_FAILED");
+    },
+  });
 
   const formatPrice = (price) => {
     return priceFormatter.format(price);
@@ -108,7 +95,13 @@ const AdminSearch = () => {
       className="pb-16"
     >
 
-      {loading ? (
+      {isError ? (
+        <ErrorState
+          title={t("search.errorTitle")}
+          retryText={t("aiInsights.retry")}
+          onRetry={() => refetch()}
+        />
+      ) : loading ? (
         <div className="space-y-12">
           <div className="space-y-4">
              <div className="h-10 w-48 bg-slate-100 dark:bg-dark-surface animate-pulse rounded-xl" />

@@ -234,5 +234,87 @@
     "success": "Admin sign-in successful!",
     "failed": "Sign-in failed",
     "error": "An error occurred while signing in"
+  },
+  "aiInsights": {
+    "title": "AI Business Consultant",
+    "subtitle": "Smart strategy suggestions from TienTech AI",
+    "clickToExpand": "Click to expand analysis",
+    "loading": "Analyzing system data...",
+    "errorTitle": "Unable to load AI insights",
+    "errorDescription": "The AI service is temporarily unavailable. Other Dashboard widgets remain operational.",
+    "retry": "Retry",
+    "emptyTitle": "No analysis data available",
+    "emptyDescription": "Not enough transaction data to generate insights yet.",
+    "promotionTitle": "Boost Sales",
+    "restockTitle": "Inventory Management",
+    "strategicAdvice": "Strategic AI Advice",
+    "oneClickFlashSale": "1-Click Create AI Flash Sale",
+    "flashSaleToast": "AI has suggested a 15% Flash Sale configuration for you on the Vouchers page!"
+  },
+  "revenueForecast": {
+    "title": "AI Revenue Forecast",
+    "subtitle": "Revenue Forecast & Financial Strategy",
+    "loading": "Running forecast model...",
+    "errorTitle": "Unable to load revenue forecast",
+    "errorDescription": "The AI forecast service is temporarily unavailable. Please try again later.",
+    "retry": "Retry",
+    "emptyTitle": "Insufficient forecast data",
+    "emptyDescription": "More historical revenue data is needed to run the forecast model.",
+    "actualSeries": "Actual",
+    "forecastSeries": "Forecast",
+    "marketingBudget": "Marketing Budget",
+    "growthStrategy": "Growth Strategy",
+    "aiConclusion": "AI Conclusion"
+  },
+  "auditLogs": {
+    "titleUser": "Activity History: {{username}}",
+    "titleSystem": "System Account Audit Logs",
+    "subtitle": "Ensuring data integrity and transparency",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageLabel": "Page",
+    "totalRecords": "({{count}} total records)",
+    "close": "Close",
+    "errorTitle": "Unable to load audit logs",
+    "emptyTitle": "No audit records found",
+    "emptyDescription": "There are no administrative activity logs for this target yet.",
+    "activated": "Activated",
+    "deactivated": "Deactivated",
+    "targetLabel": "Target: {{name}}",
+    "reasonLabel": "Reason:",
+    "noNote": "No notes",
+    "actorLabel": "Performed by:"
+  },
+  "search": {
+    "errorTitle": "Unable to perform search"
+  },
+  "revenue": {
+    "title": "Revenue Analytics",
+    "subtitle": "Monitor store cash flow and business performance in real time.",
+    "loadError": "Failed to load revenue report",
+    "exportSuccess": "Report exported successfully!",
+    "exportError": "Failed to export file",
+    "exportExcel": "Export Excel",
+    "periods": {
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    },
+    "cards": {
+      "totalRevenue": "Total Revenue",
+      "estimatedProfit": "Estimated Profit",
+      "totalOrders": "Total Orders",
+      "newCustomers": "New Customers"
+    },
+    "vsPrevPeriod": "vs previous period",
+    "growthChartTitle": "Growth Chart",
+    "growthChartSubtitle": "Actual revenue data over time",
+    "live": "LIVE",
+    "topProductsTitle": "Top Selling Products",
+    "topProductsSubtitle": "Based on completed orders",
+    "soldOrders": "{{count}} sold",
+    "emptyProducts": "No product data yet",
+    "manageInventory": "Manage Inventory"
   }
 }

@@ -2,9 +2,25 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MotionConfig } from "framer-motion";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DialogProvider } from "../context/DialogContext";
 import LiveChatConsole from "../Admin/pages/LiveChat/LiveChatConsole";
 import * as liveChatApi from "../features/live-chat/liveChatApi";
+
+const renderConsole = () => {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MotionConfig reducedMotion="user">
+        <DialogProvider>
+          <LiveChatConsole />
+        </DialogProvider>
+      </MotionConfig>
+    </QueryClientProvider>
+  );
+};
 
 vi.mock("../features/live-chat/liveChatApi", () => ({
   listLiveChatSessionsApi: vi.fn(),
@@ -65,13 +81,7 @@ describe("LiveChatConsole", () => {
   });
 
   it("hides close button when selected session is already closed", async () => {
-    render(
-      <MotionConfig reducedMotion="user">
-        <DialogProvider>
-          <LiveChatConsole />
-        </DialogProvider>
-      </MotionConfig>
-    );
+    renderConsole();
 
     const closedCard = await screen.findByText("Nguyễn Văn A");
     fireEvent.click(closedCard);
@@ -91,13 +101,7 @@ describe("LiveChatConsole", () => {
   });
 
   it("calls deleteLiveChatSessionApi after confirming delete modal", async () => {
-    render(
-      <MotionConfig reducedMotion="user">
-        <DialogProvider>
-          <LiveChatConsole />
-        </DialogProvider>
-      </MotionConfig>
-    );
+    renderConsole();
 
     const deleteButtons = await screen.findAllByTitle("Xóa phiên chat");
     fireEvent.click(deleteButtons[0]);
@@ -113,13 +117,7 @@ describe("LiveChatConsole", () => {
   });
 
   it("hides close button immediately after admin closes an open session", async () => {
-    render(
-      <MotionConfig reducedMotion="user">
-        <DialogProvider>
-          <LiveChatConsole />
-        </DialogProvider>
-      </MotionConfig>
-    );
+    renderConsole();
 
     const openCard = await screen.findByText("Trần Thị B");
     fireEvent.click(openCard);
@@ -154,11 +152,7 @@ describe("LiveChatConsole", () => {
   });
 
   it("calls deleteLiveChatSessionApi from header delete button and bulkDeleteLiveChatSessionsApi from bulk delete", async () => {
-    render(
-      <DialogProvider>
-        <LiveChatConsole />
-      </DialogProvider>
-    );
+    renderConsole();
 
     const openCard = await screen.findByText("Trần Thị B");
     fireEvent.click(openCard);

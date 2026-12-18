@@ -125,8 +125,8 @@
     --text-main: #0f172a;
     --text-muted: #64748b;
     --border-color: #e2e8f0;
-    --glass-bg: rgba(255, 255, 255, 0.94);
-    --glass-border: #e2e8f0;
+    --glass-bg: rgba(255, 255, 255, 0.78);
+    --glass-border: rgba(226, 232, 240, 0.85);
     --glass-shadow: var(--shadow-glass);
   }
   
@@ -137,8 +137,8 @@
     --text-main: var(--color-dark-text-primary);
     --text-muted: var(--color-dark-text-secondary);
     --border-color: var(--color-dark-border);
-    --glass-bg: rgba(17, 24, 39, 0.92);
-    --glass-border: rgba(31, 41, 55, 0.9);
+    --glass-bg: rgba(17, 24, 39, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.08);
     --glass-shadow: var(--shadow-glass-dark);
   }
 
@@ -184,19 +184,20 @@
 
   .glass-card {
     background: var(--glass-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
-    @apply transition-all duration-300;
+    @apply rounded-2xl transition-all duration-300;
   }
 
   .glass-panel {
     background: var(--glass-bg);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
+    @apply rounded-2xl;
   }
 
   .card-ecommerce {
@@ -249,17 +250,10 @@
 
   /* Glass header styling */
   .glass-header {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(241, 245, 249, 0.8);
-  }
-
-  .dark .glass-header {
-    background: rgba(15, 23, 42, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
   }
 
   /* Gradient brand glow text */

@@ -5,7 +5,7 @@ export { default as Textarea } from "./Textarea";
 export { default as Badge } from "./Badge";
 export { StatusBadge } from "./StatusBadge";
 export { Card, CardHeader, CardTitle as CardHeading, CardDescription, CardContent, CardFooter } from "./Card";
-export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "./Table";
+export { Table } from "./Table";
 export { default as Modal, default as Dialog, ConfirmModal, AlertModal } from "./Modal";
 export { default as Drawer } from "./Drawer";
 export { Skeleton, SkeletonText, SkeletonTableRows } from "./Skeleton";

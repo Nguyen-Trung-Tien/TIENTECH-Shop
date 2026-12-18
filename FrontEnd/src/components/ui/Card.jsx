@@ -1,13 +1,17 @@
 import React from "react";
 import { cn } from "../../utils/cn";
 
-const Card = ({ className, ref, ...props }) => (
+const CARD_VARIANTS = {
+  default:
+    "rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] shadow-sm dark:bg-[var(--color-dark-surface)]",
+  glass: "glass-card text-[var(--text-main)]",
+  bento: "glass-card text-[var(--text-main)] p-4 sm:p-6",
+};
+
+const Card = ({ className, variant = "default", ref, ...props }) => (
   <div
     ref={ref}
-    className={cn(
-      "rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] shadow-sm dark:bg-[var(--color-dark-surface)]",
-      className
-    )}
+    className={cn(CARD_VARIANTS[variant] || CARD_VARIANTS.default, className)}
     {...props}
   />
 );
