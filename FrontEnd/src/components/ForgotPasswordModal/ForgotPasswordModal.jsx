@@ -149,7 +149,7 @@ const ForgotPasswordModal = ({ show, onClose }) => {
                     Địa chỉ Email
                   </label>
                   <div className="relative group">
-                    <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
+                    <FiMail className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
                     <input
                       type="email"
                       placeholder="name@example.com"
@@ -175,7 +175,7 @@ const ForgotPasswordModal = ({ show, onClose }) => {
                   </label>
                   <div className="flex gap-2">
                     <div className="relative flex-1 group">
-                      <FiShield className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
+                      <FiShield className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
                       <input
                         placeholder="Nhập mã xác nhận"
                         className="w-full h-12 pl-11 pr-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-bold tracking-widest text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 outline-none transition-all"
@@ -274,7 +274,7 @@ const PasswordField = ({ label, value, onChange }) => {
         {label}
       </label>
       <div className="relative group">
-        <FiKey className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
+        <FiKey className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
         <input
           type={show ? "text" : "password"}
           className="w-full h-12 pl-11 pr-12 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 outline-none transition-all"

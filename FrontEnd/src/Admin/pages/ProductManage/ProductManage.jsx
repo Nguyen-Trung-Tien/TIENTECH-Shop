@@ -296,21 +296,21 @@ const ProductManage = () => {
   const getAttrIcon = (code) => {
     switch (code) {
       case "cpu":
-        return <FiCpu />;
+        return <FiCpu className="size-4" />;
       case "ram":
-        return <FiLayers />;
+        return <FiLayers className="size-4" />;
       case "rom":
-        return <FiBox />;
+        return <FiBox className="size-4" />;
       case "os":
-        return <FiSettings />;
+        return <FiSettings className="size-4" />;
       case "screen":
-        return <FiMonitor />;
+        return <FiMonitor className="size-4" />;
       case "refresh_rate":
-        return <FiZap />;
+        return <FiZap className="size-4" />;
       case "battery":
-        return <FiBattery />;
+        return <FiBattery className="size-4" />;
       default:
-        return <FiTag />;
+        return <FiTag className="size-4" />;
     }
   };
 
@@ -319,7 +319,7 @@ const ProductManage = () => {
       title={
         <span className="flex items-center gap-2.5">
           <span className="size-9 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs shrink-0">
-            <FiBox />
+            <FiBox className="size-4.5" />
           </span>
           <span>Quản lý Sản phẩm Kho hàng</span>
         </span>
@@ -333,7 +333,7 @@ const ProductManage = () => {
             disabled={isSyncingAI}
             className="flex items-center justify-center gap-2 px-4 h-11 rounded-xl bg-white dark:bg-dark-surface hover:bg-slate-50 dark:hover:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:text-primary font-black uppercase tracking-wider text-[11px] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
           >
-            <FiCpu className={isSyncingAI ? "animate-spin text-primary" : ""} />
+            <FiCpu className={`size-4 shrink-0 ${isSyncingAI ? "animate-spin text-primary" : ""}`} />
             <span>{isSyncingAI ? "Đang đồng bộ..." : "Đồng bộ thiếu/cũ"}</span>
           </button>
 
@@ -343,7 +343,7 @@ const ProductManage = () => {
             disabled={isSyncingAI}
             className="flex items-center justify-center gap-2 px-4 h-11 rounded-xl bg-white dark:bg-dark-surface hover:bg-slate-50 dark:hover:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:text-amber-600 font-black uppercase tracking-wider text-[11px] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
           >
-            <FiZap />
+            <FiZap className="size-4 shrink-0" />
             <span>Rebuild toàn bộ</span>
           </button>
 
@@ -352,7 +352,7 @@ const ProductManage = () => {
             onClick={() => handleShowModal()}
             className="flex items-center justify-center gap-2 px-5 h-11 rounded-xl bg-primary hover:bg-primary-hover text-white font-black uppercase tracking-wider text-xs shadow-md shadow-primary/20 active:scale-95 transition-all cursor-pointer group"
           >
-            <FiPlus className="text-base group-hover:rotate-90 transition-transform duration-300" />
+            <FiPlus className="size-4 group-hover:rotate-90 transition-transform duration-300" />
             <span>Đăng sản phẩm mới</span>
           </button>
         </div>
@@ -365,7 +365,7 @@ const ProductManage = () => {
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
                 <span className="inline-flex items-center gap-1.5 text-primary">
-                  <FiCpu /> AI Vector Index ({vectorStatus.model})
+                  <FiCpu className="size-4 shrink-0" /> AI Vector Index ({vectorStatus.model})
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono">
                   DB: {vectorStatus.counts?.ready || 0}/{vectorStatus.totalActiveProducts || 0} ({vectorStatus.coveragePct || 0}%)

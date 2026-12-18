@@ -16,7 +16,7 @@ const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false 
   return (
     <div className="bg-white dark:bg-dark-surface p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-[32px] border border-surface-200 dark:border-dark-border shadow-xl print:border print:shadow-none print:avoid-break">
       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-4 sm:mb-6 flex items-center gap-3">
-        <FiCreditCard className="text-primary" /> Thanh toán
+        <FiCreditCard className="size-5 text-primary shrink-0" /> Thanh toán
       </h3>
       <div className="space-y-4 mb-8">
         <div className="flex justify-between items-center text-sm font-medium">

@@ -64,7 +64,7 @@ const VoucherManage = () => {
       header: t("admin:vouchers.discountValue"),
       render: (item) => (
         <div className="flex items-center gap-1 text-sm font-black text-rose-600 dark:text-rose-400">
-          <FiPercent className="text-rose-400" />
+          <FiPercent className="size-4 text-rose-400 shrink-0" />
           {item.type === "percentage" ? (
             `${item.value || 0}%`
           ) : (

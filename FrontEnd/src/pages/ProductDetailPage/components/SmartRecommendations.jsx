@@ -29,7 +29,7 @@ const SmartRecommendations = ({ smartRecs }) => {
           className="text-xs font-black uppercase tracking-wider text-primary dark:text-primary-light hover:underline transition-colors flex items-center gap-1.5 group shrink-0"
         >
           <span>{t("smartRecommendations.exploreAll")}</span>
-          <FiChevronRight className="group-hover:translate-x-1 transition-transform" />
+          <FiChevronRight className="size-4 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
 

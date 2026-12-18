@@ -42,7 +42,7 @@ const OrderSummary = ({
       <div className="absolute top-0 right-0 size-32 bg-primary/10 blur-3xl rounded-full -mr-16 -mt-16" />
 
       <h2 className="text-lg sm:text-xl font-black uppercase tracking-widest mb-6 sm:mb-8 flex items-center gap-3 relative z-10">
-        <FiCheckCircle className="text-primary shrink-0" />
+        <FiCheckCircle className="size-5 text-primary shrink-0" />
         <span>{t("confirmPayment")}</span>
       </h2>
 
@@ -70,7 +70,7 @@ const OrderSummary = ({
         {appliedVoucher && (
           <div className="flex justify-between items-center text-emerald-500 gap-2">
             <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-2 min-w-0">
-              <FiPercent className="shrink-0" />
+              <FiPercent className="size-3.5 shrink-0" />
               <span className="truncate">
                 {t("discount")} ({appliedVoucher.code})
               </span>
@@ -140,7 +140,7 @@ const OrderSummary = ({
                 ? t("payVnpay")
                 : t("placeOrder")}
             {!loading && (
-              <FiArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+              <FiArrowRight className="size-4 ml-2 group-hover:translate-x-1 transition-transform" />
             )}
           </Button>
         )}

@@ -91,7 +91,7 @@ const ContactPage = () => {
       <div className="mb-12">
         <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-blue-50/90 via-sky-50/60 to-slate-100/80 dark:from-blue-900/80 dark:via-indigo-950 dark:to-slate-900 text-slate-900 dark:text-white border border-blue-100 dark:border-slate-800 p-8 md:p-14 shadow-sm dark:shadow-2xl transition-colors duration-300">
           <div className="absolute -right-10 -bottom-10 opacity-10 dark:opacity-15 text-blue-600 dark:text-white pointer-events-none">
-            <FiHeadphones className="w-96 h-96" />
+            <FiHeadphones className="w-64 h-64" />
           </div>
           
           <div className="relative z-10 max-w-2xl">
@@ -130,7 +130,7 @@ const ContactPage = () => {
             className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start gap-4"
           >
             <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shrink-0">
-              <FiPhone size={24} />
+              <FiPhone className="size-5" />
             </div>
             <div>
               <h3 className="font-black text-slate-900 dark:text-white text-base mb-1">
@@ -148,7 +148,7 @@ const ContactPage = () => {
             className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start gap-4"
           >
             <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 shrink-0">
-              <FiMail size={24} />
+              <FiMail className="size-5" />
             </div>
             <div>
               <h3 className="font-black text-slate-900 dark:text-white text-base mb-1">
@@ -166,7 +166,7 @@ const ContactPage = () => {
             className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start gap-4"
           >
             <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 shrink-0">
-              <FiClock size={24} />
+              <FiClock className="size-5" />
             </div>
             <div>
               <h3 className="font-black text-slate-900 dark:text-white text-base mb-1">
@@ -200,8 +200,8 @@ const ContactPage = () => {
 
             {submitted ? (
               <div className="py-12 text-center space-y-4">
-                <div className="size-16 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto">
-                  <FiCheckCircle size={32} />
+                <div className="size-14 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto">
+                  <FiCheckCircle className="size-7" />
                 </div>
                 <h3 className="text-xl font-black text-slate-900 dark:text-white">
                   {t("contact.submittedTitle")}
@@ -359,7 +359,7 @@ const ContactPage = () => {
             {/* Embedded Google Maps Placeholder / Visual Card */}
             <div className="relative h-48 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-center p-6">
               <div className="space-y-2">
-                <FiMapPin size={32} className="text-blue-600 mx-auto animate-bounce" />
+                <FiMapPin className="size-6 text-blue-600 mx-auto animate-bounce" />
                 <p className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   {t("contact.mapTitle")}
                 </p>

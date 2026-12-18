@@ -219,7 +219,7 @@ const OrderPage = () => {
           {loading ? (
             <UnifiedSpinner size="xs" variant="primary" />
           ) : (
-            <FiRefreshCw className="group-hover:rotate-180 transition-transform duration-500" />
+            <FiRefreshCw className="size-4 group-hover:rotate-180 transition-transform duration-500" />
           )}
           <span>{t("list.refreshBtn")}</span>
         </button>
@@ -273,7 +273,7 @@ const OrderPage = () => {
                       #{o.orderCode || `DH${o.id}`}
                     </span>
                     <span className="text-[11px] text-slate-400 dark:text-dark-text-secondary font-medium flex items-center gap-1.5">
-                      <FiClock />{" "}
+                      <FiClock className="size-3.5 shrink-0" />{" "}
                       {new Date(o.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}
                     </span>
                   </div>
@@ -437,7 +437,7 @@ const OrderPage = () => {
                           className="flex-1 sm:flex-none h-10 px-5 bg-primary dark:bg-brand text-white rounded-xl text-xs font-bold hover:bg-slate-800 dark:hover:bg-brand/80 transition-all shadow-md shadow-primary/20 dark:shadow-none flex items-center justify-center gap-2"
                         >
                           {receivingId === o.id ? (
-                            <FiRefreshCw className="animate-spin" />
+                            <FiRefreshCw className="size-4 animate-spin" />
                           ) : (
                             <FiCheckCircle size={16} />
                           )}{" "}

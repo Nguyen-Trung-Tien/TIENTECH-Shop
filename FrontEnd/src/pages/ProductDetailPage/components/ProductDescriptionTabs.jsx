@@ -178,7 +178,7 @@ const ProductDescriptionTabs = ({
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-dark-border pb-4 flex-wrap gap-2">
                 <div className="space-y-1">
                   <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    <FiLayers className="text-primary" />
+                    <FiLayers className="size-4 text-primary shrink-0" />
                     Đặc Điểm & Đánh Giá Chi Tiết Sản Phẩm
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary">
@@ -187,7 +187,7 @@ const ProductDescriptionTabs = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
-                  <FiCheckCircle /> Kiểm định chính hãng 100%
+                  <FiCheckCircle className="size-3.5 shrink-0" /> Kiểm định chính hãng 100%
                 </div>
               </div>
 
@@ -251,7 +251,7 @@ const ProductDescriptionTabs = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border">
                           <div className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm mb-1 flex items-center gap-2">
-                            <FiStar className="text-amber-500 fill-amber-500" />{" "}
+                            <FiStar className="size-3.5 text-amber-500 fill-amber-500 shrink-0" />{" "}
                             Hoàn thiện kim loại cao cấp
                           </div>
                           <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
@@ -262,7 +262,7 @@ const ProductDescriptionTabs = ({
                         </div>
                         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border">
                           <div className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm mb-1 flex items-center gap-2">
-                            <FiAward className="text-primary" /> Hiệu năng dẫn
+                            <FiAward className="size-4 text-primary shrink-0" /> Hiệu năng dẫn
                             đầu phân khúc
                           </div>
                           <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
@@ -317,7 +317,7 @@ const ProductDescriptionTabs = ({
             >
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-dark-border pb-4 flex-wrap gap-2">
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <FiCpu className="text-primary" />
+                  <FiCpu className="size-4 text-primary shrink-0" />
                   Bảng Thông Số Kỹ Thuật Toàn Diện ({mergedSpecs.length} mục)
                 </h3>
                 {displayVariant && (
@@ -448,7 +448,7 @@ const ProductDescriptionTabs = ({
               <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/70 via-white to-blue-50/50 dark:from-dark-card dark:to-dark-surface border border-amber-200/80 dark:border-dark-border space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                    <FiCompass className="text-amber-500" /> Tra cứu bảng màu
+                    <FiCompass className="size-4 text-amber-500 shrink-0" /> Tra cứu bảng màu
                     hợp cá tính từ AI Advisor:
                   </div>
                   <select
@@ -560,7 +560,7 @@ const ProductDescriptionTabs = ({
                 <div className="rounded-2xl border border-slate-200/80 dark:border-dark-border overflow-hidden">
                   <div className="p-4 bg-slate-50 dark:bg-dark-card flex items-center justify-between">
                     <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <FiCompass className="text-primary" /> Bảng Màu Đại Diện
+                      <FiCompass className="size-4 text-primary shrink-0" /> Bảng Màu Đại Diện
                       Theo Phong Cách (AI Tech Color Advisor)
                     </div>
                     <button
@@ -621,7 +621,7 @@ const ProductDescriptionTabs = ({
             >
               <div className="border-b border-slate-100 dark:border-dark-border pb-4">
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <FiShield className="text-primary" />
+                  <FiShield className="size-4 text-primary shrink-0" />
                   Đặc Quyền Khách Hàng TIENTECH Diamond
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-dark-text-secondary mt-1">
@@ -633,7 +633,7 @@ const ProductDescriptionTabs = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiCheckCircle className="text-emerald-500" /> 1 Đổi 1 Trong
+                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> 1 Đổi 1 Trong
                     30 Ngày Đầu
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
@@ -644,7 +644,7 @@ const ProductDescriptionTabs = ({
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiCheckCircle className="text-emerald-500" /> Bảo Hành
+                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> Bảo Hành
                     Chính Hãng 12-24 Tháng
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
@@ -655,7 +655,7 @@ const ProductDescriptionTabs = ({
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiCheckCircle className="text-emerald-500" /> Hỗ Trợ Kỹ
+                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> Hỗ Trợ Kỹ
                     Thuật Trọn Đời
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
@@ -666,7 +666,7 @@ const ProductDescriptionTabs = ({
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiHelpCircle className="text-primary" /> Hotline Tiếp Nhận
+                    <FiHelpCircle className="size-4 text-primary shrink-0" /> Hotline Tiếp Nhận
                     Nhanh
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
@@ -685,7 +685,7 @@ const ProductDescriptionTabs = ({
                   từ ngày nhận hàng.
                 </div>
                 <div className="text-primary font-bold flex items-center gap-1 shrink-0">
-                  <FiCheckCircle className="text-emerald-500" /> Bảo vệ quyền
+                  <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> Bảo vệ quyền
                   lợi 100%
                 </div>
               </div>

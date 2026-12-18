@@ -251,7 +251,7 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
           </div>
         ) : (
           <div className="py-12 bg-slate-50 dark:bg-gray-900/50 rounded-3xl flex flex-col items-center justify-center text-center px-6 border-2 border-dashed border-slate-200 dark:border-gray-800">
-            <FiZap className="text-3xl text-slate-300 dark:text-gray-700 mb-4" />
+            <FiZap className="size-8 text-slate-300 dark:text-gray-700 mb-3" />
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
               Chưa có Flash Sale
             </h3>

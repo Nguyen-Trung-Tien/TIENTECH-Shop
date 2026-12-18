@@ -349,7 +349,7 @@ const ReviewPage = () => {
                 </div>
 
                 <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em] mb-8">
-                  <FiCalendar />
+                  <FiCalendar className="size-3.5 shrink-0" />
                   {new Date(review.createdAt).toLocaleDateString("vi-VN")}
                 </div>
 
@@ -360,7 +360,7 @@ const ReviewPage = () => {
                       key={rep.id}
                       className="bg-slate-50/30 dark:bg-dark-bg/20 p-4 rounded-2xl relative group/reply border border-transparent dark:border-dark-border/30"
                     >
-                      <FiCornerDownRight className="absolute -left-8 top-5 text-slate-200 dark:text-slate-700" />
+                      <FiCornerDownRight className="size-4 absolute -left-8 top-5 text-slate-200 dark:text-slate-700" />
                       <div className="flex justify-between items-start gap-4 min-w-0">
                         <p className="text-sm text-slate-600 dark:text-slate-300 min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
                           <span className="font-black text-slate-900 dark:text-white mr-2 uppercase text-[10px] tracking-widest bg-slate-100 dark:bg-dark-bg px-2 py-0.5 rounded border border-transparent dark:border-dark-border">

@@ -24,7 +24,7 @@ const AppPagination = ({
         onClick={() => onPageChange(1)}
         className="size-10 flex items-center justify-center rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-all disabled:opacity-50 shadow-sm"
       >
-        <FiChevronsLeft />
+        <FiChevronsLeft className="size-4" />
       </button>
     );
   }
@@ -38,7 +38,7 @@ const AppPagination = ({
         onClick={() => onPageChange(page - 1)}
         className="size-10 flex items-center justify-center rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-all disabled:opacity-50 shadow-sm"
       >
-        <FiChevronLeft />
+        <FiChevronLeft className="size-4" />
       </button>
     );
   }
@@ -81,7 +81,7 @@ const AppPagination = ({
         onClick={() => onPageChange(page + 1)}
         className="size-10 flex items-center justify-center rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-all disabled:opacity-50 shadow-sm"
       >
-        <FiChevronRight />
+        <FiChevronRight className="size-4" />
       </button>
     );
   }
@@ -95,7 +95,7 @@ const AppPagination = ({
         onClick={() => onPageChange(totalPages)}
         className="size-10 flex items-center justify-center rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:bg-slate-50 dark:hover:bg-dark-bg hover:text-primary transition-all disabled:opacity-50 shadow-sm"
       >
-        <FiChevronsRight />
+        <FiChevronsRight className="size-4" />
       </button>
     );
   }

@@ -24,7 +24,7 @@ const TabVariants = ({
       {!formData.hasVariants ? (
         <div className="p-12 text-center bg-white dark:bg-dark-surface rounded-3xl border-2 border-dashed border-slate-200 dark:border-dark-border space-y-4">
           <div className="size-16 rounded-full bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
-            <FiLayers className="text-3xl" />
+            <FiLayers className="size-6" />
           </div>
           <div>
             <h4 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-dark-text-primary">

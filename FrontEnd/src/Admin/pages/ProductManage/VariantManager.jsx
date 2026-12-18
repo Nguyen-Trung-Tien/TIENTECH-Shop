@@ -173,21 +173,21 @@ const VariantManager = ({
       {/* Variants List Header */}
       <div className="flex items-center justify-between pt-2">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-primary flex items-center gap-2">
-          <FiLayers className="text-indigo-600" /> Danh sách biến thể ({currentVariants.length})
+          <FiLayers className="size-4 text-indigo-600 shrink-0" /> Danh sách biến thể ({currentVariants.length})
         </h4>
         <button
           type="button"
           onClick={addManualVariant}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-dark-bg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-xs font-bold transition-all cursor-pointer"
         >
-          <FiPlus /> Thêm phiên bản thủ công
+          <FiPlus className="size-4 shrink-0" /> Thêm phiên bản thủ công
         </button>
       </div>
 
       {/* Variant Cards List */}
       {currentVariants.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-dark-surface rounded-3xl border-2 border-dashed border-slate-200 dark:border-dark-border">
-          <FiLayers className="text-4xl text-slate-300 mx-auto mb-2" />
+          <FiLayers className="size-8 text-slate-300 mx-auto mb-2" />
           <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">
             Chưa có phiên bản biến thể nào.
           </p>

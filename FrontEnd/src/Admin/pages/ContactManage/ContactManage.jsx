@@ -387,21 +387,21 @@ const ContactManage = () => {
 
                       <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-4 text-xs text-slate-600 dark:text-dark-text-secondary min-w-0">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800 dark:text-white min-w-0 break-words [overflow-wrap:anywhere]">
-                          <FiUser className="shrink-0 text-slate-400" />
+                          <FiUser className="size-4 shrink-0 text-slate-400" />
                           <span>{ticket.name}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 min-w-0 break-words [overflow-wrap:anywhere]">
-                          <FiMail className="shrink-0 text-slate-400" />
+                          <FiMail className="size-4 shrink-0 text-slate-400" />
                           <span>{ticket.email}</span>
                         </span>
                         {ticket.phone && (
                           <span className="inline-flex items-center gap-1.5 min-w-0 break-words [overflow-wrap:anywhere]">
-                            <FiPhone className="shrink-0 text-slate-400" />
+                            <FiPhone className="size-4 shrink-0 text-slate-400" />
                             <span>{ticket.phone}</span>
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1.5 shrink-0 text-slate-400">
-                          <FiClock className="shrink-0" />
+                          <FiClock className="size-3.5 shrink-0" />
                           <span>{formatDateTime(ticket.createdAt)}</span>
                         </span>
                       </div>
@@ -412,7 +412,7 @@ const ContactManage = () => {
 
                       {ticket.adminReply && (
                         <div className="flex items-start gap-2 text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/40 rounded-2xl p-3 min-w-0">
-                          <FiCheckCircle className="shrink-0 mt-0.5" />
+                          <FiCheckCircle className="size-4 shrink-0 mt-0.5" />
                           <div className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
                             <span className="font-bold">Đã phản hồi: </span>
                             <span>{ticket.adminReply}</span>

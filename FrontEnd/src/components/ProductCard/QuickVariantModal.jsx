@@ -217,7 +217,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
                 onAdd(selectedVariant?.id || null, Boolean(selectedVariant))
               }
             >
-              <FiShoppingCart className="mr-2" />
+              <FiShoppingCart className="size-4 mr-2 shrink-0" />
               THÊM GIỎ HÀNG
             </Button>
             <Button
@@ -231,7 +231,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
                 )
               }
             >
-              <FiCreditCard className="mr-2" />
+              <FiCreditCard className="size-4 mr-2 shrink-0" />
               MUA NGAY
             </Button>
           </div>

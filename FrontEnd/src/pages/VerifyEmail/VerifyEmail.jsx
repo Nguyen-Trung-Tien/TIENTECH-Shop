@@ -92,9 +92,9 @@ const VerifyEmail = () => {
             <UnifiedSpinner size="xl" variant="primary" />
           )}
           {status === "success" && (
-            <CheckCircle className="size-16 text-emerald-500" />
+            <CheckCircle className="size-12 text-emerald-500" />
           )}
-          {status === "error" && <XCircle className="size-16 text-rose-500" />}
+          {status === "error" && <XCircle className="size-12 text-rose-500" />}
         </div>
 
         <p className="text-sm text-surface-600 dark:text-dark-text-secondary break-words [overflow-wrap:anywhere]">

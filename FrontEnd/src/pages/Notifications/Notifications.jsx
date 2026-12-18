@@ -261,25 +261,25 @@ const Notifications = () => {
     switch (type) {
       case "order":
         return {
-          icon: <FiPackage />,
+          icon: <FiPackage className="size-3.5" />,
           label: "Đơn hàng",
           color: "bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-900/50",
         };
       case "promotion":
         return {
-          icon: <FiTag />,
+          icon: <FiTag className="size-3.5" />,
           label: "Khuyến mãi",
           color: "bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/50",
         };
       case "security":
         return {
-          icon: <FiShield />,
+          icon: <FiShield className="size-3.5" />,
           label: "Bảo mật",
           color: "bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/50",
         };
       default:
         return {
-          icon: <FiInfo />,
+          icon: <FiInfo className="size-3.5" />,
           label: "Hệ thống",
           color: "bg-indigo-100 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/50",
         };
@@ -455,7 +455,7 @@ const Notifications = () => {
 
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100/60 dark:border-dark-border/40">
                         <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                          <FiClock className="text-primary" />
+                          <FiClock className="size-3 text-primary shrink-0" />
                           <span>{formatRelativeTimeVi(n.createdAt)}</span>
                           <span className="mx-1">•</span>
                           {new Date(n.createdAt).toLocaleTimeString("vi-VN", {

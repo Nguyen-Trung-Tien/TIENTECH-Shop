@@ -270,7 +270,7 @@ const CheckoutForm = ({
                       )}
                       <div className="flex items-start gap-3 min-w-0">
                         <FiHome
-                          className={`mt-1 shrink-0 ${
+                          className={`size-4 mt-1 shrink-0 ${
                             isSelected
                               ? "text-primary"
                               : "text-slate-400 dark:text-dark-text-secondary"
@@ -301,7 +301,7 @@ const CheckoutForm = ({
                       : "border-slate-200 dark:border-dark-border text-slate-400 dark:text-dark-text-secondary hover:border-primary bg-slate-50 dark:bg-dark-bg"
                   }`}
                 >
-                  <FiMapPin />
+                  <FiMapPin className="size-4 shrink-0" />
                   <span className="text-xs font-black uppercase">
                     {showManual ? t("checkout:useSavedAddress") : t("checkout:enterManually")}
                   </span>

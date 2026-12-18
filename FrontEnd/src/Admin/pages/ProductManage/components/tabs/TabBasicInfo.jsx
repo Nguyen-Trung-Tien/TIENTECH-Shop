@@ -74,7 +74,7 @@ const TabBasicInfo = ({
               ) : (
                 <div className="text-center p-6 space-y-2">
                   <div className="size-14 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
-                    <FiUploadCloud className="text-2xl" />
+                    <FiUploadCloud className="size-6" />
                   </div>
                   <p className="text-xs font-bold text-slate-700 dark:text-dark-text-primary">
                     Tải ảnh chính lên
@@ -93,7 +93,7 @@ const TabBasicInfo = ({
             </div>
             {errors?.image && (
               <p className="text-xs font-bold text-rose-500 flex items-center gap-1">
-                <FiAlertCircle /> {errors.image}
+                <FiAlertCircle className="size-3.5 shrink-0" /> {errors.image}
               </p>
             )}
           </div>
@@ -152,7 +152,7 @@ const TabBasicInfo = ({
             />
             {errors?.name && (
               <p className="text-xs font-bold text-rose-500 flex items-center gap-1">
-                <FiAlertCircle /> {errors.name}
+                <FiAlertCircle className="size-3.5 shrink-0" /> {errors.name}
               </p>
             )}
           </div>
@@ -183,7 +183,7 @@ const TabBasicInfo = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary flex items-center gap-1">
-                <FiDollarSign className="text-indigo-500" /> Giá bán cơ bản (đ) *
+                <FiDollarSign className="size-4 text-indigo-500 shrink-0" /> Giá bán cơ bản (đ) *
               </label>
               <input
                 type="number"
@@ -202,7 +202,7 @@ const TabBasicInfo = ({
 
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary flex items-center gap-1">
-                <FiPercent className="text-rose-500" /> Giảm giá (%)
+                <FiPercent className="size-4 text-rose-500 shrink-0" /> Giảm giá (%)
               </label>
               <input
                 type="number"
@@ -217,7 +217,7 @@ const TabBasicInfo = ({
 
             <div className="space-y-1.5">
               <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary flex items-center gap-1">
-                <FiBox className="text-emerald-500" /> Tồn kho
+                <FiBox className="size-4 text-emerald-500 shrink-0" /> Tồn kho
               </label>
               <input
                 type="number"
@@ -256,7 +256,7 @@ const TabBasicInfo = ({
               <label className="flex items-center justify-between cursor-pointer group">
                 <div>
                   <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                    <FiLayers /> Sản phẩm có nhiều phiên bản (Biến thể)
+                    <FiLayers className="size-4 shrink-0" /> Sản phẩm có nhiều phiên bản (Biến thể)
                   </span>
                   <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary">
                     Kích hoạt nếu sản phẩm có nhiều Màu sắc, Dung lượng, RAM...

@@ -36,14 +36,14 @@ import SmartRecommendations from "./components/SmartRecommendations";
 import ProductDetailSkeleton from "./components/ProductDetailSkeleton";
 
 const specIconMap = {
-  screen: <FiMonitor />,
-  cpu: <FiCpu />,
-  ram: <FiSmartphone />,
-  rom: <FiMaximize />,
-  battery: <FiBattery />,
-  os: <FiInfo />,
-  refresh_rate: <FiZap />,
-  connectivity: <FiMoreHorizontal />,
+  screen: <FiMonitor className="size-4" />,
+  cpu: <FiCpu className="size-4" />,
+  ram: <FiSmartphone className="size-4" />,
+  rom: <FiMaximize className="size-4" />,
+  battery: <FiBattery className="size-4" />,
+  os: <FiInfo className="size-4" />,
+  refresh_rate: <FiZap className="size-4" />,
+  connectivity: <FiMoreHorizontal className="size-4" />,
 };
 
 const specLabelMap = {
@@ -277,7 +277,7 @@ const ProductDetailPage = () => {
           specsMap.set(code, {
             name: a.attribute.name || specLabelMap[code] || code,
             value: String(a.value).trim(),
-            icon: specIconMap[code] || <FiSettings />,
+            icon: specIconMap[code] || <FiSettings className="size-4" />,
           });
         }
       });
@@ -293,7 +293,7 @@ const ProductDetailPage = () => {
         specsMap.set(normalizedKey, {
           name: specLabelMap[normalizedKey] || key,
           value: String(value).trim(),
-          icon: specIconMap[normalizedKey] || <FiInfo />,
+          icon: specIconMap[normalizedKey] || <FiInfo className="size-4" />,
         });
       } else {
         specsMap.set(normalizedKey, {
@@ -311,7 +311,7 @@ const ProductDetailPage = () => {
           specsMap.set(code, {
             name: a.attribute.name || specLabelMap[code] || code,
             value: String(a.value).trim(),
-            icon: specIconMap[code] || <FiSettings />,
+            icon: specIconMap[code] || <FiSettings className="size-4" />,
           });
         }
       });
@@ -326,7 +326,7 @@ const ProductDetailPage = () => {
         specsMap.set(normalizedKey, {
           name: specLabelMap[normalizedKey] || key,
           value: String(value).trim(),
-          icon: specIconMap[normalizedKey] || <FiInfo />,
+          icon: specIconMap[normalizedKey] || <FiInfo className="size-4" />,
         });
       });
     }

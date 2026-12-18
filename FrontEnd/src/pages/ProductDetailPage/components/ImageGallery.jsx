@@ -140,7 +140,7 @@ const ImageGallery = ({
       <div className="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-dark-card/50 border border-slate-100 dark:border-dark-border space-y-2">
         <div className="text-[11px] font-bold text-slate-700 dark:text-dark-text-secondary flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-slate-900 dark:text-white font-extrabold">
-            <FiShield className="text-emerald-500" /> Cam Kết Khách Hàng
+            <FiShield className="size-3.5 text-emerald-500 shrink-0" /> Cam Kết Khách Hàng
           </span>
           <span className="text-[10px] text-primary dark:text-primary-light">
             TIENTECH An Tâm

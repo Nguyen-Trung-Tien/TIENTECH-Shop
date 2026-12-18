@@ -407,7 +407,7 @@ export default function OmniSearchModal({
                           onClick={() => executeSearch(query)}
                           className="mt-4 inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition shadow-xs cursor-pointer"
                         >
-                          <span>Tìm kiếm tất cả sản phẩm với từ khóa này</span> <FiCornerDownLeft />
+                          <span>Tìm kiếm tất cả sản phẩm với từ khóa này</span> <FiCornerDownLeft className="size-3.5 shrink-0" />
                         </button>
                       </div>
                     )}

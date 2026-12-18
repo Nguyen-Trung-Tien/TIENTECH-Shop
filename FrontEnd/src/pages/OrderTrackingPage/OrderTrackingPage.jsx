@@ -140,7 +140,7 @@ const OrderTrackingPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                 <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-dark-bg border border-surface-200/70 dark:border-dark-border">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                    <FiClock /> {t("orderDate")}
+                    <FiClock className="size-3.5 shrink-0" /> {t("orderDate")}
                   </p>
                   <p className="font-bold mt-1 text-surface-900 dark:text-white">
                     {order.createdAt
@@ -150,7 +150,7 @@ const OrderTrackingPage = () => {
                 </div>
                 <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-dark-bg border border-surface-200/70 dark:border-dark-border">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                    <FiCreditCard /> {t("tracking.methodLabel")}
+                    <FiCreditCard className="size-3.5 shrink-0" /> {t("tracking.methodLabel")}
                   </p>
                   <p className="font-bold mt-1 uppercase text-surface-900 dark:text-white">
                     {order.paymentMethod || "COD"}
@@ -158,7 +158,7 @@ const OrderTrackingPage = () => {
                 </div>
                 <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-dark-bg border border-surface-200/70 dark:border-dark-border">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                    <FiPackage /> {t("tracking.totalAmount")}
+                    <FiPackage className="size-3.5 shrink-0" /> {t("tracking.totalAmount")}
                   </p>
                   <p className="font-black mt-1 text-primary dark:text-primary-light">
                     {formatCurrency(order.totalPrice || 0)}
@@ -201,7 +201,7 @@ const OrderTrackingPage = () => {
 
               <div className="space-y-3">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-surface-500 dark:text-dark-text-secondary flex items-center gap-1.5">
-                  <FiShoppingBag /> {t("tracking.itemsTitle", { count: order.orderItems?.length || 0 })}
+                  <FiShoppingBag className="size-3.5 shrink-0" /> {t("tracking.itemsTitle", { count: order.orderItems?.length || 0 })}
                 </h3>
                 <div className="divide-y divide-surface-200 dark:divide-dark-border rounded-2xl border border-surface-200 dark:border-dark-border overflow-hidden">
                   {(order.orderItems || []).map((item) => (

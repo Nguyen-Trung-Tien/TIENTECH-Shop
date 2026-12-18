@@ -22,15 +22,15 @@ export const EmptyState = ({
     >
       <div
         className={`${
-          isCompact ? "size-12 sm:size-14 mb-3" : "size-16 sm:size-20 mb-4"
+          isCompact ? "size-11 sm:size-12 mb-3" : "size-14 sm:size-16 mb-4"
         } rounded-[var(--radius-md)] bg-[var(--surface-2)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)]`}
       >
         {React.isValidElement(Icon) ? (
           Icon
         ) : typeof Icon === "function" || Icon?.$$typeof ? (
-          <Icon className={isCompact ? "size-6" : "size-10"} strokeWidth={1.75} aria-hidden="true" />
+          <Icon className={isCompact ? "size-5" : "size-7"} strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <FiInbox className={isCompact ? "size-6" : "size-10"} strokeWidth={1.75} aria-hidden="true" />
+          <FiInbox className={isCompact ? "size-5" : "size-7"} strokeWidth={1.75} aria-hidden="true" />
         )}
       </div>
       <h3
@@ -75,8 +75,8 @@ export const ErrorState = ({
     <div
       className={`w-full flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-3xl border border-rose-200/80 dark:border-rose-950/50 bg-rose-50/30 dark:bg-rose-950/10 ${className}`}
     >
-      <div className="size-16 sm:size-20 rounded-2xl bg-rose-100/80 dark:bg-rose-900/30 border border-rose-200/70 dark:border-rose-800/50 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4">
-        <Icon className="size-10" strokeWidth={1.75} aria-hidden="true" />
+      <div className="size-14 sm:size-16 rounded-2xl bg-rose-100/80 dark:bg-rose-900/30 border border-rose-200/70 dark:border-rose-800/50 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4">
+        <Icon className="size-7" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight mb-1">
         {title}

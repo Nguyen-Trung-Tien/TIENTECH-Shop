@@ -160,7 +160,7 @@ const GenericAdminModal = ({
                     />
                   ) : (
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
-                      <FiImage className="text-3xl mb-2 text-blue-500/80" />
+                      <FiImage className="size-7 mb-2 text-blue-500/80" />
                     </div>
                   )}
                   <input

@@ -31,7 +31,7 @@ const ProductFilterBar = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
           {/* Search Input */}
           <div className="relative flex-1">
-            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-dark-text-secondary" />
+            <FiSearch className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-dark-text-secondary" />
             <input
               type="text"
               placeholder="Tìm kiếm sản phẩm theo Tên, SKU..."
@@ -48,7 +48,7 @@ const ProductFilterBar = ({
               onClick={clearFilters}
               className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 h-11 rounded-2xl bg-white dark:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-500 hover:text-rose-500 font-bold text-xs transition-all hover:border-rose-200 cursor-pointer"
             >
-              <FiTrash2 /> Xóa bộ lọc
+              <FiTrash2 className="size-3.5 shrink-0" /> Xóa bộ lọc
             </button>
             <button
               type="button"
@@ -56,7 +56,7 @@ const ProductFilterBar = ({
               className="size-11 shrink-0 bg-primary text-white rounded-2xl flex items-center justify-center hover:bg-primary-hover transition-all shadow-md shadow-primary/20 dark:shadow-none cursor-pointer"
               title="Làm mới dữ liệu"
             >
-              <FiRefreshCw className={loadingTable ? "animate-spin" : ""} />
+              <FiRefreshCw className={`size-4 ${loadingTable ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
@@ -111,7 +111,7 @@ const ProductFilterBar = ({
               className="form-checkbox size-4 text-orange-500 rounded border-slate-300 dark:border-dark-border"
             />
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary group-hover:text-orange-600 flex items-center gap-1.5">
-              <FiZap className={flashSaleOnly ? "text-orange-500 fill-orange-500" : "text-slate-400"} />
+              <FiZap className={`size-4 shrink-0 ${flashSaleOnly ? "text-orange-500 fill-orange-500" : "text-slate-400"}`} />
               Flash Sale
             </span>
           </label>

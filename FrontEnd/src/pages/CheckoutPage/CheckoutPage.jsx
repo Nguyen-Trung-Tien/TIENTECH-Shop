@@ -436,9 +436,9 @@ const CheckoutPage = () => {
       subtitle={
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
           <span>{t("common:nav.cart")}</span>
-          <FiChevronRight />
+          <FiChevronRight className="size-3.5 shrink-0" />
           <span className="text-primary">{t("checkout:title")}</span>
-          <FiChevronRight />
+          <FiChevronRight className="size-3.5 shrink-0" />
           <span>{t("checkout:summary")}</span>
         </span>
       }
@@ -470,7 +470,7 @@ const CheckoutPage = () => {
           {/* Items list */}
           <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border">
             <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-6 flex items-center gap-2">
-              <FiShoppingBag className="text-primary shrink-0" />
+              <FiShoppingBag className="size-4 text-primary shrink-0" />
               <span>{t("checkout:orderItemsTitle", { count: selectedItems.length })}</span>
             </h3>
             <div className="space-y-4">
@@ -513,7 +513,7 @@ const CheckoutPage = () => {
           <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border space-y-6">
             <div>
               <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-4 flex items-center gap-2">
-                <FiCheckCircle className="text-primary shrink-0" />
+                <FiCheckCircle className="size-4 text-primary shrink-0" />
                 <span>{t("checkout:offersTitle")}</span>
               </h3>
               <VoucherSelector

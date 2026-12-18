@@ -170,7 +170,7 @@ const OrderDetail = () => {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-surface-50 dark:bg-dark-bg p-6">
         <div className="bg-white dark:bg-dark-surface rounded-[32px] p-12 text-center shadow-soft max-w-md">
-          <FiXCircle className="text-5xl text-danger mx-auto mb-4" />
+          <FiXCircle className="size-10 text-danger mx-auto mb-4" />
           <h2 className="text-2xl font-display font-bold text-surface-900 dark:text-white mb-2">
             {t("detail.notFound")}
           </h2>

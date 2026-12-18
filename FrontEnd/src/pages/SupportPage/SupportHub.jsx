@@ -20,7 +20,7 @@ const SupportHub = () => {
       title: "Câu Hỏi Thường Gặp (FAQ)",
       desc: "Giải đáp nhanh các thắc mắc phổ biến về đơn hàng, cấu hình sản phẩm & tài khoản.",
       icon: (
-        <FiHelpCircle className="text-blue-600 dark:text-blue-400" size={32} />
+        <FiHelpCircle className="size-6 text-blue-600 dark:text-blue-400" />
       ),
       link: "/support/faq",
       badge: "Phổ biến nhất",
@@ -31,10 +31,7 @@ const SupportHub = () => {
       title: "Chính Sách Bảo Hành",
       desc: "Cam kết chính hãng nguyên seal 100%, bảo hành điện tử & vệ sinh phần cứng định kỳ.",
       icon: (
-        <FiShield
-          className="text-emerald-600 dark:text-emerald-400"
-          size={32}
-        />
+        <FiShield className="size-6 text-emerald-600 dark:text-emerald-400" />
       ),
       link: "/support/warranty",
       badge: "Cam kết 100%",
@@ -45,7 +42,7 @@ const SupportHub = () => {
       title: "Vận Chuyển & Đổi Trả",
       desc: "Miễn phí giao hàng toàn quốc, chính sách 1 đổi 1 trong 7 ngày nếu lỗi nhà sản xuất.",
       icon: (
-        <FiTruck className="text-amber-600 dark:text-amber-400" size={32} />
+        <FiTruck className="size-6 text-amber-600 dark:text-amber-400" />
       ),
       link: "/support/shipping-returns",
       badge: "7 Ngày đổi trả",
@@ -56,10 +53,7 @@ const SupportHub = () => {
       title: "Thanh Toán Trực Tuyến",
       desc: "Hướng dẫn thanh toán qua VNPay, PayPal, Chuyển khoản QR code & COD an toàn.",
       icon: (
-        <FiCreditCard
-          className="text-purple-600 dark:text-purple-400"
-          size={32}
-        />
+        <FiCreditCard className="size-6 text-purple-600 dark:text-purple-400" />
       ),
       link: "/support/payment",
       badge: "Bảo mật SSL",
@@ -162,7 +156,7 @@ const SupportHub = () => {
                   to={cat.link}
                   className="inline-flex items-center gap-2 font-black text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:underline"
                 >
-                  Xem chi tiết <FiArrowRight />
+                  Xem chi tiết <FiArrowRight className="size-3.5 shrink-0" />
                 </Link>
               </div>
             </m.div>
@@ -176,7 +170,7 @@ const SupportHub = () => {
           {/* Quick Helpful Articles */}
           <div className="lg:col-span-7 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <h3 className="text-lg font-black text-slate-900 dark:text-white mb-6 flex items-center gap-2">
-              <FiFileText className="text-blue-600" /> Bài Viết Hướng Dẫn Hữu
+              <FiFileText className="size-5 text-blue-600 shrink-0" /> Bài Viết Hướng Dẫn Hữu
               Ích
             </h3>
 
@@ -188,10 +182,10 @@ const SupportHub = () => {
                   className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all group"
                 >
                   <span className="flex items-center gap-3">
-                    <FiCheckCircle className="text-blue-600 shrink-0" />
+                    <FiCheckCircle className="size-4 text-blue-600 shrink-0" />
                     {art.title}
                   </span>
-                  <FiArrowRight className="group-hover:translate-x-1 transition-transform text-slate-400 group-hover:text-blue-600" />
+                  <FiArrowRight className="size-4 shrink-0 group-hover:translate-x-1 transition-transform text-slate-400 group-hover:text-blue-600" />
                 </Link>
               ))}
             </div>

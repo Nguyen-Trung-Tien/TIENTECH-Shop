@@ -517,11 +517,12 @@ const ProductCard = ({ product, variant = "default" }) => {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <FaStar
                     key={i}
-                    className={
+                    className={`size-2.5 ${
                       Number(avgRating || 5) >= i + 1
                         ? "fill-current"
                         : "text-slate-200 dark:text-slate-700"
-                    }
+                    }`}
+                    aria-hidden="true"
                   />
                 ))}
               </div>

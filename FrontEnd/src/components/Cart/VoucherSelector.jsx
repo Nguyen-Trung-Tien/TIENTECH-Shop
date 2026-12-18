@@ -209,7 +209,7 @@ const VoucherSelector = ({ subtotal, onApply, appliedVoucher, onRemove }) => {
                 {t("checkout:voucher.chooseFromList")}
               </span>
             </div>
-            <FiChevronRight className="text-slate-300 dark:text-slate-700 group-hover:text-primary dark:group-hover:text-primary-light shrink-0" />
+            <FiChevronRight className="size-4 text-slate-300 dark:text-slate-700 group-hover:text-primary dark:group-hover:text-primary-light shrink-0" />
           </button>
         </div>
       )}

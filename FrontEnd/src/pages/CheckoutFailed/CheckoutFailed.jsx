@@ -121,7 +121,7 @@ const CheckoutFailed = () => {
           }}
           className="size-16 bg-gradient-to-tr from-rose-600 to-red-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-4 shadow-lg shadow-red-500/30"
         >
-          <FiXCircle size={36} />
+          <FiXCircle className="size-7" />
         </Motion.div>
 
         {/* TITLE */}
@@ -166,7 +166,7 @@ const CheckoutFailed = () => {
         {order && order.paymentStatus === "unpaid" && (
           <div className="mb-6 text-left space-y-3">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <FiCreditCard className="text-primary" /> {t("failed.chooseAnotherMethod")}
+              <FiCreditCard className="size-4 text-primary shrink-0" /> {t("failed.chooseAnotherMethod")}
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -194,7 +194,7 @@ const CheckoutFailed = () => {
                       {t("failed.codTitle")}
                     </h4>
                     {selectedMethod === "cod" && (
-                      <FiCheck className="text-primary" />
+                      <FiCheck className="size-4 text-primary shrink-0" />
                     )}
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
@@ -227,7 +227,7 @@ const CheckoutFailed = () => {
                       {t("failed.vnpayTitle")}
                     </h4>
                     {selectedMethod === "vnpay" && (
-                      <FiCheck className="text-primary" />
+                      <FiCheck className="size-4 text-primary shrink-0" />
                     )}
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">

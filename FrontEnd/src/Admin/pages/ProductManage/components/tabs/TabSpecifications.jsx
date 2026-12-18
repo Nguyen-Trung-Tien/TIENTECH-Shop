@@ -14,21 +14,21 @@ const TabSpecifications = ({
   const getAttrIcon = (code) => {
     switch (code) {
       case "cpu":
-        return <FiCpu className="text-indigo-500" />;
+        return <FiCpu className="size-4 text-indigo-500" />;
       case "ram":
-        return <FiLayers className="text-indigo-500" />;
+        return <FiLayers className="size-4 text-indigo-500" />;
       case "rom":
-        return <FiBox className="text-indigo-500" />;
+        return <FiBox className="size-4 text-indigo-500" />;
       case "os":
-        return <FiSettings className="text-indigo-500" />;
+        return <FiSettings className="size-4 text-indigo-500" />;
       case "screen":
-        return <FiMonitor className="text-indigo-500" />;
+        return <FiMonitor className="size-4 text-indigo-500" />;
       case "refresh_rate":
-        return <FiZap className="text-indigo-500" />;
+        return <FiZap className="size-4 text-indigo-500" />;
       case "battery":
-        return <FiBattery className="text-indigo-500" />;
+        return <FiBattery className="size-4 text-indigo-500" />;
       default:
-        return <FiTag className="text-indigo-500" />;
+        return <FiTag className="size-4 text-indigo-500" />;
     }
   };
 
@@ -52,7 +52,7 @@ const TabSpecifications = ({
               </option>
             ))}
           </select>
-          <FiChevronDown className="absolute right-4 top-[38px] text-slate-400 pointer-events-none" />
+          <FiChevronDown className="size-4 absolute right-4 top-[38px] text-slate-400 pointer-events-none" />
         </div>
 
         <div className="space-y-2 relative">
@@ -71,7 +71,7 @@ const TabSpecifications = ({
               </option>
             ))}
           </select>
-          <FiChevronDown className="absolute right-4 top-[38px] text-slate-400 pointer-events-none" />
+          <FiChevronDown className="size-4 absolute right-4 top-[38px] text-slate-400 pointer-events-none" />
         </div>
       </div>
 
@@ -80,7 +80,7 @@ const TabSpecifications = ({
         <div className="flex items-center justify-between">
           <div>
             <h4 className="text-sm font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
-              <FiSettings /> Thông số kỹ thuật chi tiết
+              <FiSettings className="size-4 shrink-0" /> Thông số kỹ thuật chi tiết
             </h4>
             <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary mt-0.5">
               Điền các thông số để giúp khách hàng tìm kiếm và so sánh dễ dàng hơn.
@@ -134,7 +134,7 @@ const TabSpecifications = ({
             disabled={isGeneratingDesc || !formData.name}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-indigo-200 dark:shadow-none transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
-            <FiCpu className={isGeneratingDesc ? "animate-spin" : ""} />
+            <FiCpu className={`size-4 shrink-0 ${isGeneratingDesc ? "animate-spin" : ""}`} />
             {isGeneratingDesc ? "Đang tạo bằng AI..." : "Tạo bằng AI"}
           </button>
         </div>

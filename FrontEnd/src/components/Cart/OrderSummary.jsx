@@ -25,7 +25,7 @@ const OrderSummary = ({
   return (
     <div className="bg-white dark:bg-gray-900 rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 text-gray-900 dark:text-white shadow-xl border border-gray-200 dark:border-gray-800">
       <h2 className="text-lg sm:text-xl font-black uppercase tracking-widest mb-6 sm:mb-8 flex items-center gap-3">
-        <FiCheckCircle className="text-primary" />
+        <FiCheckCircle className="size-5 text-primary shrink-0" />
         Tóm tắt đơn hàng
       </h2>
 
@@ -53,7 +53,7 @@ const OrderSummary = ({
         {appliedVoucher && (
           <div className="flex justify-between items-center text-emerald-500">
             <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
-              <FiPercent /> Giảm giá ({appliedVoucher.code})
+              <FiPercent className="size-3.5 shrink-0" /> Giảm giá ({appliedVoucher.code})
             </span>
             <span className="font-black">
               -{discountAmount.toLocaleString()}₫
@@ -95,7 +95,7 @@ const OrderSummary = ({
           disabled={items.length === 0 || loading}
         >
           TIẾP TỤC THANH TOÁN
-          <FiArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+          <FiArrowRight className="size-4 ml-2 group-hover:translate-x-1 transition-transform" />
         </Button>
       )}
 

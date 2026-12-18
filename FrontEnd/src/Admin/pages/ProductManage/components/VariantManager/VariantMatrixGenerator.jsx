@@ -170,7 +170,7 @@ const VariantMatrixGenerator = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-dark-border pb-4">
         <div>
           <h4 className="text-sm font-black uppercase text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
-            <FiLayers /> Thiết lập Thuộc tính Phân loại
+            <FiLayers className="size-4 shrink-0" /> Thiết lập Thuộc tính Phân loại
           </h4>
           <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary mt-0.5">
             Click vào ô để chọn danh sách cuộn tự động hoặc bấm các nút gợi ý nhanh bên dưới.
@@ -181,14 +181,14 @@ const VariantMatrixGenerator = ({
           onClick={generateVariants}
           className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-indigo-200 dark:shadow-none transition-all active:scale-95 cursor-pointer shrink-0"
         >
-          <FiZap /> Sinh {localOptions.reduce((acc, opt) => acc * (opt.values.filter(Boolean).length || 1), 1)} Biến thể tự động
+          <FiZap className="size-4 shrink-0" /> Sinh {localOptions.reduce((acc, opt) => acc * (opt.values.filter(Boolean).length || 1), 1)} Biến thể tự động
         </button>
       </div>
 
       {/* Preset Fast Buttons */}
       <div className="space-y-2">
         <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-          <FiZap className="text-amber-500" aria-hidden="true" />
+          <FiZap className="size-4 text-amber-500 shrink-0" aria-hidden="true" />
           <span>Thêm nhanh mẫu phân loại có sẵn:</span>
         </span>
         <div className="flex flex-wrap gap-2">
@@ -283,7 +283,7 @@ const VariantMatrixGenerator = ({
                       onClick={() => addOptionValue(optIndex)}
                       className="px-3 py-1.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-indigo-600 font-bold text-xs hover:bg-indigo-50 transition-all flex items-center gap-1 cursor-pointer"
                     >
-                      <FiPlus /> Thêm giá trị
+                      <FiPlus className="size-3.5 shrink-0" /> Thêm giá trị
                     </button>
                   </div>
 
@@ -299,7 +299,7 @@ const VariantMatrixGenerator = ({
                     <div className="space-y-1 pt-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="inline-flex items-center gap-1 text-[9px] font-bold text-slate-400 uppercase mr-1">
-                          <FiInfo className="text-amber-500" aria-hidden="true" />
+                          <FiInfo className="size-4 text-amber-500 shrink-0" aria-hidden="true" />
                           <span>Đã lưu trước đó ({savedDbValues.length}):</span>
                         </span>
                         {visibleBadges.map((v, i) => {
@@ -350,7 +350,7 @@ const VariantMatrixGenerator = ({
                   className="text-slate-400 hover:text-rose-500 p-2 cursor-pointer pt-2"
                   title="Xóa nhóm thuộc tính này"
                 >
-                  <FiTrash2 />
+                  <FiTrash2 className="size-4" />
                 </button>
               </div>
             </div>
@@ -362,7 +362,7 @@ const VariantMatrixGenerator = ({
           onClick={addOption}
           className="flex items-center gap-2 text-xs font-black uppercase text-indigo-600 dark:text-indigo-400 hover:underline pt-1 cursor-pointer"
         >
-          <FiPlus /> Thêm nhóm thuộc tính phân loại mới
+          <FiPlus className="size-4 shrink-0" /> Thêm nhóm thuộc tính phân loại mới
         </button>
       </div>
     </div>

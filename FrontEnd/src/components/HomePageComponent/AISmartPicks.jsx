@@ -74,7 +74,7 @@ const AISmartPicks = ({ products, title = "Dành Riêng Cho Bạn" }) => {
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
               <span>{title}</span>
               <span className="hidden sm:inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                <FiCheckCircle className="mr-1" /> Cá nhân hóa
+                <FiCheckCircle className="size-3.5 mr-1 shrink-0" /> Cá nhân hóa
               </span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
@@ -127,7 +127,7 @@ const AISmartPicks = ({ products, title = "Dành Riêng Cho Bạn" }) => {
                     {/* Real recommendation signal badge */}
                     <div className="absolute -top-2.5 left-3 z-10 pointer-events-none max-w-[calc(100%-1.5rem)]">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-600 text-[10px] font-black text-white font-mono shadow-xs uppercase tracking-wider truncate max-w-full">
-                        <FiCpu className="text-[9px] shrink-0" /> {badgeLabel}
+                        <FiCpu className="size-3 shrink-0" /> {badgeLabel}
                       </span>
                     </div>
                     <ProductCard product={product} />

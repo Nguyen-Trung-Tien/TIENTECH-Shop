@@ -458,7 +458,7 @@ const ProductInfo = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
                   <label className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <FiSearch className="text-primary" /> Năm sinh:
+                    <FiSearch className="size-3.5 text-primary shrink-0" /> Năm sinh:
                   </label>
                   <select
                     value={birthYear}
@@ -807,7 +807,7 @@ const ProductInfo = ({
             }`}
           >
             {isWishlisted ? (
-              <FaHeart className="text-lg" />
+              <FaHeart className="size-4.5 fill-current" />
             ) : (
               <FiHeart className="size-4.5" />
             )}

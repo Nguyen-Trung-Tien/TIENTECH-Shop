@@ -64,8 +64,8 @@ const FortuneResultsGrid = ({
           </div>
         ) : products.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-16 sm:p-24 text-center border-2 border-dashed border-slate-200 dark:border-slate-800">
-            <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto mb-5 flex items-center justify-center">
-              <Layers className="size-9" />
+            <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto mb-5 flex items-center justify-center">
+              <Layers className="size-7" />
             </div>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
               Không tìm thấy sản phẩm phù hợp bộ lọc

@@ -26,7 +26,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
     <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-center gap-2">
         <span className="text-amber-600 dark:text-amber-400 text-lg flex items-center">
-          <FiZap aria-hidden="true" />
+          <FiZap className="size-4 shrink-0" aria-hidden="true" />
         </span>
         <div>
           <h5 className="text-xs font-black uppercase text-amber-900 dark:text-amber-300">
@@ -81,7 +81,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
           onClick={handleApply}
           className="h-9 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 shrink-0"
         >
-          <FiCheckCircle /> Áp dụng tất cả
+          <FiCheckCircle className="size-4 shrink-0" /> Áp dụng tất cả
         </button>
       </div>
     </div>

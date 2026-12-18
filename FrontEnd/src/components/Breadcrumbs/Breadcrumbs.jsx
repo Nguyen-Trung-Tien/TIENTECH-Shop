@@ -23,7 +23,7 @@ const Breadcrumbs = ({ customPaths = [] }) => {
         <span>Trang chủ</span>
       </Link>
 
-      {pathnames.length > 0 && <FiChevronRight className="flex-shrink-0" />}
+      {pathnames.length > 0 && <FiChevronRight className="size-3 shrink-0" />}
 
       {pathnames.map((value, index) => {
         const last = index === pathnames.length - 1;
@@ -47,7 +47,7 @@ const Breadcrumbs = ({ customPaths = [] }) => {
                 >
                   {displayName}
                 </Link>
-                <FiChevronRight className="flex-shrink-0" />
+                <FiChevronRight className="size-3 shrink-0" />
               </>
             )}
           </React.Fragment>

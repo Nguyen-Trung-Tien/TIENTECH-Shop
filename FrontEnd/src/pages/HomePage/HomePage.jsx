@@ -45,14 +45,6 @@ const HomePage = () => {
           </div>
         )}
 
-        {/* Top Product Filter & Grid */}
-        <ProductSection
-          products={homeData?.products}
-          categories={homeData?.categories}
-          brands={homeData?.brands}
-          parentLoading={homeLoading}
-        />
-
         {/* Bento Hero Grid */}
         <HeroSection homeData={homeData} loading={homeLoading} />
 
@@ -65,8 +57,13 @@ const HomePage = () => {
         {/* Flash Sale Countdown */}
         <FlashSale products={homeData?.flashSale} parentLoading={homeLoading} />
 
-        {/* Brand Showcase */}
-        <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />
+        {/* Product Filter & Grid */}
+        <ProductSection
+          products={homeData?.products}
+          categories={homeData?.categories}
+          brands={homeData?.brands}
+          parentLoading={homeLoading}
+        />
 
         {/* AI Smart Recommendations */}
         {personalizedRecs.length > 0 && (
@@ -75,6 +72,9 @@ const HomePage = () => {
             title={t("home.personalizedTitle")}
           />
         )}
+
+        {/* Brand Showcase */}
+        <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />
 
         {/* Catalog & Tools Gateway */}
         <section className="container-custom py-5">

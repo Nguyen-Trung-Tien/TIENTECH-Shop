@@ -73,7 +73,7 @@ const ProductFormModal = ({
                 <span>{editProduct ? t("admin:products.editProduct") : t("admin:products.addProduct")}</span>
                 {isBasicValid && (
                   <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                    <FiCheck /> Sẵn sàng đăng
+                    <FiCheck className="size-3.5 shrink-0" /> Sẵn sàng đăng
                   </span>
                 )}
               </h3>
@@ -97,28 +97,28 @@ const ProductFormModal = ({
               {
                 id: "basic",
                 label: "1. Thông tin cơ bản",
-                icon: <FiInfo />,
+                icon: <FiInfo className="size-4" />,
                 hasError: Boolean(errors.name || errors.price || errors.category),
                 isValid: isBasicValid,
               },
               {
                 id: "attributes",
                 label: "2. Thông số & AI",
-                icon: <FiLayers />,
+                icon: <FiLayers className="size-4" />,
                 hasError: false,
                 isValid: true,
               },
               {
                 id: "variants",
                 label: "3. Biến thể sản phẩm",
-                icon: <FiPackage />,
+                icon: <FiPackage className="size-4" />,
                 hasError: Boolean(errors.variants),
                 isValid: formData.hasVariants ? formData.variants?.length > 0 && !errors.variants : true,
               },
               {
                 id: "flashsale",
                 label: "4. Cấu hình Sale",
-                icon: <FiZap />,
+                icon: <FiZap className="size-4" />,
                 hasError: Boolean(errors.flashSalePrice || errors.flashSaleEnd),
                 isValid: true,
               },
@@ -150,7 +150,7 @@ const ProductFormModal = ({
           {/* Validation Banner if any error */}
           {Object.keys(errors).length > 0 && (
             <div className="px-6 py-2 bg-rose-50 dark:bg-rose-950/40 border-b border-rose-100 dark:border-rose-900/30 flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-bold">
-              <FiAlertCircle className="shrink-0" />
+              <FiAlertCircle className="size-4 shrink-0" />
               <span>Vui lòng kiểm tra lại thông tin bị thiếu: {Object.values(errors).join(", ")}</span>
             </div>
           )}

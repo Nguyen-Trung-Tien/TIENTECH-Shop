@@ -102,7 +102,7 @@ const Dashboard = () => {
       {
         title: t("admin:dashboard.kpi.revenue"),
         value: formatVnd(totalRevenue),
-        icon: <DollarSign />,
+        icon: <DollarSign className="size-5" />,
         change: `${changeRevenue > 0 ? "+" : ""}${changeRevenue}%`,
         isIncrease: changeRevenue >= 0,
         link: "/admin/revenue",
@@ -110,7 +110,7 @@ const Dashboard = () => {
       {
         title: t("admin:dashboard.kpi.totalOrders"),
         value: Number(totalOrders).toLocaleString(),
-        icon: <ShoppingCart />,
+        icon: <ShoppingCart className="size-5" />,
         change: `${changeOrders > 0 ? "+" : ""}${changeOrders}%`,
         isIncrease: changeOrders >= 0,
         link: "/admin/orders",
@@ -118,14 +118,14 @@ const Dashboard = () => {
       {
         title: t("admin:dashboard.kpi.pendingOrders"),
         value: Number(pendingOrdersCount).toLocaleString(),
-        icon: <Clock />,
+        icon: <Clock className="size-5" />,
         isIncrease: Number(pendingOrdersCount) === 0,
         link: "/admin/orders?tab=pending",
       },
       {
         title: t("admin:dashboard.kpi.lowStockSku"),
         value: `${Number(lowStockCount).toLocaleString()} ${t("admin:dashboard.kpi.skuSuffix")}`,
-        icon: <AlertTriangle />,
+        icon: <AlertTriangle className="size-5" />,
         isIncrease: Number(lowStockCount) === 0,
         link: "/admin/products",
       },

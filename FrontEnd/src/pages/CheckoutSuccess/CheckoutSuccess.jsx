@@ -83,7 +83,7 @@ const CheckoutSuccess = () => {
           transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.1 }}
           className="size-18 bg-gradient-to-tr from-emerald-600 to-teal-400 rounded-2xl flex items-center justify-center text-white mx-auto mb-5 shadow-xl shadow-emerald-500/25"
         >
-          <FiCheckCircle size={36} />
+          <FiCheckCircle className="size-7" />
         </Motion.div>
 
         <div className="space-y-1.5 mb-3">
@@ -101,14 +101,14 @@ const CheckoutSuccess = () => {
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-              <FiPackage className="text-emerald-500" /> {t("success.orderCode")}
+              <FiPackage className="size-3.5 text-emerald-500 shrink-0" /> {t("success.orderCode")}
             </span>
             <button
               type="button"
               onClick={handleCopyCode}
               className="flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
-              {copied ? <FiCheck className="text-emerald-500" /> : <FiCopy />}
+              {copied ? <FiCheck className="size-3.5 text-emerald-500" /> : <FiCopy className="size-3.5" />}
               <span>{copied ? t("success.copied") : t("success.copy")}</span>
             </button>
           </div>
@@ -129,12 +129,12 @@ const CheckoutSuccess = () => {
 
           <div className="pt-2.5 border-t border-slate-200/60 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5 font-medium">
-              <FiTruck className="text-blue-500 shrink-0" />
+              <FiTruck className="size-3.5 text-blue-500 shrink-0" />
               {t("success.estimatedDelivery")}
             </span>
             {order?.paymentMethod && (
               <span className="flex items-center gap-1.5 font-medium uppercase">
-                <FiCreditCard className="text-emerald-500 shrink-0" />
+                <FiCreditCard className="size-3.5 text-emerald-500 shrink-0" />
                 <strong className="text-slate-800 dark:text-slate-200">
                   {order.paymentMethod}
                 </strong>

@@ -15,7 +15,7 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
           />
           <div>
             <span className="text-base font-black uppercase text-orange-600 dark:text-orange-400 flex items-center gap-2">
-              <FiZap className={formData.isFlashSale ? "fill-orange-500" : ""} /> Kích hoạt Flash Sale
+              <FiZap className={`size-4 shrink-0 ${formData.isFlashSale ? "fill-orange-500" : ""}`} /> Kích hoạt Flash Sale
             </span>
             <p className="text-xs text-slate-500 dark:text-dark-text-secondary mt-0.5">
               Sản phẩm sẽ được đưa vào khu vực khuyến mãi giới hạn giờ trên trang chủ.
@@ -41,7 +41,7 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
               />
               {errors?.flashSalePrice && (
                 <p className="text-[10px] font-bold text-rose-500 flex items-center gap-1">
-                  <FiAlertCircle /> {errors.flashSalePrice}
+                  <FiAlertCircle className="size-3.5 shrink-0" /> {errors.flashSalePrice}
                 </p>
               )}
             </div>
@@ -72,7 +72,7 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
               />
               {errors?.flashSaleEnd && (
                 <p className="text-[10px] font-bold text-rose-500 flex items-center gap-1">
-                  <FiAlertCircle /> {errors.flashSaleEnd}
+                  <FiAlertCircle className="size-3.5 shrink-0" /> {errors.flashSaleEnd}
                 </p>
               )}
             </div>

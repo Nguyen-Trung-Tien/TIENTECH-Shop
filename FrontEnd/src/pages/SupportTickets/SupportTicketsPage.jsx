@@ -807,7 +807,7 @@ export const SupportTicketsPage = () => {
               {selectedTicket.adminReply ? (
                 <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/40 text-sm text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
                   <div className="flex items-center gap-2 mb-2 text-xs font-bold text-blue-600 dark:text-blue-400 pb-2 border-b border-blue-100 dark:border-blue-900/40">
-                    <FiCheckCircle />
+                    <FiCheckCircle className="size-3.5 shrink-0" />
                     <span>
                       {selectedTicket.replier?.username
                         ? `${selectedTicket.replier.username} đã phản hồi`

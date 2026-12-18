@@ -85,7 +85,7 @@ const ReviewComponent = ({
           </p>
         </div>
         <div className="flex items-center gap-2 bg-slate-50 dark:bg-dark-bg px-4 py-2 rounded-2xl border border-slate-100 dark:border-dark-border self-start md:self-auto">
-          <FiMessageSquare className="text-primary dark:text-brand" />
+          <FiMessageSquare className="size-4 text-primary dark:text-brand shrink-0" />
           <span className="text-xs font-extrabold text-slate-700 dark:text-white uppercase tracking-wider tabular-nums">
             {t("reviewsSection.countBadge", { count: totalReviews })}
           </span>

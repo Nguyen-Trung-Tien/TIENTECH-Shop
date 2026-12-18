@@ -84,7 +84,7 @@ const TrendChart = ({ data }) => {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h4 className="text-base font-semibold text-slate-900 dark:text-white uppercase tracking-tight flex items-center gap-2">
-            <FiTrendingDown className="text-indigo-600" /> Xu hướng giá dự kiến
+            <FiTrendingDown className="size-4 text-indigo-600 shrink-0" /> Xu hướng giá dự kiến
           </h4>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
             Biểu đồ biến động giá trong 90 ngày tới
@@ -192,7 +192,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           text: "text-emerald-600",
           border: "border-emerald-100 dark:border-emerald-900/30",
           label: "Mua ngay",
-          icon: <FiCheckCircle />,
+          icon: <FiCheckCircle className="size-5" />,
           suggestion: data?.aiAnalysis?.suggestion,
         };
       case "WAIT":
@@ -201,7 +201,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           text: "text-amber-600",
           border: "border-amber-100 dark:border-amber-900/30",
           label: "Nên chờ",
-          icon: <FiClock />,
+          icon: <FiClock className="size-5" />,
           suggestion: data?.aiAnalysis?.suggestion,
         };
       case "SKIP":
@@ -210,7 +210,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           text: "text-rose-600",
           border: "border-rose-100 dark:border-rose-900/30",
           label: "Cân nhắc bỏ qua",
-          icon: <FiAlertTriangle />,
+          icon: <FiAlertTriangle className="size-5" />,
           suggestion: data?.aiAnalysis?.suggestion,
         };
       default:
@@ -219,7 +219,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           text: "text-slate-600 dark:text-dark-text-secondary",
           border: "border-slate-100 dark:border-dark-border",
           label: "Chưa rõ",
-          icon: <FiInfo />,
+          icon: <FiInfo className="size-5" />,
         };
     }
   }, [data]);
@@ -326,18 +326,18 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
                   />
 
                   <StatCard
-                    icon={<FiShoppingBag />}
+                    icon={<FiShoppingBag className="size-5" />}
                     label="Giá hợp lý nên mua"
                     value={`${fairPrice > 0 ? fairPrice.toLocaleString() : "---"}đ`}
                     subValue={
                       <>
-                        <FiTrendingDown /> {fairPriceComparisonText}
+                        <FiTrendingDown className="size-3.5 shrink-0" /> {fairPriceComparisonText}
                       </>
                     }
                   />
 
                   <StatCard
-                    icon={<FiShield />}
+                    icon={<FiShield className="size-5" />}
                     label="Độ tin cậy dự báo"
                     value={`${data?.aiAnalysis?.reliability || data?.reliability}%`}
                     reliability={

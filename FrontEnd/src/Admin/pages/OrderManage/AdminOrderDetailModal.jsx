@@ -222,7 +222,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       {processingAction ? (
                         <UnifiedSpinner size="xs" />
                       ) : (
-                        <FiCheckCircle />
+                        <FiCheckCircle className="size-4 shrink-0" />
                       )}
                       Duyệt Hủy Đơn (Hoàn Kho)
                     </button>
@@ -288,7 +288,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       {processingAction ? (
                         <UnifiedSpinner size="xs" />
                       ) : (
-                        <FiCheckCircle />
+                        <FiCheckCircle className="size-4 shrink-0" />
                       )}
                       Duyệt Tất Cả Trả Hàng (Nhập Kho)
                     </button>
@@ -300,7 +300,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                       {processingAction ? (
                         <UnifiedSpinner size="xs" />
                       ) : (
-                        <FiXCircle />
+                        <FiXCircle className="size-4 shrink-0" />
                       )}
                       Từ Chối Tất Cả
                     </button>
@@ -314,7 +314,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-dark-bg/40 border border-slate-100 dark:border-dark-border space-y-2.5">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-                <FiUser className="text-primary" /> Thông tin khách hàng
+                <FiUser className="size-4 text-primary shrink-0" /> Thông tin khách hàng
               </h4>
               <div className="space-y-1.5 text-xs text-slate-700 dark:text-dark-text-primary min-w-0">
                 <p className="font-bold text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">
@@ -334,7 +334,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
 
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-dark-bg/40 border border-slate-100 dark:border-dark-border space-y-2.5 min-w-0">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-                <FiMapPin className="text-primary" /> Địa chỉ giao hàng
+                <FiMapPin className="size-4 text-primary shrink-0" /> Địa chỉ giao hàng
               </h4>
               <p className="text-xs text-slate-700 dark:text-dark-text-primary font-medium leading-relaxed break-words [overflow-wrap:anywhere]">
                 {order.shippingAddress || "Chưa cập nhật địa chỉ"}
@@ -350,7 +350,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
           {/* Products Table */}
           <div className="space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-              <FiPackage className="text-primary" /> Danh sách sản phẩm (
+              <FiPackage className="size-4 text-primary shrink-0" /> Danh sách sản phẩm (
               {order.orderItems?.length || 0})
             </h4>
 
@@ -502,7 +502,7 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
             order.confirmationHistory.length > 0 && (
               <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-dark-bg/40 border border-slate-100 dark:border-dark-border space-y-3">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary flex items-center gap-2">
-                  <FiClock className="text-primary" /> Nhật ký lịch sử đơn hàng
+                  <FiClock className="size-4 text-primary shrink-0" /> Nhật ký lịch sử đơn hàng
                 </h4>
                 <div className="space-y-2.5 pl-2 border-l-2 border-slate-200 dark:border-dark-border ml-1">
                   {order.confirmationHistory.map((hist, idx) => (

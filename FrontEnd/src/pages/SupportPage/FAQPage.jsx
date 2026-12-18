@@ -9,11 +9,11 @@ const FAQPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const categories = [
-    { id: "all", label: "Tất cả câu hỏi", icon: <FiHelpCircle /> },
-    { id: "product", label: "Sản phẩm & AI Setup", icon: <FiShield /> },
-    { id: "order", label: "Đơn hàng & Giao hàng", icon: <FiPackage /> },
-    { id: "payment", label: "Thanh toán", icon: <FiCreditCard /> },
-    { id: "warranty", label: "Bảo hành & Đổi trả", icon: <FiRefreshCw /> },
+    { id: "all", label: "Tất cả câu hỏi", icon: <FiHelpCircle className="size-3.5 shrink-0" /> },
+    { id: "product", label: "Sản phẩm & AI Setup", icon: <FiShield className="size-3.5 shrink-0" /> },
+    { id: "order", label: "Đơn hàng & Giao hàng", icon: <FiPackage className="size-3.5 shrink-0" /> },
+    { id: "payment", label: "Thanh toán", icon: <FiCreditCard className="size-3.5 shrink-0" /> },
+    { id: "warranty", label: "Bảo hành & Đổi trả", icon: <FiRefreshCw className="size-3.5 shrink-0" /> },
   ];
 
   const faqs = [

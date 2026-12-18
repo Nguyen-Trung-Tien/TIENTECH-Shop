@@ -72,7 +72,7 @@ const AdminSearch = () => {
     <AdminPageShell
       title={
         <span className="flex items-center gap-3">
-          <FiSearch className="text-primary shrink-0" />
+          <FiSearch className="size-4 text-primary shrink-0" />
           <span>Kết quả tìm kiếm</span>
         </span>
       }
