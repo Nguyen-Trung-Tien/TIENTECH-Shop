@@ -144,6 +144,20 @@
     "goHome": "Quay về trang chủ",
     "browseProducts": "Khám phá sản phẩm"
   },
+  "serverError": {
+    "badge": "Lỗi máy chủ",
+    "title": "Hệ thống đang gặp sự cố tạm thời",
+    "description": "Máy chủ không thể xử lý yêu cầu lúc này. Vui lòng thử tải lại trang hoặc quay về trang chủ.",
+    "retry": "Thử lại",
+    "goHome": "Quay về trang chủ"
+  },
+  "routeLoading": {
+    "userMessage": "Đang tải dữ liệu...",
+    "userSubMessage": "Hệ sinh thái công nghệ TIEN TECH",
+    "orderResultMessage": "Đang tải kết quả đơn hàng...",
+    "adminMessage": "Đang tải trang quản trị...",
+    "adminSubMessage": "TIEN TECH Admin Portal"
+  },
   "contact": {
     "metaTitle": "Liên hệ & Hỗ trợ",
     "metaDescription": "Gửi yêu cầu tư vấn sản phẩm, bảo hành hoặc hỗ trợ đơn hàng tới đội ngũ chăm sóc khách hàng TIENTECH Shop.",

@@ -5,6 +5,7 @@ import PrivateRoute from "./PrivateRoute";
 import LayoutComponent from "../components/LayoutComponent/LayoutComponent";
 
 import React, { Suspense, lazy } from "react";
+import { useTranslation } from "react-i18next";
 import BrandLoader from "../components/Loading/BrandLoader";
 
 const HomePage = lazy(() => import("../pages/HomePage/HomePage"));
@@ -21,6 +22,7 @@ const ProductCompareHub = lazy(() => import("../features/compare/ComparePage"));
 const Profile = lazy(() => import("../pages/Profile/Profile"));
 const Notifications = lazy(() => import("../pages/Notifications/Notifications"));
 const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
+const ServerErrorPage = lazy(() => import("../pages/ServerError/ServerErrorPage"));
 const ProductDetailPage = lazy(() => import("../pages/ProductDetailPage/ProductDetailPage"));
 const ProductListPage = lazy(() => import("../pages/ProductListPage/ProductListPage"));
 const FortuneProducts = lazy(() => import("../components/FortuneProducts/FortuneProducts"));
@@ -39,13 +41,21 @@ const WarrantyPage = lazy(() => import("../pages/SupportPage/WarrantyPage"));
 const ShippingPage = lazy(() => import("../pages/SupportPage/ShippingPage"));
 const PaymentPage = lazy(() => import("../pages/SupportPage/PaymentPage"));
 
-const UserLoadingFallback = () => (
-  <BrandLoader
-    minHeight="min-h-[70vh]"
-    message="Đang tải dữ liệu..."
-    subMessage="Hệ sinh thái công nghệ TIEN TECH"
-  />
-);
+const UserLoadingFallback = () => {
+  const { t } = useTranslation("common");
+  return (
+    <BrandLoader
+      minHeight="min-h-[70vh]"
+      message={t("routeLoading.userMessage")}
+      subMessage={t("routeLoading.userSubMessage")}
+    />
+  );
+};
+
+const OrderResultFallback = () => {
+  const { t } = useTranslation("common");
+  return <BrandLoader minHeight="min-h-[60vh]" message={t("routeLoading.orderResultMessage")} />;
+};
 
 
 const UserRoutes = () => {
@@ -111,7 +121,7 @@ const UserRoutes = () => {
           path="checkout-success/:orderId?"
           element={
             <LayoutComponent isShowHeader={true} isShowFooter={true}>
-              <Suspense fallback={<BrandLoader minHeight="min-h-[60vh]" message="Đang tải kết quả đơn hàng..." />}>
+              <Suspense fallback={<OrderResultFallback />}>
                 <CheckoutSuccess />
               </Suspense>
             </LayoutComponent>
@@ -320,6 +330,15 @@ const UserRoutes = () => {
         element={
           <LayoutComponent isShowHeader={true} isShowFooter={true}>
             <TradeInPage />
+          </LayoutComponent>
+        }
+      />
+
+      <Route
+        path="500"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <ServerErrorPage />
           </LayoutComponent>
         }
       />

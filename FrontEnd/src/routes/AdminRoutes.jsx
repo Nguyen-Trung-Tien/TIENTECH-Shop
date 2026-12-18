@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from "react";
+import { useTranslation } from "react-i18next";
 import { Routes, Route, Navigate } from "react-router-dom";
 import PrivateRoute from "./PrivateRoute";
 import PublicRouteAdmin from "./PublicRouteAdmin";
@@ -21,14 +22,18 @@ const ContactManage = lazy(() => import("../Admin/pages/ContactManage/ContactMan
 const LiveChatConsole = lazy(() => import("../Admin/pages/LiveChat/LiveChatConsole"));
 const SystemSettingsPage = lazy(() => import("../Admin/pages/SystemSettings/SystemSettingsPage"));
 const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
+const ServerErrorPage = lazy(() => import("../pages/ServerError/ServerErrorPage"));
 
-const AdminLoadingFallback = () => (
-  <BrandLoader
-    minHeight="min-h-dvh"
-    message="Đang tải trang quản trị..."
-    subMessage="TIEN TECH Admin Portal"
-  />
-);
+const AdminLoadingFallback = () => {
+  const { t } = useTranslation("common");
+  return (
+    <BrandLoader
+      minHeight="min-h-dvh"
+      message={t("routeLoading.adminMessage")}
+      subMessage={t("routeLoading.adminSubMessage")}
+    />
+  );
+};
 
 const AdminRoutes = () => {
   return (
@@ -59,9 +64,11 @@ const AdminRoutes = () => {
             <Route path="contacts" element={<ContactManage />} />
             <Route path="live-chat" element={<LiveChatConsole />} />
             <Route path="settings" element={<SystemSettingsPage />} />
+            <Route path="500" element={<ServerErrorPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
+        <Route path="500" element={<ServerErrorPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

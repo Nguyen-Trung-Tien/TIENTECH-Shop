@@ -3,6 +3,7 @@ import { FcGoogle } from "../../../components/ui/BrandIcons";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import { loginUser, verify2faLoginApi } from "../../../api/userApi";
 import { setUser } from "../../../redux/userSlice";
@@ -26,23 +27,24 @@ const AdminLogin = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
+  const { t } = useTranslation(["auth", "errors"]);
 
   // Handle errors redirected from Google OAuth callback
   useEffect(() => {
     const error = searchParams.get("error");
     if (error) {
       if (error === "not_admin") {
-        showErrorToast("Tài khoản Google này không có quyền quản trị viên!");
+        showErrorToast(t("auth:adminLogin.oauthNotAdmin"));
       } else if (error === "account_locked") {
-        showErrorToast("Tài khoản của bạn đã bị khóa!");
+        showErrorToast(t("auth:adminLogin.oauthLocked"));
       } else if (error === "auth_failed") {
-        showErrorToast("Đăng nhập Google thất bại!");
+        showErrorToast(t("auth:adminLogin.oauthFailed"));
       } else if (error === "server_error") {
-        showErrorToast("Đã xảy ra lỗi máy chủ khi đăng nhập Google!");
+        showErrorToast(t("auth:adminLogin.oauthServerError"));
       }
       navigate("/admin/login", { replace: true });
     }
-  }, [searchParams, navigate]);
+  }, [searchParams, navigate, t]);
 
   // Security: Proactively purge legacy stored plaintext passwords
   useEffect(() => {
@@ -59,17 +61,17 @@ const AdminLogin = () => {
         : await loginUser(email, password);
       if (res.errCode === 0 && res.data?.requires2FA) {
         if (!["admin", "root"].includes(res.data.user?.role)) {
-          showErrorToast("Bạn không có quyền quản trị viên!");
+          showErrorToast(t("auth:adminLogin.notAdmin"));
           return;
         }
         setTwoFactorState({ required: true, tempToken: res.data.tempToken });
-        showSuccessToast("Vui lòng nhập mã xác thực 2FA 6 số.");
+        showSuccessToast(t("auth:adminLogin.twoFactorPrompt"));
         return;
       }
       if (res.errCode === 0 && res.data) {
         const { user } = res.data;
         if (!["admin", "root"].includes(user.role)) {
-          showErrorToast("Bạn không có quyền quản trị viên!");
+          showErrorToast(t("auth:adminLogin.notAdmin"));
           setLoading(false);
           return;
         }
@@ -93,14 +95,14 @@ const AdminLogin = () => {
           address: user.address,
         };
         dispatch(setUser({ user: minimalUser }));
-        showSuccessToast("Đăng nhập Admin thành công!");
+        showSuccessToast(t("auth:adminLogin.success"));
         navigate("/admin/dashboard");
       } else {
-        showErrorToast(res.errMessage, "Đăng nhập thất bại!");
+        showErrorToast(res.error?.code ? res : res.errMessage, t("auth:adminLogin.failed"));
       }
     } catch (err) {
       console.error("Login error:", err);
-      showErrorToast(err, "Có lỗi xảy ra. Vui lòng thử lại!");
+      showErrorToast(err, t("auth:adminLogin.genericError"));
     } finally {
       setLoading(false);
     }
@@ -110,16 +112,16 @@ const AdminLogin = () => {
     <>
       <AuthShell
         variant="admin"
-        badge="Admin Portal"
-        bannerTitle="Quản Trị"
-        bannerHighlight="Hệ Thống"
-        bannerSubtitle="Cổng điều khiển trung tâm và phân tích dữ liệu TienTech Admin."
-        title="Chào mừng trở lại!"
-        subtitle="Nhập thông tin quản trị viên để truy cập Dashboard."
+        badge={t("auth:adminLogin.badge")}
+        bannerTitle={t("auth:adminLogin.bannerTitle")}
+        bannerHighlight={t("auth:adminLogin.bannerHighlight")}
+        bannerSubtitle={t("auth:adminLogin.bannerSubtitle")}
+        title={t("auth:adminLogin.title")}
+        subtitle={t("auth:adminLogin.subtitle")}
         formMaxWidth="max-w-md"
         maxWidth="max-w-5xl"
         backTo="/"
-        backLabel="Về Cổng Mua Sắm"
+        backLabel={t("auth:adminLogin.backToShop")}
       >
         <form onSubmit={handleSubmit} className="space-y-5">
               {twoFactorState.required ? (
@@ -128,10 +130,10 @@ const AdminLogin = () => {
                     id="twoFactorCode"
                     name="twoFactorCode"
                     type="text"
-                    label="Mã xác thực 2FA Admin"
+                    label={t("auth:adminLogin.twoFactorLabel")}
                     value={twoFactorCode}
                     onChange={(e) => setTwoFactorCode(e.target.value)}
-                    placeholder="Nhập mã OTP 6 số hoặc mã dự phòng"
+                    placeholder={t("auth:adminLogin.twoFactorPlaceholder")}
                     required
                   />
                   <button
@@ -140,9 +142,9 @@ const AdminLogin = () => {
                       setTwoFactorState({ required: false, tempToken: "" });
                       setTwoFactorCode("");
                     }}
-                    className="text-xs font-semibold text-primary hover:underline"
+                    className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                   >
-                    Quay lại đăng nhập bằng mật khẩu
+                    {t("auth:adminLogin.backToPassword")}
                   </button>
                 </div>
               ) : (
@@ -151,9 +153,9 @@ const AdminLogin = () => {
                 id="email"
                 name="email"
                 type="email"
-                label="Địa chỉ Email Admin"
+                label={t("auth:adminLogin.emailLabel")}
                 autoComplete="email"
-                placeholder="admin@tientech.com"
+                placeholder={t("auth:adminLogin.emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 icon={FiMail}
@@ -164,7 +166,7 @@ const AdminLogin = () => {
                 id="password"
                 name="password"
                 type="password"
-                label="Mật Khẩu An Ninh"
+                label={t("auth:adminLogin.passwordLabel")}
                 autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
@@ -188,7 +190,7 @@ const AdminLogin = () => {
                     <FiCheckCircle className="absolute size-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
                   </div>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-                    Ghi nhớ đăng nhập
+                    {t("auth:adminLogin.rememberMe")}
                   </span>
                 </label>
                 <button
@@ -196,7 +198,7 @@ const AdminLogin = () => {
                   onClick={() => setShowForgotModal(true)}
                   className="text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer"
                 >
-                  Quên mật khẩu?
+                  {t("auth:adminLogin.forgotPassword")}
                 </button>
               </div>
 
@@ -206,10 +208,10 @@ const AdminLogin = () => {
                   variant="primary"
                   size="xl"
                   loading={loading}
-                  loadingText="Đang xác thực..."
+                  loadingText={t("auth:adminLogin.submitting")}
                   className="w-full"
                 >
-                  TRUY CẬP DASHBOARD
+                  {t("auth:adminLogin.submit")}
                 </Button>
 
                 <div className="relative my-4">
@@ -218,7 +220,7 @@ const AdminLogin = () => {
                   </div>
                   <div className="relative flex justify-center text-[10px]">
                     <span className="px-3 bg-white dark:bg-dark-surface text-slate-400 font-extrabold uppercase tracking-wider">
-                      Hoặc tiếp tục với
+                      {t("auth:adminLogin.orContinueWith")}
                     </span>
                   </div>
                 </div>
@@ -233,7 +235,7 @@ const AdminLogin = () => {
                   className="w-full h-12 rounded-2xl gap-2 text-xs font-bold normal-case tracking-normal"
                 >
                   <FcGoogle size={18} />
-                  <span>Đăng nhập với Google</span>
+                  <span>{t("auth:adminLogin.googleSignIn")}</span>
                 </Button>
               </div>
             </form>

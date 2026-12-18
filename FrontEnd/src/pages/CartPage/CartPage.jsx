@@ -1,4 +1,4 @@
-import { ArrowLeft as FiArrowLeft, ShoppingBag as FiShoppingBag, ChevronRight as FiChevronRight } from "lucide-react";
+import { ArrowLeft as FiArrowLeft, ArrowRight, ShoppingBag as FiShoppingBag, ChevronRight as FiChevronRight } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,7 +14,7 @@ import { validateCart } from "../../api/cartApi";
 import { showErrorToast, showWarningToast, showInfoToast } from "../../utils/toastHelper";
 import { useSystemSettings } from "../../context/useSystemSettings";
 import { useTranslation } from "react-i18next";
-import { AlertBanner, PageShell, EmptyState } from "../../components/ui";
+import { AlertBanner, PageShell, EmptyState, ErrorState } from "../../components/ui";
 import { ConfirmDialog } from "../../components/shared";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 
@@ -145,9 +145,7 @@ const CartPage = () => {
         const { items, hasChanged, totalAmount } = response.data;
 
         if (hasChanged) {
-          showInfoToast(
-            "Một số thông tin sản phẩm (giá hoặc tồn kho) đã thay đổi. Vui lòng kiểm tra lại!",
-          );
+          showInfoToast(t("checkout:cart.validationChanged"));
           await fetchCart();
           return;
         }
@@ -163,12 +161,13 @@ const CartPage = () => {
         });
       } else {
         showErrorToast(
-          response?.errMessage || "Có lỗi xảy ra khi xác thực giỏ hàng",
+          response?.error?.code ? response : response?.errMessage,
+          t("checkout:cart.validationError"),
         );
       }
     } catch (error) {
       console.error("Checkout validation error:", error);
-      showErrorToast(error, "Không thể kết nối với máy chủ để xác thực giỏ hàng");
+      showErrorToast(error, t("checkout:cart.validationNetworkError"));
     } finally {
       setIsValidating(false);
     }
@@ -178,42 +177,43 @@ const CartPage = () => {
 
   return (
     <PageShell
-      title="Giỏ hàng của bạn"
-      subtitle={
-        <span>
-          Bạn đang có{" "}
-          <span className="font-semibold text-primary dark:text-blue-400">
-            {cartItems.length}
-          </span>{" "}
-          sản phẩm trong giỏ hàng
-        </span>
-      }
+      title={t("checkout:cart.title")}
+      subtitle={t("checkout:cart.subtitle", { count: cartItems.length })}
       backTo="/"
-      backLabel="Quay lại trang chủ"
+      backLabel={t("checkout:cart.backHome")}
       maxWidthClass="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
-      <AlertBanner variant="error" message={cartError} onRetry={loadCart} className="mb-6" />
+      {cartItems.length > 0 && (
+        <AlertBanner variant="error" message={cartError} onRetry={loadCart} className="mb-6" />
+      )}
 
       {!user?.id && cartItems.length > 0 && (
         <div className="mb-6 rounded-2xl border border-blue-200/80 dark:border-blue-900/40 bg-blue-50/70 dark:bg-blue-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">
           <span>
-            Bạn đang xem <strong>Giỏ hàng Khách</strong>. Sản phẩm được lưu an toàn trên trình duyệt và sẽ tự động đồng bộ khi bạn đăng nhập.
+            {t("checkout:cart.guestBanner")}
           </span>
           <Link
             to="/login?redirect=/cart"
-            className="font-black text-primary hover:underline shrink-0"
+            className="inline-flex items-center gap-1 font-black text-primary hover:underline shrink-0"
           >
-            Đăng nhập ngay →
+            <span>{t("checkout:cart.loginNow")}</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
       )}
 
-      {cartItems.length === 0 ? (
+      {cartError && cartItems.length === 0 ? (
+        <ErrorState
+          title={t("checkout:cart.loadErrorTitle")}
+          description={cartError}
+          onRetry={loadCart}
+        />
+      ) : cartItems.length === 0 ? (
         <EmptyState
           icon={FiShoppingBag}
-          title="Giỏ hàng đang trống"
-          description="Bạn chưa thêm sản phẩm nào vào giỏ hàng. Hãy khám phá ngay hàng ngàn sản phẩm công nghệ chính hãng tại TienTech!"
-          actionLabel="Tiếp tục mua sắm"
+          title={t("checkout:cart.emptyTitle")}
+          description={t("checkout:cart.emptyDescription")}
+          actionLabel={t("checkout:cart.continueShopping")}
           onAction={() => navigate("/products")}
         />
       ) : (
@@ -232,11 +232,13 @@ const CartPage = () => {
                           <span className="size-2 rounded-full bg-emerald-500 shrink-0"></span>
                           <span className="truncate">
                             {remaining <= 0
-                              ? "Chúc mừng! Bạn đã đủ điều kiện nhận Miễn phí vận chuyển"
-                              : `Mua thêm ${(remaining).toLocaleString("vi-VN")}₫ để được miễn phí giao hàng.`}
+                              ? t("checkout:cart.freeShipReached")
+                              : t("checkout:cart.freeShipRemaining", {
+                                  amount: `${remaining.toLocaleString("vi-VN")} ₫`,
+                                })}
                           </span>
                         </span>
-                        <span className="text-primary dark:text-blue-400 font-bold ml-2 shrink-0">{percent}%</span>
+                        <span className="text-primary dark:text-blue-400 font-bold ml-2 shrink-0 tabular-nums">{percent}%</span>
                       </div>
                       <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div
@@ -269,11 +271,11 @@ const CartPage = () => {
                       }
                     />
                     <label htmlFor="select-all-cart" className="text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
-                      Chọn tất cả ({cartItems.length} sản phẩm)
+                      {t("checkout:cart.selectAll", { count: cartItems.length })}
                     </label>
                   </div>
                   <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full">
-                    Đảm bảo chính hãng
+                    {t("checkout:cart.authenticBadge")}
                   </span>
                 </div>
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -291,9 +293,9 @@ const CartPage = () => {
               </div>
 
               {/* Voucher Area */}
-              <div className="bg-white dark:bg-dark-surface rounded-[32px] p-8 shadow-sm border border-slate-100 dark:border-dark-border">
+              <div className="bg-white/80 dark:bg-dark-surface/80 backdrop-blur-md rounded-[32px] p-8 shadow-sm border border-slate-100 dark:border-dark-border">
                 <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-6">
-                  Ưu đãi & Mã giảm giá
+                  {t("checkout:cart.vouchersTitle")}
                 </h3>
                 <VoucherSelector
                   subtotal={subtotal}
