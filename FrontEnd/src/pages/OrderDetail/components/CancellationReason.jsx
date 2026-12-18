@@ -1,7 +1,9 @@
 import { AlertTriangle as FiAlertTriangle } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 const CancellationReason = ({ isCancelled, cancelReason }) => {
+  const { t } = useTranslation("orders");
   if (!isCancelled || !cancelReason) return null;
 
   return (
@@ -11,7 +13,7 @@ const CancellationReason = ({ isCancelled, cancelReason }) => {
       </div>
       <div className="min-w-0 flex-1 overflow-hidden">
         <h4 className="text-sm font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest mb-1 truncate">
-          Lý do hủy đơn
+          {t("orderDetail.cancelReasonTitle")}
         </h4>
         <p className="text-rose-700 dark:text-rose-300 font-medium italic break-words [overflow-wrap:anywhere]">
           "{cancelReason}"

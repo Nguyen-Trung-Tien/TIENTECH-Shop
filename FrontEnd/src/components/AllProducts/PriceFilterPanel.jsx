@@ -1,10 +1,11 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 const PRICE_PRESETS = [
-  { label: "Dưới 5 triệu", min: "", max: "5000000" },
-  { label: "5 - 15 triệu", min: "5000000", max: "15000000" },
-  { label: "15 - 30 triệu", min: "15000000", max: "30000000" },
-  { label: "Trên 30 triệu", min: "30000000", max: "" },
+  { labelKey: "priceFilter.under5", min: "", max: "5000000" },
+  { labelKey: "priceFilter.from5to15", min: "5000000", max: "15000000" },
+  { labelKey: "priceFilter.from15to30", min: "15000000", max: "30000000" },
+  { labelKey: "priceFilter.over30", min: "30000000", max: "" },
 ];
 
 const HISTOGRAM_BARS = [
@@ -31,6 +32,7 @@ const PriceFilterPanel = ({
   onApplyCustomPrice,
   onClosePopover,
 }) => {
+  const { t } = useTranslation("catalog");
   const isPriceActive = Boolean(filters.minPrice || filters.maxPrice);
 
   return (
@@ -83,7 +85,7 @@ const PriceFilterPanel = ({
                   : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50"
               }`}
             >
-              {preset.label}
+              {t(preset.labelKey)}
             </button>
           );
         })}
@@ -93,24 +95,24 @@ const PriceFilterPanel = ({
       {variant === "popover" ? (
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
-            Khoảng giá tùy chỉnh (₫)
+            {t("priceFilter.customRangeTitle")}
           </div>
           <div className="flex items-center gap-2">
             <input
               type="number"
-              aria-label="Giá tối thiểu"
+              aria-label={t("priceFilter.minPriceAria")}
               value={customMin}
               onChange={(e) => setCustomMin(e.target.value)}
-              placeholder="Từ (₫)"
+              placeholder={t("priceFilter.fromPlaceholder")}
               className="w-full px-2.5 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-emerald-500 font-mono"
             />
             <span className="text-slate-400 text-xs font-mono">-</span>
             <input
               type="number"
-              aria-label="Giá tối đa"
+              aria-label={t("priceFilter.maxPriceAria")}
               value={customMax}
               onChange={(e) => setCustomMax(e.target.value)}
-              placeholder="Đến (₫)"
+              placeholder={t("priceFilter.toPlaceholder")}
               className="w-full px-2.5 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-emerald-500 font-mono"
             />
           </div>
@@ -125,7 +127,7 @@ const PriceFilterPanel = ({
                 }}
                 className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
               >
-                Xóa giá
+                {t("priceFilter.clearPrice")}
               </button>
             )}
             <button
@@ -133,7 +135,7 @@ const PriceFilterPanel = ({
               onClick={onApplyCustomPrice}
               className="ml-auto px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer transition-colors shadow-xs"
             >
-              Áp dụng
+              {t("priceFilter.apply")}
             </button>
           </div>
         </div>
@@ -141,18 +143,18 @@ const PriceFilterPanel = ({
         <div className="grid grid-cols-2 gap-1.5 font-mono">
           <input
             type="number"
-            aria-label="Giá tối thiểu"
+            aria-label={t("priceFilter.minPriceAria")}
             value={filters.minPrice || ""}
             onChange={(e) => onFilterChange("minPrice", e.target.value)}
-            placeholder="Từ (₫)"
+            placeholder={t("priceFilter.fromPlaceholder")}
             className="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:border-emerald-500 text-slate-900 dark:text-white"
           />
           <input
             type="number"
-            aria-label="Giá tối đa"
+            aria-label={t("priceFilter.maxPriceAria")}
             value={filters.maxPrice || ""}
             onChange={(e) => onFilterChange("maxPrice", e.target.value)}
-            placeholder="Đến (₫)"
+            placeholder={t("priceFilter.toPlaceholder")}
             className="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:border-emerald-500 text-slate-900 dark:text-white"
           />
         </div>

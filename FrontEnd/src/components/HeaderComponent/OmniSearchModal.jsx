@@ -1,5 +1,6 @@
 import { Search as FiSearch, X as FiX, Camera as FiCamera, Mic as FiMic, MicOff as FiMicOff, TrendingUp as FiTrendingUp, Clock as FiClock, ArrowRight as FiArrowRight, Tag as FiTag, Zap as FiZap, CornerDownLeft as FiCornerDownLeft, Smartphone as FiSmartphone, Monitor as FiMonitor, Headphones as FiHeadphones, Cpu as FiCpu } from "lucide-react";
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { searchSuggestionsApi } from "../../api/productApi";
@@ -7,26 +8,25 @@ import debounce from "../../utils/debounce";
 import { showWarningToast, showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 
-const TRENDING_KEYWORDS = [
-  "iPhone 15 Pro",
-  "Tai nghe Bluetooth",
-  "Laptop Gaming",
-  "Đồng hồ thông minh",
-  "Bàn phím cơ",
-];
-
-const QUICK_CATEGORIES = [
-  { name: "Điện thoại", icon: FiSmartphone, path: "/products?category=dien-thoai" },
-  { name: "Laptop", icon: FiMonitor, path: "/products?category=laptop" },
-  { name: "Tai nghe", icon: FiHeadphones, path: "/products?category=tai-nghe" },
-  { name: "Phụ kiện", icon: FiCpu, path: "/products?category=phu-kien" },
-];
-
 export default function OmniSearchModal({
   isOpen,
   onClose,
   onOpenVisualSearch,
 }) {
+  const { t } = useTranslation("common");
+  const TRENDING_KEYWORDS = useMemo(() => [
+    "iPhone 15 Pro",
+    "Tai nghe Bluetooth",
+    "Laptop Gaming",
+    t("omniSearch.trendingWatch"),
+    t("omniSearch.trendingKeyboard"),
+  ], [t]);
+  const QUICK_CATEGORIES = useMemo(() => [
+    { name: t("omniSearch.catSmartphones"), icon: FiSmartphone, path: "/products?category=dien-thoai" },
+    { name: "Laptop", icon: FiMonitor, path: "/products?category=laptop" },
+    { name: "Tai nghe", icon: FiHeadphones, path: "/products?category=tai-nghe" },
+    { name: t("omniSearch.catAccessories"), icon: FiCpu, path: "/products?category=phu-kien" },
+  ], [t]);
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const [query, setQuery] = useState("");
@@ -157,7 +157,7 @@ export default function OmniSearchModal({
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      showWarningToast("Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói.");
+      showWarningToast(t("omniSearch.voiceUnsupported"));
       return;
     }
 
@@ -176,7 +176,7 @@ export default function OmniSearchModal({
       recognition.onend = () => setIsListening(false);
       recognition.onerror = () => {
         setIsListening(false);
-        showErrorToast("Không thể nhận diện giọng nói. Vui lòng thử lại!");
+        showErrorToast(t("omniSearch.voiceFailed"));
       };
 
       recognition.onresult = (event) => {
@@ -184,7 +184,7 @@ export default function OmniSearchModal({
         setQuery(transcript);
         setLoading(Boolean(transcript.trim()));
         fetchSuggestions(transcript);
-        showSuccessToast(`Đã nhận diện: "${transcript}"`);
+        showSuccessToast(t("omniSearch.voiceRecognized", { text: transcript }));
       };
 
       recognition.start();
@@ -234,7 +234,7 @@ export default function OmniSearchModal({
                   type="text"
                   value={query}
                   onChange={handleInputChange}
-                  placeholder="Tìm kiếm sản phẩm, thương hiệu, linh kiện..."
+                  placeholder={t("omniSearch.placeholder")}
                   className="w-full py-1 text-sm sm:text-base font-medium bg-transparent text-slate-900 dark:text-white placeholder:text-slate-400 border-none outline-none focus:outline-none focus:ring-0 ring-0 focus-visible:outline-none shadow-none"
                   style={{ outline: "none", boxShadow: "none" }}
                 />
@@ -249,7 +249,7 @@ export default function OmniSearchModal({
                         setSuggestions({ products: [], keywords: [], brands: [], categories: [] });
                       }}
                       className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 transition cursor-pointer"
-                      title="Xóa từ khóa"
+                      title={t("omniSearch.clearTitle")}
                     >
                       <FiX className="w-4 h-4" />
                     </button>
@@ -264,7 +264,7 @@ export default function OmniSearchModal({
                         ? "bg-rose-500 text-white animate-pulse shadow-xs"
                         : "text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-700/60 dark:text-slate-400"
                     }`}
-                    title={isListening ? "Đang nghe..." : "Tìm kiếm bằng giọng nói"}
+                    title={isListening ? t("omniSearch.listeningTitle") : t("omniSearch.voiceTitle")}
                   >
                     {isListening ? (
                       <FiMicOff className="w-4 h-4" />
@@ -281,7 +281,7 @@ export default function OmniSearchModal({
                       if (onOpenVisualSearch) onOpenVisualSearch();
                     }}
                     className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-700/60 dark:text-slate-400 rounded-xl transition cursor-pointer"
-                    title="Tìm kiếm bằng hình ảnh Camera AI"
+                    title={t("omniSearch.visualSearchTitle")}
                   >
                     <FiCamera className="w-4 h-4" />
                   </button>
@@ -295,7 +295,7 @@ export default function OmniSearchModal({
               {loading && (
                 <div className="flex items-center justify-center py-10 text-xs font-medium text-slate-500 dark:text-slate-400 gap-3">
                   <UnifiedSpinner size="sm" variant="primary" />
-                  <span>Đang tìm kiếm sản phẩm phù hợp...</span>
+                  <span>{t("omniSearch.searching")}</span>
                 </div>
               )}
 
@@ -306,7 +306,7 @@ export default function OmniSearchModal({
                   {suggestions.products.length > 0 && (
                     <div>
                       <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 px-1">
-                        <span>Sản phẩm gợi ý ({suggestions.products.length})</span>
+                        <span>{t("omniSearch.suggestedProducts", { count: suggestions.products.length })}</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {suggestions.products.map((item) => (
@@ -332,7 +332,7 @@ export default function OmniSearchModal({
                               </h4>
                               <div className="flex flex-wrap items-center gap-1.5 mt-1 min-w-0">
                                 <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
-                                  {item.price ? `${Number(item.price).toLocaleString("vi-VN")}đ` : "Liên hệ"}
+                                  {item.price ? `${Number(item.price).toLocaleString("vi-VN")}đ` : t("omniSearch.contactPrice")}
                                 </span>
                                 {item.isFlashSale && (
                                   <span className="px-1.5 py-0.5 bg-rose-500 text-white text-[9px] font-bold rounded-full">
@@ -359,7 +359,7 @@ export default function OmniSearchModal({
                       {suggestions.categories.length > 0 && (
                         <div>
                           <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5 px-1">
-                            Danh mục liên quan
+                            {t("omniSearch.relatedCategories")}
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {suggestions.categories.map((cat) => (
@@ -401,13 +401,13 @@ export default function OmniSearchModal({
                     suggestions.categories.length === 0 &&
                     suggestions.brands.length === 0 && (
                       <div className="text-center py-10 text-slate-500">
-                        <p className="text-sm font-medium">Không tìm thấy kết quả phù hợp cho "{query}"</p>
+                        <p className="text-sm font-medium">{t("omniSearch.noResultsFor", { query })}</p>
                         <button
                           type="button"
                           onClick={() => executeSearch(query)}
                           className="mt-4 inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition shadow-xs cursor-pointer"
                         >
-                          <span>Tìm kiếm tất cả sản phẩm với từ khóa này</span> <FiCornerDownLeft className="size-3.5 shrink-0" />
+                          <span>{t("omniSearch.searchAllWithQuery")}</span> <FiCornerDownLeft className="size-3.5 shrink-0" />
                         </button>
                       </div>
                     )}
@@ -422,14 +422,14 @@ export default function OmniSearchModal({
                     <div>
                       <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5 px-1">
                         <span className="flex items-center gap-1.5">
-                          <FiClock className="w-3.5 h-3.5 text-slate-400" /> Lịch sử tìm kiếm
+                          <FiClock className="w-3.5 h-3.5 text-slate-400" /> {t("omniSearch.searchHistory")}
                         </span>
                         <button
                           type="button"
                           onClick={clearHistory}
                           className="text-xs text-slate-400 hover:text-rose-500 transition cursor-pointer"
                         >
-                          Xóa tất cả
+                          {t("omniSearch.clearAll")}
                         </button>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -453,7 +453,7 @@ export default function OmniSearchModal({
                   <div>
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5 px-1">
                       <FiTrendingUp className="w-3.5 h-3.5 text-rose-500" />
-                      <span>Xu hướng tìm kiếm</span>
+                      <span>{t("omniSearch.trendingSearches")}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {TRENDING_KEYWORDS.map((item, index) => (
@@ -473,7 +473,7 @@ export default function OmniSearchModal({
                   <div>
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5 px-1">
                       <FiTag className="w-3.5 h-3.5 text-indigo-500" />
-                      <span>Danh mục phổ biến</span>
+                      <span>{t("omniSearch.popularCategories")}</span>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {QUICK_CATEGORIES.map((cat, idx) => {
@@ -507,11 +507,11 @@ export default function OmniSearchModal({
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1 text-[11px]">
                   <kbd className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs">Ctrl K</kbd>
-                  <span>mở</span>
+                  <span>{t("omniSearch.shortcutOpen")}</span>
                 </span>
                 <span className="flex items-center gap-1 text-[11px]">
                   <kbd className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs">ESC</kbd>
-                  <span>đóng</span>
+                  <span>{t("omniSearch.shortcutClose")}</span>
                 </span>
               </div>
               <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">

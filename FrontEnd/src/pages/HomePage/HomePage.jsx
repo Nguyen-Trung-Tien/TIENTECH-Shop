@@ -48,6 +48,9 @@ const HomePage = () => {
         {/* Bento Hero Grid */}
         <HeroSection homeData={homeData} loading={homeLoading} />
 
+        {/* Brand Showcase */}
+        <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />
+
         {/* Quick Categories */}
         <CategorySection
           categories={homeData?.categories}
@@ -72,9 +75,6 @@ const HomePage = () => {
             title={t("home.personalizedTitle")}
           />
         )}
-
-        {/* Brand Showcase */}
-        <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />
 
         {/* Catalog & Tools Gateway */}
         <section className="container-custom py-5">

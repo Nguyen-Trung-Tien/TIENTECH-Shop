@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -22,6 +23,7 @@ export function Carousel<T>({
   autoPlayIntervalMs = 0,
   showControls = true,
 }: CarouselProps<T>) {
+  const { t } = useTranslation("common");
   const trackRef = useRef<HTMLDivElement | null>(null);
   const isAutoScrollingRef = useRef(false);
   const userInteractedRef = useRef(false);
@@ -55,11 +57,11 @@ export function Carousel<T>({
       });
       setActiveIndex(closestIdx);
       if (userInteractedRef.current && !isAutoScrollingRef.current) {
-        setStatusMessage(`Đang hiển thị mục ${closestIdx + 1} / ${items.length}`);
+        setStatusMessage(t("carousel.showingItem", { current: closestIdx + 1, total: items.length }));
         userInteractedRef.current = false;
       }
     }
-  }, [items.length]);
+  }, [items.length, t]);
 
   useEffect(() => {
     computeSlideMetrics();
@@ -122,7 +124,7 @@ export function Carousel<T>({
         track.scrollTo({ left: 0 });
         if (!isAutomatic) {
           setActiveIndex(0);
-          setStatusMessage(`Đang hiển thị mục 1 / ${items.length}`);
+          setStatusMessage(t("carousel.showingItem", { current: 1, total: items.length }));
         }
       } else if (direction === -1 && track.scrollLeft <= 4) {
         track.scrollTo({ left: maxScroll });
@@ -134,7 +136,7 @@ export function Carousel<T>({
             items.length - 1,
             Math.max(0, activeIndex + direction),
           );
-          setStatusMessage(`Đang hiển thị mục ${approxIdx + 1} / ${items.length}`);
+          setStatusMessage(t("carousel.showingItem", { current: approxIdx + 1, total: items.length }));
         }
       }
     },
@@ -180,7 +182,7 @@ export function Carousel<T>({
       <div
         ref={trackRef}
         tabIndex={0}
-        aria-label={`Danh sách ${ariaLabel}`}
+        aria-label={t("carousel.listAria", { label: ariaLabel })}
         className={`tt-carousel-track flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-xl ${trackClassName}`}
       >
         {items.map((item, index) => (
@@ -201,7 +203,7 @@ export function Carousel<T>({
           <button
             type="button"
             onClick={() => scrollByStep(-1, false)}
-            aria-label="Mục trước"
+            aria-label={t("carousel.prevAria")}
             className="min-w-8 min-h-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
@@ -209,7 +211,7 @@ export function Carousel<T>({
           <button
             type="button"
             onClick={() => scrollByStep(1, false)}
-            aria-label="Mục tiếp theo"
+            aria-label={t("carousel.nextAria")}
             className="min-w-8 min-h-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <ChevronRight className="size-4" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { Modal, Button } from "../ui";
@@ -7,6 +8,7 @@ import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 
 const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
+  const { t } = useTranslation("catalog");
   const [reviewingProductId, setReviewingProductId] = useState(null);
   const [newReview, setNewReview] = useState({
     rating: 0,
@@ -53,18 +55,18 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
         ...newReview,
       });
       if (res.errCode === 0) {
-        showSuccessToast("Đánh giá sản phẩm thành công!");
+        showSuccessToast(t("reviews.submitSuccess"));
         setReviewedProductIds((prev) => [...prev, String(reviewingProductId)]);
         setReviewingProductId(null);
         // Refresh pending list
         fetchPendingProducts();
         if (onReviewSuccess) onReviewSuccess();
       } else {
-        showErrorToast(res.errMessage, "Lỗi khi gửi đánh giá");
+        showErrorToast(res.errMessage, t("reviews.submitError"));
       }
     } catch (error) {
       console.error("Review submission error:", error);
-      showErrorToast(error, "Không thể gửi đánh giá");
+      showErrorToast(error, t("reviews.submitFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -76,10 +78,10 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Đánh giá đơn hàng #${order.orderCode || order.id}`}
+      title={t("reviews.modalTitle", { code: order.orderCode || order.id })}
       size="lg"
       loading={submitting}
-      loadingMessage="Đang gửi đánh giá..."
+      loadingMessage={t("reviews.submittingMessage")}
     >
       <div className="space-y-4 sm:space-y-6">
         <p className="text-xs sm:text-sm text-slate-500 dark:text-dark-text-secondary font-medium">
@@ -92,7 +94,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
             <div className="py-12 text-center flex flex-col items-center justify-center gap-3">
               <UnifiedSpinner size="md" variant="primary" />
               <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">
-                Đang tải sản phẩm chờ đánh giá...
+                {t("reviews.loadingItems")}
               </p>
             </div>
           ) : (
@@ -128,11 +130,11 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
                       </h4>
                       <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                         <p className="text-[10px] sm:text-[11px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                          Số lượng: {item.quantity}
+                          {t("reviews.qtyLabel", { qty: item.quantity })}
                         </p>
                         <div className="size-1 bg-slate-200 dark:bg-dark-border rounded-full hidden sm:block"></div>
                         <p className="text-[10px] sm:text-[11px] font-black text-primary dark:text-brand uppercase tracking-widest">
-                          Đã giao thành công
+                          {t("reviews.deliveredSuccess")}
                         </p>
                       </div>
                     </div>
@@ -141,7 +143,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
                   <div className="w-full sm:w-auto flex justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-dark-border">
                     {isReviewed ? (
                       <div className="flex items-center gap-2 text-emerald-500 font-black text-[10px] uppercase tracking-[0.2em] bg-emerald-50 dark:bg-emerald-900/10 px-4 py-2 rounded-2xl border border-emerald-100 dark:border-emerald-900/20">
-                        <FiCheckCircle size={14} /> Đã đánh giá
+                        <FiCheckCircle size={14} /> {t("reviews.reviewed")}
                       </div>
                     ) : !isCurrent ? (
                       <Button
@@ -150,7 +152,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
                         className="!rounded-2xl text-xs font-bold uppercase tracking-wider px-5 shadow-lg shadow-primary/10"
                         onClick={() => handleOpenForm(productId)}
                       >
-                        ĐÁNH GIÁ
+                        {t("reviews.reviewBtn")}
                       </Button>
                     ) : (
                       <button

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BellRing, PackageCheck } from "lucide-react";
 import { subscribeProductAlertApi } from "../alertApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
@@ -16,6 +17,7 @@ export const ProductAlertButton: React.FC<ProductAlertButtonProps> = ({
   inStock,
   currentPrice,
 }) => {
+  const { t } = useTranslation("catalog");
   const [loading, setLoading] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
 
@@ -34,12 +36,12 @@ export const ProductAlertButton: React.FC<ProductAlertButtonProps> = ({
 
       if (res?.errCode === 0) {
         setSubscribed(true);
-        showSuccessToast(res.errMessage || "Đã đăng ký nhận thông báo!");
+        showSuccessToast(res.errMessage || t("productAlert.subscribedSuccess"));
       } else {
-        showErrorToast(res?.errMessage || "Vui lòng đăng nhập để đăng ký thông báo.");
+        showErrorToast(res?.errMessage || t("productAlert.loginRequired"));
       }
     } catch (err) {
-      showErrorToast(err, "Vui lòng đăng nhập để sử dụng tính năng này.");
+      showErrorToast(err, t("productAlert.loginRequiredAction"));
     } finally {
       setLoading(false);
     }
@@ -59,10 +61,10 @@ export const ProductAlertButton: React.FC<ProductAlertButtonProps> = ({
       {inStock ? <BellRing className="size-4 shrink-0" /> : <PackageCheck className="size-4 shrink-0" />}
       <span>
         {subscribed
-          ? "Đã bật thông báo"
+          ? t("productAlert.enabled")
           : inStock
-            ? "Báo tôi khi giảm giá"
-            : "Báo tôi khi có hàng lại"}
+            ? t("productAlert.priceDrop")
+            : t("productAlert.backInStock")}
       </span>
     </button>
   );

@@ -421,5 +421,38 @@
       "switchToDarkAria": "Switch to dark mode",
       "scrollToTopAria": "Back to top"
     }
+  },
+  "carousel": {
+    "showingItem": "Showing item {{current}} / {{total}}",
+    "listAria": "{{label}} list",
+    "prevAria": "Previous item",
+    "nextAria": "Next item"
+  },
+  "omniSearch": {
+    "voiceUnsupported": "Your browser does not support voice recognition.",
+    "voiceFailed": "Could not recognize voice. Please try again!",
+    "voiceRecognized": "Recognized: \"{{text}}\"",
+    "placeholder": "Search products, brands, components...",
+    "clearTitle": "Clear keyword",
+    "listeningTitle": "Listening...",
+    "voiceTitle": "Voice search",
+    "visualSearchTitle": "Visual search with Camera AI",
+    "searching": "Searching matching products...",
+    "suggestedProducts": "Suggested products ({{count}})",
+    "contactPrice": "Contact",
+    "relatedCategories": "Related categories",
+    "brands": "Brands",
+    "noResultsFor": "No matching results found for \"{{query}}\"",
+    "searchAllWithQuery": "Search all products with this keyword",
+    "searchHistory": "Search history",
+    "clearAll": "Clear all",
+    "trendingSearches": "Trending searches",
+    "popularCategories": "Popular categories",
+    "catSmartphones": "Smartphones",
+    "catAccessories": "Accessories",
+    "trendingWatch": "Smartwatch",
+    "trendingKeyboard": "Mechanical Keyboard",
+    "shortcutOpen": "open",
+    "shortcutClose": "close"
   }
 }

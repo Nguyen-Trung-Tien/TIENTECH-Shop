@@ -1,5 +1,6 @@
 import { XCircle as FiXCircle, CheckCircle2 as FiCheckCircle, SquarePen as FiEdit3, RotateCcw as FiRotateCcw, RefreshCcw as FiRefreshCcw, Printer as FiPrinter } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui";
 
 const isWithin12Hours = (dateString) => {
@@ -20,6 +21,7 @@ const OrderActions = ({
   onRecallAllReturns,
   onPrintInvoice,
 }) => {
+  const { t } = useTranslation("orders");
   if (!order) return null;
 
   const hasReturnableItems = order?.orderItems?.some(
@@ -43,7 +45,7 @@ const OrderActions = ({
           onClick={onOpenCancelModal}
           loading={submitting}
         >
-          HỦY ĐƠN HÀNG
+          {t("orderDetail.cancelOrderBtn")}
         </Button>
       )}
       {order.status === "delivered" && (
@@ -55,7 +57,7 @@ const OrderActions = ({
           onClick={onConfirmReceipt}
           loading={submitting}
         >
-          XÁC NHẬN ĐÃ NHẬN HÀNG
+          {t("orderDetail.confirmReceivedBtn")}
         </Button>
       )}
       {["delivered", "completed"].includes(order.status) && (
@@ -67,7 +69,7 @@ const OrderActions = ({
             icon={FiEdit3}
             onClick={onOpenReviewModal}
           >
-            ĐÁNH GIÁ ĐƠN HÀNG
+            {t("orderDetail.reviewOrderBtn")}
           </Button>
           {hasReturnableItems && (
             <Button
@@ -77,7 +79,7 @@ const OrderActions = ({
               icon={FiRotateCcw}
               onClick={onOpenReturnModal}
             >
-              YÊU CẦU TRẢ HÀNG
+              {t("orderDetail.requestReturnBtn")}
             </Button>
           )}
           {hasRecallableItems && (
@@ -89,7 +91,7 @@ const OrderActions = ({
               onClick={onRecallAllReturns}
               loading={submitting}
             >
-              THU HỒI TẤT CẢ YÊU CẦU TRẢ HÀNG
+              {t("orderDetail.withdrawAllReturnsBtn")}
             </Button>
           )}
         </>
@@ -101,7 +103,7 @@ const OrderActions = ({
         icon={FiPrinter}
         onClick={onPrintInvoice}
       >
-        IN HÓA ĐƠN
+        {t("orderDetail.printInvoiceBtn")}
       </Button>
     </div>
   );

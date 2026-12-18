@@ -1,5 +1,6 @@
 import { ArrowLeft as FiArrowLeft } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StatusBadge } from "../../../components/ui";
 import { orderStatusMap, paymentStatusMap } from "../../../utils/constants";
 import { formatDate } from "../../../utils/format";
@@ -13,6 +14,7 @@ const OrderDetailHeader = ({
   onBack,
   backText,
 }) => {
+  const { t } = useTranslation("orders");
   return (
     <>
       {/* Navigation */}
@@ -20,7 +22,7 @@ const OrderDetailHeader = ({
         onClick={onBack}
         className="flex items-center gap-2 text-surface-400 dark:text-dark-text-secondary hover:text-primary transition-colors mb-8 font-bold text-[13px] uppercase tracking-widest print:hidden"
       >
-        <FiArrowLeft size={18} /> Quay lại {backText}
+        <FiArrowLeft size={18} /> {t("orderDetail.backTo", { target: backText })}
       </button>
 
       {/* Page Header */}
@@ -28,14 +30,14 @@ const OrderDetailHeader = ({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3 mb-2">
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-surface-900 dark:text-white uppercase tracking-tight">
-              Chi tiết Đơn hàng
+              {t("orderDetail.orderDetailTitle")}
             </h1>
             <span className="px-4 py-1.5 bg-primary text-white text-sm font-black rounded-xl shadow-lg shadow-primary/20 break-all">
               #{orderCode}
             </span>
           </div>
           <p className="text-surface-500 dark:text-dark-text-secondary font-medium">
-            Ngày đặt: {formatDate(createdAt)}
+            {t("orderDetail.orderDateLabel", { date: formatDate(createdAt) })}
           </p>
         </div>
 

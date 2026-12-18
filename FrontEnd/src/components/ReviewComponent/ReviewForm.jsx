@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Star as FaStar, Camera as FaCamera, X as FaTimes } from "lucide-react";
 import React, { memo, useState } from "react";
 import Button from "../ui/Button";
@@ -8,6 +9,7 @@ import { showWarningToast } from "../../utils/toastHelper";
  * Form gửi đánh giá đã được thu gọn để tối ưu diện tích hiển thị.
  */
 const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
+  const { t } = useTranslation("catalog");
   const [hover, setHover] = useState(null);
   const [previews, setPreviews] = useState([]);
   const disabled = !newReview.comment.trim() || !newReview.rating || loading;
@@ -19,7 +21,7 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
     if (files.length + previews.length > 5) {
-      showWarningToast("Chỉ được tải lên tối đa 5 ảnh");
+      showWarningToast(t("reviews.max5Images"));
       return;
     }
 
@@ -53,7 +55,7 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
           {/* Rating Selection */}
           <div className="bg-white dark:bg-dark-surface p-6 rounded-3xl border border-slate-100 dark:border-dark-border shadow-sm">
             <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em] mb-4">
-              Xếp hạng sản phẩm <span className="text-red-500">*</span>
+              {t("reviews.ratingLabel")} <span className="text-red-500">*</span>
             </p>
             <div className="flex gap-3 justify-center md:justify-start">
               {[1, 2, 3, 4, 5].map((star) => (
@@ -64,7 +66,7 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
                   onMouseEnter={() => setHover(star)}
                   onMouseLeave={() => setHover(null)}
                   className="transition-all duration-300 hover:scale-125 active:scale-95 focus:outline-none"
-                  aria-label={`Chấm ${star} sao`}
+                  aria-label={t("reviews.starAria", { star })}
                 >
                   <FaStar 
                     size={32} 
@@ -79,11 +81,11 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
             </div>
             {newReview.rating > 0 && (
               <p className="text-center md:text-left mt-3 text-[11px] font-bold text-amber-500 uppercase tracking-widest animate-in fade-in zoom-in duration-300">
-                {newReview.rating === 1 && "Rất tệ"}
-                {newReview.rating === 2 && "Tệ"}
-                {newReview.rating === 3 && "Bình thường"}
-                {newReview.rating === 4 && "Tốt"}
-                {newReview.rating === 5 && "Tuyệt vời"}
+                {newReview.rating === 1 && t("reviews.rating1")}
+                {newReview.rating === 2 && t("reviews.rating2")}
+                {newReview.rating === 3 && t("reviews.rating3")}
+                {newReview.rating === 4 && t("reviews.rating4")}
+                {newReview.rating === 5 && t("reviews.rating5")}
               </p>
             )}
           </div>
@@ -91,11 +93,11 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
           {/* Comment Area */}
           <div className="bg-white dark:bg-dark-surface p-6 rounded-3xl border border-slate-100 dark:border-dark-border shadow-sm">
             <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em] mb-4">
-              Nội dung đánh giá <span className="text-red-500">*</span>
+              {t("reviews.contentLabel")} <span className="text-red-500">*</span>
             </p>
             <textarea
               rows={4}
-              placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này..."
+              placeholder={t("reviews.contentPlaceholder")}
               value={newReview.comment}
               onChange={(e) =>
                 setNewReview((prev) => ({ ...prev, comment: e.target.value }))
@@ -108,7 +110,7 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
         {/* Right Side: Images */}
         <div className="bg-white dark:bg-dark-surface p-6 rounded-3xl border border-slate-100 dark:border-dark-border shadow-sm">
           <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em] mb-4">
-            Hình ảnh thực tế <span className="text-slate-300 dark:text-dark-border ml-1">(Tối đa 5)</span>
+            {t("reviews.photosLabel")} <span className="text-slate-300 dark:text-dark-border ml-1">{t("reviews.max5Hint")}</span>
           </p>
           <div className="grid grid-cols-3 gap-3">
             {previews.map((preview, index) => (
@@ -130,14 +132,14 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
                 <div className="size-10 rounded-full bg-slate-50 dark:bg-dark-bg flex items-center justify-center group-hover:bg-white dark:group-hover:bg-dark-surface transition-colors shadow-sm">
                   <FaCamera size={20} className="group-hover:text-primary transition-colors" />
                 </div>
-                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 group-hover:text-primary transition-colors">Thêm ảnh</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 group-hover:text-primary transition-colors">{t("reviews.addPhoto")}</span>
                 <input type="file" accept="image/*" multiple onChange={handleFileChange} className="hidden" />
               </label>
             )}
           </div>
           <div className="mt-6 p-4 bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl border border-blue-100/50 dark:border-blue-900/20">
             <p className="text-[10px] text-blue-600 dark:text-blue-400 font-bold leading-relaxed">
-              * Hình ảnh chất lượng giúp đánh giá của bạn hữu ích hơn cho người mua khác.
+              {t("reviews.photoNote")}
             </p>
           </div>
         </div>
@@ -152,7 +154,7 @@ const ReviewForm = ({ newReview, setNewReview, onSubmit, loading }) => {
           loading={loading}
           className="w-full md:w-auto h-12 px-12 !rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-all"
         >
-          Gửi đánh giá ngay
+          {t("reviews.submitNow")}
         </Button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   Tag,
@@ -43,6 +44,7 @@ const TopbarFilterBar = ({
   handleMultiSelect,
   isSelected,
 }) => {
+  const { t } = useTranslation("catalog");
   return (
     <div className="mb-6 space-y-3 relative z-30" ref={dropdownRef}>
       <div className="relative z-30 p-2 sm:p-2.5 rounded-2xl bg-white/95 dark:bg-[#0c101a]/95 backdrop-blur-2xl border border-slate-200/90 dark:border-cyan-900/30 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] flex flex-wrap items-center justify-between gap-2.5">
@@ -94,7 +96,7 @@ const TopbarFilterBar = ({
               }`}
             >
               <Tag className="size-3.5 text-cyan-500 dark:text-cyan-400" />
-              <span>Danh mục</span>
+              <span>{t("topbarFilter.category")}</span>
               {selectedCategoriesCount > 0 && (
                 <span className="size-4.5 rounded-full bg-cyan-500 text-slate-950 text-[10px] font-bold flex items-center justify-center font-mono">
                   {selectedCategoriesCount}
@@ -113,7 +115,7 @@ const TopbarFilterBar = ({
                     type="text"
                     value={categorySearch}
                     onChange={(e) => setCategorySearch(e.target.value)}
-                    placeholder="Tìm kiếm danh mục..."
+                    placeholder={t("topbarFilter.searchCategoryPlaceholder")}
                     className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-cyan-500"
                   />
                 </div>
@@ -156,7 +158,7 @@ const TopbarFilterBar = ({
                       onClick={() => onFilterChange("categoryId", "")}
                       className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
                     >
-                      Bỏ chọn ({selectedCategoriesCount})
+                      {t("topbarFilter.clearSelected", { count: selectedCategoriesCount })}
                     </button>
                   )}
                   <button
@@ -185,7 +187,7 @@ const TopbarFilterBar = ({
               }`}
             >
               <Layers className="size-3.5 text-indigo-500 dark:text-indigo-400" />
-              <span>Thương hiệu</span>
+              <span>{t("topbarFilter.brand")}</span>
               {selectedBrandsCount > 0 && (
                 <span className="size-4.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center font-mono">
                   {selectedBrandsCount}
@@ -199,7 +201,7 @@ const TopbarFilterBar = ({
             {activeDropdown === "brand" && (
               <div className="absolute left-0 top-full mt-2 w-76 max-w-[calc(100vw-2rem)] p-3.5 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-indigo-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-mono flex items-center gap-1.5">
-                  <Layers className="size-3.5 text-indigo-400" /> Hãng sản xuất
+                  <Layers className="size-3.5 text-indigo-400" /> {t("topbarFilter.manufacturer")}
                 </div>
                 <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1 scrollbar-thin">
                   {brands.map((brand) => {
@@ -230,7 +232,7 @@ const TopbarFilterBar = ({
                       onClick={() => onFilterChange("brandId", "")}
                       className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
                     >
-                      Bỏ chọn ({selectedBrandsCount})
+                      {t("topbarFilter.clearSelected", { count: selectedBrandsCount })}
                     </button>
                   )}
                   <button
@@ -259,7 +261,7 @@ const TopbarFilterBar = ({
               }`}
             >
               <DollarSign className="size-3.5 text-emerald-500 dark:text-emerald-400" />
-              <span>Mức giá</span>
+              <span>{t("topbarFilter.priceRange")}</span>
               {isPriceActive && (
                 <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
               )}
@@ -272,10 +274,10 @@ const TopbarFilterBar = ({
               <div className="absolute left-0 sm:left-auto sm:right-0 md:left-0 md:right-auto top-full mt-2 w-84 max-w-[calc(100vw-2rem)] p-4 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-emerald-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono flex items-center gap-1">
-                    <Activity className="size-3.5 text-emerald-500" /> Phổ giá &amp; Tần suất
+                    <Activity className="size-3.5 text-emerald-500" /> {t("topbarFilter.priceSpectrum")}
                   </span>
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">
-                    {isPriceActive ? "Đang lọc" : "Toàn bộ dải"}
+                    {isPriceActive ? t("topbarFilter.filtering") : t("topbarFilter.allRanges")}
                   </span>
                 </div>
 
@@ -311,7 +313,7 @@ const TopbarFilterBar = ({
                 }`}
               >
                 <Cpu className="size-3.5 text-purple-500 dark:text-purple-400" />
-                <span>Thông số</span>
+                <span>{t("topbarFilter.specs")}</span>
                 {selectedSpecsCount > 0 && (
                   <span className="size-4.5 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center font-mono">
                     {selectedSpecsCount}
@@ -327,7 +329,7 @@ const TopbarFilterBar = ({
                   {ramAttribute && (
                     <div>
                       <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-mono flex items-center gap-1">
-                        <Layers className="size-3.5 text-cyan-400" /> Dung lượng RAM
+                        <Layers className="size-3.5 text-cyan-400" /> {t("topbarFilter.ramCapacity")}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {ramAttribute.values?.map((v) => {
@@ -354,7 +356,7 @@ const TopbarFilterBar = ({
                   {romAttribute && (
                     <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                       <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-mono flex items-center gap-1">
-                        <Smartphone className="size-3.5 text-indigo-400" /> Bộ nhớ trong (ROM)
+                        <Smartphone className="size-3.5 text-indigo-400" /> {t("topbarFilter.romCapacity")}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {romAttribute.values?.map((v) => {
@@ -387,7 +389,7 @@ const TopbarFilterBar = ({
                       }}
                       className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer font-mono"
                     >
-                      Mở bộ lọc chi tiết &rarr;
+                      {t("topbarFilter.openDetailedFilters")} →
                     </button>
                     <button
                       type="button"
@@ -409,11 +411,11 @@ const TopbarFilterBar = ({
             type="button"
             onClick={() => setIsDrawerOpen(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/10 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/25 border border-cyan-500/40 transition-all cursor-pointer shadow-[0_0_12px_rgba(6,182,212,0.15)]"
-            title="Mở tất cả bộ lọc nâng cao"
+            title={t("topbarFilter.openAllAdvancedTitle")}
           >
             <SlidersHorizontal className="size-3.5 text-cyan-500 dark:text-cyan-400" />
             <span className="font-mono tracking-tight uppercase text-[11px]">
-              BỘ LỌC CHUYÊN SÂU
+              {t("topbarFilter.advancedFilters")}
             </span>
             {activeCount > 0 && (
               <span className="size-4.5 rounded-full bg-cyan-500 text-slate-950 text-[10px] font-bold flex items-center justify-center font-mono">
@@ -427,10 +429,10 @@ const TopbarFilterBar = ({
               type="button"
               onClick={onClearFilters}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 border border-rose-200 dark:border-rose-900/50 transition-colors cursor-pointer"
-              title="Đặt lại toàn bộ bộ lọc"
+              title={t("topbarFilter.resetAllTitle")}
             >
               <RotateCcw className="size-3.5" />
-              <span className="hidden sm:inline">Đặt lại</span>
+              <span className="hidden sm:inline">{t("topbarFilter.reset")}</span>
             </button>
           )}
         </div>

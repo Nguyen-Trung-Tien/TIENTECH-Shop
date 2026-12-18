@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Star as FaStar, CheckCircle2 as FaCheckCircle, ThumbsUp as FaThumbsUp, ThumbsUp as FiThumbsUp, MessageSquare as FiMessageSquare, X as FiX, Send as FiSend, Search as FiSearch } from "lucide-react";
 import React, { memo, useState } from "react";
 import ReplyItem from "./ReplyItem";
@@ -14,6 +15,7 @@ import {
  * Hiển thị từng đánh giá của người dùng với tính năng xem ảnh phóng to, thích và phản hồi.
  */
 const ReviewItem = ({ review, user }) => {
+  const { t, i18n } = useTranslation("catalog");
   const [likes, setLikes] = useState(review.likes || 0);
   const [isLiked, setIsLiked] = useState(review.isLiked || false);
   const [isLiking, setIsLiking] = useState(false);
@@ -25,7 +27,7 @@ const ReviewItem = ({ review, user }) => {
 
   const handleLike = async () => {
     if (!user) {
-      return showWarningToast("Vui lòng đăng nhập để thích đánh giá!");
+      return showWarningToast(t("reviews.loginToLike"));
     }
     if (isLiking) return;
     setIsLiking(true);
@@ -35,11 +37,11 @@ const ReviewItem = ({ review, user }) => {
         setLikes(res.data.likes);
         setIsLiked(res.data.isLiked);
       } else {
-        showErrorToast(res.errMessage, "Không thể thực hiện thao tác");
+        showErrorToast(res.errMessage, t("reviews.likeError"));
       }
     } catch (error) {
       console.error(error);
-      showErrorToast(error, "Lỗi khi kết nối đến máy chủ");
+      showErrorToast(error, t("reviews.serverError"));
     } finally {
       setIsLiking(false);
     }
@@ -47,7 +49,7 @@ const ReviewItem = ({ review, user }) => {
 
   const handleAddReply = async (e) => {
     e.preventDefault();
-    if (!user) return showWarningToast("Vui lòng đăng nhập để phản hồi!");
+    if (!user) return showWarningToast(t("reviews.loginToReply"));
     if (!replyText.trim()) return;
 
     setSubmittingReply(true);
@@ -59,13 +61,13 @@ const ReviewItem = ({ review, user }) => {
       if (res.errCode === 0) {
         setReplies((prev) => [...prev, res.data]);
         setReplyText("");
-        showSuccessToast("Đã gửi phản hồi thành công!");
+        showSuccessToast(t("reviews.replySuccess"));
       } else {
-        showErrorToast(res.errMessage, "Lỗi khi gửi phản hồi");
+        showErrorToast(res.errMessage, t("reviews.replyError"));
       }
     } catch (error) {
       console.error("Error creating reply:", error);
-      showErrorToast(error, "Không thể gửi phản hồi lúc này");
+      showErrorToast(error, t("reviews.replyFailed"));
     } finally {
       setSubmittingReply(false);
     }
@@ -89,7 +91,7 @@ const ReviewItem = ({ review, user }) => {
           </div>
           {review.isVerified && (
             <div className="flex items-center gap-1 text-[8px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full uppercase tracking-tight border border-emerald-200/50">
-              <FaCheckCircle size={9} /> Đã mua
+              <FaCheckCircle size={9} /> {t("reviews.verifiedBuyer")}
             </div>
           )}
         </div>
@@ -100,11 +102,11 @@ const ReviewItem = ({ review, user }) => {
             <div>
               <div className="flex items-center gap-2 mb-0.5">
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                  {review.user?.username || "Người dùng ẩn danh"}
+                  {review.user?.username || t("reviews.anonymousUser")}
                 </h4>
                 {review.isVerified && (
                   <div className="sm:hidden flex items-center gap-1 text-[8px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full uppercase border border-emerald-200/50">
-                    <FaCheckCircle size={9} /> Đã mua
+                    <FaCheckCircle size={9} /> {t("reviews.verifiedBuyer")}
                   </div>
                 )}
               </div>
@@ -112,7 +114,7 @@ const ReviewItem = ({ review, user }) => {
               <div className="flex items-center gap-3">
                 <div
                   className="flex text-amber-400 gap-0.5"
-                  aria-label={`Đánh giá ${review.rating} sao`}
+                  aria-label={t("reviews.ratingItemAria", { rating: review.rating })}
                 >
                   {[1, 2, 3, 4, 5].map((s) => (
                     <FaStar
@@ -127,7 +129,7 @@ const ReviewItem = ({ review, user }) => {
                   ))}
                 </div>
                 <span className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                  {new Date(review.createdAt).toLocaleDateString("vi-VN")}
+                  {new Date(review.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}
                 </span>
               </div>
             </div>
@@ -189,7 +191,7 @@ const ReviewItem = ({ review, user }) => {
                     />
                   )}
                 </span>
-                Hữu ích ({likes})
+                {t("reviews.helpful", { count: likes })}
               </button>
 
               <button
@@ -199,7 +201,7 @@ const ReviewItem = ({ review, user }) => {
                 <span className="size-8 flex items-center justify-center bg-slate-50 dark:bg-dark-bg rounded-xl group-hover/btn:bg-primary/5 dark:group-hover/btn:bg-brand/10 transition-all">
                   <FiMessageSquare size={14} />
                 </span>
-                Phản hồi ({replies.length})
+                {t("reviews.replyCount", { count: replies.length })}
               </button>
             </div>
           </div>
@@ -218,7 +220,7 @@ const ReviewItem = ({ review, user }) => {
                 >
                   <input
                     type="text"
-                    placeholder="Viết phản hồi..."
+                    placeholder={t("reviews.replyPlaceholder")}
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     className="flex-1 h-10 px-4 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-primary/50 transition"
@@ -229,7 +231,7 @@ const ReviewItem = ({ review, user }) => {
                     className="h-10 px-4 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer shrink-0"
                   >
                     <FiSend size={12} />
-                    <span>Gửi</span>
+                    <span>{t("reviews.send")}</span>
                   </button>
                 </form>
               )}
@@ -252,7 +254,7 @@ const ReviewItem = ({ review, user }) => {
               type="button"
               onClick={() => setSelectedImage(null)}
               className="absolute top-4 right-4 z-[100000] size-10 bg-black/60 hover:bg-black text-white rounded-full flex items-center justify-center backdrop-blur-sm transition-all shadow-lg cursor-pointer border border-white/20"
-              title="Đóng"
+              title={t("reviews.close")}
             >
               <FiX size={20} />
             </button>

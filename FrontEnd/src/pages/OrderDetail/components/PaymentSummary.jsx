@@ -1,11 +1,13 @@
 import { CreditCard as FiCreditCard, RefreshCcw as FiRefreshCcw, Truck as FiTruck } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StatusBadge } from "../../../components/ui";
 import { paymentStatusMap } from "../../../utils/constants";
 import { formatCurrency } from "../../../utils/format";
 import { Button } from "../../../components/ui";
 
 const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false }) => {
+  const { t } = useTranslation("orders");
   if (!order) return null;
 
   const canChangePayment =
@@ -16,12 +18,12 @@ const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false 
   return (
     <div className="bg-white dark:bg-dark-surface p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-[32px] border border-surface-200 dark:border-dark-border shadow-xl print:border print:shadow-none print:avoid-break">
       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-4 sm:mb-6 flex items-center gap-3">
-        <FiCreditCard className="size-5 text-primary shrink-0" /> Thanh toán
+        <FiCreditCard className="size-5 text-primary shrink-0" /> {t("orderDetail.paymentTitle")}
       </h3>
       <div className="space-y-4 mb-8">
         <div className="flex justify-between items-center text-sm font-medium">
           <span className="text-slate-500 dark:text-dark-text-secondary">
-            Phương thức
+            {t("orderDetail.paymentMethod")}
           </span>
           <span className="text-slate-900 dark:text-white uppercase font-bold tracking-widest">
             {order.paymentMethod}
@@ -29,7 +31,7 @@ const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false 
         </div>
         <div className="flex justify-between items-center text-sm font-medium">
           <span className="text-slate-500 dark:text-dark-text-secondary">
-            Trạng thái
+            {t("orderDetail.paymentStatus")}
           </span>
           <StatusBadge
             map={paymentStatusMap}
@@ -38,14 +40,14 @@ const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false 
         </div>
         {order.discountAmount > 0 && (
           <div className="flex justify-between items-center text-rose-500 text-sm font-bold">
-            <span>Giảm giá</span>
+            <span>{t("orderDetail.discount")}</span>
             <span>-{formatCurrency(order.discountAmount)}</span>
           </div>
         )}
       </div>
       <div className="pt-6 border-t border-slate-100 dark:border-dark-border text-center md:text-left">
         <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em] mb-2">
-          Tổng thanh toán
+          {t("orderDetail.totalPayment")}
         </p>
         <div className="text-3xl font-black tracking-tight text-primary">
           {formatCurrency(order.totalPrice)}
@@ -61,7 +63,7 @@ const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false 
               icon={FiRefreshCcw}
               onClick={onRepay}
             >
-              THANH TOÁN LẠI VNPAY
+              {t("orderDetail.retryVnpayBtn")}
             </Button>
           )}
 
@@ -74,7 +76,7 @@ const PaymentSummary = ({ order, onRepay, onChangeToCod, changingMethod = false 
               disabled={changingMethod}
               onClick={onChangeToCod}
             >
-              ĐỔI SANG GIAO HÀNG (COD)
+              {t("orderDetail.switchToCodBtn")}
             </Button>
           )}
         </div>

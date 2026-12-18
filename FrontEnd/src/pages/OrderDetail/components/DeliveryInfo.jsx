@@ -1,5 +1,6 @@
 import { MapPin as FiMapPin, User as FiUser, Truck as FiTruck, Info as FiInfo } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 const InfoRow = ({ label, value, icon: Icon }) => (
   <div className="flex items-start justify-between py-3 border-b border-surface-100 dark:border-dark-border last:border-0 gap-4 min-w-0">
@@ -16,22 +17,23 @@ const InfoRow = ({ label, value, icon: Icon }) => (
 );
 
 const DeliveryInfo = ({ order }) => {
+  const { t } = useTranslation("orders");
   if (!order) return null;
 
   return (
     <div className="bg-white dark:bg-dark-surface p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-[32px] border border-surface-200 dark:border-dark-border shadow-sm print:border print:shadow-none print:avoid-break">
       <h3 className="text-base sm:text-lg font-semibold text-surface-900 dark:text-white mb-4 sm:mb-6 flex items-center gap-3">
-        <FiMapPin className="size-5 text-primary shrink-0" /> Thông tin nhận hàng
+        <FiMapPin className="size-5 text-primary shrink-0" /> {t("orderDetail.deliveryTitle")}
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
         <div className="space-y-1">
           <InfoRow
-            label="Người nhận"
+            label={t("orderDetail.receiver")}
             value={order.receiverName || order.user?.username}
             icon={FiUser}
           />
           <InfoRow
-            label="Số điện thoại"
+            label={t("orderDetail.phone")}
             value={order.receiverPhone || order.user?.phone}
             icon={FiTruck}
           />
@@ -43,12 +45,12 @@ const DeliveryInfo = ({ order }) => {
         </div>
         <div className="space-y-1">
           <InfoRow
-            label="Địa chỉ"
+            label={t("orderDetail.address")}
             value={order.shippingAddress}
             icon={FiMapPin}
           />
           {order.note && (
-            <InfoRow label="Ghi chú" value={order.note} icon={FiInfo} />
+            <InfoRow label={t("orderDetail.note")} value={order.note} icon={FiInfo} />
           )}
         </div>
       </div>

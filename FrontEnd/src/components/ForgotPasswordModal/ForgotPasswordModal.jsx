@@ -1,5 +1,6 @@
 import { Mail as FiMail, Shield as FiShield, KeyRound as FiKey, RefreshCw as FiRefreshCw, Eye as FiEye, EyeOff as FiEyeOff } from "lucide-react";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   showErrorToast,
   showSuccessToast,
@@ -15,6 +16,7 @@ import {
 } from "../../api/userApi";
 
 const ForgotPasswordModal = ({ show, onClose }) => {
+  const { t } = useTranslation("auth");
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
@@ -38,20 +40,20 @@ const ForgotPasswordModal = ({ show, onClose }) => {
 
   const handleSendEmail = async () => {
     if (!email) {
-      showWarningToast("Vui lòng nhập email");
+      showWarningToast(t("forgotPasswordModal.enterEmailWarn"));
       return;
     }
     setLoading(true);
     try {
       const res = await forgotPasswordApi(email);
       if (res.errCode === 0) {
-        showSuccessToast(res.errMessage, "Mã xác nhận đã được gửi đến email của bạn!");
+        showSuccessToast(res.errMessage, t("forgotPasswordModal.otpSentTitle"));
         setStep(2);
       } else {
-        showErrorToast(res.errMessage, "Không thể gửi mã xác nhận");
+        showErrorToast(res.errMessage, t("forgotPasswordModal.otpSendFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối khi gửi mã xác nhận");
+      showErrorToast(err, t("forgotPasswordModal.otpSendConnErr"));
     } finally {
       setLoading(false);
     }
@@ -59,20 +61,20 @@ const ForgotPasswordModal = ({ show, onClose }) => {
 
   const handleVerifyToken = async () => {
     if (!token) {
-      showWarningToast("Vui lòng nhập mã xác nhận (OTP)");
+      showWarningToast(t("forgotPasswordModal.enterOtpWarn"));
       return;
     }
     setLoading(true);
     try {
       const res = await verifyResetTokenApi(email, token);
       if (res.errCode === 0) {
-        showSuccessToast(res.errMessage, "Xác thực mã thành công!");
+        showSuccessToast(res.errMessage, t("forgotPasswordModal.otpVerifiedTitle"));
         setStep(3);
       } else {
-        showErrorToast(res.errMessage, "Mã xác thực không hợp lệ hoặc đã hết hạn");
+        showErrorToast(res.errMessage, t("forgotPasswordModal.otpInvalid"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối khi xác thực mã");
+      showErrorToast(err, t("forgotPasswordModal.otpVerifyConnErr"));
     } finally {
       setLoading(false);
     }
@@ -80,12 +82,12 @@ const ForgotPasswordModal = ({ show, onClose }) => {
 
   const handleResetPassword = async () => {
     if (!newPassword || !confirmPassword) {
-      showWarningToast("Vui lòng nhập đầy đủ mật khẩu mới và xác nhận mật khẩu");
+      showWarningToast(t("forgotPasswordModal.enterPasswordsWarn"));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      showErrorToast("Mật khẩu xác nhận không khớp!");
+      showErrorToast(t("forgotPasswordModal.passwordMismatch"));
       return;
     }
 
@@ -93,13 +95,13 @@ const ForgotPasswordModal = ({ show, onClose }) => {
     try {
       const res = await resetPasswordApi(email, token, newPassword);
       if (res.errCode === 0) {
-        showSuccessToast(res.errMessage, "Đổi mật khẩu thành công!");
+        showSuccessToast(res.errMessage, t("forgotPasswordModal.resetSuccessTitle"));
         handleClose();
       } else {
-        showErrorToast(res.errMessage, "Không thể đổi mật khẩu");
+        showErrorToast(res.errMessage, t("forgotPasswordModal.resetFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi kết nối khi đổi mật khẩu");
+      showErrorToast(err, t("forgotPasswordModal.resetConnErr"));
     } finally {
       setLoading(false);
     }
@@ -119,16 +121,16 @@ const ForgotPasswordModal = ({ show, onClose }) => {
             {step === 3 && <FiKey size={20} />}
           </div>
           <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-            {step === 1 && "Quên Mật Khẩu"}
-            {step === 2 && "Xác Thực Mã Token"}
-            {step === 3 && "Tạo Mật Khẩu Mới"}
+            {step === 1 && t("forgotPasswordModal.step1Title")}
+            {step === 2 && t("forgotPasswordModal.step2Title")}
+            {step === 3 && t("forgotPasswordModal.step3Title")}
           </span>
         </div>
       }
       size="md"
       showClose={true}
       loading={loading}
-      loadingMessage="Đang xử lý yêu cầu..."
+      loadingMessage={t("forgotPasswordModal.loadingMessage")}
     >
       <div className="min-h-[180px]">
         <AnimatePresence mode="wait">
@@ -142,11 +144,11 @@ const ForgotPasswordModal = ({ show, onClose }) => {
             {step === 1 && (
               <div className="space-y-4">
                 <p className="text-slate-600 dark:text-slate-300 text-xs md:text-sm font-medium leading-relaxed">
-                  Nhập địa chỉ email đã đăng ký tài khoản để nhận mã khôi phục mật khẩu.
+                  {t("forgotPasswordModal.step1Desc")}
                 </p>
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider ml-1">
-                    Địa chỉ Email
+                    {t("forgotPasswordModal.emailLabel")}
                   </label>
                   <div className="relative group">
                     <FiMail className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
@@ -165,19 +167,19 @@ const ForgotPasswordModal = ({ show, onClose }) => {
             {step === 2 && (
               <div className="space-y-4">
                 <p className="text-slate-600 dark:text-slate-300 text-xs md:text-sm font-medium leading-relaxed">
-                  Mã xác nhận đã được gửi đến{" "}
+                  {t("forgotPasswordModal.step2DescPrefix")}{" "}
                   <strong className="text-blue-600 dark:text-blue-400 font-bold">{email}</strong>.
-                  Vui lòng kiểm tra hộp thư của bạn.
+                  {t("forgotPasswordModal.step2DescSuffix")}
                 </p>
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider ml-1">
-                    Mã xác nhận (OTP)
+                    {t("forgotPasswordModal.otpLabel")}
                   </label>
                   <div className="flex gap-2">
                     <div className="relative flex-1 group">
                       <FiShield className="size-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
                       <input
-                        placeholder="Nhập mã xác nhận"
+                        placeholder={t("forgotPasswordModal.otpPlaceholder")}
                         className="w-full h-12 pl-11 pr-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-bold tracking-widest text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 outline-none transition-all"
                         value={token}
                         onChange={(e) => setToken(e.target.value.trim())}
@@ -190,7 +192,7 @@ const ForgotPasswordModal = ({ show, onClose }) => {
                       onClick={handleSendEmail}
                       loading={loading}
                       icon={FiRefreshCw}
-                      aria-label="Gửi lại mã xác nhận"
+                      aria-label={t("forgotPasswordModal.resendAria")}
                     />
                   </div>
                 </div>
@@ -200,16 +202,16 @@ const ForgotPasswordModal = ({ show, onClose }) => {
             {step === 3 && (
               <div className="space-y-4">
                 <p className="text-slate-600 dark:text-slate-300 text-xs md:text-sm font-medium">
-                  Tạo mật khẩu mới cho tài khoản của bạn.
+                  {t("forgotPasswordModal.step3Desc")}
                 </p>
                 <div className="space-y-3">
                   <PasswordField
-                    label="Mật khẩu mới"
+                    label={t("forgotPasswordModal.newPasswordLabel")}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
                   <PasswordField
-                    label="Xác nhận mật khẩu"
+                    label={t("forgotPasswordModal.confirmPasswordLabel")}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />
@@ -229,7 +231,7 @@ const ForgotPasswordModal = ({ show, onClose }) => {
             onClick={() => setStep(step - 1)}
             disabled={loading}
           >
-            Quay lại
+            {t("forgotPasswordModal.backBtn")}
           </Button>
         )}
         <button
@@ -251,14 +253,14 @@ const ForgotPasswordModal = ({ show, onClose }) => {
           {loading ? (
             <>
               <UnifiedSpinner size="xs" variant="white" />
-              <span>Đang xử lý...</span>
+              <span>{t("forgotPasswordModal.processing")}</span>
             </>
           ) : step === 1 ? (
-            "Gửi mã xác nhận"
+            t("forgotPasswordModal.sendOtpBtn")
           ) : step === 2 ? (
-            "Xác thực mã"
+            t("forgotPasswordModal.verifyOtpBtn")
           ) : (
-            "Đổi mật khẩu"
+            t("forgotPasswordModal.resetPasswordBtn")
           )}
         </button>
       </div>

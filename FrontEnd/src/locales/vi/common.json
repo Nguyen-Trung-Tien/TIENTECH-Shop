@@ -421,5 +421,38 @@
       "switchToDarkAria": "Chuyển sang giao diện tối",
       "scrollToTopAria": "Lên đầu trang"
     }
+  },
+  "carousel": {
+    "showingItem": "Đang hiển thị mục {{current}} / {{total}}",
+    "listAria": "Danh sách {{label}}",
+    "prevAria": "Mục trước",
+    "nextAria": "Mục tiếp theo"
+  },
+  "omniSearch": {
+    "voiceUnsupported": "Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói.",
+    "voiceFailed": "Không thể nhận diện giọng nói. Vui lòng thử lại!",
+    "voiceRecognized": "Đã nhận diện: \"{{text}}\"",
+    "placeholder": "Tìm kiếm sản phẩm, thương hiệu, linh kiện...",
+    "clearTitle": "Xóa từ khóa",
+    "listeningTitle": "Đang nghe...",
+    "voiceTitle": "Tìm kiếm bằng giọng nói",
+    "visualSearchTitle": "Tìm kiếm bằng hình ảnh Camera AI",
+    "searching": "Đang tìm kiếm sản phẩm phù hợp...",
+    "suggestedProducts": "Sản phẩm gợi ý ({{count}})",
+    "contactPrice": "Liên hệ",
+    "relatedCategories": "Danh mục liên quan",
+    "brands": "Thương hiệu",
+    "noResultsFor": "Không tìm thấy kết quả phù hợp cho \"{{query}}\"",
+    "searchAllWithQuery": "Tìm kiếm tất cả sản phẩm với từ khóa này",
+    "searchHistory": "Lịch sử tìm kiếm",
+    "clearAll": "Xóa tất cả",
+    "trendingSearches": "Xu hướng tìm kiếm",
+    "popularCategories": "Danh mục phổ biến",
+    "catSmartphones": "Điện thoại",
+    "catAccessories": "Phụ kiện",
+    "trendingWatch": "Đồng hồ thông minh",
+    "trendingKeyboard": "Bàn phím cơ",
+    "shortcutOpen": "mở",
+    "shortcutClose": "đóng"
   }
 }

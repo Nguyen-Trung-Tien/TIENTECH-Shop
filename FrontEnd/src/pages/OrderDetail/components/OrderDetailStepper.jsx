@@ -1,16 +1,18 @@
 import { Clock as FiClock, CheckCircle2 as FiCheckCircle, Package as FiPackage, Truck as FiTruck } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 const steps = [
-  { key: "pending", label: "Chờ xử lý", icon: FiClock },
-  { key: "confirmed", label: "Đã xác nhận", icon: FiCheckCircle },
-  { key: "processing", label: "Đang xử lý", icon: FiPackage },
-  { key: "shipped", label: "Đang giao", icon: FiTruck },
-  { key: "delivered", label: "Đã giao", icon: FiCheckCircle },
-  { key: "completed", label: "Hoàn tất", icon: FiCheckCircle },
+  { key: "pending", labelKey: "orderDetail.stepPending", icon: FiClock },
+  { key: "confirmed", labelKey: "orderDetail.stepConfirmed", icon: FiCheckCircle },
+  { key: "processing", labelKey: "orderDetail.stepProcessing", icon: FiPackage },
+  { key: "shipped", labelKey: "orderDetail.stepShipped", icon: FiTruck },
+  { key: "delivered", labelKey: "orderDetail.stepDelivered", icon: FiCheckCircle },
+  { key: "completed", labelKey: "orderDetail.stepCompleted", icon: FiCheckCircle },
 ];
 
 const OrderDetailStepper = ({ orderStatus }) => {
+  const { t } = useTranslation("orders");
   const effectiveStatus = orderStatus === "shipping" ? "shipped" : orderStatus;
   const currentStepIndex = Math.max(
     0,
@@ -37,10 +39,10 @@ const OrderDetailStepper = ({ orderStatus }) => {
           </div>
           <div className="min-w-0">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary block">
-              Trạng thái đơn hàng (Bước {currentStepIndex + 1}/{steps.length})
+              {t("orderDetail.stepStatusTitle", { current: currentStepIndex + 1, total: steps.length })}
             </span>
             <span className="text-sm font-black text-primary truncate block">
-              {steps[currentStepIndex]?.label || "Đang xử lý"}
+              {steps[currentStepIndex]?.labelKey ? t(steps[currentStepIndex].labelKey) : t("orderDetail.stepProcessing")}
             </span>
           </div>
         </div>
@@ -90,7 +92,7 @@ const OrderDetailStepper = ({ orderStatus }) => {
                       : "text-slate-400 dark:text-dark-text-secondary"
                   }`}
                 >
-                  {step.label}
+                  {t(step.labelKey)}
                 </span>
               </div>
             );
