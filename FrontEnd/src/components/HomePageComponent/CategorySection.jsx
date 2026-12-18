@@ -57,7 +57,7 @@ const CategorySection = React.memo(
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {categories.map((cat, index) => (
               <Motion.div
                 key={cat.id || index}
@@ -68,8 +68,8 @@ const CategorySection = React.memo(
                 onClick={() => navigate(`/category/${cat.slug}`)}
                 className="group cursor-pointer min-w-0"
               >
-                <div className="relative p-4 glass-card hover:shadow-md hover:border-primary/40 transition-all duration-300 flex flex-col justify-between h-full group-hover:-translate-y-1">
-                  <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-slate-50 dark:bg-dark-card mb-3 flex items-center justify-center p-3 border border-slate-100 dark:border-slate-800/60">
+                <div className="relative p-2.5 glass-card hover:border-primary/40 transition-colors duration-200 flex flex-col justify-between h-full">
+                  <div className="relative w-full h-20 sm:h-24 rounded-md overflow-hidden bg-[var(--surface-0)] mb-2 flex items-center justify-center p-2 border border-[var(--border-subtle)]">
                     <img
                       src={cat.image || cat.imageUrl || "/images/no-image.png"}
                       alt={cat.name}

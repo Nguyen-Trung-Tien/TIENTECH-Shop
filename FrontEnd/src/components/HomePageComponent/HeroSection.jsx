@@ -123,7 +123,7 @@ const HeroSection = ({ homeData, loading = false }) => {
 
                 <Link
                   to={flagshipLink}
-                  className="w-36 sm:w-44 lg:w-48 aspect-square rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] p-3 flex items-center justify-center shrink-0 group"
+                  className="w-28 h-28 sm:w-36 sm:h-36 lg:w-40 lg:h-40 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] p-2 flex items-center justify-center shrink-0 group"
                 >
                   <img
                     src={flagship?.image || "/images/no-image.png"}

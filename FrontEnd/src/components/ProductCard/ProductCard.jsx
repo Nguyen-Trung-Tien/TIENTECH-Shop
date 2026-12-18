@@ -342,13 +342,13 @@ const ProductCard = ({ product, variant = "default" }) => {
         onClick={() => navigate(`/product-detail/${slug || id}`)}
       >
         {/* Image Container */}
-        <div className="relative aspect-square overflow-hidden bg-slate-50/70 dark:bg-dark-bg/50 p-4 flex items-center justify-center border-b border-slate-100/80 dark:border-slate-800/60">
+        <div className="relative h-40 sm:h-44 overflow-hidden bg-[var(--surface-0)] p-2.5 flex items-center justify-center border-b border-[var(--border-subtle)]">
           <img
             src={image || "/images/no-image.png"}
             alt={name}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-contain p-2 mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-108"
+            className="w-full h-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
           />
 
           {/* Badges */}
