@@ -13,7 +13,7 @@ import {
   User,
   Phone,
 } from "lucide-react";
-import { submitContactApi, getAccountSupportStatusApi } from "../../api/contactApi";
+import { submitContactApi } from "../../api/contactApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { Button } from "../ui";
 
@@ -60,7 +60,6 @@ const AccountSupportModal = ({
   const selectedSubject = watch("subject");
 
   useEffect(() => {
-    let active = true;
     if (show) {
       setSubmittedTicket(null);
       setAlreadyPendingTicket(null);
@@ -71,43 +70,8 @@ const AccountSupportModal = ({
         phone: "",
         message: "",
       });
-
-      const trimmedEmail = String(defaultEmail || "").trim();
-      if (trimmedEmail && trimmedEmail.includes("@")) {
-        getAccountSupportStatusApi(trimmedEmail)
-          .then((res) => {
-            if (active && res?.data?.pending) {
-              setAlreadyPendingTicket({
-                ticketCode: res.data.ticketCode || "TK",
-                status: res.data.status || "open",
-              });
-            }
-          })
-          .catch(() => {
-            // Non-blocking pre-check
-          });
-      }
     }
-    return () => {
-      active = false;
-    };
   }, [show, defaultEmail, defaultType, reset]);
-
-  const handleEmailBlur = async (e) => {
-    const val = String(e.target?.value || "").trim();
-    if (!val || !val.includes("@") || submittedTicket || alreadyPendingTicket) return;
-    try {
-      const res = await getAccountSupportStatusApi(val);
-      if (res?.data?.pending) {
-        setAlreadyPendingTicket({
-          ticketCode: res.data.ticketCode || "TK",
-          status: res.data.status || "open",
-        });
-      }
-    } catch {
-      // Non-blocking pre-check
-    }
-  };
 
   if (!show) return null;
 
@@ -284,7 +248,7 @@ const AccountSupportModal = ({
               </label>
               <input
                 type="email"
-                {...register("email", { onBlur: handleEmailBlur })}
+                {...register("email")}
                 placeholder={t("auth:accountSupport.emailPlaceholder")}
                 className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-dark-border bg-white dark:bg-dark-bg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/30"
               />

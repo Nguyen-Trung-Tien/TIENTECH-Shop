@@ -149,30 +149,8 @@ describe("Account Lock & Activation Support on LoginPage", () => {
 
     await waitFor(() => {
       expect(within(dialog).getByText(/TK777/)).toBeInTheDocument();
-    });
-  });
-
-  it("immediately switches modal to pending popup when defaultEmail already has an open ticket", async () => {
-    contactApi.getAccountSupportStatusApi.mockResolvedValue({
-      errCode: 0,
-      data: { pending: true, ticketCode: "TK888", status: "open" },
-    });
-
-    renderLogin("/login?reason=locked");
-
-    fireEvent.change(screen.getByPlaceholderText("name@example.com"), {
-      target: { value: "locked@example.com" },
-    });
-
-    const reportBtn = screen.getAllByRole("button", {
-      name: /báo cáo|yêu cầu admin|report/i,
-    })[0];
-    fireEvent.click(reportBtn);
-
-    const dialog = screen.getByRole("dialog");
-    await waitFor(() => {
-      expect(contactApi.getAccountSupportStatusApi).toHaveBeenCalledWith("locked@example.com");
-      expect(within(dialog).getByText(/TK888/)).toBeInTheDocument();
+      expect(within(dialog).getByText(/đã tiếp nhận yêu cầu trước đó|request already received/i)).toBeInTheDocument();
+      expect(contactApi.getAccountSupportStatusApi).not.toHaveBeenCalled();
     });
   });
 });
