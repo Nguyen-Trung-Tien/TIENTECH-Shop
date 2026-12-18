@@ -2,6 +2,7 @@ import { Search as FiSearch, Package as FiPackage, Clock as FiClock, CheckCircle
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useMutation } from "@tanstack/react-query";
 import {
   PageShell,
   Card,
@@ -17,44 +18,49 @@ import { formatCurrency } from "../../utils/format";
 import { getProductImage, handleImageError } from "../../utils/imageHelper";
 
 const OrderTrackingPage = () => {
-  const { t, i18n } = useTranslation("orders");
+  const { t, i18n } = useTranslation(["orders", "errors"]);
   const [orderCode, setOrderCode] = useState("");
   const [contact, setContact] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState(null);
 
-  const handleSubmit = async (e) => {
+  const trackMutation = useMutation({
+    mutationFn: ({ code, contactInfo }) =>
+      trackOrderPublic({ orderCode: code, contact: contactInfo }),
+    onSuccess: (res) => {
+      if (res?.errCode === 0 && res.data) {
+        setOrder(res.data);
+        setError("");
+      } else {
+        setOrder(null);
+        const code = res?.error?.code;
+        setError(code ? t(`errors:${code}`, { defaultValue: res?.errMessage || t("orders:tracking.notFound") }) : (res?.errMessage || t("orders:tracking.notFound")));
+      }
+    },
+    onError: (err) => {
+      setOrder(null);
+      const code = err?.response?.data?.error?.code;
+      setError(
+        code
+          ? t(`errors:${code}`, { defaultValue: t("orders:tracking.mismatchError") })
+          : err?.response?.data?.errMessage || t("orders:tracking.mismatchError"),
+      );
+    },
+  });
+
+  const loading = trackMutation.isPending;
+
+  const handleSubmit = (e) => {
     e.preventDefault();
+    if (loading) return;
     const trimmedCode = orderCode.trim();
     const trimmedContact = contact.trim();
     if (!trimmedCode || !trimmedContact) {
-      setError(t("tracking.missingFields"));
+      setError(t("orders:tracking.missingFields"));
       return;
     }
-
-    try {
-      setLoading(true);
-      setError("");
-      const res = await trackOrderPublic({
-        orderCode: trimmedCode,
-        contact: trimmedContact,
-      });
-      if (res?.errCode === 0 && res.data) {
-        setOrder(res.data);
-      } else {
-        setOrder(null);
-        setError(res?.errMessage || t("tracking.notFound"));
-      }
-    } catch (err) {
-      setOrder(null);
-      setError(
-        err?.response?.data?.errMessage ||
-          t("tracking.mismatchError")
-      );
-    } finally {
-      setLoading(false);
-    }
+    setError("");
+    trackMutation.mutate({ code: trimmedCode, contactInfo: trimmedContact });
   };
 
   return (

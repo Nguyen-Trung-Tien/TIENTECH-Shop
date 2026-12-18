@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { AlertBanner, PageShell } from "../../components/ui";
+import { AlertBanner, ErrorState, PageShell } from "../../components/ui";
 import { getWishlistApi } from "../../api/wishlistApi";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton as SkeletonCard } from "../../components/Loading";
@@ -99,7 +99,9 @@ const WishlistPage = () => {
       backLabel={t("wishlist.backHome")}
       actions={wishlistActions}
     >
-      <AlertBanner variant="error" message={error} onRetry={fetchWishlist} className="mb-6" />
+      {wishlist.length > 0 && (
+        <AlertBanner variant="error" message={error} onRetry={fetchWishlist} className="mb-6" />
+      )}
       <AnimatePresence mode="wait">
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 md:gap-6 lg:gap-8">
@@ -107,6 +109,12 @@ const WishlistPage = () => {
                 <SkeletonCard key={i} />
               ))}
             </div>
+          ) : error && wishlist.length === 0 ? (
+            <ErrorState
+              title={t("wishlist.loadError")}
+              description={error}
+              onRetry={fetchWishlist}
+            />
           ) : wishlist.length > 0 ? (
             <Motion.div 
                 key="list"

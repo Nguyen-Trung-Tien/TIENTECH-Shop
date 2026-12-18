@@ -47,5 +47,8 @@
   "HTTP_422": "Unprocessable data. Please verify your input.",
   "HTTP_429": "Too many requests. Please try again in 15 minutes.",
   "HTTP_500": "Internal server error. Our team is looking into it.",
+  "AI_QUOTA_EXCEEDED": "AI assistant has reached its temporary usage quota. Please try again in a few minutes.",
+  "AI_TIMEOUT": "AI assistant took too long to respond. Please try again.",
+  "AI_SERVICE_UNAVAILABLE": "AI service is temporarily unavailable. Please try again later.",
   "DEFAULT": "Something went wrong. Please try again!"
 }

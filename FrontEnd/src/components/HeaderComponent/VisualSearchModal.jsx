@@ -1,13 +1,16 @@
 import { X as FiX, Camera as FiCamera, UploadCloud as FiUploadCloud, ArrowRight as FiArrowRight, Search as FiSearch } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { visualSearch } from "../../api/chatApi";
+import { extractAiErrorCode } from "../../features/ai/queries";
 import { useNavigate } from "react-router-dom";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import { formatCurrency } from "../../utils/format";
 
 export default function VisualSearchModal({ isOpen, onClose }) {
+  const { t } = useTranslation(["errors", "common"]);
   const [isSearching, setIsSearching] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
   const [aiDescription, setAiDescription] = useState("");
@@ -61,10 +64,17 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                 : "AI đã nhận diện ảnh thành công!",
             );
           } else {
-            showErrorToast(res?.errMessage || "Không thể phân tích hình ảnh.");
+            const code = res?.error?.code;
+            showErrorToast(
+              code ? t(`errors:${code}`) : res?.errMessage || "Không thể phân tích hình ảnh.",
+            );
           }
         } catch (error) {
-          showErrorToast(error, "Lỗi khi phân tích hình ảnh.");
+          const code = extractAiErrorCode(error);
+          showErrorToast(
+            code !== "DEFAULT" ? t(`errors:${code}`) : error,
+            t("errors:DEFAULT"),
+          );
         } finally {
           setIsSearching(false);
         }

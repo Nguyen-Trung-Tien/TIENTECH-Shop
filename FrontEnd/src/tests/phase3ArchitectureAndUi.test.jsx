@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("../components/ProductCard/ProductCard", () => ({
   default: ({ product }) => <div data-testid="mock-product-card">{product.name}</div>,
@@ -145,7 +146,12 @@ describe("Phase 3: UI Architecture, Carousel A11y, SEO & AI Honesty", () => {
     });
 
     const onClose = vi.fn();
-    render(<PricePredictionModal productId={12} isOpen={true} onClose={onClose} />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <PricePredictionModal productId={12} isOpen={true} onClose={onClose} />
+      </QueryClientProvider>
+    );
 
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveAttribute("aria-modal", "true");

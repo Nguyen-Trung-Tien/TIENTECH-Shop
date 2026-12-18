@@ -1,10 +1,12 @@
 import { XCircle as FiXCircle, Home as FiHome, RotateCw as FiRotateCw, CreditCard as FiCreditCard, Truck as FiTruck, Check as FiCheck, Package as FiPackage } from "lucide-react";
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { getOrderById, changePaymentMethod } from "../../api/orderApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
+import { queryKeys } from "../../features/shared/queries/queryKeys";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { Button } from "../../components/ui";
 
@@ -13,38 +15,26 @@ const CheckoutFailed = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
 
-  const [order, setOrder] = useState(null);
-  const [fetchingOrder, setFetchingOrder] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState("cod");
   const [submitting, setSubmitting] = useState(false);
   const isSubmitting = useRef(false);
 
-  const fetchOrderInfo = useCallback(async (idOrCode) => {
-    setFetchingOrder(true);
-    try {
-      const res = await getOrderById(idOrCode);
+  const { data: order = null, isLoading: fetchingOrder } = useQuery({
+    queryKey: queryKeys.orders.detail(orderId || ""),
+    enabled: Boolean(orderId),
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const res = await getOrderById(orderId);
       if (res && res.errCode === 0 && res.data) {
-        setOrder(res.data);
-        // Nếu đơn hàng trước đó là online và thất bại, mặc định gợi ý COD
-        if (
-          ["vnpay", "paypal"].includes(res.data.paymentMethod?.toLowerCase())
-        ) {
-          setSelectedMethod("cod");
-        }
+        return res.data;
       }
-    } catch (err) {
-      console.warn("Không thể tải thông tin đơn hàng:", err.message);
-    } finally {
-      setFetchingOrder(false);
-    }
-  }, []);
+      throw new Error(res?.errMessage || "ORDER_NOT_FOUND");
+    },
+  });
 
   useEffect(() => {
     document.title = t("failed.documentTitle");
-    if (orderId) {
-      fetchOrderInfo(orderId);
-    }
-  }, [orderId, fetchOrderInfo, t]);
+  }, [t]);
 
   const handleChangeAndRetry = async () => {
     if (isSubmitting.current || submitting) return;

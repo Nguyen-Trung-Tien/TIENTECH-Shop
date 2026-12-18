@@ -165,5 +165,18 @@
     "emptyTitle": "Your wishlist is empty",
     "emptyDescription": "Don't miss out on your favorite gear! Save devices here to track prices and deals.",
     "exploreNow": "Explore products now"
+  },
+  "reviewsSection": {
+    "title": "Product Reviews & Ratings",
+    "subtitle": "Verified feedback from customers who purchased and used this product",
+    "countBadge": "{{count}} reviews",
+    "starLabel": "{{star}} Stars",
+    "withImage": "With photos",
+    "emptyFilteredTitle": "No matching reviews found.",
+    "emptyFilteredDesc": "Try another filter or reset filters to view all reviews.",
+    "resetFilter": "Clear filters",
+    "writeTitle": "Write your review",
+    "writeSubtitleAuth": "Share your real experience with this product",
+    "writeSubtitleGuest": "Sign in to submit a review"
   }
 }

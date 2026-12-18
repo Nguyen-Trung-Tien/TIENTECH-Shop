@@ -12,8 +12,10 @@ import {
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { getOrderById } from "../../api/orderApi";
+import { queryKeys } from "../../features/shared/queries/queryKeys";
 import { formatCurrency } from "../../utils/format";
 
 const CheckoutSuccess = () => {
@@ -24,25 +26,23 @@ const CheckoutSuccess = () => {
   const [countdown, setCountdown] = useState(12);
   const [autoRedirect, setAutoRedirect] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [fetchedOrder, setFetchedOrder] = useState(null);
+
+  const { data: fetchedOrder } = useQuery({
+    queryKey: queryKeys.orders.detail(orderId || ""),
+    enabled: Boolean(!location.state?.order && orderId),
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const res = await getOrderById(orderId);
+      if (res?.errCode === 0 && res?.data) return res.data;
+      throw new Error(res?.errMessage || "ORDER_NOT_FOUND");
+    },
+  });
 
   const order = location.state?.order || fetchedOrder;
   const displayOrderCode = order?.orderCode || orderId || "CHECKOUT";
   const totalAmount =
     order?.totalPrice ?? order?.totalAmount ?? order?.finalAmount;
   const orderItems = order?.orderItems || order?.items || [];
-
-  useEffect(() => {
-    if (!location.state?.order && orderId) {
-      getOrderById(orderId)
-        .then((res) => {
-          if (res?.errCode === 0 && res?.data) {
-            setFetchedOrder(res.data);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [location.state?.order, orderId]);
 
   useEffect(() => {
     if (!autoRedirect) return;

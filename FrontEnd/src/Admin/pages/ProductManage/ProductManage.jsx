@@ -22,6 +22,7 @@ import { getSocket } from "../../../utils/socket";
 
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../../components/shared";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 
 import { useProductForm } from "./hooks/useProductForm";
 import ProductFilterBar from "./components/ProductFilterBar";
@@ -127,7 +128,8 @@ const ProductManage = () => {
     onClose: () => handleCloseModal(),
   });
 
-  const { initFormWithProduct, resetForm } = formHook;
+  const { initFormWithProduct, resetForm, isDirty } = formHook;
+  useUnsavedChangesGuard(showModal && Boolean(isDirty));
 
   const handleShowModal = useCallback(
     async (product = null) => {

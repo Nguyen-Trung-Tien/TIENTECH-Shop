@@ -1,10 +1,13 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { useSystemSettings } from "../../../context/useSystemSettings";
 import { showWarningToast, showSuccessToast } from "../../../utils/toastHelper";
 import { sendMessage, visualSearch } from "../../../api/chatApi";
+import { extractAiErrorCode } from "../../../features/ai/queries";
 
 export const useChatBotSession = () => {
+  const { t } = useTranslation(["errors", "common"]);
   const { isAiEnabled } = useSystemSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [fullMode, setFullMode] = useState(false);
@@ -194,9 +197,8 @@ export const useChatBotSession = () => {
         } catch (err) {
           console.error(err);
           setImagePreview(null);
-          await streamText(
-            "Rất tiếc, hệ thống tìm kiếm bằng hình ảnh đang gặp sự cố. Bạn vui lòng thử lại sau!",
-          );
+          const code = extractAiErrorCode(err);
+          await streamText(t(`errors:${code}`));
         } finally {
           setLoading(false);
         }
@@ -232,14 +234,13 @@ export const useChatBotSession = () => {
         }
       } catch (err) {
         console.error(err);
-        await streamText(
-          "Xin lỗi, kết nối tới hệ thống AI tạm thời gián đoạn. Vui lòng thử lại sau!",
-        );
+        const code = extractAiErrorCode(err);
+        await streamText(t(`errors:${code}`));
       } finally {
         setLoading(false);
       }
     },
-    [attachedImage, loading, addMessage, streamText, messages, userId],
+    [attachedImage, loading, addMessage, streamText, messages, userId, t],
   );
 
   const handleSend = useCallback(

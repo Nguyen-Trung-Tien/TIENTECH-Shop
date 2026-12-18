@@ -47,5 +47,8 @@
   "HTTP_422": "Dữ liệu không thể xử lý. Vui lòng kiểm tra lại thông số.",
   "HTTP_429": "Bạn thao tác quá nhanh. Vui lòng thử lại sau 15 phút.",
   "HTTP_500": "Lỗi máy chủ nội bộ. Đội ngũ kỹ thuật đang xử lý.",
+  "AI_QUOTA_EXCEEDED": "Trợ lý AI đang đạt giới hạn lượt dùng tạm thời. Vui lòng thử lại sau ít phút.",
+  "AI_TIMEOUT": "Trợ lý AI phản hồi chậm hơn dự kiến. Vui lòng thử lại.",
+  "AI_SERVICE_UNAVAILABLE": "Dịch vụ AI hiện đang tạm gián đoạn. Vui lòng thử lại sau.",
   "DEFAULT": "Đã có lỗi xảy ra. Vui lòng thử lại!"
 }

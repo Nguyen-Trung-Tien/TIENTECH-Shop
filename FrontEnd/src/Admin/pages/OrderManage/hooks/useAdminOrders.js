@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import {
   showErrorToast,
   showSuccessToast,
@@ -31,12 +32,30 @@ const INITIAL_STATUS_MODAL = {
 };
 
 export const formatOrderCurrency = (v) =>
-  v ? `${Number(v).toLocaleString("vi-VN")} ₫` : "0 ₫";
+  new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+    maximumFractionDigits: 0,
+  }).format(Number(v || 0));
+
+const toOrderApiError = (res, fallbackMessage) => {
+  const err = new Error(res?.errMessage || fallbackMessage);
+  err.code = res?.error?.code;
+  err.status = res?.status;
+  return err;
+};
+
+const isOrderConflictError = (err) =>
+  err?.response?.status === 409 ||
+  err?.status === 409 ||
+  err?.code === "ORDER_INVALID_TRANSITION" ||
+  err?.response?.data?.error?.code === "ORDER_INVALID_TRANSITION";
 
 export const formatOrderDate = (d) =>
   d ? new Date(d).toLocaleDateString("vi-VN") : "—";
 
 export const useAdminOrders = () => {
+  const { t } = useTranslation(["errors", "admin"]);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -184,7 +203,7 @@ export const useAdminOrders = () => {
     mutationFn: async ({ orderId, selectedStatus, reason }) => {
       const res = await updateOrderStatus(orderId, selectedStatus, reason);
       if (res?.errCode !== 0 && res?.success !== true) {
-        throw new Error(res?.errMessage || "Lỗi cập nhật trạng thái");
+        throw toOrderApiError(res, "Lỗi cập nhật trạng thái");
       }
       return res;
     },
@@ -197,6 +216,11 @@ export const useAdminOrders = () => {
     },
     onError: (err) => {
       console.error(err);
+      if (isOrderConflictError(err)) {
+        showErrorToast(t("errors:ORDER_INVALID_TRANSITION"));
+        queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
+        return;
+      }
       showErrorToast(err, "Lỗi cập nhật trạng thái");
     },
     onSettled: () => {
@@ -243,7 +267,7 @@ export const useAdminOrders = () => {
       if (actionType === "delete") {
         const res = await deleteOrder(orderId);
         if (res?.errCode !== 0 && res?.success !== true) {
-          throw new Error(res?.errMessage || "Lỗi khi xóa đơn hàng");
+          throw toOrderApiError(res, "Lỗi khi xóa đơn hàng");
         }
         return { message: `Đã xóa đơn ${orderCode || `DH${orderId}`}`, res };
       }
@@ -254,7 +278,7 @@ export const useAdminOrders = () => {
           reason || "Admin duyệt yêu cầu hủy đơn",
         );
         if (res?.errCode !== 0 && res?.success !== true) {
-          throw new Error(res?.errMessage || "Không thể duyệt hủy đơn");
+          throw toOrderApiError(res, "Không thể duyệt hủy đơn");
         }
         return {
           message: `Đã duyệt hủy đơn #${orderCode} và hoàn tồn kho thành công!`,
@@ -268,7 +292,7 @@ export const useAdminOrders = () => {
           reason || "Admin từ chối yêu cầu hủy đơn",
         );
         if (res?.errCode !== 0 && res?.success !== true) {
-          throw new Error(res?.errMessage || "Không thể từ chối yêu cầu hủy");
+          throw toOrderApiError(res, "Không thể từ chối yêu cầu hủy");
         }
         return {
           message: `Đã từ chối yêu cầu hủy đơn #${orderCode}! Đơn chuyển về trạng thái Đã xác nhận.`,
@@ -278,7 +302,7 @@ export const useAdminOrders = () => {
       if (actionType === "admin_cancel") {
         const res = await updateOrderStatus(orderId, "cancelled", reason.trim());
         if (res?.errCode !== 0 && res?.success !== true) {
-          throw new Error(res?.errMessage || "Không thể hủy đơn hàng");
+          throw toOrderApiError(res, "Không thể hủy đơn hàng");
         }
         return { message: `Đã hủy đơn hàng #${orderCode} thành công!`, res };
       }
@@ -312,6 +336,11 @@ export const useAdminOrders = () => {
     },
     onError: (err) => {
       console.error(err);
+      if (isOrderConflictError(err)) {
+        showErrorToast(t("errors:ORDER_INVALID_TRANSITION"));
+        queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
+        return;
+      }
       showErrorToast(err, "Lỗi xử lý thao tác");
     },
     onSettled: () => {

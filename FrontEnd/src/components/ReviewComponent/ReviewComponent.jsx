@@ -1,6 +1,7 @@
 import { Star as FiStar, MessageSquare as FiMessageSquare, Image as FiImage, Filter as FiFilter, SquarePen as FiEdit3, Lock as FiLock } from "lucide-react";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import ReviewItem from "./ReviewItem";
 import ReviewForm from "./ReviewForm";
@@ -25,6 +26,7 @@ const ReviewComponent = ({
   reviewEligibility = { eligible: true, reasonCode: 0, message: null, isLoading: false },
   embedded = false,
 }) => {
+  const { t } = useTranslation("catalog");
   const [newReview, setNewReview] = useState({
     rating: 0,
     comment: "",
@@ -76,16 +78,16 @@ const ReviewComponent = ({
       <div className="mb-10 pb-6 border-b border-slate-100 dark:border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
-            Đánh giá & Nhận xét sản phẩm
+            {t("reviewsSection.title")}
           </h2>
           <p className="text-xs md:text-sm text-slate-400 dark:text-dark-text-secondary font-medium mt-1">
-            Nhận xét thực tế từ những khách hàng đã mua và sử dụng sản phẩm
+            {t("reviewsSection.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2 bg-slate-50 dark:bg-dark-bg px-4 py-2 rounded-2xl border border-slate-100 dark:border-dark-border self-start md:self-auto">
           <FiMessageSquare className="text-primary dark:text-brand" />
-          <span className="text-xs font-extrabold text-slate-700 dark:text-white uppercase tracking-wider">
-            {totalReviews} đánh giá
+          <span className="text-xs font-extrabold text-slate-700 dark:text-white uppercase tracking-wider tabular-nums">
+            {t("reviewsSection.countBadge", { count: totalReviews })}
           </span>
         </div>
       </div>
@@ -181,7 +183,7 @@ const ReviewComponent = ({
                       : "bg-white dark:bg-dark-surface text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-dark-border"
                   }`}
                 >
-                  <span>{star} Sao</span>
+                  <span>{t("reviewsSection.starLabel", { star })}</span>
                   <span className="text-[10px] opacity-75">({count})</span>
                 </button>
               );
@@ -196,7 +198,7 @@ const ReviewComponent = ({
               }`}
             >
               <FiImage size={13} />
-              <span>Có hình ảnh</span>
+              <span>{t("reviewsSection.withImage")}</span>
             </button>
           </div>
 
@@ -208,16 +210,25 @@ const ReviewComponent = ({
               ))}
             </div>
           ) : (
-            <div className="py-20 text-center bg-slate-50/50 dark:bg-dark-bg/30 rounded-[32px] border border-dashed border-slate-200 dark:border-dark-border">
+            <div className="py-16 px-6 text-center bg-slate-50/50 dark:bg-dark-bg/30 rounded-[32px] border border-dashed border-slate-200 dark:border-dark-border">
               <div className="size-14 bg-white dark:bg-dark-surface rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100 dark:border-dark-border">
                 <FiMessageSquare className="text-slate-300 dark:text-slate-600" size={24} />
               </div>
-              <p className="text-slate-500 dark:text-dark-text-secondary font-bold text-base">
-                Không tìm thấy đánh giá phù hợp.
+              <p className="text-slate-600 dark:text-dark-text-secondary font-bold text-base">
+                {t("reviewsSection.emptyFilteredTitle")}
               </p>
               <p className="text-xs text-slate-400 mt-1">
-                Thử chọn bộ lọc khác hoặc là người đầu tiên chia sẻ cảm nhận!
+                {t("reviewsSection.emptyFilteredDesc")}
               </p>
+              {(Boolean(ratingFilter) || hasImageFilter) && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectFilter("", false)}
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-colors cursor-pointer"
+                >
+                  {t("reviewsSection.resetFilter")}
+                </button>
+              )}
             </div>
           )}
 
@@ -238,9 +249,9 @@ const ReviewComponent = ({
       <div className="mt-10 pt-10 border-t border-slate-100 dark:border-dark-border">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Viết đánh giá của bạn</h3>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t("reviewsSection.writeTitle")}</h3>
             <p className="text-xs text-slate-400 dark:text-dark-text-secondary mt-0.5">
-              {user ? "Chia sẻ trải nghiệm thực tế của bạn với sản phẩm này" : "Đăng nhập để gửi đánh giá"}
+              {user ? t("reviewsSection.writeSubtitleAuth") : t("reviewsSection.writeSubtitleGuest")}
             </p>
           </div>
           {user && reviewEligibility?.eligible !== false && (

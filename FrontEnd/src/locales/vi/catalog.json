@@ -165,5 +165,18 @@
     "emptyTitle": "Danh sách đang trống",
     "emptyDescription": "Đừng để những \"siêu phẩm\" lỡ mất! Hãy thêm các thiết bị bạn yêu thích vào đây để theo dõi giá và khuyến mãi.",
     "exploreNow": "Khám phá sản phẩm ngay"
+  },
+  "reviewsSection": {
+    "title": "Đánh giá & Nhận xét sản phẩm",
+    "subtitle": "Nhận xét thực tế từ những khách hàng đã mua và sử dụng sản phẩm",
+    "countBadge": "{{count}} đánh giá",
+    "starLabel": "{{star}} Sao",
+    "withImage": "Có hình ảnh",
+    "emptyFilteredTitle": "Không tìm thấy đánh giá phù hợp.",
+    "emptyFilteredDesc": "Thử chọn bộ lọc khác hoặc xóa bộ lọc để xem toàn bộ đánh giá.",
+    "resetFilter": "Xóa bộ lọc",
+    "writeTitle": "Viết đánh giá của bạn",
+    "writeSubtitleAuth": "Chia sẻ trải nghiệm thực tế của bạn với sản phẩm này",
+    "writeSubtitleGuest": "Đăng nhập để gửi đánh giá"
   }
 }

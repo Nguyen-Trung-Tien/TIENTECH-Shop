@@ -1,7 +1,8 @@
 import { X as FiX, TrendingDown as FiTrendingDown, Shield as FiShield, AlertTriangle as FiAlertTriangle, ShoppingBag as FiShoppingBag, Clock as FiClock, CheckCircle2 as FiCheckCircle, Info as FiInfo, Activity as FiActivity } from "lucide-react";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
-import { Button, Loader } from "../ui";
+import { useTranslation } from "react-i18next";
+import { Button, Loader, ErrorState } from "../ui";
 
 import {
   AreaChart,
@@ -12,7 +13,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { predictPrice } from "../../api/chatApi";
+import { usePricePredictionQuery, extractAiErrorCode } from "../../features/ai/queries";
 import { useOptionalTheme } from "../../context/useTheme";
 
 const StatCard = ({
@@ -173,29 +174,14 @@ const AnalysisDetail = ({ icon: Icon, title, content, colorClass }) => (
 );
 
 const PricePredictionModal = ({ productId, isOpen, onClose }) => {
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    if (isOpen && productId) {
-      const fetchData = async () => {
-        setLoading(true);
-        try {
-          const res = await predictPrice(productId);
-          if (res.errCode === 0) {
-            setData(res.data);
-          } else {
-            console.error(res.errMessage);
-          }
-        } catch (err) {
-          console.error(err);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchData();
-    }
-  }, [isOpen, productId]);
+  const { t } = useTranslation(["errors", "common"]);
+  const {
+    data = null,
+    isLoading: loading,
+    isError,
+    error,
+    refetch,
+  } = usePricePredictionQuery(productId, isOpen);
 
   const adviceStyle = useMemo(() => {
     const code = data?.aiAnalysis?.adviceCode;
@@ -322,6 +308,12 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
                   AI đang phân tích thị trường...
                 </p>
               </div>
+            ) : isError ? (
+              <ErrorState
+                title={t("errors:DEFAULT")}
+                description={t(`errors:${extractAiErrorCode(error)}`)}
+                onRetry={refetch}
+              />
             ) : (
               <div className="space-y-8">
                 {/* Main Stats */}

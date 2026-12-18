@@ -76,4 +76,13 @@ export const queryKeys = {
     messages: (sessionId: string) =>
       ["live-chat", "messages", sessionId] as const,
   },
+  ai: {
+    all: ["ai"] as const,
+    pricePredict: (productId: string | number) =>
+      ["ai", "price-predict", String(productId)] as const,
+    fengShuiDetail: (birthYear: number, gender: string) =>
+      ["ai", "fengshui-detail", birthYear, gender] as const,
+    fortuneProducts: (params: Record<string, unknown>) =>
+      ["ai", "fortune-products", params] as const,
+  },
 };

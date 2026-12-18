@@ -1,14 +1,16 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { fetchFortuneProducts } from "../../api/productApi";
-import { getFengShuiDetailApi } from "../../api/chatApi";
 import FengShuiChat from "../ChatBot/FengShui";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 import {
   useBrandsQuery,
   useCategoriesQuery,
 } from "../../features/shared/queries/catalogQueries";
+import {
+  useFengShuiDetailQuery,
+  useFortuneProductsQuery,
+} from "../../features/ai/queries";
 import { getBirthYearOptions } from "./components/fortuneConstants";
 import FortuneHeroBanner from "./components/FortuneHeroBanner";
 import FortuneElementConsole from "./components/FortuneElementConsole";
@@ -25,9 +27,12 @@ const FortuneProducts = () => {
 
   const [birthYear, setBirthYear] = useState(1998);
   const [gender, setGender] = useState("male");
-  const [fsDetail, setFsDetail] = useState(null);
-  const [allElements, setAllElements] = useState([]);
-  const [loadingFengShui, setLoadingFengShui] = useState(false);
+
+  const { data: fsDetail = null, isLoading: loadingFengShui } = useFengShuiDetailQuery(
+    birthYear,
+    gender,
+  );
+  const allElements = useMemo(() => fsDetail?.elements || [], [fsDetail]);
 
   const { data: brands = [] } = useBrandsQuery();
   const { data: categories = [] } = useCategoriesQuery();
@@ -37,92 +42,38 @@ const FortuneProducts = () => {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState("popular");
-
-  const [products, setProducts] = useState([]);
-  const [luckyColors, setLuckyColors] = useState([]);
   const [page, setPage] = useState(1);
   const limit = 12;
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [loading, setLoading] = useState(false);
 
-  const fetchFengShuiDetail = useCallback(async (year, gen) => {
-    if (!year) return;
-    setLoadingFengShui(true);
-    try {
-      const res = await getFengShuiDetailApi(year, gen);
-      if (res?.errCode === 0 && res.data) {
-        setFsDetail(res.data);
-        if (res.data.elements) {
-          setAllElements(res.data.elements);
-        }
-      }
-    } catch (err) {
-      console.error("fetchFengShuiDetail error:", err);
-    } finally {
-      setLoadingFengShui(false);
+  const { data: fortuneData, isLoading: loading } = useFortuneProductsQuery({
+    birthYear,
+    gender,
+    brandId: brandId || undefined,
+    categoryId: categoryId || undefined,
+    minPrice: minPrice ? Number(minPrice) : undefined,
+    maxPrice: maxPrice ? Number(maxPrice) : undefined,
+    sortBy,
+    page,
+    limit,
+  });
+
+  const products = useMemo(() => {
+    let list = fortuneData?.data || [];
+    if (sortBy === "price_asc") {
+      list = [...list].sort(
+        (a, b) => (a.displayPrice || a.basePrice || 0) - (b.displayPrice || b.basePrice || 0),
+      );
+    } else if (sortBy === "price_desc") {
+      list = [...list].sort(
+        (a, b) => (b.displayPrice || b.basePrice || 0) - (a.displayPrice || a.basePrice || 0),
+      );
     }
-  }, []);
+    return list;
+  }, [fortuneData, sortBy]);
 
-  useEffect(() => {
-    fetchFengShuiDetail(birthYear, gender);
-  }, [birthYear, gender, fetchFengShuiDetail]);
-
-  const fetchProducts = useCallback(async () => {
-    if (!birthYear) return;
-    setLoading(true);
-    try {
-      const res = await fetchFortuneProducts({
-        birthYear,
-        gender,
-        brandId: brandId || undefined,
-        categoryId: categoryId || undefined,
-        minPrice: minPrice ? Number(minPrice) : undefined,
-        maxPrice: maxPrice ? Number(maxPrice) : undefined,
-        sortBy,
-        page,
-        limit,
-      });
-
-      if (res?.errCode === 0) {
-        let list = res.data || [];
-        if (sortBy === "price_asc") {
-          list = [...list].sort(
-            (a, b) =>
-              (a.displayPrice || a.basePrice || 0) -
-              (b.displayPrice || b.basePrice || 0),
-          );
-        } else if (sortBy === "price_desc") {
-          list = [...list].sort(
-            (a, b) =>
-              (b.displayPrice || b.basePrice || 0) -
-              (a.displayPrice || a.basePrice || 0),
-          );
-        }
-
-        setProducts(list);
-        setLuckyColors(res.luckyColors || []);
-        setTotalPages(res.pagination?.totalPages || 1);
-        setTotalItems(res.pagination?.totalItems || list.length);
-      } else {
-        setProducts([]);
-        setLuckyColors([]);
-        setTotalPages(1);
-        setTotalItems(0);
-      }
-    } catch (err) {
-      console.error("Fetch fortune products error:", err);
-      setProducts([]);
-      setLuckyColors([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [birthYear, gender, brandId, categoryId, minPrice, maxPrice, sortBy, page, limit]);
-
-  useEffect(() => {
-    const timer = setTimeout(fetchProducts, 300);
-    return () => clearTimeout(timer);
-  }, [fetchProducts]);
+  const luckyColors = useMemo(() => fortuneData?.luckyColors || [], [fortuneData]);
+  const totalPages = fortuneData?.pagination?.totalPages || 1;
+  const totalItems = fortuneData?.pagination?.totalItems || products.length;
 
   const yearOptions = useMemo(() => getBirthYearOptions(80), []);
 
