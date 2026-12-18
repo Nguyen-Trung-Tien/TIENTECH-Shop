@@ -117,7 +117,9 @@ const LayoutComponent = ({
 
       {isShowFooter && !shouldHideFooter && <Footer />}
       <FloatingCompareBar />
-      {!shouldHideFooter && !location.pathname.startsWith("/admin") && (
+      {!shouldHideFooter &&
+        !location.pathname.startsWith("/admin") &&
+        !location.pathname.startsWith("/fortune-products") && (
         <Suspense fallback={null}>
           <ChatBot />
         </Suspense>
