@@ -23,7 +23,7 @@ import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import QuickVariantModal from "./QuickVariantModal";
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, variant = "default" }) => {
   const { t } = useTranslation("catalog");
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -86,17 +86,18 @@ const ProductCard = ({ product }) => {
     e.stopPropagation();
     if (!userId) return showWarningToast("Vui lòng đăng nhập để lưu sản phẩm!");
 
+    const prevWishlisted = isWishlisted;
+    setIsWishlisted(!prevWishlisted);
     try {
-      if (isWishlisted) {
+      if (prevWishlisted) {
         await removeFromWishlistApi(id);
-        setIsWishlisted(false);
         showInfoToast("Đã xóa khỏi danh sách yêu thích");
       } else {
         await addToWishlistApi(id);
-        setIsWishlisted(true);
         showSuccessToast("Đã thêm vào danh sách yêu thích");
       }
     } catch (error) {
+      setIsWishlisted(prevWishlisted);
       showErrorToast(error, "Không thể cập nhật danh sách yêu thích");
     }
   };
@@ -318,7 +319,11 @@ const ProductCard = ({ product }) => {
         whileInView={{ opacity: 1 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
         viewport={{ once: true }}
-        className={`group relative flex flex-col h-full bg-white dark:bg-dark-surface rounded-2xl border border-slate-100 dark:border-slate-800/80 overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-black/50 hover:border-blue-500/40 dark:hover:border-blue-500/40 transition-[box-shadow,border-color,opacity] duration-300 cursor-pointer min-w-0 ${!isActive ? "opacity-60 grayscale pointer-events-none" : ""}`}
+        className={`group relative flex flex-col h-full bg-[var(--surface-1)] overflow-hidden transition-colors duration-150 cursor-pointer min-w-0 ${
+          variant === "swiss"
+            ? "rounded-none border-0 hover:bg-[var(--surface-2)]/40"
+            : "rounded-[var(--radius-md)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)]"
+        } ${!isActive ? "opacity-60 grayscale pointer-events-none" : ""}`}
         onMouseEnter={() => {
           const targetSlug = slug || id;
           if (!targetSlug) return;
@@ -365,20 +370,22 @@ const ProductCard = ({ product }) => {
             ) : null}
           </div>
 
-          {/* Wishlist & Compare Buttons */}
+          {/* Wishlist & Compare Buttons (Progressive Disclosure on desktop hover/focus) */}
           <div className="absolute top-3 right-3 z-20 flex flex-col gap-1.5">
             <Tooltip content={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")} side="left">
               <button
                 type="button"
                 onClick={handleWishlist}
                 aria-label={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")}
-                className="size-10 sm:size-8.5 flex items-center justify-center bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs border border-slate-200/70 dark:border-slate-700/70 rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 group/heart cursor-pointer"
+                className={`size-9 sm:size-8 flex items-center justify-center bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-[var(--radius-sm)] transition-all active:scale-95 group/heart cursor-pointer ${
+                  isWishlisted ? "opacity-100" : "sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                }`}
               >
                 {isWishlisted ? (
                   <FaHeart className="size-3.5 text-rose-500 fill-current" strokeWidth={2} aria-hidden="true" />
                 ) : (
                   <FiHeart
-                    className="size-3.5 text-slate-600 dark:text-slate-300 group-hover/heart:text-rose-500 transition-colors"
+                    className="size-3.5 text-[var(--text-secondary)] group-hover/heart:text-rose-500 transition-colors"
                     strokeWidth={2}
                     aria-hidden="true"
                   />
@@ -391,10 +398,10 @@ const ProductCard = ({ product }) => {
                 type="button"
                 onClick={handleToggleCompare}
                 aria-label={isInCompare ? t("products.removeFromCompare") : t("products.addToCompare")}
-                className={`size-10 sm:size-8.5 flex items-center justify-center backdrop-blur-xs border rounded-full shadow-xs hover:scale-110 transition-all active:scale-95 cursor-pointer ${
+                className={`size-9 sm:size-8 flex items-center justify-center border rounded-[var(--radius-sm)] transition-all active:scale-95 cursor-pointer ${
                   isInCompare
-                    ? "bg-primary text-white border-primary"
-                    : "bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border-slate-200/70 dark:border-slate-700/70 hover:text-primary"
+                    ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] opacity-100"
+                    : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--accent-primary)] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                 }`}
               >
                 <ArrowLeftRight className="size-3.5" strokeWidth={2} aria-hidden="true" />

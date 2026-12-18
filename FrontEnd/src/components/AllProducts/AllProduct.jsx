@@ -16,13 +16,19 @@ import {
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton } from "../Loading";
 import AppPagination from "../Pagination/Pagination";
-import { EmptyState, ErrorState } from "../ui";
+import { EmptyState, FilteredEmptyState, ErrorState } from "../ui";
 import SidebarFilterPanel from "./filter/SidebarFilterPanel";
 import FilterSlideDrawer from "./FilterSlideDrawer";
 import { formatCurrency } from "../../utils/format";
 
 const SPEC_KEYS = ["ram", "rom", "os", "screen", "battery", "refresh_rate"];
 const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "best_selling"];
+const PRICE_PRESETS = [
+  { key: "under5", label: "< 5tr", minPrice: "", maxPrice: "5000000" },
+  { key: "5to15", label: "5–15tr", minPrice: "5000000", maxPrice: "15000000" },
+  { key: "15to30", label: "15–30tr", minPrice: "15000000", maxPrice: "30000000" },
+  { key: "over30", label: "> 30tr", minPrice: "30000000", maxPrice: "" },
+];
 
 const AllProducts = () => {
   const { t } = useTranslation("catalog");
@@ -298,6 +304,36 @@ const AllProducts = () => {
             </div>
           </div>
 
+          {/* 1-Tap System-Wide Price Presets */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRICE_PRESETS.map((preset) => {
+              const isSelected =
+                String(filters.minPrice || "") === preset.minPrice &&
+                String(filters.maxPrice || "") === preset.maxPrice;
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    handleUpdateFilters(
+                      isSelected
+                        ? { minPrice: "", maxPrice: "" }
+                        : { minPrice: preset.minPrice, maxPrice: preset.maxPrice }
+                    )
+                  }
+                  className={`px-2.5 py-1 rounded-[var(--radius-sm)] border text-xs font-mono font-semibold tabular-nums transition-colors cursor-pointer ${
+                    isSelected
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
           {/* Active Filter Chips & Result Count */}
           {(activeChips.length > 0 || !loading) && (
             <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
@@ -356,23 +392,28 @@ const AllProducts = () => {
               onRetry={refetch}
             />
           ) : products.length === 0 ? (
-            <EmptyState
-              title={t("products.emptyTitle")}
-              description={t("products.emptyDescription")}
-              actionText={
-                activeChips.length > 0 ? t("products.clearAllFilters") : undefined
-              }
-              onAction={activeChips.length > 0 ? handleClearFilters : undefined}
-            />
+            activeChips.length > 0 ? (
+              <FilteredEmptyState
+                title={t("products.emptyTitle")}
+                description={t("products.emptyDescription")}
+                resetText={t("products.clearAllFilters")}
+                onReset={handleClearFilters}
+              />
+            ) : (
+              <EmptyState
+                title={t("products.emptyTitle")}
+                description={t("products.emptyDescription")}
+              />
+            )
           ) : (
             <>
               <div
-                className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 transition-opacity duration-200 ${
+                className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] overflow-hidden transition-opacity duration-200 ${
                   isPlaceholderData ? "opacity-60" : "opacity-100"
                 }`}
               >
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id} product={product} variant="swiss" />
                 ))}
               </div>
 

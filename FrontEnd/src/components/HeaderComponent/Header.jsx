@@ -89,7 +89,15 @@ function Header() {
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const openCommand = () => setIsCommandPaletteOpen(true);
+    const openVisual = () => setIsVisualSearchOpen(true);
+    window.addEventListener("tientech:open_command_palette", openCommand);
+    window.addEventListener("tientech:open_visual_search", openVisual);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("tientech:open_command_palette", openCommand);
+      window.removeEventListener("tientech:open_visual_search", openVisual);
+    };
   }, []);
 
   // Logout Handler

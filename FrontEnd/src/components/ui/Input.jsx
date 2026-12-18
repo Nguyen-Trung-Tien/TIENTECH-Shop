@@ -20,10 +20,10 @@ const Input = ({ className, containerClassName, type, error, label, required, ic
         required={required}
         aria-invalid={Boolean(error) || undefined}
         className={cn(
-          "flex h-11 w-full rounded-2xl border border-[var(--border-color)] bg-transparent dark:bg-dark-surface/20 px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 outline-none transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-1)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/15 outline-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
           Icon && "pl-10",
           isPassword && "pr-11",
-          error && "border-danger/70 focus:border-danger focus:ring-danger/15",
+          error && "border-[var(--semantic-danger)] focus:border-[var(--semantic-danger)] focus:ring-[var(--semantic-danger)]/15",
           className
         )}
         ref={ref}

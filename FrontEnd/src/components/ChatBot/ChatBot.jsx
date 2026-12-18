@@ -26,6 +26,7 @@ import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 import ChatMessageBubble from "./components/ChatMessageBubble";
 import ChatInputBar from "./components/ChatInputBar";
 import FormattedText from "./components/FormattedText";
+import { RAIL_VARIANTS } from "../../styles/motion";
 
 const LIVE_SESSION_STORAGE_KEY = "tientech_live_chat_session";
 
@@ -296,21 +297,21 @@ const ChatBot = () => {
             role="dialog"
             aria-modal="true"
             aria-label="TienTech AI Assistant"
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`fixed z-[1050] bg-white dark:bg-gray-900 shadow-2xl border border-gray-100 dark:border-gray-800 flex flex-col max-w-full overflow-hidden transition-all duration-300 ${
+            variants={RAIL_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className={`fixed z-[1050] bg-[var(--surface-1)] border-[var(--border-subtle)] shadow-2xl flex flex-col max-w-full overflow-hidden ${
               fullMode
-                ? "inset-2 md:inset-6 rounded-2xl md:rounded-[32px]"
-                : "inset-x-2 bottom-2 top-2 max-h-[calc(100dvh-1rem)] sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[410px] sm:h-[min(640px,calc(100dvh-7.5rem))] rounded-2xl sm:rounded-[28px]"
+                ? "inset-2 md:inset-6 rounded-[var(--radius-lg)] border"
+                : "inset-y-0 right-0 h-dvh w-full sm:w-[420px] border-l"
             }`}
           >
             <div
-              className={`px-5 py-4 text-white flex items-center justify-between shrink-0 shadow-md transition-all duration-500 ${
+              className={`px-5 py-3.5 text-white flex items-center justify-between shrink-0 border-b border-white/10 ${
                 liveSession
-                  ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600"
-                  : "bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600"
+                  ? "bg-emerald-700"
+                  : "bg-[var(--accent-primary)]"
               }`}
             >
               <div className="flex items-center gap-3">

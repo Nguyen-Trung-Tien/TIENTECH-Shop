@@ -29,3 +29,11 @@ if (typeof globalThis.sessionStorage === "undefined" || !globalThis.sessionStora
     writable: true,
   });
 }
+
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}

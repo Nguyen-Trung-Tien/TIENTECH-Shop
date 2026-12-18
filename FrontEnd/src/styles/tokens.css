@@ -1,0 +1,83 @@
+/* ==========================================================================
+   TIENTECH-Shop — Precision Tech Hybrid Design Tokens (Single Source of Truth)
+   Light & Dark (WCAG 2.1 AA >= 4.5:1) | 1px Crisp Borders | 3-Level Radius
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surface Hierarchy (Light Mode) */
+  --surface-0: #fbfbfa; /* Page canvas */
+  --surface-1: #ffffff; /* Primary card / cell */
+  --surface-2: #f4f4f0; /* Subtle inset / secondary panel */
+  --surface-3: #e4e4e7; /* Hover / active muted fill */
+
+  /* Text Hierarchy (Light Mode) */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Borders (1px Crisp) */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Legacy / Component Aliases */
+  --bg-main: var(--surface-0);
+  --bg-card: var(--surface-1);
+  --text-main: var(--text-primary);
+  --border-color: var(--border-subtle);
+  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-border: var(--border-subtle);
+  --glass-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+
+  /* Brand & Semantic Tokens */
+  --accent-primary: #1d4ed8;
+  --accent-primary-hover: #1e40af;
+  --accent-primary-subtle: #eff6ff;
+  --semantic-success: #059669;
+  --semantic-warning: #d97706;
+  --semantic-danger: #dc2626;
+  --semantic-info: #0284c7;
+
+  /* 3-Level Radius System */
+  --radius-sm: 6px;  /* Badge, Input, Pill */
+  --radius-md: 8px;  /* Button, Card, TechnicalCell */
+  --radius-lg: 12px; /* Modal, Drawer, CommandPalette */
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  /* Surface Hierarchy (Dark Mode) */
+  --surface-0: #0b0f19; /* Page canvas */
+  --surface-1: #111827; /* Primary card / cell */
+  --surface-2: #1e293b; /* Subtle inset / secondary panel */
+  --surface-3: #334155; /* Hover / active muted fill */
+
+  /* Text Hierarchy (Dark Mode) */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Borders (1px Crisp) */
+  --border-subtle: #1f2937;
+  --border-strong: #334155;
+
+  /* Legacy / Component Aliases */
+  --bg-main: var(--surface-0);
+  --bg-card: var(--surface-1);
+  --text-main: var(--text-primary);
+  --border-color: var(--border-subtle);
+  --glass-bg: rgba(17, 24, 39, 0.94);
+  --glass-border: var(--border-subtle);
+  --glass-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+
+  /* Brand & Semantic Tokens (Dark-adjusted for >= 4.5:1) */
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #60a5fa;
+  --accent-primary-subtle: rgba(59, 130, 246, 0.14);
+  --semantic-success: #10b981;
+  --semantic-warning: #f59e0b;
+  --semantic-danger: #ef4444;
+  --semantic-info: #38bdf8;
+}

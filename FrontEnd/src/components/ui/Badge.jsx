@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../utils/cn";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border font-semibold tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:ring-offset-2",
   {
     variants: {
       variant: {
@@ -48,5 +48,5 @@ function Badge({ className, variant, size, dot = false, icon: Icon, children, ..
   );
 }
 
-export { Badge };
+export { Badge, badgeVariants };
 export default Badge;

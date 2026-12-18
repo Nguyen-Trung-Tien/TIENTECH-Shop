@@ -38,9 +38,9 @@ const StatCard = ({
     <Wrapper
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      className={`w-full h-full text-left bg-white dark:bg-dark-card border border-surface-200 dark:border-dark-border rounded-2xl p-4 sm:p-5 shadow-xs transition-all duration-200 flex items-center gap-4 min-w-0 ${
+      className={`w-full h-full text-left bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] p-4 sm:p-5 transition-colors duration-150 flex items-center gap-4 min-w-0 ${
         onClick
-          ? "hover:border-primary/40 hover:shadow-md cursor-pointer"
+          ? "hover:border-[var(--accent-primary)] cursor-pointer"
           : ""
       } ${className}`}
     >
@@ -77,7 +77,7 @@ const StatCard = ({
             </span>
           )}
         </div>
-        <p className="text-xl sm:text-2xl font-extrabold text-surface-900 dark:text-white mt-0.5 break-words [overflow-wrap:anywhere]">
+        <p className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[var(--text-primary)] mt-0.5 break-words [overflow-wrap:anywhere]">
           {value}
         </p>
         {subtext && (
@@ -90,4 +90,5 @@ const StatCard = ({
   );
 };
 
+export const StatCell = StatCard;
 export default StatCard;

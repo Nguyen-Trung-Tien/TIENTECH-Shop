@@ -32,7 +32,9 @@ const HomePage = () => {
   } = useHomeDataQuery();
   const { data: personalizedRecs = [] } = usePersonalizedRecsQuery(6);
 
-  const homeError = homeQueryError ? homeQueryError.message : null;
+  const homeError = homeQueryError
+    ? homeQueryError.message || t("home.loadError", "Không thể tải dữ liệu trang chủ. Vui lòng thử lại.")
+    : null;
 
   return (
     <div className="bg-slate-50 dark:bg-dark-bg transition-colors duration-300 flex-1 overflow-x-clip">

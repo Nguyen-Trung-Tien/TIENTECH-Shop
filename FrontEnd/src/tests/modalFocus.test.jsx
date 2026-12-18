@@ -154,7 +154,7 @@ describe("Modal Focus & Input Retention Fix", () => {
       </Modal>
     );
 
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 

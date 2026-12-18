@@ -1,12 +1,14 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
 /* Tích hợp Dark Mode theo dạng class cho Tailwind v4 */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Font chữ duy nhất cho toàn bộ hệ thống - Plus Jakarta Sans */
+  /* Typography: Plus Jakarta Sans (UI) + JetBrains Mono (SKU / Specs / Tabular) */
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   
   /* TienTech Technical Editorial - Curated High-End Tech Hardware */
   --color-primary: #1d4ed8;         /* Deep Technical Blue */
@@ -62,11 +64,13 @@
   --shadow-lg: 0 12px 24px -4px rgb(15 23 42 / 0.08), 0 4px 6px -4px rgb(15 23 42 / 0.03);
   --shadow-soft: 0 8px 30px -6px rgba(15, 23, 42, 0.06);
 
-  /* Border Radii */
-  --radius-lg: 0.5rem;
+  /* 3-Level Precision Radius System */
+  --radius-sm: 0.375rem; /* 6px - badge, input, pill */
+  --radius-md: 0.5rem;   /* 8px - button, card, technical cell */
+  --radius-lg: 0.75rem;  /* 12px - modal, drawer, command palette */
   --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.25rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
 
   /* Spacing */
   --spacing-container: 1280px;
@@ -118,29 +122,7 @@
     font-family: var(--font-sans);
   }
   
-  :root {
-    color-scheme: light;
-    --bg-main: #f8fafc;
-    --bg-card: #ffffff;
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --border-color: #e2e8f0;
-    --glass-bg: rgba(255, 255, 255, 0.78);
-    --glass-border: rgba(226, 232, 240, 0.85);
-    --glass-shadow: var(--shadow-glass);
-  }
-  
-  :root.dark {
-    color-scheme: dark;
-    --bg-main: var(--color-dark-bg);
-    --bg-card: var(--color-dark-card);
-    --text-main: var(--color-dark-text-primary);
-    --text-muted: var(--color-dark-text-secondary);
-    --border-color: var(--color-dark-border);
-    --glass-bg: rgba(17, 24, 39, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --glass-shadow: var(--shadow-glass-dark);
-  }
+  /* Legacy base variable block now sourced from ./styles/tokens.css */
 
   /* Accessibility: Prefers reduced motion */
   @media (prefers-reduced-motion: reduce) {
@@ -183,21 +165,28 @@
   }
 
   .glass-card {
-    background: var(--glass-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
     box-shadow: var(--glass-shadow);
-    @apply rounded-2xl transition-all duration-300;
+    border-radius: var(--radius-md);
+    @apply transition-colors duration-200;
   }
 
   .glass-panel {
-    background: var(--glass-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--glass-border);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
     box-shadow: var(--glass-shadow);
-    @apply rounded-2xl;
+    border-radius: var(--radius-lg);
+  }
+
+  .technical-cell {
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .tabular-tech {
+    font-variant-numeric: tabular-nums;
   }
 
   .card-ecommerce {

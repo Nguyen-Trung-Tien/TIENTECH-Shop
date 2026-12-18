@@ -5,4 +5,23 @@ export { default as PageHeader } from "./PageHeader";
 export { default as RoleGate } from "./RoleGate";
 export { default as CurrencyDisplay } from "./CurrencyDisplay";
 export { default as LanguageSwitcher } from "./LanguageSwitcher";
-export { EmptyState, ErrorState } from "../ui/EmptyState";
+export { EmptyState, FilteredEmptyState, ErrorState } from "../ui/EmptyState";
+export {
+  FlashSaleCountdown,
+  StickyMobileCheckoutBar,
+  ImageLightbox,
+} from "./StorefrontWidgets";
+export {
+  VisualSearchDropzone,
+  InlineProductCard,
+  AiStreamingMessage,
+  FengShuiSwatchCard,
+  PricePredictorMiniChart,
+} from "./AiWidgets";
+export {
+  DataTableToolbar,
+  OrderFulfillmentStepper,
+  DirtyFormBanner,
+  Conflict409Dialog,
+  SessionExpiredModal,
+} from "./AdminGuardrails";

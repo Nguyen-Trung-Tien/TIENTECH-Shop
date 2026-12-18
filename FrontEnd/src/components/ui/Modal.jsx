@@ -1,13 +1,35 @@
-import { X as FiX, AlertTriangle as FiAlertTriangle, CheckCircle2 as FiCheckCircle, Info as FiInfo, Trash2 as FiTrash2, AlertCircle as FiAlertCircle } from "lucide-react";
-import React, { useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
+import {
+  X as FiX,
+  AlertTriangle as FiAlertTriangle,
+  CheckCircle2 as FiCheckCircle,
+  Info as FiInfo,
+  Trash2 as FiTrash2,
+} from "lucide-react";
+import React from "react";
+import { Dialog as RadixDialog, VisuallyHidden } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { Button } from "./Button";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import AlertPopup from "./AlertPopup";
-import Tooltip from "./Tooltip";
-import { useFocusTrap } from "../../hooks/useFocusTrap";
+import { MODAL_VARIANTS } from "../../styles/motion";
 
+const SIZES = {
+  xs: "max-w-xs",
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg",
+  xl: "max-w-xl",
+  "2xl": "max-w-2xl",
+  "3xl": "max-w-3xl",
+  "4xl": "max-w-4xl",
+  "5xl": "max-w-5xl",
+  full: "max-w-[95vw]",
+};
+
+/**
+ * Precision Tech Modal powered by Radix Dialog (Portal, Focus Trap, Escape & ARIA).
+ * Enforces max-h-[90dvh] with fixed header/footer and scrollable body.
+ */
 const Modal = ({
   isOpen,
   show,
@@ -27,215 +49,166 @@ const Modal = ({
   loadingMessage = "Đang xử lý...",
 }) => {
   const isModalOpen = Boolean(isOpen || show);
-  const modalRef = useRef(null);
-  const previousFocusRef = useRef(null);
-  const optionsRef = useRef({ onClose, closeOnEscape, loading });
 
-  useFocusTrap(modalRef, isModalOpen);
-
-  useEffect(() => {
-    optionsRef.current = { onClose, closeOnEscape, loading };
-  });
-
-  // Keyboard accessibility: Close on Escape key (blocked while loading), lock body scroll, and manage focus
-  useEffect(() => {
-    if (!isModalOpen) return;
-    previousFocusRef.current = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    // Focus modal container ONLY on initial opening if active focus is outside the modal
-    const focusTimer = setTimeout(() => {
-      if (
-        modalRef.current &&
-        !modalRef.current.contains(document.activeElement)
-      ) {
-        modalRef.current.focus?.({ preventScroll: true });
-      }
-    }, 0);
-
-    return () => {
-      clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      if (
-        previousFocusRef.current &&
-        typeof previousFocusRef.current.focus === "function"
-      ) {
-        previousFocusRef.current.focus({ preventScroll: true });
-      }
-    };
-  }, [isModalOpen]);
-
-  useEffect(() => {
-    if (!isModalOpen) return;
-    const handleKeyDown = (e) => {
-      if (
-        e.key === "Escape" &&
-        optionsRef.current.closeOnEscape &&
-        !optionsRef.current.loading
-      ) {
-        e.preventDefault();
-        if (optionsRef.current.onClose) optionsRef.current.onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isModalOpen]);
-
-  const sizes = {
-    xs: "max-w-xs",
-    sm: "max-w-sm",
-    md: "max-w-md",
-    lg: "max-w-lg",
-    xl: "max-w-xl",
-    "2xl": "max-w-2xl",
-    "3xl": "max-w-3xl",
-    "4xl": "max-w-4xl",
-    "5xl": "max-w-5xl",
-    full: "max-w-[95vw]",
+  const handleOpenChange = (nextOpen) => {
+    if (!nextOpen && !loading) {
+      onClose?.();
+    }
   };
 
-  const modalContent = (
-    <AnimatePresence>
-      {isModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={title ? "modal-title" : undefined}
-          aria-describedby={subtitle ? "modal-subtitle" : undefined}
-          onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[1000] overflow-y-auto flex items-end sm:items-center justify-center p-0 sm:p-4"
-        >
-          {/* Overlay */}
-          <Motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (closeOnOverlayClick && !loading && onClose) {
-                onClose(e);
-              }
-            }}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-md transition-opacity"
-            aria-hidden="true"
-          />
+  return (
+    <RadixDialog.Root open={isModalOpen} onOpenChange={handleOpenChange}>
+      <AnimatePresence>
+        {isModalOpen && (
+          <RadixDialog.Portal forceMount>
+            <RadixDialog.Overlay asChild>
+              <Motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (closeOnOverlayClick && !loading) {
+                    onClose?.(e);
+                  }
+                }}
+                className="fixed inset-0 z-[1000] bg-slate-950/60"
+              />
+            </RadixDialog.Overlay>
 
-          {/* Modal Window Container */}
-          <Motion.div
-            ref={modalRef}
-            tabIndex={-1}
-            onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, y: 30, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 380, damping: 30 }}
-            className={`relative w-full ${sizes[size]} max-h-[90dvh] overscroll-contain bg-white/98 dark:bg-dark-surface/98 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-200/80 dark:border-dark-border transition-colors duration-300 focus:outline-none my-auto ${className}`}
-          >
-            {/* Mobile Drag Indicator Pill */}
             <div
-              className="flex justify-center pt-2.5 pb-1 sm:hidden bg-slate-50/80 dark:bg-dark-bg/60"
-              aria-hidden="true"
+              onClick={(e) => e.stopPropagation()}
+              className="fixed inset-0 z-[1001] flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
             >
-              <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-            </div>
-
-            {/* Modal Popup Loading Overlay */}
-            <AnimatePresence>
-              {loading && (
-                <Motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 z-50 bg-white/75 dark:bg-dark-surface/80 backdrop-blur-md flex flex-col items-center justify-center gap-3 p-6 text-center"
-                >
-                  <UnifiedSpinner size="lg" variant="primary" />
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-800 dark:text-slate-100 animate-pulse">
-                    {loadingMessage}
-                  </p>
-                </Motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Header */}
-            {title ? (
-              <div
-                className={`flex items-center justify-between p-4 sm:p-6 pb-3.5 border-b border-slate-100 dark:border-dark-border gap-3 ${headerClassName}`}
+              <RadixDialog.Content
+                onClick={(e) => e.stopPropagation()}
+                onEscapeKeyDown={(e) => {
+                  if (!closeOnEscape || loading) {
+                    e.preventDefault();
+                  }
+                }}
+                onPointerDownOutside={(e) => {
+                  if (!closeOnOverlayClick || loading) {
+                    e.preventDefault();
+                  }
+                }}
+                onInteractOutside={(e) => {
+                  if (!closeOnOverlayClick || loading) {
+                    e.preventDefault();
+                  }
+                }}
+                className={`pointer-events-auto relative w-full ${
+                  SIZES[size] || SIZES.md
+                } max-h-[90dvh] overscroll-contain bg-[var(--surface-1)] rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden flex flex-col focus:outline-none my-auto ${className}`}
               >
-                <div className="min-w-0 flex-1">
-                  <h3
-                    id="modal-title"
-                    className="text-lg sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight break-words [overflow-wrap:anywhere]"
+                <Motion.div
+                  variants={MODAL_VARIANTS}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  className="flex flex-col max-h-[90dvh] min-h-0"
+                >
+                  {/* Mobile Drag Indicator Pill */}
+                  <div
+                    className="flex justify-center pt-2.5 pb-1 sm:hidden bg-[var(--surface-2)] shrink-0"
+                    aria-hidden="true"
                   >
-                    {title}
-                  </h3>
-                  {subtitle && (
-                    <p
-                      id="modal-subtitle"
-                      className="text-xs font-semibold text-slate-500 dark:text-dark-text-secondary mt-0.5 break-words [overflow-wrap:anywhere]"
-                    >
-                      {subtitle}
-                    </p>
+                    <div className="w-10 h-1 rounded-full bg-[var(--border-strong)]" />
+                  </div>
+
+                  {/* Loading Overlay */}
+                  <AnimatePresence>
+                    {loading && (
+                      <Motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 z-50 bg-[var(--surface-1)]/90 flex flex-col items-center justify-center gap-3 p-6 text-center"
+                      >
+                        <UnifiedSpinner size="lg" variant="primary" />
+                        <p className="text-xs font-bold uppercase tracking-widest text-[var(--text-primary)]">
+                          {loadingMessage}
+                        </p>
+                      </Motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Accessible Title fallback when title prop is omitted */}
+                  {!title && (
+                    <VisuallyHidden.Root>
+                      <RadixDialog.Title>Dialog</RadixDialog.Title>
+                    </VisuallyHidden.Root>
                   )}
-                </div>
-                {showClose && (
-                  <Tooltip content="Đóng (Esc)" side="bottom">
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      disabled={loading}
-                      aria-label="Đóng hộp thoại"
-                      className="size-10 sm:size-9 bg-slate-100 dark:bg-dark-card hover:bg-slate-200 dark:hover:bg-dark-border rounded-xl flex items-center justify-center text-slate-500 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-transparent dark:border-dark-border disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                    >
-                      <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                    </button>
-                  </Tooltip>
-                )}
-              </div>
-            ) : (
-              showClose && (
-                <div className="absolute top-4 right-4 z-10">
-                  <Tooltip content="Đóng (Esc)" side="bottom">
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      disabled={loading}
-                      aria-label="Đóng hộp thoại"
-                      className="size-10 sm:size-9 bg-slate-100/90 dark:bg-dark-card/90 hover:bg-slate-200 dark:hover:bg-dark-border rounded-xl flex items-center justify-center text-slate-500 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-transparent dark:border-dark-border disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                    </button>
-                  </Tooltip>
-                </div>
-              )
-            )}
 
-            {/* Body Content */}
-            <div
-              className={`p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar text-slate-700 dark:text-dark-text-primary ${bodyClassName}`}
-            >
-              {children}
+                  {/* Header */}
+                  {title ? (
+                    <div
+                      className={`flex items-center justify-between p-4 sm:p-5 pb-3.5 border-b border-[var(--border-subtle)] gap-3 shrink-0 ${headerClassName}`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <RadixDialog.Title className="text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight break-words [overflow-wrap:anywhere]">
+                          {title}
+                        </RadixDialog.Title>
+                        {subtitle && (
+                          <RadixDialog.Description className="text-xs font-medium text-[var(--text-muted)] mt-0.5 break-words [overflow-wrap:anywhere]">
+                            {subtitle}
+                          </RadixDialog.Description>
+                        )}
+                      </div>
+                      {showClose && (
+                        <RadixDialog.Close asChild>
+                          <button
+                            type="button"
+                            disabled={loading}
+                            title="Đóng (Esc)"
+                            aria-label="Đóng hộp thoại"
+                            className="size-9 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer border border-[var(--border-subtle)] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                          >
+                            <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        </RadixDialog.Close>
+                      )}
+                    </div>
+                  ) : (
+                    showClose && (
+                      <div className="absolute top-3.5 right-3.5 z-10">
+                        <RadixDialog.Close asChild>
+                          <button
+                            type="button"
+                            disabled={loading}
+                            title="Đóng (Esc)"
+                            aria-label="Đóng hộp thoại"
+                            className="size-9 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer border border-[var(--border-subtle)] disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        </RadixDialog.Close>
+                      </div>
+                    )
+                  )}
+
+                  {/* Scrollable Body */}
+                  <div
+                    className={`p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto text-[var(--text-primary)] ${bodyClassName}`}
+                  >
+                    {children}
+                  </div>
+
+                  {/* Fixed Footer */}
+                  {footer && (
+                    <div className="p-4 sm:p-5 pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-end gap-2.5 bg-[var(--surface-2)]/60 shrink-0">
+                      {footer}
+                    </div>
+                  )}
+                </Motion.div>
+              </RadixDialog.Content>
             </div>
-
-            {/* Footer */}
-            {footer && (
-              <div className="p-4 sm:p-6 pt-3 border-t border-slate-100 dark:border-dark-border flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 bg-slate-50/50 dark:bg-dark-bg/40">
-                {footer}
-              </div>
-            )}
-          </Motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+          </RadixDialog.Portal>
+        )}
+      </AnimatePresence>
+    </RadixDialog.Root>
   );
-
-  if (typeof document === "undefined") {
-    return null;
-  }
-
-  return createPortal(modalContent, document.body);
 };
 
 export const ConfirmModal = ({
@@ -263,25 +236,25 @@ export const ConfirmModal = ({
         return {
           Icon: CustomIcon || FiTrash2,
           style:
-            "bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 border-rose-100 dark:border-rose-900/30",
+            "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/50",
         };
       case "warning":
         return {
           Icon: CustomIcon || FiAlertTriangle,
           style:
-            "bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400 border-amber-100 dark:border-amber-900/30",
+            "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/50",
         };
       case "success":
         return {
           Icon: CustomIcon || FiCheckCircle,
           style:
-            "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30",
+            "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50",
         };
       default:
         return {
           Icon: CustomIcon || FiInfo,
           style:
-            "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/30",
+            "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900/50",
         };
     }
   };
@@ -299,41 +272,33 @@ export const ConfirmModal = ({
       loading={isBusy}
     >
       <div className="flex flex-col items-center py-1">
-        <Motion.div
-          initial={{ scale: 0.55, rotate: -8, opacity: 0 }}
-          animate={{ scale: 1, rotate: 0, opacity: 1 }}
-          transition={{
-            type: "spring",
-            stiffness: 450,
-            damping: 20,
-            delay: 0.06,
-          }}
-          className={`size-14 sm:size-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl mb-4 border shadow-inner ${style} ${iconClassName}`}
+        <div
+          className={`size-14 rounded-[var(--radius-md)] flex items-center justify-center mb-4 border ${style} ${iconClassName}`}
         >
-          {Icon && (React.isValidElement(Icon) ? Icon : <Icon />)}
-        </Motion.div>
+          {Icon && (React.isValidElement(Icon) ? Icon : <Icon className="size-6" aria-hidden="true" />)}
+        </div>
 
-        <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight uppercase mb-1.5">
+        <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight mb-1.5">
           {title}
         </h3>
 
         {message && (
-          <p className="text-slate-500 dark:text-slate-400 text-xs font-medium leading-relaxed mb-5 max-w-xs">
+          <p className="text-[var(--text-secondary)] text-xs font-medium leading-relaxed mb-5 max-w-xs">
             {message}
           </p>
         )}
 
         {children}
 
-        <div className="flex w-full gap-2.5 sm:gap-3 mt-4">
+        <div className="flex w-full gap-2.5 mt-4">
           <Button
             type="button"
-            variant="secondary"
-            className="flex-1 h-11 rounded-xl text-[11px] font-black uppercase tracking-wider"
+            variant="outline"
+            className="flex-1 h-10"
             onClick={(e) => {
-              if (e && e.preventDefault) e.preventDefault();
-              if (e && e.stopPropagation) e.stopPropagation();
-              if (onClose) onClose(e);
+              e?.preventDefault?.();
+              e?.stopPropagation?.();
+              onClose?.(e);
             }}
             disabled={isBusy}
           >
@@ -342,15 +307,11 @@ export const ConfirmModal = ({
           <Button
             type="button"
             variant={variant === "danger" ? "destructive" : variant}
-            className={`flex-1 h-11 rounded-xl text-[11px] font-black uppercase tracking-wider ${
-              variant === "danger" || variant === "destructive"
-                ? "bg-rose-500 hover:bg-rose-600 shadow-md shadow-rose-500/20"
-                : ""
-            }`}
+            className="flex-1 h-10"
             onClick={(e) => {
-              if (e && e.preventDefault) e.preventDefault();
-              if (e && e.stopPropagation) e.stopPropagation();
-              if (onConfirm) onConfirm(e);
+              e?.preventDefault?.();
+              e?.stopPropagation?.();
+              onConfirm?.(e);
             }}
             loading={isBusy}
             disabled={isBusy || confirmDisabled}

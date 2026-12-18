@@ -182,8 +182,14 @@ const ProductInfo = ({
   const { h, m, s } = formatTime(timeLeft);
   const savingsAmount = Math.max(0, originalPrice - currentPrice);
 
+  // Smart Variant Selection: suggest nearest in-stock variant when current selection is out of stock
+  const suggestedInStockVariant = useMemo(() => {
+    if (!Array.isArray(product?.variants) || activeStock > 0) return null;
+    return product.variants.find((v) => Number(v.stock ?? v.quantity ?? 0) > 0) || null;
+  }, [product?.variants, activeStock]);
+
   return (
-    <div className="lg:col-span-7 flex flex-col space-y-5 min-w-0">
+    <div className="lg:col-span-5 flex flex-col space-y-5 min-w-0">
       {/* Brand & Auspicious Tags */}
       <div className="space-y-2.5">
         <div className="flex items-center flex-wrap gap-2 min-w-0">
@@ -339,6 +345,29 @@ const ProductInfo = ({
             {t("productDetail.transparentPrice", { defaultValue: "Cam kết giá minh bạch" })}
           </span>
         </div>
+
+        {/* Smart Variant Selection Suggestion */}
+        {isOutOfStock && suggestedInStockVariant && (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[var(--radius-sm)] border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-xs">
+            <span className="text-amber-800 dark:text-amber-300 font-medium">
+              Phiên bản này tạm hết hàng. Gợi ý còn hàng:{" "}
+              <strong className="font-mono">{suggestedInStockVariant.sku || suggestedInStockVariant.name || "Phiên bản khác"}</strong>
+            </span>
+            {suggestedInStockVariant.attributes && onSelectAttribute && (
+              <button
+                type="button"
+                onClick={() => {
+                  Object.entries(suggestedInStockVariant.attributes).forEach(([k, v]) => {
+                    onSelectAttribute(k, v);
+                  });
+                }}
+                className="px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-white text-[11px] font-bold hover:opacity-90 cursor-pointer shrink-0"
+              >
+                Chọn ngay
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Góc Phong Thuỷ Công Nghệ Số (Kết nối API Backend động - Không hardcode) */}

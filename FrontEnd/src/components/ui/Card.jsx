@@ -3,10 +3,27 @@ import { cn } from "../../utils/cn";
 
 const CARD_VARIANTS = {
   default:
-    "rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] shadow-sm dark:bg-[var(--color-dark-surface)]",
-  glass: "glass-card text-[var(--text-main)]",
-  bento: "glass-card text-[var(--text-main)] p-4 sm:p-6",
+    "rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)]",
+  technical:
+    "rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)] transition-colors duration-150",
+  glass:
+    "rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)]",
+  bento:
+    "rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)] p-4 sm:p-5",
 };
+
+const TechnicalCell = ({ className, interactive = false, ref, ...props }) => (
+  <div
+    ref={ref}
+    className={cn(
+      "rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)]",
+      interactive && "hover:border-[var(--border-strong)] transition-colors duration-150",
+      className
+    )}
+    {...props}
+  />
+);
+TechnicalCell.displayName = "TechnicalCell";
 
 const Card = ({ className, variant = "default", ref, ...props }) => (
   <div
@@ -58,5 +75,5 @@ const CardFooter = ({ className, ref, ...props }) => (
 );
 CardFooter.displayName = "CardFooter";
 
-export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter };
+export { Card, TechnicalCell, CardHeader, CardTitle, CardDescription, CardContent, CardFooter };
 export default Card;

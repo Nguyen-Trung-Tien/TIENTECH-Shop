@@ -16,14 +16,14 @@ export const EmptyState = ({
   const isCompact = size === "sm";
   return (
     <div
-      className={`w-full flex flex-col items-center justify-center text-center rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-dark-surface/40 backdrop-blur-sm ${
+      className={`w-full flex flex-col items-center justify-center text-center rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-1)] ${
         isCompact ? "p-6 sm:p-8" : "p-8 sm:p-12"
       } ${className}`}
     >
       <div
         className={`${
           isCompact ? "size-12 sm:size-14 mb-3" : "size-16 sm:size-20 mb-4"
-        } rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-inner`}
+        } rounded-[var(--radius-md)] bg-[var(--surface-2)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)]`}
       >
         {React.isValidElement(Icon) ? (
           Icon
@@ -94,5 +94,21 @@ export const ErrorState = ({
     </div>
   );
 };
+
+export const FilteredEmptyState = ({
+  title = "Không tìm thấy kết quả phù hợp",
+  description = "Thử nới lỏng tiêu chí lọc hoặc xóa bộ lọc hiện tại để xem toàn bộ sản phẩm.",
+  resetText = "Xóa bộ lọc",
+  onReset,
+  ...props
+}) => (
+  <EmptyState
+    title={title}
+    description={description}
+    actionText={onReset ? resetText : undefined}
+    onAction={onReset}
+    {...props}
+  />
+);
 
 export default EmptyState;

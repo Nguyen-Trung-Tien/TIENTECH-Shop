@@ -48,9 +48,9 @@ const ImageGallery = ({
   };
 
   return (
-    <div className="lg:col-span-5 space-y-4">
-      {/* Main Preview Container with Subtle Aura Glow */}
-      <div className="relative aspect-square rounded-3xl overflow-hidden bg-gradient-to-b from-slate-50 to-slate-100/60 dark:from-dark-card dark:to-dark-surface border border-slate-200/80 dark:border-dark-border flex items-center justify-center group p-6 shadow-sm hover:shadow-lg transition-all duration-300">
+    <div className="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+      {/* Main Preview Container - Precision Tech Hybrid */}
+      <div className="relative aspect-square rounded-[var(--radius-md)] overflow-hidden bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-center group p-6 transition-colors duration-150">
         {/* Subtle Decorative Aura */}
         <div className="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent opacity-70 pointer-events-none" />
 

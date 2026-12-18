@@ -8,10 +8,13 @@ import {
   LayoutGrid,
   Sparkles,
   Tag,
+  Search,
+  Camera,
 } from "lucide-react";
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import { Skeleton } from "../Loading";
+import { Kbd } from "../ui/Utilities";
 
 const HeroSection = ({ homeData, loading = false }) => {
   const { t } = useTranslation("catalog");
@@ -43,9 +46,40 @@ const HeroSection = ({ homeData, loading = false }) => {
     : "/products";
 
   return (
-    <section className="relative overflow-x-clip bg-slate-50 dark:bg-dark-bg border-b border-slate-200/80 dark:border-dark-border py-6 sm:py-8 lg:py-10 transition-colors duration-300">
-      <div className="container-custom">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+    <section className="relative overflow-x-clip bg-[var(--surface-0)] border-b border-[var(--border-subtle)] py-6 sm:py-8 lg:py-10 transition-colors duration-200">
+      <div className="container-custom space-y-5">
+        {/* Command-First Hero Bar (Ctrl + K & Visual Search) */}
+        <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-1)] p-2 sm:p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("tientech:open_command_palette"))}
+            className="flex-1 min-w-0 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border-subtle)] text-left transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Search className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+              <span className="text-xs sm:text-sm font-medium text-[var(--text-muted)] truncate">
+                {t("home.bento.commandPlaceholder", "Tìm nhanh sản phẩm, SKU, đơn hàng hoặc hỏi AI...")}
+              </span>
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1 shrink-0">
+              <Kbd>Ctrl</Kbd>
+              <Kbd>K</Kbd>
+            </span>
+          </button>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("tientech:open_visual_search"))}
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <Camera className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+              <span>{t("home.bento.visualSearchBtn", "Tìm bằng ảnh AI")}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
           {/* Primary Bento Tile: Flagship Product */}
           <div className="lg:col-span-7 xl:col-span-8 min-w-0">
             {loading ? (
@@ -63,7 +97,7 @@ const HeroSection = ({ homeData, loading = false }) => {
                 <Skeleton className="w-48 sm:w-64 aspect-square rounded-2xl shrink-0" />
               </div>
             ) : (
-              <div className="h-full rounded-2xl bg-white dark:bg-dark-surface border border-slate-200/90 dark:border-dark-border p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+              <div className="h-full rounded-[var(--radius-md)] bg-[var(--surface-1)] border border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
                 <div className="flex-1 min-w-0 space-y-4 text-center sm:text-left">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-xs font-bold">
                     <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
@@ -86,16 +120,16 @@ const HeroSection = ({ homeData, loading = false }) => {
 
                   {flagshipPricing && flagshipPricing.finalPrice > 0 && (
                     <div className="flex flex-wrap items-baseline justify-center sm:justify-start gap-2.5 pt-1">
-                      <span className="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">
+                      <span className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--accent-primary)]">
                         {formatCurrency(flagshipPricing.finalPrice)}
                       </span>
                       {flagshipPricing.discountPct > 0 &&
                         flagshipPricing.base > flagshipPricing.finalPrice && (
                           <>
-                            <span className="text-sm text-slate-400 line-through">
+                            <span className="text-sm font-mono tabular-nums text-[var(--text-muted)] line-through">
                               {formatCurrency(flagshipPricing.base)}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold">
+                            <span className="px-2 py-0.5 rounded-[var(--radius-sm)] bg-rose-500/10 text-[var(--semantic-danger)] text-xs font-mono font-bold tabular-nums">
                               -{Math.round(flagshipPricing.discountPct)}%
                             </span>
                           </>

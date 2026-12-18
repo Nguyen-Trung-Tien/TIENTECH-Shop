@@ -10,9 +10,11 @@ import {
   AlertTriangle,
   ArrowRight,
   ShoppingCart,
+  Truck,
 } from "lucide-react";
 import Drawer from "../ui/Drawer";
 import { Button } from "../ui/Button";
+import { ProgressBar } from "../ui/DataDisplay";
 import ConfirmDialog from "../shared/ConfirmDialog";
 import { closeCartDrawer } from "../../redux/cartSlice";
 import { setCartCheckout } from "../../redux/checkoutSlice";
@@ -186,6 +188,34 @@ const CartDrawer = () => {
           </div>
         ) : (
           <div className="space-y-3">
+            {/* Smart Freeship Progress Bar */}
+            {(() => {
+              const FREESHIP_THRESHOLD = 500000;
+              const remaining = Math.max(0, FREESHIP_THRESHOLD - subtotal);
+              const unlocked = remaining === 0;
+              return (
+                <div className="p-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)]/70 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                      <Truck className="size-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                      {unlocked ? (
+                        <span>Đã mở khóa miễn phí vận chuyển!</span>
+                      ) : (
+                        <span>
+                          Mua thêm <strong className="font-mono tabular-nums text-[var(--accent-primary)]">{formatCurrency(remaining)}</strong> để Freeship
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <ProgressBar
+                    value={Math.min(subtotal, FREESHIP_THRESHOLD)}
+                    max={FREESHIP_THRESHOLD}
+                    className="h-1.5"
+                    barClassName={unlocked ? "bg-[var(--semantic-success)]" : "bg-[var(--accent-primary)]"}
+                  />
+                </div>
+              );
+            })()}
             {cartItems.map((item) => {
               const unitPrice =
                 item.finalPrice != null
