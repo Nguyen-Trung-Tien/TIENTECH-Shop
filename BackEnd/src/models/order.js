@@ -117,12 +117,18 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
         unique: true,
       },
+      version: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+      },
     },
     {
       sequelize,
       modelName: "Order",
       tableName: "Orders",
       timestamps: true,
+      version: true,
       indexes: [
         { fields: ["userId"] },
         { fields: ["status"] },

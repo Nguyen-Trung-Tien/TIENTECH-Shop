@@ -52,6 +52,7 @@ module.exports = (sequelize, DataTypes) => {
       
       isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
       productId: { type: DataTypes.INTEGER, allowNull: false },
+      version: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     },
     {
       sequelize,
@@ -60,6 +61,7 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: true,
       paranoid: true,
       deletedAt: "deletedAt",
+      version: true,
       hooks: {
         beforeSave: (variant) => {
           const { calcDiscountPercent, toDecimalString } = require("../utils/priceHelper");
