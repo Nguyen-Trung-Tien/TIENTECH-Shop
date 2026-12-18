@@ -1,5 +1,6 @@
 import { Info as FiInfo, CheckCircle2 as FiCheckCircle, AlertTriangle as FiAlertTriangle, AlertCircle as FiAlertCircle } from "lucide-react";
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import Modal from "./Modal";
 import { Button } from "./Button";
@@ -9,31 +10,31 @@ const VARIANT_CONFIGS = {
     icon: FiInfo,
     style: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/40 shadow-blue-500/10",
     buttonVariant: "primary",
-    badgeLabel: "Thông báo",
+    badgeKey: "ui.alertPopup.infoBadge",
   },
   success: {
     icon: FiCheckCircle,
     style: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/40 shadow-emerald-500/10",
     buttonVariant: "primary",
-    badgeLabel: "Thành công",
+    badgeKey: "ui.alertPopup.successBadge",
   },
   warning: {
     icon: FiAlertTriangle,
     style: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/40 shadow-amber-500/10",
     buttonVariant: "primary",
-    badgeLabel: "Cảnh báo",
+    badgeKey: "ui.alertPopup.warningBadge",
   },
   error: {
     icon: FiAlertCircle,
     style: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-900/40 shadow-rose-500/10",
     buttonVariant: "destructive",
-    badgeLabel: "Lỗi",
+    badgeKey: "ui.alertPopup.errorBadge",
   },
   danger: {
     icon: FiAlertCircle,
     style: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-900/40 shadow-rose-500/10",
     buttonVariant: "destructive",
-    badgeLabel: "Nguy hiểm",
+    badgeKey: "ui.alertPopup.dangerBadge",
   },
 };
 
@@ -46,18 +47,21 @@ export const AlertPopup = ({
   show,
   onClose,
   onConfirm,
-  title = "Thông báo",
+  title,
   message,
-  confirmText = "Đã hiểu",
+  confirmText,
   variant = "info",
   icon: CustomIcon,
   autoClose = 0,
   children,
   className = "",
 }) => {
+  const { t } = useTranslation("common");
   const isModalOpen = Boolean(isOpen || show);
   const config = VARIANT_CONFIGS[variant] || VARIANT_CONFIGS.info;
   const IconComponent = CustomIcon || config.icon;
+  const resolvedTitle = title ?? t("ui.alertPopup.defaultTitle");
+  const resolvedConfirmText = confirmText ?? t("actions.understood");
 
   useEffect(() => {
     if (isModalOpen && autoClose > 0) {
@@ -98,9 +102,9 @@ export const AlertPopup = ({
           )}
         </Motion.div>
 
-        {title && (
+        {resolvedTitle && (
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight uppercase mb-1.5 break-words [overflow-wrap:anywhere]">
-            {title}
+            {resolvedTitle}
           </h3>
         )}
 
@@ -119,7 +123,7 @@ export const AlertPopup = ({
             className="w-full h-11 rounded-2xl text-xs font-black uppercase tracking-wider shadow-md"
             onClick={handleAction}
           >
-            {confirmText}
+            {resolvedConfirmText}
           </Button>
         </div>
       </div>

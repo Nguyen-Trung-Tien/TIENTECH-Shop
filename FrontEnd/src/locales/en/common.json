@@ -102,7 +102,35 @@
     "support": "Customer Support",
     "policies": "Policies",
     "connect": "Connect with us",
-    "copyright": "All rights reserved by TienTech Shop."
+    "copyright": "All rights reserved by TienTech Shop.",
+    "metric1Title": "100% Authentic",
+    "metric1Desc": "Verified hardware",
+    "metric2Title": "1-for-1 Warranty",
+    "metric2Desc": "30-day manufacturer defect",
+    "metric3Title": "24/7 Tech Support",
+    "metric3Desc": "Expert spec consultation",
+    "metric4Title": "2H Express",
+    "metric4Desc": "Hanoi & HCMC inner city",
+    "brandDesc": "Authorized distribution ecosystem for high-end hardware, smartphones, and tech components. Accurate specs, transparent origin, and trusted experience.",
+    "exploreTitle": "Explore categories",
+    "linkHome": "Home",
+    "linkProducts": "All Products",
+    "linkFortune": "AI Color & Setup",
+    "linkAbout": "About TienTech",
+    "linkContact": "Contact Us",
+    "supportTitle": "Technical Support",
+    "linkTrackOrder": "Track Order",
+    "linkFaq": "FAQ",
+    "linkWarranty": "Warranty Policy",
+    "linkShipping": "Shipping & Delivery",
+    "linkPayment": "Payment Guide",
+    "linkSupportHub": "Help Center",
+    "contactTitle": "Support Hotline",
+    "workingHoursLabel": "Working hours",
+    "workingHoursValue": "08:00 – 22:00 (Every day of the week)",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "scrollToTop": "Scroll to top"
   },
   "errorBoundary": {
     "title": "Display error occurred",
@@ -286,5 +314,112 @@
     },
     "emptyTitle": "No notifications",
     "emptyDesc": "No matching notifications found in this category."
+  },
+  "emptyState": {
+    "defaultTitle": "No data available",
+    "defaultDesc": "There is currently no content or data matching your request.",
+    "filteredTitle": "No matching results found",
+    "filteredDesc": "Try loosening your filter criteria or clearing active filters to view all products.",
+    "resetFilter": "Clear filters"
+  },
+  "errorState": {
+    "defaultTitle": "Something went wrong",
+    "defaultDesc": "Unable to load data right now. Please try again later.",
+    "retry": "Try again"
+  },
+  "alertBanner": {
+    "loadError": "An error occurred while loading data. Please try again.",
+    "closeAria": "Dismiss notification"
+  },
+  "accountLocked": {
+    "defaultReason": "Your account has been locked by an administrator.",
+    "title": "Account Locked",
+    "badge": "Session terminated",
+    "description": "A system administrator has locked or suspended your account. All data access and shopping actions on this account have been blocked.",
+    "reasonLabel": "Reason from Administrator:",
+    "supportNote": "If you believe this is a mistake, please contact TIENTECH Customer Support via email or hotline for assistance.",
+    "logoutNow": "Log out now ({{seconds}}s)"
+  },
+  "breadcrumbs": {
+    "home": "Home"
+  },
+  "loadMore": {
+    "defaultText": "Load more products",
+    "loadingText": "Loading products..."
+  },
+  "ui": {
+    "alertPopup": {
+      "infoBadge": "Notice",
+      "successBadge": "Success",
+      "warningBadge": "Warning",
+      "errorBadge": "Error",
+      "dangerBadge": "Danger",
+      "defaultTitle": "Notice"
+    },
+    "authShell": {
+      "backHome": "Back to home"
+    },
+    "combobox": {
+      "placeholder": "Select...",
+      "searchPlaceholder": "Search...",
+      "emptyText": "No results found"
+    },
+    "dataDisplay": {
+      "copied": "Copied",
+      "copy": "Copy",
+      "copyAria": "Copy {{text}}",
+      "ratingAria": "{{rating}} out of 5 stars",
+      "removeFilterAria": "Remove filter {{label}}"
+    },
+    "filterBar": {
+      "searchPlaceholder": "Search...",
+      "clearSearchAria": "Clear search keyword",
+      "reset": "Reset"
+    },
+    "formControls": {
+      "priceRangeAria": "Price range",
+      "minPriceAria": "Minimum price",
+      "maxPriceAria": "Maximum price",
+      "fromDateAria": "From date",
+      "toDateAria": "To date"
+    },
+    "input": {
+      "hidePasswordAria": "Hide password",
+      "showPasswordAria": "Show password"
+    },
+    "modal": {
+      "loadingMessage": "Processing...",
+      "closeTitle": "Close (Esc)",
+      "closeAria": "Close dialog",
+      "confirmTitle": "Confirm",
+      "confirmActionTitle": "Confirm action",
+      "confirmText": "Confirm",
+      "cancelText": "Cancel",
+      "cancelShortText": "Cancel"
+    },
+    "numberStepper": {
+      "quantityAria": "Quantity",
+      "decreaseAria": "Decrease quantity",
+      "increaseAria": "Increase quantity"
+    },
+    "passwordInput": {
+      "weak": "Weak",
+      "medium": "Fair",
+      "fair": "Good",
+      "strong": "Strong",
+      "strengthLabel": "Strength: {{label}}"
+    },
+    "statusBadge": {
+      "updating": "Updating..."
+    },
+    "table": {
+      "emptyText": "No data available",
+      "loadingText": "Loading data..."
+    },
+    "utilities": {
+      "switchToLightAria": "Switch to light mode",
+      "switchToDarkAria": "Switch to dark mode",
+      "scrollToTopAria": "Back to top"
+    }
   }
 }

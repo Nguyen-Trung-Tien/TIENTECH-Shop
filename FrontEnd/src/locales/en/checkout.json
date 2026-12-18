@@ -60,7 +60,7 @@
     "subtitle": "You have {{count}} items in your cart",
     "backHome": "Back to home",
     "freeShipReached": "Congratulations! You qualify for Free Shipping",
-    "freeShipRemaining": "Add {{amount}} more to get free shipping.",
+    "freeShipRemaining": "Add {{amount}}₫ more to get free shipping.",
     "vouchersTitle": "Promotions & Vouchers",
     "validationChanged": "Some product details (price or stock) have changed. Please review your cart!",
     "validationError": "An error occurred while validating your cart",
@@ -70,8 +70,6 @@
     "removeConfirmMessage": "Are you sure you want to remove \"{{name}}\" from your cart?",
     "removeConfirmButton": "Remove item",
     "removeSuccess": "Item removed from cart!",
-    "freeShipReached": "Congratulations! You qualify for Free Shipping",
-    "freeShipRemaining": "Add {{amount}}₫ more to get free shipping.",
     "offersSection": "Offers & Vouchers",
     "selectAtLeastOne": "Please select at least one item to checkout!",
     "cartChangedNotice": "Some product details (price or stock) have changed. Please review your cart!",
@@ -145,5 +143,18 @@
     "cannotSwitchMethod": "Unable to change payment method",
     "cannotCreateVnpay": "Unable to recreate VNPAY payment link",
     "processError": "An error occurred while processing the order"
+  },
+  "cartSummary": {
+    "title": "Order Summary",
+    "subtotalItems": "Subtotal ({{count}} items)",
+    "shippingFee": "Shipping Fee",
+    "free": "FREE",
+    "discountCode": "Discount ({{code}})",
+    "totalPayment": "Total Payment",
+    "saveAmount": "Save {{amount}}₫",
+    "processing": "PROCESSING...",
+    "proceedCheckout": "PROCEED TO CHECKOUT",
+    "securePayment": "100% Secure",
+    "easyReturn": "7-Day Returns"
   }
 }

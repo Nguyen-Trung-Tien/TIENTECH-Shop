@@ -111,5 +111,38 @@
     "recallAllSuccess": "All return requests recalled successfully!",
     "cancelConfirmMessage": "Are you sure you want to cancel order #{{code}}? This action cannot be undone.",
     "cancelReasonPlaceholder": "e.g., Changed my mind, want to update items or address..."
+  },
+  "cancelModal": {
+    "title": "Cancel order?",
+    "confirmText": "Confirm cancel",
+    "selectReason": "Select cancellation reason",
+    "detailLabel": "Enter detailed reason",
+    "detailPlaceholder": "Please enter a specific reason...",
+    "otherReason": "Other reason",
+    "reasons": [
+      "Changed my mind",
+      "Found a better price elsewhere",
+      "Ordered the wrong product",
+      "Shipping fee is too high",
+      "Delivery time is too long",
+      "Other reason"
+    ]
+  },
+  "returnModal": {
+    "title": "Request Return",
+    "confirmText": "Submit request",
+    "selectItems": "Select items to return",
+    "selectedCount": "{{count}} items selected",
+    "qtyAndPrice": "Qty: {{qty}} • {{price}}",
+    "reasonLabel": "Return reason",
+    "detailPlaceholder": "Please provide more details about the product condition...",
+    "required": "Required",
+    "reasons": [
+      "Product is defective/damaged",
+      "Wrong product delivered",
+      "Product does not match description",
+      "No longer needed",
+      "Other reason"
+    ]
   }
 }

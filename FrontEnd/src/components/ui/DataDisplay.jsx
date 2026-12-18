@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Avatar as RadixAvatar, Progress as RadixProgress } from "radix-ui";
 import { Check, Copy, Star, X } from "lucide-react";
 import { cn } from "../../utils/cn";
@@ -43,6 +44,7 @@ export const PriceDisplay = ({
 };
 
 export const CopyableText = ({ text, label, className = "" }) => {
+  const { t } = useTranslation("common");
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -60,8 +62,8 @@ export const CopyableText = ({ text, label, className = "" }) => {
     <button
       type="button"
       onClick={handleCopy}
-      title={copied ? "Đã sao chép" : "Sao chép"}
-      aria-label={label || `Sao chép ${text}`}
+      title={copied ? t("ui.dataDisplay.copied") : t("ui.dataDisplay.copy")}
+      aria-label={label || t("ui.dataDisplay.copyAria", { text })}
       className={cn(
         "inline-flex items-center gap-1.5 px-2 py-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] font-mono text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer",
         className
@@ -96,12 +98,13 @@ export const SpecTable = ({ rows = [], className = "" }) => {
 };
 
 export const RatingStars = ({ rating = 0, count, size = "sm", className = "" }) => {
+  const { t } = useTranslation("common");
   const rounded = Math.round(Number(rating || 0));
   const starSize = size === "md" ? "size-4" : "size-3.5";
 
   return (
     <div className={cn("inline-flex items-center gap-1.5", className)}>
-      <div className="inline-flex items-center gap-0.5" aria-label={`${rating} trên 5 sao`}>
+      <div className="inline-flex items-center gap-0.5" aria-label={t("ui.dataDisplay.ratingAria", { rating })}>
         {[1, 2, 3, 4, 5].map((i) => (
           <Star
             key={i}
@@ -153,7 +156,9 @@ export const ProgressBar = ({ value = 0, max = 100, className = "", barClassName
   );
 };
 
-export const FilterChip = ({ label, onRemove, className = "" }) => (
+export const FilterChip = ({ label, onRemove, className = "" }) => {
+  const { t } = useTranslation("common");
+  return (
   <span
     className={cn(
       "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-2)] text-xs font-medium text-[var(--text-primary)]",
@@ -165,11 +170,12 @@ export const FilterChip = ({ label, onRemove, className = "" }) => (
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Xóa bộ lọc ${label}`}
+        aria-label={t("ui.dataDisplay.removeFilterAria", { label })}
         className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
       >
         <X className="size-3.5" aria-hidden="true" />
       </button>
     )}
   </span>
-);
+  );
+};

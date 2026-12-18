@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { RotateCcw as FiRotateCcw } from "lucide-react";
 import { ConfirmModal } from "../ui";
 import { formatCurrency } from "../../utils/format";
@@ -23,6 +24,9 @@ const OrderReturnModal = ({
   initialSelectedItems = [],
   submitting = false,
 }) => {
+  const { t } = useTranslation("orders");
+  const reasons = t("returnModal.reasons", { returnObjects: true });
+  const returnReasons = Array.isArray(reasons) ? reasons : [];
   const [selectedItems, setSelectedItems] = useState([]);
   const [returnReason, setReturnReason] = useState("");
 
@@ -48,8 +52,8 @@ const OrderReturnModal = ({
       isOpen={isOpen}
       onClose={onClose}
       onConfirm={() => onConfirm({ selectedItems, returnReason: returnReason.trim() })}
-      title="Yêu cầu trả hàng"
-      confirmText="Gửi yêu cầu ngay"
+      title={t("returnModal.title")}
+      confirmText={t("returnModal.confirmText")}
       variant="primary"
       loading={submitting}
       confirmDisabled={selectedItems.length === 0 || !returnReason.trim()}
@@ -60,10 +64,10 @@ const OrderReturnModal = ({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em]">
-              Chọn sản phẩm muốn trả
+              {t("returnModal.selectItems")}
             </p>
             <p className="text-[10px] font-bold text-primary dark:text-brand bg-primary/5 dark:bg-brand/10 px-2 py-1 rounded-lg">
-              {selectedItems.length} sản phẩm đã chọn
+              {t("returnModal.selectedCount", { count: selectedItems.length })}
             </p>
           </div>
           <div className="max-h-60 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
@@ -100,7 +104,7 @@ const OrderReturnModal = ({
                       {item.productName}
                     </span>
                     <span className="text-[10px] font-medium text-slate-400">
-                      Số lượng: {item.quantity} • {formatCurrency(item.price)}
+                      {t("returnModal.qtyAndPrice", { qty: item.quantity, price: formatCurrency(item.price) })}
                     </span>
                   </div>
                 </label>
@@ -110,10 +114,10 @@ const OrderReturnModal = ({
 
         <div className="space-y-4">
           <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em]">
-            Lý do trả hàng <span className="text-red-500">*</span>
+            {t("returnModal.reasonLabel")} <span className="text-red-500">*</span>
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {RETURN_REASONS.map((reason) => (
+            {returnReasons.map((reason) => (
               <button
                 key={reason}
                 type="button"
@@ -132,12 +136,12 @@ const OrderReturnModal = ({
             <textarea
               rows={3}
               className="w-full bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border rounded-2xl p-4 text-sm font-medium dark:text-white outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary/40 transition-all placeholder:text-slate-300 resize-none"
-              placeholder="Vui lòng cung cấp thêm thông tin chi tiết về tình trạng sản phẩm..."
+              placeholder={t("returnModal.detailPlaceholder")}
               value={returnReason}
               onChange={(e) => setReturnReason(e.target.value)}
             />
             <div className="absolute bottom-3 right-3 text-[10px] font-black text-slate-300 uppercase tracking-widest">
-              Bắt buộc
+              {t("returnModal.required")}
             </div>
           </div>
         </div>

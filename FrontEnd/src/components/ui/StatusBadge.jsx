@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { statusMap as defaultStatusMap } from "../../utils/StatusMap";
 
 const VARIANT_STYLES = {
@@ -23,6 +24,7 @@ const DOT_STYLES = {
  * Common Status Badge component for Order and Payment statuses.
  */
 export const StatusBadge = ({ map = defaultStatusMap, status, className = "", loading = false }) => {
+  const { t } = useTranslation("common");
   const safeMap = map || defaultStatusMap || {};
   const current =
     status && safeMap[status]
@@ -43,7 +45,7 @@ export const StatusBadge = ({ map = defaultStatusMap, status, className = "", lo
           className={`w-1.5 h-1.5 rounded-full ${dotStyle} animate-pulse shadow-[0_0_8px_rgba(0,0,0,0.1)]`}
         />
       )}
-      {loading ? "Đang cập nhật..." : current.label}
+      {loading ? t("ui.statusBadge.updating") : current.label}
     </span>
   );
 };

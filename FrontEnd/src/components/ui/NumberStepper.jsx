@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "../../utils/cn";
 
@@ -13,8 +14,10 @@ export const NumberStepper = ({
   disabled = false,
   size = "md",
   className = "",
-  "aria-label": ariaLabel = "Số lượng",
+  "aria-label": ariaLabel,
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedAriaLabel = ariaLabel ?? t("ui.numberStepper.quantityAria");
   const num = Number(value) || min;
   const canDec = !disabled && num > min;
   const canInc = !disabled && num < max;
@@ -25,7 +28,7 @@ export const NumberStepper = ({
   return (
     <div
       role="group"
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       className={cn(
         "inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-1)] overflow-hidden",
         disabled && "opacity-50",
@@ -36,7 +39,7 @@ export const NumberStepper = ({
         type="button"
         disabled={!canDec}
         onClick={() => canDec && onChange?.(num - 1)}
-        aria-label="Giảm số lượng"
+        aria-label={t("ui.numberStepper.decreaseAria")}
         className={cn(
           btnSize,
           "flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
@@ -56,7 +59,7 @@ export const NumberStepper = ({
         type="button"
         disabled={!canInc}
         onClick={() => canInc && onChange?.(num + 1)}
-        aria-label="Tăng số lượng"
+        aria-label={t("ui.numberStepper.increaseAria")}
         className={cn(
           btnSize,
           "flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"

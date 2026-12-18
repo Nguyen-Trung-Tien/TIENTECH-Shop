@@ -1,11 +1,12 @@
 import { Inbox as FiInbox, AlertCircle as FiAlertCircle } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "./Button";
 
 export const EmptyState = ({
   icon: Icon = FiInbox,
-  title = "Không có dữ liệu",
-  description = "Hiện tại chưa có nội dung hoặc dữ liệu phù hợp với yêu cầu của bạn.",
+  title,
+  description,
   actionText,
   onAction,
   secondaryActionText,
@@ -13,6 +14,9 @@ export const EmptyState = ({
   size = "md",
   className = "",
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedTitle = title ?? t("emptyState.defaultTitle");
+  const resolvedDesc = description === undefined ? t("emptyState.defaultDesc") : description;
   const isCompact = size === "sm";
   return (
     <div
@@ -38,11 +42,11 @@ export const EmptyState = ({
           isCompact ? "text-sm sm:text-base" : "text-base sm:text-lg"
         } font-bold text-slate-900 dark:text-white tracking-tight mb-1 break-words`}
       >
-        {title}
+        {resolvedTitle}
       </h3>
-      {description && (
+      {resolvedDesc && (
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-sm leading-relaxed mb-4 break-words">
-          {description}
+          {resolvedDesc}
         </p>
       )}
       {(actionText || secondaryActionText) && (
@@ -65,12 +69,16 @@ export const EmptyState = ({
 
 export const ErrorState = ({
   icon: Icon = FiAlertCircle,
-  title = "Đã xảy ra sự cố",
-  description = "Không thể tải dữ liệu vào lúc này. Vui lòng thử lại sau.",
-  retryText = "Thử lại",
+  title,
+  description,
+  retryText,
   onRetry,
   className = "",
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedTitle = title ?? t("errorState.defaultTitle");
+  const resolvedDesc = description === undefined ? t("errorState.defaultDesc") : description;
+  const resolvedRetryText = retryText ?? t("errorState.retry");
   return (
     <div
       className={`w-full flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-3xl border border-rose-200/80 dark:border-rose-950/50 bg-rose-50/30 dark:bg-rose-950/10 ${className}`}
@@ -79,16 +87,16 @@ export const ErrorState = ({
         <Icon className="size-7" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight mb-1">
-        {title}
+        {resolvedTitle}
       </h3>
-      {description && (
+      {resolvedDesc && (
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-sm leading-relaxed mb-5">
-          {description}
+          {resolvedDesc}
         </p>
       )}
       {onRetry && (
         <Button variant="danger" size="sm" onClick={onRetry}>
-          {retryText}
+          {resolvedRetryText}
         </Button>
       )}
     </div>
@@ -96,19 +104,22 @@ export const ErrorState = ({
 };
 
 export const FilteredEmptyState = ({
-  title = "Không tìm thấy kết quả phù hợp",
-  description = "Thử nới lỏng tiêu chí lọc hoặc xóa bộ lọc hiện tại để xem toàn bộ sản phẩm.",
-  resetText = "Xóa bộ lọc",
+  title,
+  description,
+  resetText,
   onReset,
   ...props
-}) => (
-  <EmptyState
-    title={title}
-    description={description}
-    actionText={onReset ? resetText : undefined}
-    onAction={onReset}
-    {...props}
-  />
-);
+}) => {
+  const { t } = useTranslation("common");
+  return (
+    <EmptyState
+      title={title ?? t("emptyState.filteredTitle")}
+      description={description ?? t("emptyState.filteredDesc")}
+      actionText={onReset ? (resetText ?? t("emptyState.resetFilter")) : undefined}
+      onAction={onReset}
+      {...props}
+    />
+  );
+};
 
 export default EmptyState;

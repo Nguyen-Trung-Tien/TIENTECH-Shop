@@ -223,5 +223,45 @@
     "title": "Sản Phẩm Liên Quan & Gợi Ý Setup AI",
     "subtitle": "Sản phẩm đồng bộ và gợi ý phù hợp cho nhu cầu công nghệ của bạn",
     "exploreAll": "Khám phá tất cả"
+  },
+  "brandSection": {
+    "ariaLabel": "Thương hiệu đối tác chính hãng",
+    "viewBrand": "Xem sản phẩm thương hiệu {{name}}"
+  },
+  "flashSale": {
+    "badge": "SĂN DEAL GIỜ VÀNG",
+    "activeSubtitle": "Săn deal giảm sốc có giới hạn thời gian • Số lượng có hạn",
+    "upcomingSubtitle": "Flash Sale tiếp theo sắp diễn ra trong ít phút nữa",
+    "updatingSubtitle": "Đang cập nhật Flash Sale mới",
+    "endsIn": "KẾT THÚC SAU:",
+    "startsIn": "BẮT ĐẦU SAU:",
+    "hours": "GIỜ",
+    "minutes": "PHÚT",
+    "seconds": "GIÂY",
+    "startingSoonTitle": "Flash Sale sẽ bắt đầu sớm",
+    "startingAt": "Bắt đầu lúc {{time}}",
+    "startingSoonDesc": "Flash Sale sắp diễn ra.",
+    "emptyTitle": "Chưa có Flash Sale",
+    "emptyDesc": "Hãy quay lại sau để săn những ưu đãi mới nhất."
+  },
+  "aiSmartPicks": {
+    "chipAll": "Tất cả gợi ý",
+    "chipFlagship": "Hiệu năng Flagship",
+    "chipCreative": "Sáng tạo & Đồ họa",
+    "chipSound": "Âm thanh Hi-Res",
+    "chipGaming": "Gaming Pro",
+    "personalizedBadge": "Cá nhân hóa",
+    "subtitle": "Thuật toán AI tự động phân tích hành vi tìm kiếm & sở thích công nghệ của bạn",
+    "similarityLabel": "{{percent}}% Tương đồng",
+    "recommendedLabel": "Đề xuất cho bạn"
+  },
+  "quickVariant": {
+    "inStockCount": "Còn {{count}} sản phẩm",
+    "selectAttr": "Chọn {{name}}:",
+    "selectedLabel": "Đã chọn:",
+    "partialHint": "Đang chọn: {{label}} (Vui lòng chọn thêm thuộc tính)",
+    "selectAllHint": "Vui lòng chọn đầy đủ các tùy chọn biến thể bên trên",
+    "addToCart": "THÊM GIỎ HÀNG",
+    "buyNow": "MUA NGAY"
   }
 }

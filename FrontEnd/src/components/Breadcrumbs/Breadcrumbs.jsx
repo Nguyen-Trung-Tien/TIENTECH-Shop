@@ -1,8 +1,10 @@
 import { ChevronRight as FiChevronRight, Home as FiHome } from "lucide-react";
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const Breadcrumbs = ({ customPaths = [] }) => {
+  const { t } = useTranslation("common");
   const location = useLocation();
   const pathnames = location.pathname.split("/").filter((x) => x);
 
@@ -20,7 +22,7 @@ const Breadcrumbs = ({ customPaths = [] }) => {
         className="flex items-center gap-1 hover:text-primary transition-colors"
       >
         <FiHome size={12} />
-        <span>Trang chủ</span>
+        <span>{t("breadcrumbs.home")}</span>
       </Link>
 
       {pathnames.length > 0 && <FiChevronRight className="size-3 shrink-0" />}

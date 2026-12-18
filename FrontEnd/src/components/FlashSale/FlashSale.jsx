@@ -1,5 +1,6 @@
 import { Zap as FiZap, Clock as FiClock } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { getFlashSaleProductsApi } from "../../api/productApi";
 import ProductCard from "../../components/ProductCard/ProductCard";
@@ -8,6 +9,7 @@ import LoadMoreButton from "../LoadMoreButton/LoadMoreButton";
 import { Flame } from "lucide-react";
 
 const FlashSale = ({ products: propProducts, parentLoading = false }) => {
+  const { t, i18n } = useTranslation("catalog");
   const [timeLeft, setTimeLeft] = useState(0);
   const [products, setProducts] = useState(propProducts || []);
   const [upcomingProducts, setUpcomingProducts] = useState([]);
@@ -145,16 +147,16 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
                   CYBER FLASH SALE
                 </h2>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-[10px] uppercase font-mono tracking-wider shadow-xs">
-                  <span>SĂN DEAL GIỜ VÀNG</span>
+                  <span>{t("flashSale.badge")}</span>
                   <Flame className="size-3 fill-current" aria-hidden="true" />
                 </span>
               </div>
               <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold mt-1">
                 {products.length > 0
-                  ? "Săn deal giảm sốc có giới hạn thời gian • Số lượng có hạn"
+                  ? t("flashSale.activeSubtitle")
                   : isUpcoming
-                    ? "Flash Sale tiếp theo sắp diễn ra trong ít phút nữa"
-                    : "Đang cập nhật Flash Sale mới"}
+                    ? t("flashSale.upcomingSubtitle")
+                    : t("flashSale.updatingSubtitle")}
               </p>
             </div>
           </div>
@@ -163,16 +165,16 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
             <div className="flex items-center gap-3.5 bg-white dark:bg-slate-950 p-3 px-5 rounded-2xl shadow-sm dark:shadow-xl border border-red-200 dark:border-red-500/30 shadow-red-500/5 dark:shadow-red-950/20 transition-colors">
               <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider hidden sm:block font-mono">
                 {products.length > 0
-                  ? "KẾT THÚC SAU:"
+                  ? t("flashSale.endsIn")
                   : isUpcoming
-                    ? "BẮT ĐẦU SAU:"
+                    ? t("flashSale.startsIn")
                     : ""}
               </span>
               <div className="flex items-center gap-2 font-mono">
                 {[
-                  { val: h, label: "GIỜ" },
-                  { val: m, label: "PHÚT" },
-                  { val: s, label: "GIÂY" },
+                  { val: h, label: t("flashSale.hours") },
+                  { val: m, label: t("flashSale.minutes") },
+                  { val: s, label: t("flashSale.seconds") },
                 ].map((item, idx) => (
                   <React.Fragment key={item.label}>
                     <div className="flex flex-col items-center">
@@ -234,12 +236,16 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
             <div className="py-6 px-6 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 rounded-2xl text-center">
               <FiClock className="mx-auto size-6 text-blue-600 mb-2" />
               <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-400">
-                Flash Sale sẽ bắt đầu sớm
+                {t("flashSale.startingSoonTitle")}
               </h3>
               <p className="text-sm text-blue-600/70 dark:text-blue-400/70">
                 {nextFlashSaleStart
-                  ? `Bắt đầu lúc ${new Date(nextFlashSaleStart).toLocaleString()}`
-                  : "Flash Sale sắp diễn ra."}
+                  ? t("flashSale.startingAt", {
+                      time: new Date(nextFlashSaleStart).toLocaleString(
+                        i18n.language === "en" ? "en-US" : "vi-VN",
+                      ),
+                    })
+                  : t("flashSale.startingSoonDesc")}
               </p>
             </div>
 
@@ -253,10 +259,10 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
           <div className="py-12 bg-slate-50 dark:bg-gray-900/50 rounded-3xl flex flex-col items-center justify-center text-center px-6 border-2 border-dashed border-slate-200 dark:border-gray-800">
             <FiZap className="size-8 text-slate-300 dark:text-gray-700 mb-3" />
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-              Chưa có Flash Sale
+              {t("flashSale.emptyTitle")}
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-widest font-bold">
-              Hãy quay lại sau để săn những ưu đãi mới nhất.
+              {t("flashSale.emptyDesc")}
             </p>
           </div>
         )}

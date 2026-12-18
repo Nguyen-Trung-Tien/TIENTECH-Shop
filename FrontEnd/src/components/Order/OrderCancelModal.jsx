@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { AlertTriangle as FiAlertTriangle } from "lucide-react";
 import { ConfirmModal } from "../ui";
 
@@ -21,6 +22,10 @@ const OrderCancelModal = ({
   onConfirm,
   submitting = false,
 }) => {
+  const { t } = useTranslation("orders");
+  const reasons = t("cancelModal.reasons", { returnObjects: true });
+  const cancelReasons = Array.isArray(reasons) ? reasons : [];
+  const otherReasonLabel = t("cancelModal.otherReason");
   const [selectedReason, setSelectedReason] = useState("");
   const [customReason, setCustomReason] = useState("");
 
@@ -32,15 +37,15 @@ const OrderCancelModal = ({
   }, [isOpen]);
 
   const finalReason =
-    selectedReason === "Lý do khác" ? customReason.trim() : selectedReason;
+    selectedReason === otherReasonLabel ? customReason.trim() : selectedReason;
 
   return (
     <ConfirmModal
       isOpen={isOpen}
       onClose={onClose}
       onConfirm={() => onConfirm(finalReason)}
-      title="Hủy đơn hàng?"
-      confirmText="Xác nhận hủy"
+      title={t("cancelModal.title")}
+      confirmText={t("cancelModal.confirmText")}
       variant="danger"
       loading={submitting}
       confirmDisabled={!finalReason}
@@ -49,10 +54,10 @@ const OrderCancelModal = ({
       <div className="mb-6 text-left w-full space-y-4">
         <div className="space-y-2">
           <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mb-1.5 block">
-            Chọn lý do hủy đơn
+            {t("cancelModal.selectReason")}
           </p>
           <div className="grid grid-cols-1 gap-2">
-            {CANCEL_REASONS.map((reason) => (
+            {cancelReasons.map((reason) => (
               <button
                 key={reason}
                 type="button"
@@ -69,19 +74,19 @@ const OrderCancelModal = ({
           </div>
         </div>
 
-        {selectedReason === "Lý do khác" && (
+        {selectedReason === otherReasonLabel && (
           <div className="space-y-2 animate-in fade-in duration-150">
             <label
               className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mb-1.5 block"
               htmlFor="order-cancel-reason"
             >
-              Nhập lý do chi tiết
+              {t("cancelModal.detailLabel")}
             </label>
             <textarea
               id="order-cancel-reason"
               rows={3}
               className="w-full bg-white dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl p-3 text-xs dark:text-white focus:ring-2 focus:ring-primary/10 dark:focus:ring-brand/10 focus:border-primary dark:focus:border-brand outline-none transition-all"
-              placeholder="Vui lòng nhập lý do cụ thể..."
+              placeholder={t("cancelModal.detailPlaceholder")}
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
             />

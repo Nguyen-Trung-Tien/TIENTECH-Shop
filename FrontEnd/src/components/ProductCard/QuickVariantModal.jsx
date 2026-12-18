@@ -1,5 +1,6 @@
 import { Check as FiCheck, ShoppingCart as FiShoppingCart, CreditCard as FiCreditCard, AlertCircle as FiAlertCircle, Zap as FiZap } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useProductVariants } from "../../hooks/useProductVariants";
 import { Modal, Button } from "../ui";
 import {
@@ -10,6 +11,7 @@ import {
 } from "../../utils/priceHelper";
 
 const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
+  const { t } = useTranslation("catalog");
   const {
     allAttributes,
     selectedAttributes,
@@ -126,7 +128,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
             </div>
             {selectedVariant && (
               <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <FiCheck className="size-3.5 shrink-0" /> Còn {selectedVariant.stock} sản phẩm
+                <FiCheck className="size-3.5 shrink-0" /> {t("quickVariant.inStockCount", { count: selectedVariant.stock })}
               </p>
             )}
           </div>
@@ -138,7 +140,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
             <div key={attrName} className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
-                  Chọn {attrName}:
+                  {t("quickVariant.selectAttr", { name: attrName })}
                 </label>
                 {selectedAttributes[attrName] && (
                   <span className="px-2.5 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-extrabold text-[11px] border border-indigo-100 dark:border-indigo-900/40">
@@ -185,7 +187,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
                 <FiCheck className="size-3" />
               </span>
               <span className="truncate">
-                Đã chọn:{" "}
+                {t("quickVariant.selectedLabel")}{" "}
                 <strong className="text-slate-900 dark:text-white font-black">
                   {selectedVariantLabel}
                 </strong>
@@ -200,8 +202,8 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
             <FiAlertCircle className="size-4 text-amber-600 shrink-0" />
             <span>
               {selectedVariantLabel
-                ? `Đang chọn: ${selectedVariantLabel} (Vui lòng chọn thêm thuộc tính)`
-                : "Vui lòng chọn đầy đủ các tùy chọn biến thể bên trên"}
+                ? t("quickVariant.partialHint", { label: selectedVariantLabel })
+                : t("quickVariant.selectAllHint")}
             </span>
           </div>
         )}
@@ -218,7 +220,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
               }
             >
               <FiShoppingCart className="size-4 mr-2 shrink-0" />
-              THÊM GIỎ HÀNG
+              {t("quickVariant.addToCart")}
             </Button>
             <Button
               variant="default"
@@ -232,7 +234,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
               }
             >
               <FiCreditCard className="size-4 mr-2 shrink-0" />
-              MUA NGAY
+              {t("quickVariant.buyNow")}
             </Button>
           </div>
         </div>

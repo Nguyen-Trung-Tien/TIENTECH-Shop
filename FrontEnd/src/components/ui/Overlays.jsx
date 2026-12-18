@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Popover as RadixPopover,
   DropdownMenu as RadixDropdown,
@@ -74,14 +75,18 @@ export const HoverCardContent = ({ className = "", sideOffset = 6, ...props }) =
 export const ConfirmDialog = ({
   open,
   onOpenChange,
-  title = "Xác nhận thao tác",
+  title,
   description,
-  confirmText = "Xác nhận",
-  cancelText = "Hủy",
+  confirmText,
+  cancelText,
   variant = "info",
   loading = false,
   onConfirm,
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedTitle = title ?? t("ui.modal.confirmActionTitle");
+  const resolvedConfirmText = confirmText ?? t("ui.modal.confirmText");
+  const resolvedCancelText = cancelText ?? t("ui.modal.cancelShortText");
   const Icon = variant === "danger" ? Trash2 : variant === "warning" ? AlertTriangle : Info;
   const iconStyle =
     variant === "danger"
@@ -100,7 +105,7 @@ export const ConfirmDialog = ({
               <Icon className="size-5" aria-hidden="true" />
             </div>
             <RadixAlertDialog.Title className="text-base font-bold text-[var(--text-primary)]">
-              {title}
+              {resolvedTitle}
             </RadixAlertDialog.Title>
             {description && (
               <RadixAlertDialog.Description className="mt-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -110,7 +115,7 @@ export const ConfirmDialog = ({
             <div className="mt-5 flex w-full gap-2.5">
               <RadixAlertDialog.Cancel asChild>
                 <Button variant="outline" className="flex-1" disabled={loading}>
-                  {cancelText}
+                  {resolvedCancelText}
                 </Button>
               </RadixAlertDialog.Cancel>
               <Button
@@ -119,7 +124,7 @@ export const ConfirmDialog = ({
                 loading={loading}
                 onClick={onConfirm}
               >
-                {confirmText}
+                {resolvedConfirmText}
               </Button>
             </div>
           </div>

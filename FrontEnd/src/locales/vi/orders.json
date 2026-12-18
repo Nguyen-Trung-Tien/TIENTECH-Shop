@@ -111,5 +111,38 @@
     "recallAllSuccess": "Đã thu hồi các yêu cầu trả hàng thành công!",
     "cancelConfirmMessage": "Bạn có chắc chắn muốn hủy đơn hàng #{{code}}? Hành động này không thể hoàn tác.",
     "cancelReasonPlaceholder": "VD: Đổi ý, muốn thay đổi sản phẩm hoặc địa chỉ..."
+  },
+  "cancelModal": {
+    "title": "Hủy đơn hàng?",
+    "confirmText": "Xác nhận hủy",
+    "selectReason": "Chọn lý do hủy đơn",
+    "detailLabel": "Nhập lý do chi tiết",
+    "detailPlaceholder": "Vui lòng nhập lý do cụ thể...",
+    "otherReason": "Lý do khác",
+    "reasons": [
+      "Thay đổi ý định mua hàng",
+      "Tìm thấy giá rẻ hơn ở nơi khác",
+      "Đặt nhầm sản phẩm",
+      "Phí vận chuyển quá cao",
+      "Thời gian giao hàng quá lâu",
+      "Lý do khác"
+    ]
+  },
+  "returnModal": {
+    "title": "Yêu cầu trả hàng",
+    "confirmText": "Gửi yêu cầu ngay",
+    "selectItems": "Chọn sản phẩm muốn trả",
+    "selectedCount": "{{count}} sản phẩm đã chọn",
+    "qtyAndPrice": "Số lượng: {{qty}} • {{price}}",
+    "reasonLabel": "Lý do trả hàng",
+    "detailPlaceholder": "Vui lòng cung cấp thêm thông tin chi tiết về tình trạng sản phẩm...",
+    "required": "Bắt buộc",
+    "reasons": [
+      "Sản phẩm bị lỗi/hỏng",
+      "Giao sai sản phẩm",
+      "Sản phẩm không giống mô tả",
+      "Không còn nhu cầu sử dụng",
+      "Lý do khác"
+    ]
   }
 }

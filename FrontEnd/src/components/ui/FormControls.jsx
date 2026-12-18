@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Checkbox as RadixCheckbox,
   RadioGroup as RadixRadioGroup,
@@ -81,42 +82,48 @@ export const DualRangeSlider = ({
   value = [min, max],
   onValueChange,
   className = "",
-  "aria-label": ariaLabel = "Khoảng giá",
-}) => (
+  "aria-label": ariaLabel,
+}) => {
+  const { t } = useTranslation("common");
+  const resolvedAriaLabel = ariaLabel ?? t("ui.formControls.priceRangeAria");
+  return (
   <RadixSlider.Root
     min={min}
     max={max}
     step={step}
     value={value}
     onValueChange={onValueChange}
-    aria-label={ariaLabel}
+    aria-label={resolvedAriaLabel}
     className={cn("relative flex w-full touch-none select-none items-center py-2", className)}
   >
     <RadixSlider.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[var(--surface-3)]">
       <RadixSlider.Range className="absolute h-full bg-[var(--accent-primary)]" />
     </RadixSlider.Track>
     <RadixSlider.Thumb
-      aria-label="Giá tối thiểu"
+      aria-label={t("ui.formControls.minPriceAria")}
       className="block size-4 rounded-full border-2 border-[var(--accent-primary)] bg-[var(--surface-1)] shadow-xs transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
     />
     <RadixSlider.Thumb
-      aria-label="Giá tối đa"
+      aria-label={t("ui.formControls.maxPriceAria")}
       className="block size-4 rounded-full border-2 border-[var(--accent-primary)] bg-[var(--surface-1)] shadow-xs transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
     />
   </RadixSlider.Root>
-);
+  );
+};
 
 export const DateRangePicker = ({
   startDate = "",
   endDate = "",
   onChange,
   className = "",
-}) => (
+}) => {
+  const { t } = useTranslation("common");
+  return (
   <div className={cn("flex flex-wrap items-center gap-2", className)}>
     <input
       type="date"
       value={startDate}
-      aria-label="Từ ngày"
+      aria-label={t("ui.formControls.fromDateAria")}
       onChange={(e) => onChange?.({ startDate: e.target.value, endDate })}
       className="h-9 px-2.5 text-xs font-mono rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
     />
@@ -125,12 +132,13 @@ export const DateRangePicker = ({
       type="date"
       value={endDate}
       min={startDate || undefined}
-      aria-label="Đến ngày"
+      aria-label={t("ui.formControls.toDateAria")}
       onChange={(e) => onChange?.({ startDate, endDate: e.target.value })}
       className="h-9 px-2.5 text-xs font-mono rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
     />
   </div>
-);
+  );
+};
 
 export const ColorSwatch = ({
   color,

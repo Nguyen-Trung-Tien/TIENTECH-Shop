@@ -6,6 +6,7 @@ import {
   Trash2 as FiTrash2,
 } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Dialog as RadixDialog, VisuallyHidden } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { Button } from "./Button";
@@ -46,8 +47,10 @@ const Modal = ({
   headerClassName = "",
   bodyClassName = "",
   loading = false,
-  loadingMessage = "Đang xử lý...",
+  loadingMessage,
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedLoadingMessage = loadingMessage ?? t("ui.modal.loadingMessage");
   const isModalOpen = Boolean(isOpen || show);
 
   const handleOpenChange = (nextOpen) => {
@@ -128,7 +131,7 @@ const Modal = ({
                       >
                         <UnifiedSpinner size="lg" variant="primary" />
                         <p className="text-xs font-bold uppercase tracking-widest text-[var(--text-primary)]">
-                          {loadingMessage}
+                          {resolvedLoadingMessage}
                         </p>
                       </Motion.div>
                     )}
@@ -161,8 +164,8 @@ const Modal = ({
                           <button
                             type="button"
                             disabled={loading}
-                            title="Đóng (Esc)"
-                            aria-label="Đóng hộp thoại"
+                            title={t("ui.modal.closeTitle")}
+                            aria-label={t("ui.modal.closeAria")}
                             className="size-9 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer border border-[var(--border-subtle)] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                           >
                             <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -177,8 +180,8 @@ const Modal = ({
                           <button
                             type="button"
                             disabled={loading}
-                            title="Đóng (Esc)"
-                            aria-label="Đóng hộp thoại"
+                            title={t("ui.modal.closeTitle")}
+                            aria-label={t("ui.modal.closeAria")}
                             className="size-9 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer border border-[var(--border-subtle)] disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <FiX className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -216,10 +219,10 @@ export const ConfirmModal = ({
   show,
   onClose,
   onConfirm,
-  title = "Xác nhận",
+  title,
   message,
-  confirmText = "Xác nhận",
-  cancelText = "Hủy bỏ",
+  confirmText,
+  cancelText,
   variant = "primary",
   loading = false,
   isLoading = false,
@@ -228,6 +231,10 @@ export const ConfirmModal = ({
   iconClassName = "",
   children,
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedTitle = title ?? t("ui.modal.confirmTitle");
+  const resolvedConfirmText = confirmText ?? t("ui.modal.confirmText");
+  const resolvedCancelText = cancelText ?? t("ui.modal.cancelText");
   const isBusy = Boolean(loading || isLoading);
   const getIconAndStyle = () => {
     switch (variant) {
@@ -279,7 +286,7 @@ export const ConfirmModal = ({
         </div>
 
         <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight mb-1.5">
-          {title}
+          {resolvedTitle}
         </h3>
 
         {message && (
@@ -302,7 +309,7 @@ export const ConfirmModal = ({
             }}
             disabled={isBusy}
           >
-            {cancelText}
+            {resolvedCancelText}
           </Button>
           <Button
             type="button"
@@ -316,7 +323,7 @@ export const ConfirmModal = ({
             loading={isBusy}
             disabled={isBusy || confirmDisabled}
           >
-            {confirmText}
+            {resolvedConfirmText}
           </Button>
         </div>
       </div>

@@ -1,18 +1,20 @@
 import { Cpu as FiCpu, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Sparkles, Zap, Palette, Headphones, Gamepad2 } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import ProductCard from "../ProductCard/ProductCard";
 
 const AI_FILTER_CHIPS = [
-  { id: "all", label: "Tất cả gợi ý", icon: Sparkles },
-  { id: "flagship", label: "Hiệu năng Flagship", icon: Zap },
-  { id: "creative", label: "Sáng tạo & Đồ họa", icon: Palette },
-  { id: "sound", label: "Âm thanh Hi-Res", icon: Headphones },
-  { id: "gaming", label: "Gaming Pro", icon: Gamepad2 },
+  { id: "all", labelKey: "aiSmartPicks.chipAll", icon: Sparkles },
+  { id: "flagship", labelKey: "aiSmartPicks.chipFlagship", icon: Zap },
+  { id: "creative", labelKey: "aiSmartPicks.chipCreative", icon: Palette },
+  { id: "sound", labelKey: "aiSmartPicks.chipSound", icon: Headphones },
+  { id: "gaming", labelKey: "aiSmartPicks.chipGaming", icon: Gamepad2 },
 ];
 
-const AISmartPicks = ({ products, title = "Dành Riêng Cho Bạn" }) => {
+const AISmartPicks = ({ products, title }) => {
+  const { t } = useTranslation("catalog");
   const [selectedFilter, setSelectedFilter] = useState("all");
 
   const filteredProducts = useMemo(() => {
@@ -72,13 +74,13 @@ const AISmartPicks = ({ products, title = "Dành Riêng Cho Bạn" }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-5">
           <div className="min-w-0">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
-              <span>{title}</span>
+              <span>{title || t("home.personalizedTitle")}</span>
               <span className="hidden sm:inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                <FiCheckCircle className="size-3.5 mr-1 shrink-0" /> Cá nhân hóa
+                <FiCheckCircle className="size-3.5 mr-1 shrink-0" /> {t("aiSmartPicks.personalizedBadge")}
               </span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
-              Thuật toán AI tự động phân tích hành vi tìm kiếm &amp; sở thích công nghệ của bạn
+              {t("aiSmartPicks.subtitle")}
             </p>
           </div>
 
@@ -98,7 +100,7 @@ const AISmartPicks = ({ products, title = "Dành Riêng Cho Bạn" }) => {
                 }`}
               >
                 <ChipIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{chip.label}</span>
+                <span>{t(chip.labelKey)}</span>
               </button>
               );
             })}
@@ -120,8 +122,8 @@ const AISmartPicks = ({ products, title = "Dành Riêng Cho Bạn" }) => {
               .map((product) => {
                 const badgeLabel =
                   typeof product.similarity === "number" && product.similarity > 0
-                    ? `${Math.round(product.similarity * 100)}% Tương đồng`
-                    : product.reason || "Đề xuất cho bạn";
+                    ? t("aiSmartPicks.similarityLabel", { percent: Math.round(product.similarity * 100) })
+                    : product.reason || t("aiSmartPicks.recommendedLabel");
                 return (
                   <div key={product.id} className="relative group min-w-0">
                     {/* Real recommendation signal badge */}

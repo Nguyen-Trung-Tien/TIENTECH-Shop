@@ -223,5 +223,45 @@
     "title": "Related Products & AI Setup Picks",
     "subtitle": "Compatible gear and tailored recommendations for your tech setup",
     "exploreAll": "Explore all"
+  },
+  "brandSection": {
+    "ariaLabel": "Authorized partner brands",
+    "viewBrand": "View {{name}} products"
+  },
+  "flashSale": {
+    "badge": "FLASH DEAL",
+    "activeSubtitle": "Limited-time shock deals • Limited stock available",
+    "upcomingSubtitle": "Next Flash Sale starts in just a few minutes",
+    "updatingSubtitle": "Updating new Flash Sale",
+    "endsIn": "ENDS IN:",
+    "startsIn": "STARTS IN:",
+    "hours": "HRS",
+    "minutes": "MIN",
+    "seconds": "SEC",
+    "startingSoonTitle": "Flash Sale starting soon",
+    "startingAt": "Starts at {{time}}",
+    "startingSoonDesc": "Flash Sale is about to begin.",
+    "emptyTitle": "No active Flash Sale",
+    "emptyDesc": "Check back later for the latest deals."
+  },
+  "aiSmartPicks": {
+    "chipAll": "All picks",
+    "chipFlagship": "Flagship Performance",
+    "chipCreative": "Creative & Design",
+    "chipSound": "Hi-Res Audio",
+    "chipGaming": "Gaming Pro",
+    "personalizedBadge": "Personalized",
+    "subtitle": "AI automatically analyzes your search behavior & tech preferences",
+    "similarityLabel": "{{percent}}% Match",
+    "recommendedLabel": "Recommended for you"
+  },
+  "quickVariant": {
+    "inStockCount": "{{count}} in stock",
+    "selectAttr": "Select {{name}}:",
+    "selectedLabel": "Selected:",
+    "partialHint": "Selected: {{label}} (Please choose remaining options)",
+    "selectAllHint": "Please select all variant options above",
+    "addToCart": "ADD TO CART",
+    "buyNow": "BUY NOW"
   }
 }

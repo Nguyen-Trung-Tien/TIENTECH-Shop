@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Popover as RadixPopover } from "radix-ui";
 import { Command } from "cmdk";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
@@ -11,12 +12,16 @@ export const Combobox = ({
   options = [],
   value,
   onChange,
-  placeholder = "Chọn...",
-  searchPlaceholder = "Tìm kiếm...",
-  emptyText = "Không tìm thấy kết quả",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   disabled = false,
   className = "",
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedPlaceholder = placeholder ?? t("ui.combobox.placeholder");
+  const resolvedSearchPlaceholder = searchPlaceholder ?? t("ui.combobox.searchPlaceholder");
+  const resolvedEmptyText = emptyText ?? t("ui.combobox.emptyText");
   const [open, setOpen] = useState(false);
   const selected = options.find((opt) => opt.value === value);
 
@@ -34,7 +39,7 @@ export const Combobox = ({
           )}
         >
           <span className={cn("truncate", !selected && "text-[var(--text-muted)]")}>
-            {selected ? selected.label : placeholder}
+            {selected ? selected.label : resolvedPlaceholder}
           </span>
           <ChevronsUpDown className="size-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
         </button>
@@ -49,13 +54,13 @@ export const Combobox = ({
             <div className="flex items-center border-b border-[var(--border-subtle)] px-3">
               <Search className="size-3.5 shrink-0 text-[var(--text-muted)] mr-2" aria-hidden="true" />
               <Command.Input
-                placeholder={searchPlaceholder}
+                placeholder={resolvedSearchPlaceholder}
                 className="flex h-9 w-full bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
               />
             </div>
             <Command.List className="max-h-56 overflow-y-auto p-1">
               <Command.Empty className="py-4 text-center text-xs text-[var(--text-muted)]">
-                {emptyText}
+                {resolvedEmptyText}
               </Command.Empty>
               {options.map((opt) => (
                 <Command.Item

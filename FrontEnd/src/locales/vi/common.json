@@ -102,7 +102,35 @@
     "support": "Hỗ trợ khách hàng",
     "policies": "Chính sách",
     "connect": "Kết nối với chúng tôi",
-    "copyright": "Bản quyền thuộc về TienTech Shop."
+    "copyright": "Bản quyền thuộc về TienTech Shop.",
+    "metric1Title": "Chính Hãng 100%",
+    "metric1Desc": "Kiểm định linh kiện",
+    "metric2Title": "Bảo Hành 1 Đổi 1",
+    "metric2Desc": "30 ngày với lỗi NSX",
+    "metric3Title": "Kỹ Thuật 24/7",
+    "metric3Desc": "Tư vấn cấu hình chuẩn",
+    "metric4Title": "Hỏa Tốc 2H",
+    "metric4Desc": "Nội thành Hà Nội & HCM",
+    "brandDesc": "Hệ sinh thái phân phối phần cứng, smartphone và linh kiện công nghệ cao cấp chính hãng. Chuẩn xác thông số, minh bạch xuất xứ và trải nghiệm tin cậy.",
+    "exploreTitle": "Khám phá danh mục",
+    "linkHome": "Trang chủ",
+    "linkProducts": "Danh sách sản phẩm",
+    "linkFortune": "AI Color & Setup",
+    "linkAbout": "Về TienTech",
+    "linkContact": "Liên hệ tư vấn",
+    "supportTitle": "Hỗ trợ kỹ thuật",
+    "linkTrackOrder": "Tra cứu đơn hàng",
+    "linkFaq": "Câu hỏi thường gặp",
+    "linkWarranty": "Chính sách bảo hành",
+    "linkShipping": "Vận chuyển & giao nhận",
+    "linkPayment": "Hướng dẫn thanh toán",
+    "linkSupportHub": "Trung tâm trợ giúp",
+    "contactTitle": "Tổng đài hỗ trợ",
+    "workingHoursLabel": "Thời gian làm việc",
+    "workingHoursValue": "08:00 – 22:00 (Tất cả các ngày trong tuần)",
+    "privacy": "Bảo mật",
+    "terms": "Điều khoản",
+    "scrollToTop": "Cuộn lên đầu trang"
   },
   "errorBoundary": {
     "title": "Đã xảy ra sự cố hiển thị",
@@ -286,5 +314,112 @@
     },
     "emptyTitle": "Không có thông báo nào",
     "emptyDesc": "Không tìm thấy thông báo phù hợp trong mục này."
+  },
+  "emptyState": {
+    "defaultTitle": "Không có dữ liệu",
+    "defaultDesc": "Hiện tại chưa có nội dung hoặc dữ liệu phù hợp với yêu cầu của bạn.",
+    "filteredTitle": "Không tìm thấy kết quả phù hợp",
+    "filteredDesc": "Thử nới lỏng tiêu chí lọc hoặc xóa bộ lọc hiện tại để xem toàn bộ sản phẩm.",
+    "resetFilter": "Xóa bộ lọc"
+  },
+  "errorState": {
+    "defaultTitle": "Đã xảy ra sự cố",
+    "defaultDesc": "Không thể tải dữ liệu vào lúc này. Vui lòng thử lại sau.",
+    "retry": "Thử lại"
+  },
+  "alertBanner": {
+    "loadError": "Đã xảy ra sự cố khi tải dữ liệu. Vui lòng thử lại.",
+    "closeAria": "Đóng thông báo"
+  },
+  "accountLocked": {
+    "defaultReason": "Tài khoản của bạn đã bị quản trị viên khóa.",
+    "title": "Tài Khoản Đã Bị Khóa",
+    "badge": "Phiên đăng nhập bị chấm dứt",
+    "description": "Quản trị viên hệ thống đã khóa hoặc tạm ngưng hoạt động tài khoản của bạn. Mọi thao tác truy cập dữ liệu và mua sắm trên tài khoản này đã bị chặn.",
+    "reasonLabel": "Lý do từ Quản trị viên:",
+    "supportNote": "Nếu bạn cho rằng đây là một sự nhầm lẫn, vui lòng liên hệ bộ phận Chăm sóc khách hàng của TIENTECH qua email hoặc hotline để được hỗ trợ kiểm tra và mở khóa tài khoản.",
+    "logoutNow": "Đăng xuất ngay ({{seconds}}s)"
+  },
+  "breadcrumbs": {
+    "home": "Trang chủ"
+  },
+  "loadMore": {
+    "defaultText": "Xem thêm sản phẩm",
+    "loadingText": "Đang tải sản phẩm..."
+  },
+  "ui": {
+    "alertPopup": {
+      "infoBadge": "Thông báo",
+      "successBadge": "Thành công",
+      "warningBadge": "Cảnh báo",
+      "errorBadge": "Lỗi",
+      "dangerBadge": "Nguy hiểm",
+      "defaultTitle": "Thông báo"
+    },
+    "authShell": {
+      "backHome": "Quay lại trang chủ"
+    },
+    "combobox": {
+      "placeholder": "Chọn...",
+      "searchPlaceholder": "Tìm kiếm...",
+      "emptyText": "Không tìm thấy kết quả"
+    },
+    "dataDisplay": {
+      "copied": "Đã sao chép",
+      "copy": "Sao chép",
+      "copyAria": "Sao chép {{text}}",
+      "ratingAria": "{{rating}} trên 5 sao",
+      "removeFilterAria": "Xóa bộ lọc {{label}}"
+    },
+    "filterBar": {
+      "searchPlaceholder": "Tìm kiếm...",
+      "clearSearchAria": "Xóa từ khóa tìm kiếm",
+      "reset": "Đặt lại"
+    },
+    "formControls": {
+      "priceRangeAria": "Khoảng giá",
+      "minPriceAria": "Giá tối thiểu",
+      "maxPriceAria": "Giá tối đa",
+      "fromDateAria": "Từ ngày",
+      "toDateAria": "Đến ngày"
+    },
+    "input": {
+      "hidePasswordAria": "Ẩn mật khẩu",
+      "showPasswordAria": "Hiện mật khẩu"
+    },
+    "modal": {
+      "loadingMessage": "Đang xử lý...",
+      "closeTitle": "Đóng (Esc)",
+      "closeAria": "Đóng hộp thoại",
+      "confirmTitle": "Xác nhận",
+      "confirmActionTitle": "Xác nhận thao tác",
+      "confirmText": "Xác nhận",
+      "cancelText": "Hủy bỏ",
+      "cancelShortText": "Hủy"
+    },
+    "numberStepper": {
+      "quantityAria": "Số lượng",
+      "decreaseAria": "Giảm số lượng",
+      "increaseAria": "Tăng số lượng"
+    },
+    "passwordInput": {
+      "weak": "Yếu",
+      "medium": "Trung bình",
+      "fair": "Khá",
+      "strong": "Mạnh",
+      "strengthLabel": "Độ mạnh: {{label}}"
+    },
+    "statusBadge": {
+      "updating": "Đang cập nhật..."
+    },
+    "table": {
+      "emptyText": "Không có dữ liệu",
+      "loadingText": "Đang tải dữ liệu..."
+    },
+    "utilities": {
+      "switchToLightAria": "Chuyển sang giao diện sáng",
+      "switchToDarkAria": "Chuyển sang giao diện tối",
+      "scrollToTopAria": "Lên đầu trang"
+    }
   }
 }

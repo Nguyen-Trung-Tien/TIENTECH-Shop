@@ -1,5 +1,6 @@
 import { Lock as FiLock, AlertTriangle as FiAlertTriangle, LogOut as FiLogOut } from "lucide-react";
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -11,6 +12,7 @@ import { disconnectSocket } from "../../utils/socket";
 const COUNTDOWN_SECONDS = 8;
 
 const AccountLockedModal = () => {
+  const { t } = useTranslation("common");
   const [isOpen, setIsOpen] = useState(false);
   const [lockReason, setLockReason] = useState("");
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
@@ -36,13 +38,13 @@ const AccountLockedModal = () => {
   }, [dispatch, navigate]);
 
   const triggerLockedModal = useCallback((reason) => {
-    setLockReason(reason || "Tài khoản của bạn đã bị quản trị viên khóa.");
+    setLockReason(reason || t("accountLocked.defaultReason"));
     setCountdown(COUNTDOWN_SECONDS);
     setIsOpen(true);
 
     // Call logout immediately in background to invalidate backend refresh tokens
     logoutUserApi().catch(() => {});
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     // Listen for custom event from axiosClient interceptor
@@ -105,11 +107,11 @@ const AccountLockedModal = () => {
               </div>
               <div className="min-w-0 flex-1">
                 <h3 id="locked-modal-title" className="text-lg font-bold truncate">
-                  Tài Khoản Đã Bị Khóa
+                  {t("accountLocked.title")}
                 </h3>
                 <p className="text-xs text-red-100 flex items-center gap-1.5 mt-0.5">
                   <FiAlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span>Phiên đăng nhập bị chấm dứt</span>
+                  <span>{t("accountLocked.badge")}</span>
                 </p>
               </div>
             </div>
@@ -117,13 +119,13 @@ const AccountLockedModal = () => {
             {/* Modal Body */}
             <div className="p-6 space-y-4 text-sm text-gray-700 dark:text-gray-300">
               <p id="locked-modal-desc" className="leading-relaxed">
-                Quản trị viên hệ thống đã khóa hoặc tạm ngưng hoạt động tài khoản của bạn. Mọi thao tác truy cập dữ liệu và mua sắm trên tài khoản này đã bị chặn.
+                {t("accountLocked.description")}
               </p>
 
               {lockReason && (
                 <div className="p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-100 dark:border-red-900/40 rounded-xl text-red-800 dark:text-red-300 min-w-0">
                   <span className="font-semibold block text-xs uppercase tracking-wider mb-1 text-red-600 dark:text-red-400">
-                    Lý do từ Quản trị viên:
+                    {t("accountLocked.reasonLabel")}
                   </span>
                   <p className="text-xs break-words [overflow-wrap:anywhere] leading-relaxed">
                     {lockReason}
@@ -132,7 +134,7 @@ const AccountLockedModal = () => {
               )}
 
               <div className="p-3 bg-gray-50 dark:bg-dark-bg/60 rounded-xl text-xs text-gray-500 dark:text-gray-400 leading-relaxed border border-gray-100 dark:border-gray-800">
-                Nếu bạn cho rằng đây là một sự nhầm lẫn, vui lòng liên hệ bộ phận Chăm sóc khách hàng của TIENTECH qua email hoặc hotline để được hỗ trợ kiểm tra và mở khóa tài khoản.
+                {t("accountLocked.supportNote")}
               </div>
 
               {/* Action & Auto-logout countdown */}
@@ -143,7 +145,7 @@ const AccountLockedModal = () => {
                   className="w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-medium rounded-xl shadow-lg shadow-red-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                 >
                   <FiLogOut className="w-4 h-4 shrink-0" />
-                  <span>Đăng xuất ngay ({countdown}s)</span>
+                  <span>{t("accountLocked.logoutNow", { seconds: countdown })}</span>
                 </button>
               </div>
             </div>

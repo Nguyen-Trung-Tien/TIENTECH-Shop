@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 
 const LoadMoreButton = ({
@@ -6,9 +7,11 @@ const LoadMoreButton = ({
   totalPages = 1,
   loading = false,
   onLoadMore,
-  text = "Xem thêm sản phẩm",
+  text,
 }) => {
+  const { t } = useTranslation("common");
   if (currentPage >= totalPages) return null;
+  const resolvedText = text ?? t("loadMore.defaultText");
 
   return (
     <div className="flex justify-center items-center mt-12 mb-8">
@@ -20,11 +23,11 @@ const LoadMoreButton = ({
         {loading ? (
           <>
             <UnifiedSpinner size="sm" variant="primary" />
-            <span className="uppercase tracking-widest">Đang tải sản phẩm...</span>
+            <span className="uppercase tracking-widest">{t("loadMore.loadingText")}</span>
           </>
         ) : (
           <>
-            <span className="uppercase tracking-widest">{text}</span>
+            <span className="uppercase tracking-widest">{resolvedText}</span>
             <div className="absolute inset-x-0 -bottom-1 h-1 bg-primary/10 rounded-full scale-x-0 group-hover:scale-x-75 transition-transform duration-500"></div>
           </>
         )}

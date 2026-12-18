@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import React, { useState } from "react";
+import "../i18n";
 import Modal, { ConfirmModal, AlertModal } from "../components/ui/Modal";
 import Input from "../components/ui/Input";
 import Textarea from "../components/ui/Textarea";

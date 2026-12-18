@@ -7,6 +7,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "./Button";
 import { AlertPopup } from "./AlertPopup";
 
@@ -57,7 +58,7 @@ const AlertBanner = ({
   children,
   actionLabel,
   onAction,
-  retryLabel = "Thử lại",
+  retryLabel,
   onRetry,
   onDismiss,
   className = "",
@@ -66,17 +67,19 @@ const AlertBanner = ({
   isOpen,
   show,
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedRetryLabel = retryLabel ?? t("actions.retry");
   const cleanTitle = typeof title === "string" ? title.trim() : title;
   const rawMessage = normalizeMessage(message);
   const hasExplicitMessageProp = message !== undefined && message !== null && message !== false && message !== "";
   const resolvedMessage =
     rawMessage ||
     (!cleanTitle && !children && variant === "error" && hasExplicitMessageProp
-      ? "Đã xảy ra sự cố khi tải dữ liệu. Vui lòng thử lại."
+      ? t("alertBanner.loadError")
       : "");
 
   const resolvedActionHandler = onAction || onRetry;
-  const resolvedActionLabel = actionLabel || (onRetry ? retryLabel : "");
+  const resolvedActionLabel = actionLabel || (onRetry ? resolvedRetryLabel : "");
 
   if (mode === "popup" || asPopup) {
     const isVisible =
@@ -93,7 +96,7 @@ const AlertBanner = ({
         title={cleanTitle}
         message={resolvedMessage}
         variant={variant}
-        confirmText={resolvedActionLabel || "Đã hiểu"}
+        confirmText={resolvedActionLabel || t("actions.understood")}
         className={className}
       />
     );
@@ -147,7 +150,7 @@ const AlertBanner = ({
             <button
               type="button"
               onClick={onDismiss}
-              aria-label="Đóng thông báo"
+              aria-label={t("alertBanner.closeAria")}
               className="p-1.5 rounded-[var(--radius-sm)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <FiX className="size-4" aria-hidden="true" />

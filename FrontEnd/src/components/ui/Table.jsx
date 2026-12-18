@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
 import { EmptyState } from "./EmptyState";
 
@@ -7,7 +8,7 @@ const Table = ({
   data = [],
   isLoading = false,
   className = "",
-  emptyText = "Không có dữ liệu",
+  emptyText,
   emptyDescription = "",
   emptyComponent = null,
   onRowClick = null,
@@ -15,6 +16,8 @@ const Table = ({
   stickyHeader = false,
   pagination = null,
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedEmptyText = emptyText ?? t("ui.table.emptyText");
   return (
     <div
       className={clsx(
@@ -52,7 +55,7 @@ const Table = ({
                   <div className="flex flex-col items-center justify-center gap-3">
                     <UnifiedSpinner size="md" variant="primary" />
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Đang tải dữ liệu...
+                      {t("ui.table.loadingText")}
                     </span>
                   </div>
                 </td>
@@ -63,7 +66,7 @@ const Table = ({
                   {emptyComponent || (
                     <EmptyState
                       size="sm"
-                      title={emptyText}
+                      title={resolvedEmptyText}
                       description={emptyDescription}
                       className="border-0 bg-transparent dark:bg-transparent shadow-none"
                     />

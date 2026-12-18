@@ -1,6 +1,7 @@
 import { ArrowLeft as FiArrowLeft, Shield as FiShield } from "lucide-react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import Logo from "./Logo";
 
@@ -13,10 +14,12 @@ const AuthShell = ({
   subtitle,
   maxWidth = "max-w-[440px]",
   backTo = "/",
-  backLabel = "Quay lại trang chủ",
+  backLabel,
   children,
 }) => {
+  const { t } = useTranslation("common");
   const navigate = useNavigate();
+  const resolvedBackLabel = backLabel ?? t("ui.authShell.backHome");
 
   return (
     <div className="min-h-dvh [.flex-1>&]:min-h-0 flex-1 w-full bg-surface-50 dark:bg-dark-bg flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
@@ -53,7 +56,7 @@ const AuthShell = ({
             className="inline-flex items-center gap-2 text-xs text-surface-500 dark:text-dark-text-secondary hover:text-primary dark:hover:text-primary-light font-semibold transition-colors cursor-pointer"
           >
             <FiArrowLeft className="size-3.5" aria-hidden="true" />
-            <span>{backLabel}</span>
+            <span>{resolvedBackLabel}</span>
           </button>
         </div>
       </Motion.div>

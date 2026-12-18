@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { cn } from "../../utils/cn";
 
 const STRENGTH_LEVELS = [
-  { label: "Yếu", color: "bg-[var(--semantic-danger)]", text: "text-[var(--semantic-danger)]" },
-  { label: "Trung bình", color: "bg-[var(--semantic-warning)]", text: "text-[var(--semantic-warning)]" },
-  { label: "Khá", color: "bg-[var(--accent-primary)]", text: "text-[var(--accent-primary)]" },
-  { label: "Mạnh", color: "bg-[var(--semantic-success)]", text: "text-[var(--semantic-success)]" },
+  { key: "ui.passwordInput.weak", color: "bg-[var(--semantic-danger)]", text: "text-[var(--semantic-danger)]" },
+  { key: "ui.passwordInput.medium", color: "bg-[var(--semantic-warning)]", text: "text-[var(--semantic-warning)]" },
+  { key: "ui.passwordInput.fair", color: "bg-[var(--accent-primary)]", text: "text-[var(--accent-primary)]" },
+  { key: "ui.passwordInput.strong", color: "bg-[var(--semantic-success)]", text: "text-[var(--semantic-success)]" },
 ];
 
 const computeStrength = (val = "") => {
@@ -34,6 +35,7 @@ export const PasswordInput = ({
   id,
   ...props
 }) => {
+  const { t } = useTranslation("common");
   const [visible, setVisible] = useState(false);
   const strength = useMemo(() => computeStrength(String(value || "")), [value]);
   const level = strength > 0 ? STRENGTH_LEVELS[Math.min(strength - 1, 3)] : null;
@@ -64,7 +66,7 @@ export const PasswordInput = ({
         <button
           type="button"
           onClick={() => setVisible((p) => !p)}
-          aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          aria-label={visible ? t("ui.input.hidePasswordAria") : t("ui.input.showPasswordAria")}
           className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           {visible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
@@ -86,7 +88,7 @@ export const PasswordInput = ({
           </div>
           {level && (
             <p className={cn("text-[11px] font-semibold", level.text)}>
-              Độ mạnh: {level.label}
+              {t("ui.passwordInput.strengthLabel", { label: t(level.key) })}
             </p>
           )}
         </div>

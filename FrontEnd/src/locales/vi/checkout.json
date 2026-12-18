@@ -60,7 +60,7 @@
     "subtitle": "Bạn đang có {{count}} sản phẩm trong giỏ hàng",
     "backHome": "Quay lại trang chủ",
     "freeShipReached": "Chúc mừng! Bạn đã đủ điều kiện nhận Miễn phí vận chuyển",
-    "freeShipRemaining": "Mua thêm {{amount}} để được miễn phí giao hàng.",
+    "freeShipRemaining": "Mua thêm {{amount}}₫ để được miễn phí giao hàng.",
     "vouchersTitle": "Ưu đãi & Mã giảm giá",
     "validationChanged": "Một số thông tin sản phẩm (giá hoặc tồn kho) đã thay đổi. Vui lòng kiểm tra lại!",
     "validationError": "Có lỗi xảy ra khi xác thực giỏ hàng",
@@ -70,8 +70,6 @@
     "removeConfirmMessage": "Bạn có chắc chắn muốn xóa \"{{name}}\" khỏi giỏ hàng?",
     "removeConfirmButton": "Xóa sản phẩm",
     "removeSuccess": "Đã xóa sản phẩm khỏi giỏ hàng!",
-    "freeShipReached": "Chúc mừng! Bạn đã đủ điều kiện nhận Miễn phí vận chuyển",
-    "freeShipRemaining": "Mua thêm {{amount}}₫ để được miễn phí giao hàng.",
     "offersSection": "Ưu đãi & Mã giảm giá",
     "selectAtLeastOne": "Vui lòng chọn ít nhất một sản phẩm để thanh toán!",
     "cartChangedNotice": "Một số thông tin sản phẩm (giá hoặc tồn kho) đã thay đổi. Vui lòng kiểm tra lại!",
@@ -145,5 +143,18 @@
     "cannotSwitchMethod": "Không thể đổi phương thức thanh toán",
     "cannotCreateVnpay": "Không thể tạo lại liên kết thanh toán VNPAY",
     "processError": "Có lỗi xảy ra khi xử lý đơn hàng"
+  },
+  "cartSummary": {
+    "title": "Tóm tắt đơn hàng",
+    "subtotalItems": "Tạm tính ({{count}} món)",
+    "shippingFee": "Phí vận chuyển",
+    "free": "MIỄN PHÍ",
+    "discountCode": "Giảm giá ({{code}})",
+    "totalPayment": "Tổng thanh toán",
+    "saveAmount": "Tiết kiệm {{amount}}₫",
+    "processing": "ĐANG XỬ LÝ...",
+    "proceedCheckout": "TIẾP TỤC THANH TOÁN",
+    "securePayment": "Bảo mật tuyệt đối",
+    "easyReturn": "Đổi trả 7 ngày"
   }
 }

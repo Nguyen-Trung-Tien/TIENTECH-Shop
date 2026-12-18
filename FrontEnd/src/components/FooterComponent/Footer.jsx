@@ -2,10 +2,12 @@ import { Mail as FiMail, Phone as FiPhone, MapPin as FiMapPin, ArrowUp as FiArro
 import { FiFacebook, FiInstagram, FiYoutube } from "../ui/BrandIcons";
 import React from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Logo from "../ui/Logo";
 import { useSystemSettings } from "../../context/useSystemSettings";
 
 const Footer = () => {
+  const { t } = useTranslation("common");
   const currentYear = new Date().getFullYear();
   const {
     storeName,
@@ -37,8 +39,8 @@ const Footer = () => {
               <FiShield size={18} />
             </div>
             <div>
-              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Chính Hãng 100%</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Kiểm định linh kiện</p>
+              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">{t("footer.metric1Title")}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t("footer.metric1Desc")}</p>
             </div>
           </div>
 
@@ -47,8 +49,8 @@ const Footer = () => {
               <FiCheckCircle size={18} />
             </div>
             <div>
-              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Bảo Hành 1 Đổi 1</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">30 ngày với lỗi NSX</p>
+              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">{t("footer.metric2Title")}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t("footer.metric2Desc")}</p>
             </div>
           </div>
 
@@ -57,8 +59,8 @@ const Footer = () => {
               <FiPhone size={18} />
             </div>
             <div>
-              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Kỹ Thuật 24/7</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Tư vấn cấu hình chuẩn</p>
+              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">{t("footer.metric3Title")}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t("footer.metric3Desc")}</p>
             </div>
           </div>
 
@@ -67,8 +69,8 @@ const Footer = () => {
               <span className="text-xs font-black">2H</span>
             </div>
             <div>
-              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Hỏa Tốc 2H</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Nội thành Hà Nội & HCM</p>
+              <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">{t("footer.metric4Title")}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t("footer.metric4Desc")}</p>
             </div>
           </div>
         </div>
@@ -82,7 +84,7 @@ const Footer = () => {
               <Logo size="lg" />
             </Link>
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 font-medium">
-              Hệ sinh thái phân phối phần cứng, smartphone và linh kiện công nghệ cao cấp chính hãng. Chuẩn xác thông số, minh bạch xuất xứ và trải nghiệm tin cậy.
+              {t("footer.brandDesc")}
             </p>
             <div className="flex items-center gap-2 pt-1">
               {socialChannels.map((item, idx) => {
@@ -107,15 +109,15 @@ const Footer = () => {
           <div>
             <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-[0.2em] text-[11px] mb-4 flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-blue-600"></span>
-              Khám phá danh mục
+              {t("footer.exploreTitle")}
             </h4>
             <ul className="space-y-2.5">
               {[
-                { name: "Trang chủ", path: "/" },
-                { name: "Danh sách sản phẩm", path: "/products" },
-                { name: "AI Color & Setup", path: "/fortune-products" },
-                { name: "Về TienTech", path: "/about" },
-                { name: "Liên hệ tư vấn", path: "/contact" },
+                { name: t("footer.linkHome"), path: "/" },
+                { name: t("footer.linkProducts"), path: "/products" },
+                { name: t("footer.linkFortune"), path: "/fortune-products" },
+                { name: t("footer.linkAbout"), path: "/about" },
+                { name: t("footer.linkContact"), path: "/contact" },
               ].map((link) => (
                 <li key={link.name}>
                   <Link
@@ -133,16 +135,16 @@ const Footer = () => {
           <div>
             <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-[0.2em] text-[11px] mb-4 flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-lime-500"></span>
-              Hỗ trợ kỹ thuật
+              {t("footer.supportTitle")}
             </h4>
             <ul className="space-y-2.5">
               {[
-                { name: "Tra cứu đơn hàng", path: "/track-order" },
-                { name: "Câu hỏi thường gặp", path: "/support/faq" },
-                { name: "Chính sách bảo hành", path: "/support/warranty" },
-                { name: "Vận chuyển & giao nhận", path: "/support/shipping-returns" },
-                { name: "Hướng dẫn thanh toán", path: "/support/payment" },
-                { name: "Trung tâm trợ giúp", path: "/support" },
+                { name: t("footer.linkTrackOrder"), path: "/track-order" },
+                { name: t("footer.linkFaq"), path: "/support/faq" },
+                { name: t("footer.linkWarranty"), path: "/support/warranty" },
+                { name: t("footer.linkShipping"), path: "/support/shipping-returns" },
+                { name: t("footer.linkPayment"), path: "/support/payment" },
+                { name: t("footer.linkSupportHub"), path: "/support" },
               ].map((link) => (
                 <li key={link.name}>
                   <Link
@@ -160,7 +162,7 @@ const Footer = () => {
           <div className="space-y-4">
             <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-[0.2em] text-[11px] mb-4 flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-blue-600"></span>
-              Tổng đài hỗ trợ
+              {t("footer.contactTitle")}
             </h4>
             <ul className="space-y-3">
               <li className="flex items-start gap-2.5">
@@ -188,10 +190,10 @@ const Footer = () => {
             </ul>
             <div className="p-3 bg-white dark:bg-[#0f1523] rounded-xl border border-slate-200 dark:border-[#1a2235]">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
-                Thời gian làm việc
+                {t("footer.workingHoursLabel")}
               </p>
               <p className="text-xs text-slate-900 dark:text-slate-200 font-bold">
-                08:00 – 22:00 (Tất cả các ngày trong tuần)
+                {t("footer.workingHoursValue")}
               </p>
             </div>
           </div>
@@ -203,15 +205,15 @@ const Footer = () => {
 
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-4 text-[10px]">
-              <Link to="/about" className="hover:text-blue-600 transition-colors">Bảo mật</Link>
+              <Link to="/about" className="hover:text-blue-600 transition-colors">{t("footer.privacy")}</Link>
               <span>&bull;</span>
-              <Link to="/support/warranty" className="hover:text-blue-600 transition-colors">Điều khoản</Link>
+              <Link to="/support/warranty" className="hover:text-blue-600 transition-colors">{t("footer.terms")}</Link>
             </div>
 
             <button
               type="button"
               onClick={scrollToTop}
-              aria-label="Cuộn lên đầu trang"
+              aria-label={t("footer.scrollToTop")}
               className="size-9 rounded-lg bg-white dark:bg-[#0f1523] border border-slate-200 dark:border-[#1a2235] flex items-center justify-center text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer shadow-xs"
             >
               <FiArrowUp size={15} />

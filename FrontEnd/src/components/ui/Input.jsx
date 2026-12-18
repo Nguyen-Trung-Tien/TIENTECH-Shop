@@ -1,9 +1,11 @@
 import { Eye as FiEye, EyeOff as FiEyeOff, AlertCircle as FiAlertCircle } from "lucide-react";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { cn } from "../../utils/cn";
 
 const Input = ({ className, containerClassName, type, error, label, required, icon: Icon, ref, ...props }) => {
+  const { t } = useTranslation("common");
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
   const resolvedType = isPassword && showPassword ? "text" : type;
@@ -33,7 +35,7 @@ const Input = ({ className, containerClassName, type, error, label, required, ic
         <button
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
-          aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          aria-label={showPassword ? t("ui.input.hidePasswordAria") : t("ui.input.showPasswordAria")}
           className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
         >
           {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
