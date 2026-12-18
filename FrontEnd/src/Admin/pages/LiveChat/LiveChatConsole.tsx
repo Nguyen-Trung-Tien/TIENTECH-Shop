@@ -354,9 +354,9 @@ export const LiveChatConsole: React.FC = () => {
   const selectedSession = sessions.find((s) => s.id === selectedId) || null;
 
   return (
-    <div className="p-4 sm:p-6 space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
+    <div className="space-y-4 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
             <MessageSquare className="size-5 text-primary" /> Live CSKH Console
           </h1>
@@ -411,7 +411,7 @@ export const LiveChatConsole: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100dvh-14rem)] min-h-[460px] lg:h-[620px]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100dvh-15rem)] min-h-[400px] lg:h-[620px] min-w-0">
         <div
           className={`bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex-col justify-between gap-3 overflow-hidden shadow-sm ${
             selectedId ? "hidden lg:flex" : "flex"

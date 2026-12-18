@@ -28,7 +28,7 @@ const OrderDetailSkeleton = () => {
 
         {/* Tracking Stepper Skeleton */}
         <div className="bg-white dark:bg-dark-surface p-8 rounded-3xl border border-surface-200 dark:border-dark-border shadow-sm">
-          <div className="grid grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="flex flex-col items-center space-y-3">
                 <Shimmer className="size-10 rounded-full" />

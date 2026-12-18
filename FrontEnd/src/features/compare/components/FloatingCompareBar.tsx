@@ -36,7 +36,7 @@ const FloatingCompareBar: React.FC = () => {
     <div
       role="region"
       aria-label={t("floatingCompare.barAria")}
-      className="fixed inset-x-3 bottom-20 lg:bottom-4 z-40 max-w-5xl mx-auto pointer-events-auto"
+      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-4 z-40 max-w-5xl mx-auto pointer-events-auto"
     >
       <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3 sm:p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 overflow-x-auto pb-1 md:pb-0 min-w-0 flex-1">

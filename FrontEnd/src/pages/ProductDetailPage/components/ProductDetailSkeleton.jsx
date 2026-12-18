@@ -26,7 +26,7 @@ const ProductDetailSkeleton = () => {
           {/* Left Column: Image Gallery Skeleton */}
           <div className="lg:col-span-6 space-y-4">
             <Shimmer className="aspect-square w-full rounded-3xl" />
-            <div className="grid grid-cols-5 gap-3">
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 sm:gap-3">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Shimmer key={i} className="aspect-square rounded-2xl" />
               ))}
@@ -57,18 +57,18 @@ const ProductDetailSkeleton = () => {
             <div className="space-y-4">
               <div className="space-y-2">
                 <Shimmer className="h-4 w-24 rounded-md" />
-                <div className="flex gap-3">
-                  <Shimmer className="h-12 w-28 rounded-2xl" />
-                  <Shimmer className="h-12 w-28 rounded-2xl" />
-                  <Shimmer className="h-12 w-28 rounded-2xl" />
+                <div className="flex flex-wrap gap-2 sm:gap-3">
+                  <Shimmer className="h-12 w-24 sm:w-28 rounded-2xl" />
+                  <Shimmer className="h-12 w-24 sm:w-28 rounded-2xl" />
+                  <Shimmer className="h-12 w-24 sm:w-28 rounded-2xl" />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Shimmer className="h-4 w-20 rounded-md" />
-                <div className="flex gap-3">
-                  <Shimmer className="h-12 w-32 rounded-2xl" />
-                  <Shimmer className="h-12 w-32 rounded-2xl" />
+                <div className="flex flex-wrap gap-2 sm:gap-3">
+                  <Shimmer className="h-12 w-28 sm:w-32 rounded-2xl" />
+                  <Shimmer className="h-12 w-28 sm:w-32 rounded-2xl" />
                 </div>
               </div>
             </div>
@@ -80,7 +80,7 @@ const ProductDetailSkeleton = () => {
             </div>
 
             {/* Trust Badges Skeleton */}
-            <div className="grid grid-cols-3 gap-3 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
               <Shimmer className="h-20 rounded-2xl" />
               <Shimmer className="h-20 rounded-2xl" />
               <Shimmer className="h-20 rounded-2xl" />

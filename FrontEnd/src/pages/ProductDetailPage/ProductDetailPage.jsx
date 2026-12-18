@@ -709,9 +709,9 @@ const ProductDetailPage = () => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed bottom-0 left-0 right-0 z-40 bg-white/92 dark:bg-dark-surface/92 backdrop-blur-xl border-t border-slate-200/80 dark:border-dark-border shadow-2xl py-3 px-4"
+            className="fixed bottom-0 left-0 right-0 z-40 bg-white/92 dark:bg-dark-surface/92 backdrop-blur-xl border-t border-slate-200/80 dark:border-dark-border shadow-2xl pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] px-3 sm:px-4"
           >
-            <div className="container-custom flex items-center justify-between gap-4">
+            <div className="container-custom flex items-center justify-between gap-2.5 sm:gap-4 min-w-0">
               {/* Product Short Info */}
               <div className="flex items-center gap-3 min-w-0">
                 <img

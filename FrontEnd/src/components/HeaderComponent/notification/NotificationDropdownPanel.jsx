@@ -35,7 +35,7 @@ const NotificationDropdownPanel = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 10, scale: 0.96 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-3 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-dark-surface rounded-3xl shadow-2xl border border-slate-200/80 dark:border-dark-border z-[120] overflow-hidden"
+          className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-3 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white dark:bg-dark-surface rounded-3xl shadow-2xl border border-slate-200/80 dark:border-dark-border z-[120]"
         >
           <div className="p-4 border-b border-slate-100 dark:border-dark-border bg-slate-50/50 dark:bg-dark-bg/40 space-y-3">
             <div className="flex items-center justify-between">

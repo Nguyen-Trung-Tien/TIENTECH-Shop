@@ -753,13 +753,13 @@ const ProductInfo = ({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="flex flex-1 gap-2.5 min-w-0">
+        <div className="flex flex-col sm:flex-row gap-3 min-w-0">
+          <div className="flex flex-wrap sm:flex-nowrap flex-1 gap-2 sm:gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onAddToCart}
               disabled={isPurchaseDisabled}
-              className={`flex-1 h-13 px-3 rounded-2xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all flex items-center justify-center gap-2 border ${
+              className={`flex-1 min-w-[130px] h-13 px-2.5 sm:px-3 rounded-2xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all flex items-center justify-center gap-1.5 sm:gap-2 border ${
                 isPurchaseDisabled
                   ? "bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200/50 cursor-not-allowed"
                   : "bg-white dark:bg-dark-surface border-slate-200 dark:border-dark-border text-slate-800 dark:text-white hover:border-primary dark:hover:border-primary shadow-xs hover:shadow-md cursor-pointer"
@@ -779,7 +779,7 @@ const ProductInfo = ({
               type="button"
               onClick={handleBuyNow}
               disabled={isPurchaseDisabled}
-              className={`flex-[1.4] h-13 px-3 rounded-2xl font-extrabold text-xs sm:text-sm whitespace-nowrap transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/25 relative overflow-hidden group ${
+              className={`flex-[1.4] min-w-[130px] h-13 px-2.5 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm whitespace-nowrap transition-all flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-primary/25 relative overflow-hidden group ${
                 isPurchaseDisabled
                   ? "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed shadow-none"
                   : "bg-gradient-to-r from-primary via-indigo-600 to-primary text-white hover:opacity-95 active:scale-98 cursor-pointer"

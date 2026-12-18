@@ -103,7 +103,7 @@ const Modal = ({
                 }}
                 className={`pointer-events-auto relative w-full ${
                   SIZES[size] || SIZES.md
-                } max-h-[90dvh] overscroll-contain bg-[var(--surface-1)] rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden flex flex-col focus:outline-none my-auto ${className}`}
+                } max-h-[90dvh] overscroll-contain bg-[var(--surface-1)] rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden flex flex-col focus:outline-none sm:my-auto pb-[env(safe-area-inset-bottom)] sm:pb-0 ${className}`}
               >
                 <Motion.div
                   variants={MODAL_VARIANTS}

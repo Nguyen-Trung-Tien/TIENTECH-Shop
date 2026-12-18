@@ -314,7 +314,7 @@ const BrandPage = () => {
                 </div>
 
                 {/* Sort + Count */}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full md:w-auto">
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     {t("brandDirectory.showingCount", { count: filteredBrands.length })}
                   </span>
@@ -322,7 +322,7 @@ const BrandPage = () => {
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
                     aria-label={t("brandDirectory.sortLabel")}
-                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
+                    className="w-full sm:w-auto px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
                   >
                     <option value="most_products">
                       {t("brandDirectory.sortMostProducts")}

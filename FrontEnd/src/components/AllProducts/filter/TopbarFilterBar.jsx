@@ -108,7 +108,7 @@ const TopbarFilterBar = ({
             </button>
 
             {activeDropdown === "category" && (
-              <div className="absolute left-0 top-full mt-2 w-76 max-w-[calc(100vw-2rem)] p-3 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-cyan-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed inset-x-3 top-28 sm:absolute sm:inset-x-auto sm:left-0 sm:top-full mt-2 w-auto sm:w-76 max-w-[calc(100vw-1.5rem)] max-h-[70dvh] overflow-y-auto p-3 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-cyan-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="relative mb-2.5">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
                   <input
@@ -199,7 +199,7 @@ const TopbarFilterBar = ({
             </button>
 
             {activeDropdown === "brand" && (
-              <div className="absolute left-0 top-full mt-2 w-76 max-w-[calc(100vw-2rem)] p-3.5 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-indigo-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed inset-x-3 top-28 sm:absolute sm:inset-x-auto sm:left-0 sm:top-full mt-2 w-auto sm:w-76 max-w-[calc(100vw-1.5rem)] max-h-[70dvh] overflow-y-auto p-3.5 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-indigo-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-mono flex items-center gap-1.5">
                   <Layers className="size-3.5 text-indigo-400" /> {t("topbarFilter.manufacturer")}
                 </div>
@@ -271,7 +271,7 @@ const TopbarFilterBar = ({
             </button>
 
             {activeDropdown === "price" && (
-              <div className="absolute left-0 sm:left-auto sm:right-0 md:left-0 md:right-auto top-full mt-2 w-84 max-w-[calc(100vw-2rem)] p-4 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-emerald-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-3.5">
+              <div className="fixed inset-x-3 top-28 sm:absolute sm:inset-x-auto sm:right-0 md:left-0 md:right-auto sm:top-full mt-2 w-auto sm:w-84 max-w-[calc(100vw-1.5rem)] max-h-[70dvh] overflow-y-auto p-4 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-emerald-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono flex items-center gap-1">
                     <Activity className="size-3.5 text-emerald-500" /> {t("topbarFilter.priceSpectrum")}
@@ -325,7 +325,7 @@ const TopbarFilterBar = ({
               </button>
 
               {activeDropdown === "specs" && (
-                <div className="absolute left-0 sm:left-auto sm:right-0 md:left-0 md:right-auto top-full mt-2 w-84 max-w-[calc(100vw-2rem)] p-4 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-purple-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-3.5">
+                <div className="fixed inset-x-3 top-28 sm:absolute sm:inset-x-auto sm:right-0 md:left-0 md:right-auto sm:top-full mt-2 w-auto sm:w-84 max-w-[calc(100vw-1.5rem)] max-h-[70dvh] overflow-y-auto p-4 bg-white dark:bg-[#0f1422] rounded-2xl border border-slate-200 dark:border-purple-900/40 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-3.5">
                   {ramAttribute && (
                     <div>
                       <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-mono flex items-center gap-1">

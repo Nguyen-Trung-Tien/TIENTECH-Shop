@@ -1,5 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -28,6 +30,7 @@ import ChatMessageBubble from "./components/ChatMessageBubble";
 import ChatInputBar from "./components/ChatInputBar";
 import FormattedText from "./components/FormattedText";
 import { RAIL_VARIANTS } from "../../styles/motion";
+import { selectCompareItems } from "../../features/compare/compareSlice";
 
 const LIVE_SESSION_STORAGE_KEY = "tientech_live_chat_session";
 
@@ -63,6 +66,13 @@ const mapServerMessageToBubble = (m, t) => {
 
 const ChatBot = () => {
   const { t } = useTranslation("common");
+  const location = useLocation();
+  const compareItems = useSelector(selectCompareItems);
+  const isCompareBarVisible =
+    compareItems.length > 0 &&
+    !["/compare", "/checkout", "/admin"].some((prefix) =>
+      location.pathname.startsWith(prefix),
+    );
   const {
     isAiEnabled,
     isOpen,
@@ -262,7 +272,13 @@ const ChatBot = () => {
 
   return (
     <>
-      <div className="fixed bottom-20 right-3.5 sm:right-4 lg:bottom-6 lg:right-6 z-[90]">
+      <div
+        className={`fixed right-3.5 sm:right-4 md:bottom-6 md:right-6 z-[90] transition-[bottom] duration-200 ${
+          isCompareBarVisible
+            ? "bottom-[calc(11.5rem+env(safe-area-inset-bottom))]"
+            : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]"
+        }`}
+      >
         <Motion.button
           type="button"
           whileHover={{ scale: 1.08 }}

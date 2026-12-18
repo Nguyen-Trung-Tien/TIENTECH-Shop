@@ -262,7 +262,7 @@ const ReviewItem = ({ review, user }) => {
             <img
               src={selectedImage}
               alt="Review Full Preview"
-              className="max-w-full max-h-[85vh] object-contain rounded-2xl border border-white/20 shadow-2xl"
+              className="max-w-full max-h-[85dvh] object-contain rounded-2xl border border-white/20 shadow-2xl"
             />
           </div>
         </div>

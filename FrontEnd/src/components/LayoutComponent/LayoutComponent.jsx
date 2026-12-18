@@ -96,13 +96,13 @@ const LayoutComponent = ({
     );
 
   return (
-    <div className="flex flex-col min-h-[100dvh] bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary">
+    <div className={`flex flex-col min-h-[100dvh] bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary ${hasMobileBottomNav ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
       {isShowHeader && <Header />}
       
       <main
         id="main-content"
         tabIndex={-1}
-        className={`flex-1 flex flex-col focus:outline-none ${hasMobileBottomNav ? "pb-16 md:pb-0" : ""}`}
+        className="flex-1 flex flex-col focus:outline-none"
       >
         <Motion.div
           key={location.pathname}

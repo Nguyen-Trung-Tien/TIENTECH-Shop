@@ -217,14 +217,14 @@ const ImageGallery = ({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative max-w-5xl max-h-[85vh] flex items-center justify-center p-2"
+              className="relative max-w-5xl max-h-[85dvh] flex items-center justify-center p-2"
               onClick={(e) => e.stopPropagation()}
             >
               <img
                 src={mainImage || DEFAULT_PRODUCT_IMAGE}
                 alt={productName}
                 onError={handleImageError}
-                className="max-w-full max-h-[80vh] object-contain drop-shadow-2xl"
+                className="max-w-full max-h-[80dvh] object-contain drop-shadow-2xl"
               />
             </Motion.div>
           </Motion.div>
