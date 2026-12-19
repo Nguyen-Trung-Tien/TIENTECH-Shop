@@ -210,9 +210,9 @@ const Dashboard = () => {
               onClick={() => fetchDashboard()}
               disabled={loading}
               aria-label={t("admin:dashboard.refresh")}
-              className="px-3.5 py-2.5 bg-white dark:bg-white/10 hover:bg-slate-50 dark:hover:bg-white/15 active:scale-98 border border-slate-200 dark:border-white/15 backdrop-blur-md rounded-xl text-xs font-bold text-slate-700 dark:text-white transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 min-h-[42px]"
+              className="px-3 h-10 sm:h-9 bg-white dark:bg-dark-surface hover:bg-slate-50 dark:hover:bg-dark-bg active:scale-98 border border-slate-200 dark:border-dark-border rounded-md text-xs font-semibold text-slate-700 dark:text-white transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>{t("admin:dashboard.refresh")}</span>
             </button>
 
@@ -220,7 +220,7 @@ const Dashboard = () => {
               type="button"
               onClick={handleExport}
               disabled={exporting}
-              className="px-4 py-2.5 bg-white dark:bg-white/10 hover:bg-slate-50 dark:hover:bg-white/15 active:scale-98 border border-slate-200 dark:border-white/15 backdrop-blur-md rounded-xl text-xs font-bold text-slate-700 dark:text-white transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 min-h-[42px]"
+              className="px-3 h-10 sm:h-9 bg-white dark:bg-dark-surface hover:bg-slate-50 dark:hover:bg-dark-bg active:scale-98 border border-slate-200 dark:border-dark-border rounded-md text-xs font-semibold text-slate-700 dark:text-white transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
             >
               {exporting ? (
                 <>
@@ -229,7 +229,7 @@ const Dashboard = () => {
                 </>
               ) : (
                 <>
-                  <Download className="size-4" />
+                  <Download className="size-3.5" />
                   <span>{t("admin:dashboard.exportReport")}</span>
                 </>
               )}
@@ -237,9 +237,9 @@ const Dashboard = () => {
 
             <Link
               to="/admin/products"
-              className="px-4 py-2.5 bg-primary hover:bg-primary-hover active:scale-98 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2 text-center min-h-[42px]"
+              className="px-3.5 h-10 sm:h-9 bg-primary hover:bg-primary-hover active:scale-98 text-white rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-center"
             >
-              <Plus className="size-4" />
+              <Plus className="size-3.5" />
               <span>{t("admin:dashboard.addProduct")}</span>
             </Link>
           </div>
@@ -251,9 +251,9 @@ const Dashboard = () => {
       ) : error ? (
         <AlertBanner variant="error" message={error} onRetry={fetchDashboard} />
       ) : (
-        <div className="space-y-6">
-          {/* Primary Bento KPIs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <div className="space-y-4">
+          {/* Row 1: Compact 4-Column KPI Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {stats.map((item, i) => (
               <Link key={i} to={item.link} className="block group min-w-0">
                 <StatCard {...item} />
@@ -261,148 +261,206 @@ const Dashboard = () => {
             ))}
           </div>
 
-          {/* Action Queue Strip */}
-          <Motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"
-          >
-            <Link
-              to="/admin/orders?tab=cancel_requested"
-              className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-dark-surface border border-rose-200/80 dark:border-rose-900/40 hover:border-rose-400 transition-all shadow-xs min-w-0"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="size-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                  <XCircle className="size-5" />
-                </div>
+          {/* Row 2: Bento 8/4 (Revenue Chart + Action Queue / Low Stock) */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+            <div className="xl:col-span-8 bg-white dark:bg-dark-surface rounded-lg border border-slate-200/80 dark:border-dark-border overflow-hidden p-4 min-w-0 flex flex-col">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-dark-border">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-500 dark:text-dark-text-secondary truncate">
-                    {t("admin:dashboard.queue.cancelRequests")}
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    {t("admin:dashboard.chart.title")}
+                  </h3>
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-dark-text-secondary">
+                    {t("admin:dashboard.chart.subtitle")}
                   </p>
-                  <p className="text-lg font-black text-slate-900 dark:text-white">
-                    {actionQueue.cancelRequestedCount}
-                  </p>
+                </div>
+                <div className="self-start sm:self-auto flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 dark:bg-dark-bg rounded-md border border-slate-200/70 dark:border-dark-border shrink-0">
+                  <div className="size-1.5 rounded-full bg-primary animate-pulse" />
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
+                    {t("admin:dashboard.chart.liveUpdates")}
+                  </span>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 shrink-0">
-                {t("admin:dashboard.queue.reviewNow")} <ArrowRight className="size-3.5" />
-              </span>
-            </Link>
-
-            <Link
-              to="/admin/orders?tab=return_requested"
-              className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-dark-surface border border-amber-200/80 dark:border-amber-900/40 hover:border-amber-400 transition-all shadow-xs min-w-0"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="size-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <Undo2 className="size-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-500 dark:text-dark-text-secondary truncate">
-                    {t("admin:dashboard.queue.returnRequests")}
-                  </p>
-                  <p className="text-lg font-black text-slate-900 dark:text-white">
-                    {actionQueue.returnRequestedCount}
-                  </p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0">
-                {t("admin:dashboard.queue.checkNow")} <ArrowRight className="size-3.5" />
-              </span>
-            </Link>
-
-            <Link
-              to="/admin/products"
-              className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-dark-surface border border-orange-200/80 dark:border-orange-900/40 hover:border-orange-400 transition-all shadow-xs min-w-0"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="size-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="size-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-500 dark:text-dark-text-secondary truncate">
-                    {t("admin:dashboard.queue.lowStockAlert")}
-                  </p>
-                  <p className="text-lg font-black text-slate-900 dark:text-white">
-                    {lowStock.count} {t("admin:dashboard.kpi.skuSuffix")}
-                  </p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 dark:text-orange-400 shrink-0">
-                {t("admin:dashboard.queue.restockNow")} <ArrowRight className="size-3.5" />
-              </span>
-            </Link>
-          </Motion.div>
-
-          {/* AI Insights Section */}
-          <AIInsightsWidget />
-
-          {/* Revenue Chart */}
-          <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-xs overflow-hidden p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-dark-border">
-              <div className="min-w-0">
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight mb-0.5 sm:mb-1">
-                  {t("admin:dashboard.chart.title")}
-                </h3>
-                <p className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                  {t("admin:dashboard.chart.subtitle")}
-                </p>
-              </div>
-              <div className="self-start sm:self-auto flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-slate-50/50 dark:bg-dark-bg/50 rounded-full border border-slate-100/50 dark:border-dark-border/40 shrink-0">
-                <div className="size-2 rounded-full bg-primary animate-pulse" />
-                <span className="text-[10px] font-black text-slate-500 dark:text-dark-text-secondary uppercase tracking-widest">
-                  {t("admin:dashboard.chart.liveUpdates")}
-                </span>
+              <div className="flex-1 min-w-0">
+                <ChartCard
+                  embedded={true}
+                  externalData={dashboardData}
+                  externalLoading={loading}
+                  onRefresh={fetchDashboard}
+                />
               </div>
             </div>
-            <ChartCard
-              embedded={true}
-              externalData={dashboardData}
-              externalLoading={loading}
-              onRefresh={fetchDashboard}
-            />
+
+            <Motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="xl:col-span-4 flex flex-col gap-3 min-w-0"
+            >
+              {/* Action Queue Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-2.5">
+                <Link
+                  to="/admin/orders?tab=cancel_requested"
+                  className="flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-dark-surface border border-rose-200/80 dark:border-rose-900/40 hover:border-rose-400 transition-colors min-w-0"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="size-8 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                      <XCircle className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-dark-text-secondary truncate">
+                        {t("admin:dashboard.queue.cancelRequests")}
+                      </p>
+                      <p className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-tight">
+                        {actionQueue.cancelRequestedCount}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="size-3.5 text-rose-500 shrink-0" />
+                </Link>
+
+                <Link
+                  to="/admin/orders?tab=return_requested"
+                  className="flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-dark-surface border border-amber-200/80 dark:border-amber-900/40 hover:border-amber-400 transition-colors min-w-0"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="size-8 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <Undo2 className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-dark-text-secondary truncate">
+                        {t("admin:dashboard.queue.returnRequests")}
+                      </p>
+                      <p className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-tight">
+                        {actionQueue.returnRequestedCount}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="size-3.5 text-amber-500 shrink-0" />
+                </Link>
+
+                <Link
+                  to="/admin/products"
+                  className="flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-dark-surface border border-orange-200/80 dark:border-orange-900/40 hover:border-orange-400 transition-colors min-w-0"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="size-8 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                      <AlertTriangle className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-dark-text-secondary truncate">
+                        {t("admin:dashboard.queue.lowStockAlert")}
+                      </p>
+                      <p className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-tight">
+                        {lowStock.count} {t("admin:dashboard.kpi.skuSuffix")}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="size-3.5 text-orange-500 shrink-0" />
+                </Link>
+              </div>
+
+              {/* Compact Low-Stock SKU List */}
+              <div className="flex-1 bg-white dark:bg-dark-surface rounded-lg border border-slate-200/80 dark:border-dark-border overflow-hidden min-w-0 flex flex-col">
+                <div className="px-3.5 py-2.5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                    {t("admin:dashboard.lowStock.title")}
+                  </h3>
+                  <Link
+                    to="/admin/products"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline shrink-0"
+                  >
+                    {t("admin:dashboard.lowStock.viewAll")}
+                    <ArrowRight className="size-3" />
+                  </Link>
+                </div>
+
+                <div className="divide-y divide-slate-100 dark:divide-dark-border flex-1 overflow-y-auto max-h-[220px] custom-scrollbar">
+                  {lowStock.products.length === 0 ? (
+                    <div className="p-6 text-center text-xs font-medium text-slate-400 dark:text-dark-text-secondary">
+                      {t("admin:dashboard.lowStock.empty")}
+                    </div>
+                  ) : (
+                    lowStock.products.slice(0, 5).map((prod) => (
+                      <div
+                        key={prod.id}
+                        className="px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-slate-50/70 dark:hover:bg-dark-bg/40 transition-colors min-w-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <div className="size-7 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                            <Package className="size-3.5" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p
+                              className="text-xs font-semibold text-slate-900 dark:text-white line-clamp-1"
+                              title={prod.name}
+                            >
+                              {prod.name}
+                            </p>
+                            <p className="text-[10px] font-mono text-slate-400 dark:text-dark-text-secondary whitespace-nowrap">
+                              {prod.sku || `ID-${prod.id}`}
+                            </p>
+                          </div>
+                        </div>
+
+                        <Link
+                          to={`/admin/product/edit/${prod.id}`}
+                          className={`px-2 py-0.5 rounded-sm text-[10px] font-bold font-mono tabular-nums shrink-0 transition-colors ${
+                            Number(prod.totalStock) <= 0
+                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                          }`}
+                        >
+                          {t("admin:dashboard.lowStock.stockLeft", {
+                            count: Number(prod.totalStock) || 0,
+                          })}
+                        </Link>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </Motion.div>
           </div>
 
-          {/* Bento Operational Grid: Recent Orders + Low Stock SKUs */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          {/* Row 3: Bento 7/5 (Recent Orders + AI Insights) */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
             {/* Recent Orders Table */}
-            <div className="xl:col-span-7 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-xs overflow-hidden min-w-0 flex flex-col">
-              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-3">
+            <div className="xl:col-span-7 bg-white dark:bg-dark-surface rounded-lg border border-slate-200/80 dark:border-dark-border overflow-hidden min-w-0 flex flex-col">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                     {t("admin:dashboard.recentOrders.title")}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-dark-text-secondary truncate">
+                  <p className="text-[11px] text-slate-500 dark:text-dark-text-secondary truncate">
                     {t("admin:dashboard.recentOrders.subtitle")}
                   </p>
                 </div>
                 <Link
                   to="/admin/orders"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline shrink-0"
                 >
                   {t("admin:dashboard.recentOrders.viewAll")}
                   <ArrowRight className="size-3.5" />
                 </Link>
               </div>
 
-              <div className="w-full overflow-x-auto custom-scrollbar">
-                <table className="w-full min-w-[540px] text-left border-collapse">
+              <div className="w-full overflow-x-auto custom-scrollbar flex-1">
+                <table className="w-full min-w-[520px] text-left border-collapse">
                   <thead>
                     <tr className="bg-slate-50/80 dark:bg-dark-bg/60 border-b border-slate-200/80 dark:border-dark-border">
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
+                      <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
                         {t("admin:dashboard.recentOrders.orderCode")}
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
+                      <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
                         {t("admin:dashboard.recentOrders.customer")}
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary text-right">
+                      <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary text-right">
                         {t("admin:dashboard.recentOrders.total")}
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
+                      <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
                         {t("admin:dashboard.recentOrders.status")}
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary text-right">
+                      <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary text-right">
                         {t("admin:dashboard.recentOrders.action")}
                       </th>
                     </tr>
@@ -412,7 +470,7 @@ const Dashboard = () => {
                       <tr>
                         <td
                           colSpan={5}
-                          className="px-4 py-10 text-center text-xs font-medium text-slate-400 dark:text-dark-text-secondary"
+                          className="px-4 py-8 text-center text-xs font-medium text-slate-400 dark:text-dark-text-secondary"
                         >
                           {t("admin:dashboard.recentOrders.empty")}
                         </td>
@@ -428,29 +486,34 @@ const Dashboard = () => {
                             key={order.id}
                             className="hover:bg-slate-50/70 dark:hover:bg-dark-bg/40 transition-colors"
                           >
-                            <td className="px-4 py-3 text-xs font-black text-slate-900 dark:text-white whitespace-nowrap">
+                            <td className="px-3.5 py-2.5 text-xs font-bold font-mono text-slate-900 dark:text-white whitespace-nowrap">
                               <div>#{order.orderCode}</div>
-                              <div className="text-[10px] font-medium text-slate-400">
+                              <div className="text-[10px] font-normal text-slate-400">
                                 {formatDate(order.createdAt, i18n.language)}
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 max-w-[160px] truncate">
-                              {order.receiverName || "-"}
+                            <td
+                              className="px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 max-w-[180px]"
+                              title={order.receiverName || "-"}
+                            >
+                              <span className="line-clamp-2 break-words">
+                                {order.receiverName || "-"}
+                              </span>
                             </td>
-                            <td className="px-4 py-3 text-xs font-black text-slate-900 dark:text-white text-right whitespace-nowrap">
+                            <td className="px-3.5 py-2.5 text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-white text-right whitespace-nowrap">
                               {formatVnd(order.totalPrice)}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap">
+                            <td className="px-3.5 py-2.5 whitespace-nowrap">
                               <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold ${statusInfo.color || "bg-slate-100 text-slate-700"}`}
+                                className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-bold ${statusInfo.color || "bg-slate-100 text-slate-700"}`}
                               >
                                 {statusInfo.label || order.status}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
                               <Link
                                 to={`/admin/orders?search=${encodeURIComponent(order.orderCode || "")}`}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-colors"
                               >
                                 {t("admin:dashboard.recentOrders.processNow")}
                                 <ArrowRight className="size-3" />
@@ -465,74 +528,9 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Low-Stock SKU List */}
-            <div className="xl:col-span-5 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border shadow-xs overflow-hidden min-w-0 flex flex-col">
-              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-dark-border flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">
-                    {t("admin:dashboard.lowStock.title")}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-dark-text-secondary truncate">
-                    {t("admin:dashboard.lowStock.subtitle")}
-                  </p>
-                </div>
-                <Link
-                  to="/admin/products"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0"
-                >
-                  {t("admin:dashboard.lowStock.viewAll")}
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </div>
-
-              <div className="divide-y divide-slate-100 dark:divide-dark-border flex-1">
-                {lowStock.products.length === 0 ? (
-                  <div className="p-8 text-center text-xs font-medium text-slate-400 dark:text-dark-text-secondary">
-                    {t("admin:dashboard.lowStock.empty")}
-                  </div>
-                ) : (
-                  lowStock.products.map((prod) => (
-                    <div
-                      key={prod.id}
-                      className="p-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-dark-bg/40 transition-colors min-w-0"
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="size-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                          <Package className="size-4" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {prod.name}
-                          </p>
-                          <p className="text-[11px] font-mono text-slate-400 dark:text-dark-text-secondary truncate">
-                            {prod.sku || `ID-${prod.id}`}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
-                            Number(prod.totalStock) <= 0
-                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                          }`}
-                        >
-                          {t("admin:dashboard.lowStock.stockLeft", {
-                            count: Number(prod.totalStock) || 0,
-                          })}
-                        </span>
-                        <Link
-                          to={`/admin/product/edit/${prod.id}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-colors"
-                        >
-                          {t("admin:dashboard.lowStock.restockAction")}
-                        </Link>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
+            {/* AI Insights Panel */}
+            <div className="xl:col-span-5 min-w-0 flex flex-col">
+              <AIInsightsWidget />
             </div>
           </div>
         </div>

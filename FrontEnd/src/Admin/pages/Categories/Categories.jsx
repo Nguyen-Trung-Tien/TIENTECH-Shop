@@ -2,6 +2,7 @@ import { Layers as FiLayers } from "lucide-react";
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { categoryApi } from "../../../api/categoryApi";
+import MediaThumb from "../../components/MediaThumb";
 import { useAdminCrud } from "../../../hooks/useAdminCrud";
 import GenericAdminTable from "../../components/GenericAdminTable";
 import GenericAdminModal from "../../components/GenericAdminModal";
@@ -36,24 +37,26 @@ const Categories = () => {
     {
       header: t("admin:categories.image"),
       render: (item) => (
-        <div className="size-12 rounded-xl bg-slate-100 overflow-hidden">
-          {item.image ? (
-            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-slate-300">
-              <FiLayers className="size-5" />
-            </div>
-          )}
-        </div>
+        <MediaThumb
+          src={item.image}
+          alt={item.name}
+          variant="table"
+          fallbackType="category"
+        />
       ),
     },
     {
       header: t("admin:categories.name"),
       render: (item) => (
-        <div>
-          <p className="text-sm font-black text-slate-900 dark:text-white">{item.name}</p>
+        <div className="min-w-0">
+          <p
+            className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2"
+            title={item.name}
+          >
+            {item.name}
+          </p>
           {item.parent && (
-            <p className="text-[10px] font-bold text-primary dark:text-primary-light uppercase mt-0.5">
+            <p className="text-[10px] font-semibold text-primary dark:text-primary-light uppercase mt-0.5 truncate">
               {item.parent.name}
             </p>
           )}

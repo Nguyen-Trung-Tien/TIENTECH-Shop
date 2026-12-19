@@ -92,11 +92,8 @@ const AuthShell = ({
       </div>
 
       {isSplit ? (
-        <Motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          className={`relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl border overflow-hidden shadow-2xl ${
+        <div
+          className={`relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 lg:min-h-[600px] rounded-2xl border overflow-hidden shadow-2xl ${
             isAdmin
               ? "bg-slate-900/95 border-slate-800 shadow-black/60"
               : "bg-[var(--surface-1)] border-[var(--border-subtle)] shadow-slate-900/10 dark:shadow-black/50"
@@ -245,13 +242,15 @@ const AuthShell = ({
 
           {/* Right Form Panel */}
           <div
-            className={`lg:col-span-6 p-5 sm:p-6 lg:p-7 flex flex-col justify-center min-w-0 ${
+            className={`lg:col-span-6 p-5 sm:p-6 lg:p-7 flex flex-col ${
+              isAdmin ? "justify-center" : "justify-start lg:pt-8"
+            } min-w-0 ${
               isAdmin
                 ? "bg-white dark:bg-dark-surface text-slate-900 dark:text-white"
                 : "bg-[var(--surface-1)]"
             }`}
           >
-            <div className="w-full max-w-[420px] mx-auto">
+            <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1">
               {/* Quick-Switch Login / Register Tabs (Storefront) */}
               {!isAdmin && activeAuthTab && (
                 <div
@@ -314,9 +313,19 @@ const AuthShell = ({
                 )}
               </div>
 
-              {children}
+              <div className="min-w-0 flex-1 flex flex-col">
+                <Motion.div
+                  key={activeAuthTab || "auth-body"}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.14, ease: "easeOut" }}
+                  className="min-w-0"
+                >
+                  {children}
+                </Motion.div>
+              </div>
 
-              <div className="mt-4 pt-3.5 border-t border-[var(--border-subtle)] text-center lg:text-left">
+              <div className="mt-auto pt-4 border-t border-[var(--border-subtle)] text-center lg:text-left">
                 <button
                   type="button"
                   onClick={() => navigate(backTo)}
@@ -328,7 +337,7 @@ const AuthShell = ({
               </div>
             </div>
           </div>
-        </Motion.div>
+        </div>
       ) : (
         <Motion.div
           initial={{ opacity: 0, y: 10 }}

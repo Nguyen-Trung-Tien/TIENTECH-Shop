@@ -7,10 +7,10 @@ import LayoutComponent from "../components/LayoutComponent/LayoutComponent";
 import React, { Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
 import BrandLoader from "../components/Loading/BrandLoader";
+import LoginPage from "../pages/LoginPage/LoginPage";
+import RegisterPage from "../pages/RegisterPage/RegisterPage";
 
 const HomePage = lazy(() => import("../pages/HomePage/HomePage"));
-const LoginPage = lazy(() => import("../pages/LoginPage/LoginPage"));
-const RegisterPage = lazy(() => import("../pages/RegisterPage/RegisterPage"));
 const LoginSuccess = lazy(() => import("../pages/LoginSuccess/LoginSuccess"));
 const VerifyEmail = lazy(() => import("../pages/VerifyEmail/VerifyEmail"));
 const OTPVerification = lazy(() => import("../pages/OTPVerification/OTPVerification"));

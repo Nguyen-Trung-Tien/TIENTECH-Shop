@@ -13,6 +13,7 @@ import { LanguageSwitcher } from "../../../components/shared";
 import NotificationBell from "../../../components/HeaderComponent/NotificationBell";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import CommandPaletteModal from "./CommandPaletteModal";
+import MediaThumb from "../MediaThumb";
 
 const ROUTE_LABEL_KEYS = {
   "/admin": "header.routes./admin",
@@ -116,27 +117,27 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 w-full max-w-full overflow-x-clip items-center justify-between border-b border-slate-200/80 dark:border-dark-border bg-white/90 dark:bg-dark-surface/90 backdrop-blur-md px-3 sm:px-6 md:px-8 shadow-xs transition-colors duration-300">
+    <header className="sticky top-0 z-40 flex h-14 w-full max-w-full overflow-x-clip items-center justify-between border-b border-slate-200/80 dark:border-dark-border bg-white/95 dark:bg-dark-surface/95 backdrop-blur-md px-3 sm:px-5 transition-colors duration-200 shrink-0">
       {/* Left Area: Toggle & Breadcrumbs */}
-      <div className="flex items-center gap-2 sm:gap-4 shrink-0 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
         <button
           type="button"
           onClick={toggleSidebar}
           aria-label={t("header.menuAria")}
-          className="flex size-10 items-center justify-center rounded-xl text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-bg transition-colors cursor-pointer active:scale-95 border border-transparent hover:border-slate-200 dark:hover:border-dark-border shrink-0"
+          className="flex size-10 sm:size-9 items-center justify-center rounded-md text-slate-500 dark:text-dark-text-secondary hover:bg-slate-100 dark:hover:bg-dark-bg transition-colors cursor-pointer active:scale-95 border border-transparent hover:border-slate-200 dark:hover:border-dark-border shrink-0"
           title={
             isCollapsed
               ? t("header.expandSidebar")
               : t("header.collapseSidebar")
           }
         >
-          <FiMenu className="size-5" />
+          <FiMenu className="size-4.5" />
         </button>
 
-        {/* Brand / Logo */}
+        {/* Brand / Logo — Mobile only (desktop already shows Logo in Sidebar) */}
         <Link
           to="/"
-          className="flex items-center gap-2 cursor-pointer hover:opacity-85 transition-opacity shrink-0"
+          className="flex md:hidden items-center gap-2 cursor-pointer hover:opacity-85 transition-opacity shrink-0"
           title={t("header.homeTitle")}
         >
           <Logo
@@ -146,12 +147,12 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         </Link>
 
         {/* Dynamic Breadcrumbs */}
-        <div className="hidden lg:flex items-center gap-2.5 text-xs font-bold text-slate-400 dark:text-dark-text-secondary pl-3 border-l border-slate-200 dark:border-dark-border">
-          <span className="uppercase tracking-widest text-[9px] bg-slate-100 dark:bg-dark-bg text-slate-500 px-2 py-0.5 rounded-md font-mono font-black border border-slate-200/60 dark:border-dark-border">
+        <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-dark-text-secondary">
+          <span className="uppercase tracking-wider text-[10px] bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded-sm font-mono font-bold border border-slate-200/60 dark:border-dark-border">
             ADMIN
           </span>
           <span className="text-slate-300 dark:text-slate-700">/</span>
-          <span className="text-slate-900 dark:text-white font-extrabold tracking-tight truncate max-w-[200px]">
+          <span className="text-slate-900 dark:text-white font-bold tracking-tight truncate max-w-[220px]">
             {getBreadcrumb()}
           </span>
         </div>
@@ -162,41 +163,41 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <button
           type="button"
           onClick={() => setShowCommandPalette(true)}
-          className="w-full flex items-center justify-between h-10 px-3.5 bg-slate-100/70 dark:bg-dark-bg/70 hover:bg-white dark:hover:bg-dark-surface border border-slate-200/70 dark:border-dark-border rounded-xl text-xs text-slate-400 dark:text-dark-text-secondary hover:text-slate-700 dark:hover:text-white hover:border-primary/50 transition-all cursor-pointer shadow-2xs group"
+          className="w-full flex items-center justify-between h-9 px-3 bg-slate-100/70 dark:bg-dark-bg/70 hover:bg-white dark:hover:bg-dark-surface border border-slate-200/70 dark:border-dark-border rounded-md text-xs text-slate-400 dark:text-dark-text-secondary hover:text-slate-700 dark:hover:text-white hover:border-primary/50 transition-all cursor-pointer group"
           title={t("header.commandPaletteTitle")}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <FiSearch className="size-4 text-slate-400 group-hover:text-primary transition-colors shrink-0" />
+          <div className="flex items-center gap-2 min-w-0">
+            <FiSearch className="size-3.5 text-slate-400 group-hover:text-primary transition-colors shrink-0" />
             <span className="truncate font-medium">
               {t("header.searchPlaceholder")}
             </span>
           </div>
-          <span className="px-1.5 py-0.5 text-[9px] font-mono font-black text-slate-400 dark:text-dark-text-secondary bg-white dark:bg-dark-card rounded border border-slate-200 dark:border-dark-border shadow-xs shrink-0 group-hover:border-primary/40">
+          <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold text-slate-400 dark:text-dark-text-secondary bg-white dark:bg-dark-card rounded-sm border border-slate-200 dark:border-dark-border shrink-0 group-hover:border-primary/40">
             Ctrl K
           </span>
         </button>
       </div>
 
       {/* Right Area: Actions, Notification, Theme, Profile */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Mobile Search Button */}
         <button
           type="button"
           onClick={() => setShowCommandPalette(true)}
-          className="flex md:hidden size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
+          className="flex md:hidden size-10 items-center justify-center rounded-md bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
           title={t("header.searchTitle")}
           aria-label={t("header.searchAria")}
         >
-          <FiSearch className="size-4.5" />
+          <FiSearch className="size-4" />
         </button>
 
         {/* Quick Add Product Shortcut */}
         <Link
           to="/admin/products"
-          className="hidden xl:flex items-center gap-1.5 h-9 px-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-bold transition-all active:scale-95"
+          className="hidden xl:flex items-center gap-1.5 h-9 px-3 rounded-md bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-semibold transition-all active:scale-95"
           title={t("header.addProductTitle")}
         >
-          <FiPlus className="size-4" />
+          <FiPlus className="size-3.5" />
           <span>{t("header.addProductShort")}</span>
         </Link>
 
@@ -207,7 +208,7 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <button
           type="button"
           onClick={toggleTheme}
-          className="flex size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
+          className="flex size-10 sm:size-9 items-center justify-center rounded-md bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
           title={
             theme === "dark"
               ? t("header.switchToLight")
@@ -216,9 +217,9 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
           aria-label={t("header.toggleThemeAria")}
         >
           {theme === "dark" ? (
-            <FiSun className="size-4.5 text-amber-400 hover:rotate-90 transition-transform duration-300" />
+            <FiSun className="size-4 text-amber-400 hover:rotate-90 transition-transform duration-300" />
           ) : (
-            <FiMoon className="size-4.5 hover:-rotate-12 transition-transform duration-300" />
+            <FiMoon className="size-4 hover:-rotate-12 transition-transform duration-300" />
           )}
         </button>
 
@@ -226,17 +227,17 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="hidden sm:flex size-10 items-center justify-center rounded-xl bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
+          className="hidden sm:flex size-9 items-center justify-center rounded-md bg-slate-100/70 dark:bg-dark-bg/70 text-slate-600 dark:text-dark-text-secondary border border-slate-200/80 dark:border-dark-border hover:text-primary transition-all cursor-pointer active:scale-95 shrink-0"
           title={t("header.storefrontHomeTitle")}
           aria-label={t("header.storefrontHomeTitle")}
         >
-          <FiHome className="size-4.5" />
+          <FiHome className="size-4" />
         </button>
 
         {/* Realtime Notification Bell */}
         <NotificationBell />
 
-        <div className="hidden sm:block h-6 w-[1px] bg-slate-200 dark:border-dark-border mx-1"></div>
+        <div className="hidden sm:block h-5 w-[1px] bg-slate-200 dark:bg-dark-border mx-0.5"></div>
 
         {/* Admin Profile Dropdown */}
         <div className="relative" ref={profileMenuRef}>
@@ -245,24 +246,21 @@ const HeaderAdmin = ({ toggleSidebar, isCollapsed, theme, toggleTheme }) => {
             onClick={() => setShowProfileMenu(!showProfileMenu)}
             aria-expanded={showProfileMenu}
             aria-haspopup="true"
-            className="flex items-center gap-2.5 rounded-xl p-1 pr-2 hover:bg-slate-100/80 dark:hover:bg-dark-bg transition-colors cursor-pointer active:scale-95 border border-transparent hover:border-slate-200 dark:hover:border-dark-border"
+            className="flex items-center gap-2 rounded-md p-1 pr-1.5 hover:bg-slate-100/80 dark:hover:bg-dark-bg transition-colors cursor-pointer active:scale-95 border border-transparent hover:border-slate-200 dark:hover:border-dark-border"
           >
-            {user?.avatar ? (
-              <img
-                src={user.avatar}
-                alt="Avatar"
-                className="size-8 rounded-lg object-cover ring-2 ring-primary/20 shrink-0"
-              />
-            ) : (
-              <div className="size-8 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-black shadow-xs shrink-0">
-                {displayName.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <MediaThumb
+              src={user?.avatar}
+              alt="Avatar"
+              variant="avatar"
+              fallbackType="user"
+              fallbackText={displayName}
+              className="bg-primary text-white border-0"
+            />
             <div className="hidden md:block text-left">
               <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
                 {displayName}
               </p>
-              <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary uppercase font-bold tracking-wider">
+              <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary uppercase font-semibold tracking-wider">
                 {t("header.roleAdmin")}
               </p>
             </div>

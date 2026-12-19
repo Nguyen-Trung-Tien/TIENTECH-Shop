@@ -73,21 +73,21 @@ const DataTable = ({
   return (
     <div
       className={clsx(
-        "bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border shadow-xs overflow-hidden",
+        "bg-white dark:bg-dark-surface rounded-lg border border-slate-200 dark:border-dark-border overflow-hidden",
         className,
       )}
     >
       {showToolbar && (
-        <div className="p-3.5 sm:p-4 border-b border-slate-100 dark:border-dark-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3 sm:p-3.5 border-b border-slate-100 dark:border-dark-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           {typeof onSearchChange === "function" && (
             <div className="relative w-full sm:w-72 md:w-80">
-              <Search className="size-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchValue ?? ""}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={searchPlaceholder || t("actions.search")}
-                className="tt-input w-full pl-9 pr-9 text-xs sm:text-sm"
+                className="tt-input w-full h-10 sm:h-9 pl-9 pr-8 text-xs sm:text-[13px] rounded-md"
               />
               {Boolean(searchValue) && (
                 <button

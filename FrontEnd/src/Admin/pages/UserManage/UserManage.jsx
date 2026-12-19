@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import GenericAdminTable from "../../components/GenericAdminTable";
 import GenericAdminModal from "../../components/GenericAdminModal";
 import { ConfirmModal } from "../../../components/ui/Modal";
+import MediaThumb from "../../components/MediaThumb";
 import { useAdminUsers } from "./hooks/useAdminUsers";
 import { getUserStatusDisplay, getUserFormFields } from "./userManageConstants";
 import UserMetricsCards from "./components/UserMetricsCards";
@@ -89,28 +90,30 @@ const UserManage = () => {
     {
       header: "Thành viên",
       render: (item) => (
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-full bg-slate-100 dark:bg-dark-bg overflow-hidden shrink-0">
-            {item.avatar ? (
-              <img src={item.avatar} alt={item.username} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-700">
-                <User className="size-4" />
-              </div>
-            )}
-          </div>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <MediaThumb
+            src={item.avatar}
+            alt={item.username || "User"}
+            variant="avatar"
+            fallbackType="user"
+            fallbackText={item.username}
+            className="rounded-full"
+          />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <p className="text-sm font-black text-slate-900 dark:text-white truncate">
+              <p
+                className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white truncate"
+                title={item.username}
+              >
                 {item.username}
               </p>
               {currentUser?.id === item.id && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-primary/10 text-primary uppercase">
+                <span className="px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-primary/10 text-primary uppercase">
                   Bạn
                 </span>
               )}
             </div>
-            <p className="text-[10px] font-mono text-slate-400 dark:text-dark-text-secondary/60 uppercase tracking-tighter truncate">
+            <p className="text-[10px] font-mono text-slate-400 dark:text-dark-text-secondary/70 uppercase whitespace-nowrap">
               ID: {item.id}
             </p>
           </div>

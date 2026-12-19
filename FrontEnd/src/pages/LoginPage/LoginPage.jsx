@@ -237,7 +237,7 @@ const LoginPage = () => {
             ? t("auth:login.twoFactorSubtitle")
             : t("auth:login.subtitle")
         }
-        maxWidth="max-w-[420px]"
+        maxWidth="max-w-[440px]"
       >
         {twoFactorState.required ? (
           <form onSubmit={onSubmitTwoFactor} className="space-y-4">

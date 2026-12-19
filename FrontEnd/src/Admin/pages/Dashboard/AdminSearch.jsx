@@ -1,5 +1,6 @@
 import { Search as FiSearch, Package as FiPackage, ShoppingBag as FiShoppingBag, Users as FiUsers, Pencil as FiEdit2, Eye as FiEye, X as FiX } from "lucide-react";
 import React from "react";
+import MediaThumb from "../../components/MediaThumb";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -123,40 +124,40 @@ const AdminSearch = () => {
               colorClass="bg-indigo-600" 
             />
             {results.products?.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {results.products.map((p, idx) => (
                   <Motion.div
                     key={p.id}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    className="bg-white dark:bg-dark-surface rounded-[2rem] border border-slate-100 dark:border-dark-border p-5 shadow-soft hover:shadow-xl dark:hover:shadow-none transition-all group"
+                    transition={{ delay: idx * 0.04 }}
+                    className="bg-white dark:bg-dark-surface rounded-lg border border-slate-200 dark:border-dark-border p-3.5 hover:border-primary/40 transition-colors group"
                   >
-                    <div className="flex gap-4 min-w-0">
-                      <div className="size-20 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border p-2 shrink-0 overflow-hidden group-hover:scale-105 transition-transform flex items-center justify-center">
-                        <img
-                          src={getProductImage(p)}
-                          alt={p.name || "Sản phẩm"}
-                          onError={handleImageError}
-                          className="w-full h-full object-contain"
-                          loading="lazy"
-                        />
-                      </div>
+                    <div className="flex gap-3 min-w-0">
+                      <MediaThumb
+                        src={getProductImage(p)}
+                        alt={p.name || "Sản phẩm"}
+                        variant="table"
+                        fallbackType="product"
+                        className="size-12"
+                      />
                       <div className="min-w-0 flex-1">
                         <h4
-                          className="font-black text-slate-800 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 break-words [overflow-wrap:anywhere]"
+                          className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white group-hover:text-primary transition-colors line-clamp-2 break-words [overflow-wrap:anywhere] leading-snug"
                           title={p.name}
                         >
                           {p.name}
                         </h4>
-                        <p className="text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mt-1 truncate">
+                        <p className="text-[10px] font-mono font-semibold text-slate-400 dark:text-dark-text-secondary uppercase mt-1 whitespace-nowrap">
                           SKU: {p.sku || "N/A"}
                         </p>
-                        <div className="flex items-center justify-between mt-3">
-                          <span className="text-sm font-black text-slate-900 dark:text-white">{formatPrice(p.basePrice || 0)}</span>
-                          <button 
-                             onClick={() => navigate(`/admin/product/edit/${p.id}`)}
-                             className="p-2 bg-slate-50 dark:bg-dark-bg text-slate-400 dark:text-dark-text-secondary rounded-lg hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:text-white transition-all shadow-sm"
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                            {formatPrice(p.basePrice || 0)}
+                          </span>
+                          <button
+                            onClick={() => navigate(`/admin/product/edit/${p.id}`)}
+                            className="size-8 inline-flex items-center justify-center bg-slate-50 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary rounded-md hover:bg-primary hover:text-white transition-colors border border-slate-200/70 dark:border-dark-border"
                           >
                              <FiEdit2 size={14} />
                           </button>

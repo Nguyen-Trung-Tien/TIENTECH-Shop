@@ -45,19 +45,14 @@ const AdminLayout = () => {
 
         {/* Dynamic Content Area */}
         <main className="flex-1 min-w-0 h-full overflow-y-auto custom-scrollbar bg-[var(--surface-0)] transition-colors duration-200">
-          <div className="p-4 sm:p-6 lg:p-8 mx-auto max-w-[1600px] w-full">
-            <Suspense fallback={<BrandLoader message={t("layout.loadingModule")} subMessage={t("layout.consoleName")} size="md" minHeight="min-h-[360px]" />}>
-              <div className="text-[var(--text-primary)]">
+          <div className="p-4 sm:p-5 lg:p-6 mx-auto max-w-[1600px] w-full min-w-0">
+            <Suspense fallback={<BrandLoader message={t("layout.loadingModule")} subMessage={t("layout.consoleName")} size="md" minHeight="min-h-[320px]" />}>
+              <div className="text-[var(--text-primary)] min-w-0">
                 <Outlet />
               </div>
             </Suspense>
           </div>
         </main>
-
-        {/* Fixed Admin Footer */}
-        <footer className="shrink-0 py-3 px-4 sm:px-10 border-t border-[var(--border-subtle)] bg-[var(--surface-1)] text-center text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-widest text-[var(--text-muted)]">
-          &copy; {new Date().getFullYear()} TienTech Shop &bull; Precision Enterprise Console
-        </footer>
       </div>
     </div>
   );

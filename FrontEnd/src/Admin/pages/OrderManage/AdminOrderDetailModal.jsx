@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Printer as FiPrinter, CheckCircle2 as FiCheckCircle, XCircle as FiXCircle, AlertCircle as FiAlertCircle, Calendar as FiCalendar, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, Package as FiPackage, Clock as FiClock } from "lucide-react";
 import React, { useState } from "react";
+import MediaThumb from "../../components/MediaThumb";
 import { StatusBadge } from "../../../components/ui";
 import { statusMap, paymentStatusMap } from "../../../utils/StatusMap";
 import { printInvoice } from "../../../pages/OrderDetail/printInvoice";
@@ -363,18 +364,20 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                   className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:bg-slate-50/50 dark:hover:bg-dark-bg/20 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="size-14 rounded-xl bg-slate-100 dark:bg-dark-bg border border-slate-200 dark:border-dark-border p-1 shrink-0 overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt={item.productName}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
+                    <MediaThumb
+                      src={item.image}
+                      alt={item.productName}
+                      variant="table"
+                      fallbackType="product"
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                      <p
+                        className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug"
+                        title={item.productName}
+                      >
                         {item.productName}
                       </p>
-                      <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary mt-0.5">
+                      <p className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-dark-text-secondary mt-0.5">
                         {item.variantName
                           ? t("ordersUi.variantPrefix", { name: item.variantName })
                           : ""}

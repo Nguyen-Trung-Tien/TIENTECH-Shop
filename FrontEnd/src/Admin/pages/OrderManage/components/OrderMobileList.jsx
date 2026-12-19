@@ -1,5 +1,6 @@
-import { useTranslation } from "react-i18next";
+﻿import { useTranslation } from "react-i18next";
 import React from "react";
+import MediaThumb from "../../../components/MediaThumb";
 import {
   Calendar,
   User,
@@ -101,15 +102,17 @@ const OrderMobileList = ({
                     key={idx}
                     className="flex items-center gap-2.5 p-2 bg-slate-50 dark:bg-dark-bg/60 rounded-xl border border-slate-100 dark:border-dark-border min-w-0"
                   >
-                    <div className="size-8 rounded-lg bg-white dark:bg-dark-surface p-0.5 border border-slate-200 dark:border-dark-border shrink-0 overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt=""
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
+                    <MediaThumb
+                      src={item.image}
+                      alt={item.productName}
+                      variant="tableCompact"
+                      fallbackType="product"
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      <p
+                        className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug"
+                        title={item.productName}
+                      >
                         {item.productName}
                       </p>
                       <p className="text-[10px] text-slate-400 font-semibold">

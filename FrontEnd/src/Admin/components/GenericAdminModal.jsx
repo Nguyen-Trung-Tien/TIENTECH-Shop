@@ -150,17 +150,17 @@ const GenericAdminModal = ({
                 ))}
               </select>
             ) : field.type === "image" ? (
-              <div className="space-y-3">
-                <div className="relative group w-full aspect-video bg-slate-50 dark:bg-dark-bg/60 rounded-2xl overflow-hidden border-2 border-dashed border-slate-200 dark:border-dark-border hover:border-blue-500 transition-colors">
+              <div className="flex items-center gap-3">
+                <div className="relative group size-24 sm:size-28 aspect-square shrink-0 bg-slate-50 dark:bg-dark-bg/60 rounded-lg overflow-hidden border border-dashed border-slate-300 dark:border-dark-border hover:border-primary transition-colors">
                   {previews[field.name] ? (
                     <img
                       src={previews[field.name]}
                       alt="Preview"
-                      className="w-full h-full object-contain p-2"
+                      className="w-full h-full object-contain p-1.5"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
-                      <FiImage className="size-7 mb-2 text-blue-500/80" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-2 text-center">
+                      <FiImage className="size-6 text-primary/70" />
                     </div>
                   )}
                   <input
@@ -170,6 +170,9 @@ const GenericAdminModal = ({
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
                 </div>
+                <p className="text-xs text-slate-500 dark:text-dark-text-secondary">
+                  {field.placeholder || field.label}
+                </p>
               </div>
             ) : field.type === "checkbox" ? (
               <div className="flex items-center gap-3 min-h-[44px] p-3.5 bg-slate-50 dark:bg-dark-bg/60 rounded-2xl border border-slate-200 dark:border-dark-border">

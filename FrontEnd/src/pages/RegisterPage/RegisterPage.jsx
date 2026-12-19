@@ -68,7 +68,7 @@ const RegisterPage = () => {
         activeAuthTab="register"
         title={t("auth:register.title")}
         subtitle={t("auth:register.subtitle")}
-        maxWidth="max-w-[460px]"
+        maxWidth="max-w-[440px]"
       >
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

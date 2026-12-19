@@ -78,7 +78,7 @@ const GenericAdminTable = ({
       variant="primary"
       onClick={onAddClick}
       icon={FiPlus}
-      className="shrink-0 uppercase tracking-wider"
+      className="shrink-0 h-10 sm:h-9 px-3.5 rounded-md text-xs font-semibold"
     >
       {addLabel || t("actions.add")}
     </Button>
@@ -87,10 +87,10 @@ const GenericAdminTable = ({
   return (
     <AdminPageShell
       title={
-        <span className="flex items-center gap-2.5">
+        <span className="flex items-center gap-2">
           {Icon && (
-            <span className="size-9 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs shrink-0 text-base">
-              {React.isValidElement(Icon) ? Icon : <Icon className="size-4.5" />}
+            <span className="size-8 rounded-md bg-primary text-white flex items-center justify-center shrink-0">
+              {React.isValidElement(Icon) ? Icon : <Icon className="size-4" />}
             </span>
           )}
           <span className="truncate">{title}</span>

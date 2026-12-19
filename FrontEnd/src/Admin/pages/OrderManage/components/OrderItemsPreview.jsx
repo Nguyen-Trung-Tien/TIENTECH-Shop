@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronDown as FiChevronDown, X as FiX } from "lucide-react";
 import React, { useState } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
+import MediaThumb from "../../../components/MediaThumb";
 
 const OrderItemsPreview = ({ items, formatCurrency }) => {
   const { t } = useTranslation("admin");
@@ -20,27 +21,26 @@ const OrderItemsPreview = ({ items, formatCurrency }) => {
 
   return (
     <div className="relative min-w-[200px] max-w-[260px]">
-      <div className="flex items-center gap-2.5 p-1.5 bg-slate-50/80 dark:bg-dark-bg/60 rounded-xl border border-slate-100 dark:border-dark-border/80">
-        <div className="size-9 rounded-lg bg-white dark:bg-dark-surface p-0.5 border border-slate-200/80 dark:border-dark-border shrink-0 overflow-hidden">
-          <img
-            src={firstItem.image}
-            alt={firstItem.productName}
-            className="w-full h-full object-contain"
-          />
-        </div>
+      <div className="flex items-center gap-2.5 p-1.5 bg-slate-50/80 dark:bg-dark-bg/60 rounded-lg border border-slate-100 dark:border-dark-border/80">
+        <MediaThumb
+          src={firstItem.image}
+          alt={firstItem.productName}
+          variant="table"
+          fallbackType="product"
+        />
         <div className="min-w-0 flex-1">
           <p
-            className="text-xs font-bold text-slate-900 dark:text-white truncate leading-tight"
+            className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug"
             title={firstItem.productName}
           >
             {firstItem.productName}
           </p>
-          <p className="text-[10px] font-medium text-slate-400 dark:text-dark-text-secondary mt-0.5">
-            SL:{" "}
-            <span className="font-black text-primary">
-              x{firstItem.quantity}
-            </span>{" "}
-            • {formatCurrency(firstItem.price)}
+          <p className="text-[10px] font-medium font-mono tabular-nums text-slate-400 dark:text-dark-text-secondary mt-0.5 flex items-center gap-1.5 flex-wrap">
+            <span>
+              SL: <span className="font-bold text-primary">x{firstItem.quantity}</span>
+            </span>
+            <span className="text-slate-300 dark:text-slate-600">|</span>
+            <span>{formatCurrency(firstItem.price)}</span>
           </p>
         </div>
       </div>
@@ -87,23 +87,25 @@ const OrderItemsPreview = ({ items, formatCurrency }) => {
                     key={idx}
                     className="flex items-center gap-2.5 p-1.5 bg-slate-50 dark:bg-dark-bg rounded-xl border border-slate-100 dark:border-dark-border"
                   >
-                    <div className="size-8 rounded-lg bg-white dark:bg-dark-surface p-0.5 border border-slate-200 dark:border-dark-border shrink-0 overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt=""
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
+                    <MediaThumb
+                      src={item.image}
+                      alt={item.productName}
+                      variant="tableCompact"
+                      fallbackType="product"
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
+                      <p
+                        className="text-[11px] font-bold text-slate-900 dark:text-white line-clamp-1"
+                        title={item.productName}
+                      >
                         {item.productName}
                       </p>
-                      <p className="text-[10px] text-slate-400 font-medium">
-                        SL:{" "}
-                        <span className="font-bold text-primary">
-                          x{item.quantity}
-                        </span>{" "}
-                        • {formatCurrency(item.price)}
+                      <p className="text-[10px] font-mono tabular-nums text-slate-400 font-medium flex items-center gap-1.5">
+                        <span>
+                          SL: <span className="font-bold text-primary">x{item.quantity}</span>
+                        </span>
+                        <span className="text-slate-300 dark:text-slate-600">|</span>
+                        <span>{formatCurrency(item.price)}</span>
                       </p>
                     </div>
                   </div>

@@ -12,6 +12,7 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 
 import Logo from "../../../components/ui/Logo";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
+import MediaThumb from "../MediaThumb";
 
 const getMenuSections = (t) => [
   {
@@ -182,12 +183,12 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
       <aside
         className={`fixed md:sticky top-0 left-0 h-dvh bg-white/95 dark:bg-[#0f1523]/95 backdrop-blur-xl text-slate-600 dark:text-dark-text-secondary transition-all duration-300 ease-in-out z-50 flex flex-col border-r border-slate-200/80 dark:border-dark-border/80 ${
           mobileOpen
-            ? "translate-x-0 w-[280px] max-w-[85vw] shadow-2xl"
+            ? "translate-x-0 w-[264px] max-w-[85vw] shadow-2xl"
             : "-translate-x-full md:translate-x-0"
-        } ${collapsed ? "md:w-20" : "md:w-64"}`}
+        } ${collapsed ? "md:w-16" : "md:w-[228px]"}`}
       >
         {/* Brand Logo Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-slate-100 dark:border-dark-border/60 shrink-0 bg-white/40 dark:bg-dark-surface/40 backdrop-blur-sm">
+        <div className="h-14 flex items-center justify-between px-3.5 border-b border-slate-100 dark:border-dark-border/60 shrink-0 bg-white/40 dark:bg-dark-surface/40">
           <Link
             to="/admin/dashboard"
             className="flex items-center gap-2 w-full min-w-0"
@@ -199,15 +200,15 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
               type="button"
               onClick={onCloseMobile}
               aria-label={t("sidebar.closeAria")}
-              className="md:hidden size-10 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
+              className="md:hidden size-9 rounded-lg bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
             >
-              <FiX className="size-5" />
+              <FiX className="size-4.5" />
             </button>
           )}
         </div>
 
         {/* Navigation Menu (Grouped by Category) */}
-        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto custom-scrollbar">
+        <nav className="flex-1 px-2.5 py-3 space-y-4 overflow-y-auto custom-scrollbar">
           {menuSections.map((section, sIdx) => (
             <div key={sIdx} className="space-y-1">
               {(mobileOpen || !collapsed) && (
@@ -394,21 +395,17 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
         </nav>
 
         {/* User Info & Quick Logout Footer */}
-        <div className="p-3 border-t border-slate-200/80 dark:border-dark-border/80 shrink-0 bg-slate-50/60 dark:bg-dark-bg/40">
+        <div className="p-2.5 border-t border-slate-200/80 dark:border-dark-border/80 shrink-0 bg-slate-50/60 dark:bg-dark-bg/40">
           {(mobileOpen || !collapsed) && (
-            <div className="flex items-center gap-2.5 p-2.5 mb-2 rounded-xl bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border/80 shadow-2xs">
+            <div className="flex items-center gap-2 p-2 mb-2 rounded-lg bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border/80">
               <div className="relative shrink-0">
-                {user.avatar ? (
-                  <img
-                    src={user.avatar}
-                    alt={user.username}
-                    className="size-8 rounded-lg object-cover ring-1 ring-primary/30"
-                  />
-                ) : (
-                  <div className="size-8 rounded-lg bg-primary/10 text-primary font-mono font-black flex items-center justify-center text-xs">
-                    {user.username?.charAt(0).toUpperCase() || "A"}
-                  </div>
-                )}
+                <MediaThumb
+                  src={user.avatar}
+                  alt={user.username || "Admin"}
+                  variant="avatar"
+                  fallbackType="user"
+                  fallbackText={user.username || "A"}
+                />
                 <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-dark-surface" />
               </div>
               <div className="min-w-0 flex-1">
@@ -424,8 +421,8 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
             onClick={handleLogout}
             disabled={loggingOut}
             aria-label={t("sidebar.logoutAria")}
-            className={`flex items-center gap-2.5 px-3 py-2 w-full rounded-lg text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/20 hover:bg-rose-600 hover:text-white transition-all duration-150 group disabled:opacity-60 cursor-pointer text-xs font-semibold border border-rose-200/60 dark:border-rose-900/40 ${
-              collapsed && !mobileOpen ? "justify-center" : ""
+            className={`flex items-center gap-2 px-3 h-9 w-full rounded-md text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/20 hover:bg-rose-600 hover:text-white transition-all duration-150 group disabled:opacity-60 cursor-pointer text-xs font-semibold border border-rose-200/60 dark:border-rose-900/40 ${
+              collapsed && !mobileOpen ? "justify-center px-0" : ""
             }`}
             title={collapsed ? t("sidebar.logout") : ""}
           >

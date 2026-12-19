@@ -49,9 +49,9 @@ const TabBasicInfo = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Column: Image Upload Area */}
         <div className="lg:col-span-5 space-y-6">
-          {/* Primary Image Upload */}
+          {/* Primary Image Upload (Compact Preview Frame) */}
           <div className="space-y-2">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary flex items-center justify-between">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary flex items-center justify-between">
               <span>{t("productsUi.mainImageLabel")}</span>
               {imagePreview && (
                 <span className="text-indigo-600 dark:text-indigo-400 text-[10px] font-bold inline-flex items-center gap-1">
@@ -59,33 +59,35 @@ const TabBasicInfo = ({
                 </span>
               )}
             </label>
-            <div className={`group relative w-full aspect-square rounded-3xl bg-white dark:bg-dark-bg border-2 border-dashed ${errors?.image ? "border-rose-400" : "border-slate-200 dark:border-dark-border"} flex flex-col items-center justify-center overflow-hidden transition-all hover:border-indigo-500 shadow-sm hover:shadow-lg cursor-pointer`}>
-              {imagePreview ? (
-                <>
-                  <img
-                    src={imagePreview}
-                    alt="Primary Preview"
-                    className="w-full h-full object-contain p-4 transition-transform group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                    <span className="px-4 py-2 bg-white/90 text-slate-900 rounded-xl text-xs font-black shadow-lg">
-                      {t("productsUi.changeAvatarImage")}
-                    </span>
+            <div className={`group relative flex items-center gap-4 p-3 rounded-lg bg-white dark:bg-dark-bg border border-dashed ${errors?.image ? "border-rose-400" : "border-slate-300 dark:border-dark-border"} hover:border-indigo-500 transition-colors cursor-pointer`}>
+              <div className="relative size-28 sm:size-32 aspect-square rounded-lg bg-slate-50 dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border flex items-center justify-center overflow-hidden shrink-0">
+                {imagePreview ? (
+                  <>
+                    <img
+                      src={imagePreview}
+                      alt="Primary Preview"
+                      className="w-full h-full object-contain p-1.5 transition-transform group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <span className="px-2 py-1 bg-white/95 text-slate-900 rounded-md text-[10px] font-bold">
+                        {t("productsUi.changeAvatarImage")}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="size-10 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <FiUploadCloud className="size-5" />
                   </div>
-                </>
-              ) : (
-                <div className="text-center p-6 space-y-2">
-                  <div className="size-14 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
-                    <FiUploadCloud className="size-6" />
-                  </div>
-                  <p className="text-xs font-bold text-slate-700 dark:text-dark-text-primary">
-                    {t("productsUi.uploadMainImage")}
-                  </p>
-                  <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary">
-                    {t("productsUi.dropzoneHint")}
-                  </p>
-                </div>
-              )}
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-xs font-bold text-slate-700 dark:text-dark-text-primary">
+                  {t("productsUi.uploadMainImage")}
+                </p>
+                <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary">
+                  {t("productsUi.dropzoneHint")}
+                </p>
+              </div>
               <input
                 type="file"
                 accept="image/*"
@@ -102,28 +104,28 @@ const TabBasicInfo = ({
 
           {/* Detailed Gallery Images */}
           <div className="space-y-2">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
               {t("productsUi.galleryTitle", { count: galleryPreviews.length })}
             </label>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="flex flex-wrap gap-2.5">
               {galleryPreviews.map((url, idx) => (
                 <div
                   key={idx}
-                  className="relative aspect-square rounded-2xl border border-slate-200 dark:border-dark-border overflow-hidden group shadow-sm bg-white dark:bg-dark-bg"
+                  className="relative size-20 sm:size-22 aspect-square rounded-lg border border-slate-200 dark:border-dark-border overflow-hidden group bg-white dark:bg-dark-bg shrink-0"
                 >
-                  <img src={url} alt="" className="w-full h-full object-cover" />
+                  <img src={url} alt="" className="w-full h-full object-contain p-1" />
                   <button
                     type="button"
                     onClick={() => handleDeleteGalleryImage(idx)}
                     className="absolute inset-0 bg-rose-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                     title={t("productsUi.deleteThisImage")}
                   >
-                    <FiTrash2 className="size-4.5" />
+                    <FiTrash2 className="size-4" />
                   </button>
                 </div>
               ))}
-              <div className="relative aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-dark-border flex flex-col items-center justify-center text-slate-400 hover:border-indigo-500 hover:text-indigo-600 transition-all bg-white dark:bg-dark-bg cursor-pointer">
-                <FiPlus className="size-5" />
+              <div className="relative size-20 sm:size-22 aspect-square rounded-lg border border-dashed border-slate-300 dark:border-dark-border flex flex-col items-center justify-center text-slate-400 hover:border-indigo-500 hover:text-indigo-600 transition-colors bg-white dark:bg-dark-bg cursor-pointer shrink-0">
+                <FiPlus className="size-4" />
                 <span className="text-[9px] font-bold mt-1">{t("productsUi.addPhoto")}</span>
                 <input
                   type="file"

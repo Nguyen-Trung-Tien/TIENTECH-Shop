@@ -10,6 +10,7 @@ import {
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import DataTable from "../../../../components/shared/DataTable";
+import MediaThumb from "../../../components/MediaThumb";
 
 const ProductTable = ({
   products = [],
@@ -30,30 +31,26 @@ const ProductTable = ({
         key: "product",
         header: t("admin:products.entity"),
         render: (p) => (
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="size-12 rounded-2xl border border-slate-200 dark:border-dark-border bg-white dark:bg-dark-bg p-1.5 shadow-xs overflow-hidden shrink-0">
-              {p.image ? (
-                <img
-                  src={p.image}
-                  alt={p.name}
-                  className="w-full h-full object-contain"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
-                  <Package className="size-5" />
-                </div>
-              )}
-            </div>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <MediaThumb
+              src={p.image}
+              alt={p.name}
+              variant="table"
+              fallbackType="product"
+            />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-black text-slate-900 dark:text-white truncate max-w-[190px] sm:max-w-[240px]">
+              <p
+                className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 max-w-[220px] sm:max-w-[260px] break-words leading-snug"
+                title={p.name}
+              >
                 {p.name}
               </p>
-              <div className="flex items-center gap-2 mt-1 flex-wrap">
-                <span className="text-[10px] font-mono text-slate-400 dark:text-dark-text-secondary">
+              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                <span className="text-[10px] font-mono text-slate-400 dark:text-dark-text-secondary whitespace-nowrap">
                   SKU: {p.sku || "-"}
                 </span>
                 {p.embedding && (
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 text-[8px] font-black uppercase tracking-tighter inline-flex items-center gap-0.5">
+                  <span className="px-1.5 py-0.5 rounded-sm bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase tracking-tight inline-flex items-center gap-0.5">
                     <FiCpu className="size-2.5" /> AI READY
                   </span>
                 )}
@@ -84,7 +81,7 @@ const ProductTable = ({
         className: "text-right",
         render: (p) => (
           <div className="text-right">
-            <p className="text-xs font-black text-slate-900 dark:text-white whitespace-nowrap">
+            <p className="text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-white whitespace-nowrap">
               {new Intl.NumberFormat(i18n.language === "en" ? "en-US" : "vi-VN", {
                 style: "currency",
                 currency: "VND",
