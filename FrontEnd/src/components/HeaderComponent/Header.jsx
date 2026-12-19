@@ -1,4 +1,32 @@
-import { Search as FiSearch, ShoppingCart as FiShoppingCart, User as FiUser, LogOut as FiLogOut, ChevronDown as FiChevronDown, X as FiX, Menu as FiMenu, Box as FiBox, Package as FiPackage, ShoppingBag as FiShoppingBag, Compass as FiCompass, Sun as FiSun, Moon as FiMoon, Heart as FiHeart, CheckCircle2 as FiCheckCircle, Camera as FiCamera, HelpCircle as FiHelpCircle, PhoneCall as FiPhoneCall, SlidersHorizontal as FiSliders } from "lucide-react";
+import {
+  Search as FiSearch,
+  ShoppingCart as FiShoppingCart,
+  User as FiUser,
+  LogOut as FiLogOut,
+  ChevronDown as FiChevronDown,
+  X as FiX,
+  Menu as FiMenu,
+  Box as FiBox,
+  Package as FiPackage,
+  ShoppingBag as FiShoppingBag,
+  Compass as FiCompass,
+  Sun as FiSun,
+  Moon as FiMoon,
+  Heart as FiHeart,
+  CheckCircle2 as FiCheckCircle,
+  Camera as FiCamera,
+  HelpCircle as FiHelpCircle,
+  PhoneCall as FiPhoneCall,
+  SlidersHorizontal as FiSliders,
+  Zap,
+  Cpu,
+  ArrowLeftRight,
+  ShieldCheck,
+  Award,
+  BookOpen,
+  Truck,
+  Sparkles,
+} from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
@@ -32,9 +60,11 @@ function Header() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const userMenuRef = useRef(null);
+  const toolsMenuRef = useRef(null);
   
   const { theme, toggleTheme } = useTheme();
 
@@ -59,14 +89,18 @@ function Header() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
     setIsUserMenuOpen(false);
+    setIsToolsMenuOpen(false);
   }, [location.pathname]);
 
-  // Click outside to close user profile dropdown
+  // Click outside to close dropdowns
   useEffect(() => {
-    if (!isUserMenuOpen) return;
+    if (!isUserMenuOpen && !isToolsMenuOpen) return;
     const handleClickOutside = (event) => {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
         setIsUserMenuOpen(false);
+      }
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(event.target)) {
+        setIsToolsMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -75,7 +109,7 @@ function Header() {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
-  }, [isUserMenuOpen]);
+  }, [isUserMenuOpen, isToolsMenuOpen]);
 
   // Global Ctrl+K / Cmd+K & Escape listener
   useEffect(() => {
@@ -120,8 +154,18 @@ function Header() {
   const navLinks = [
     { name: t("nav.home"), path: "/", icon: <FiCompass className="size-3.5" /> },
     { name: t("nav.products"), path: "/product-list", icon: <FiPackage className="size-3.5" /> },
+    { name: t("nav.flashSale"), path: "/flash-sale", icon: <Zap className="size-3.5 text-rose-500" /> },
     { name: t("nav.compare"), path: "/compare", icon: <FiSliders className="size-3.5" /> },
-    { name: t("nav.support"), path: "/support", icon: <FiHelpCircle className="size-3.5" /> },
+  ];
+
+  const utilityLinks = [
+    { name: t("nav.pcBuilder"), path: "/pc-builder", icon: <Cpu className="size-4 text-blue-500" /> },
+    { name: t("nav.tradeIn"), path: "/trade-in", icon: <ArrowLeftRight className="size-4 text-emerald-500" /> },
+    { name: t("nav.warranty"), path: "/warranty-lookup", icon: <ShieldCheck className="size-4 text-indigo-500" /> },
+    { name: t("nav.loyalty"), path: "/loyalty", icon: <Award className="size-4 text-amber-500" /> },
+    { name: t("nav.techHub"), path: "/tech-hub", icon: <BookOpen className="size-4 text-cyan-500" /> },
+    { name: t("nav.trackOrder"), path: "/track-order", icon: <Truck className="size-4 text-slate-500" /> },
+    { name: t("nav.support"), path: "/support", icon: <FiHelpCircle className="size-4 text-slate-500" /> },
   ];
 
   return (
@@ -161,6 +205,47 @@ function Header() {
                 </Link>
               );
             })}
+
+            {/* Explore / Utilities Dropdown */}
+            <div className="relative" ref={toolsMenuRef}>
+              <button
+                type="button"
+                onClick={() => setIsToolsMenuOpen((v) => !v)}
+                aria-expanded={isToolsMenuOpen}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors duration-150 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                  isToolsMenuOpen
+                    ? "text-blue-600 dark:text-blue-400 bg-white dark:bg-[#131926] shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <Sparkles className="size-3.5 shrink-0" />
+                <span>{t("nav.tools")}</span>
+                <FiChevronDown className={`size-3 transition-transform ${isToolsMenuOpen ? "rotate-180" : ""}`} />
+              </button>
+              <AnimatePresence>
+                {isToolsMenuOpen && (
+                  <Motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute left-0 mt-2 w-60 rounded-2xl bg-white dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] shadow-xl p-2 z-[120]"
+                  >
+                    {utilityLinks.map((u) => (
+                      <Link
+                        key={u.path}
+                        to={u.path}
+                        onClick={() => setIsToolsMenuOpen(false)}
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"
+                      >
+                        <span className="shrink-0">{u.icon}</span>
+                        <span className="truncate">{u.name}</span>
+                      </Link>
+                    ))}
+                  </Motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </nav>
 
           {/* Search Trigger Bar (Desktop) */}
@@ -324,7 +409,7 @@ function Header() {
                       </div>
 
                       <div className="space-y-1">
-                        {user.role === "admin" && (
+                        {["admin", "root"].includes(user.role) && (
                           <Link
                             to="/admin/dashboard"
                             onClick={() => setIsUserMenuOpen(false)}
@@ -333,6 +418,30 @@ function Header() {
                             <FiBox className="size-4 text-blue-500 shrink-0" /> {t("header.adminDashboard")}
                           </Link>
                         )}
+
+                        <Link
+                          to="/my-hub"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
+                        >
+                          <ShieldCheck className="size-4 text-indigo-500 shrink-0" /> {t("nav.myHub")}
+                        </Link>
+
+                        <Link
+                          to="/loyalty"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
+                        >
+                          <Award className="size-4 text-amber-500 shrink-0" /> {t("nav.loyalty")}
+                        </Link>
+
+                        <Link
+                          to="/track-order"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
+                        >
+                          <Truck className="size-4 text-slate-400 shrink-0" /> {t("nav.trackOrder")}
+                        </Link>
 
                         <Link
                           to="/profile"
@@ -505,6 +614,22 @@ function Header() {
                       </Link>
                     );
                   })}
+                  <div className="pt-2 pb-1 px-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    {t("nav.tools")}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {utilityLinks.map((u) => (
+                      <Link
+                        key={u.path}
+                        to={u.path}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2 min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      >
+                        <span className="shrink-0">{u.icon}</span>
+                        <span className="truncate">{u.name}</span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </div>
             </Motion.div>

@@ -106,3 +106,8 @@ export const trackOrderPublic = async ({ orderCode, contact }) => {
     throw error;
   }
 };
+
+export const getActiveOrdersByUserApi = async (userId) => {
+  const res = await axiosClient.get(`/order/active/${userId}`);
+  return res;
+};

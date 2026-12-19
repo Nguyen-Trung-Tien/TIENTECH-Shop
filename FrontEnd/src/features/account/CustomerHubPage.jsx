@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSelector } from "react-redux";
 import {
   ShieldCheck,
   ArrowLeftRight,
@@ -11,17 +12,23 @@ import {
   RefreshCw,
   Wrench,
   X,
+  Package,
+  Star,
 } from "lucide-react";
 import { getMyWarrantiesApi, requestWarrantyClaimApi } from "../warranty/warrantyApi";
 import { getMyTradeInRequestsApi } from "../trade-in/tradeInApi";
 import { getMyAlertsApi, unsubscribeAlertApi } from "../alerts/alertApi";
+import { getActiveOrdersByUserApi } from "../../api/orderApi";
+import { getMyReviewsApi } from "../../api/reviewApi";
 import { formatCurrency as formatPrice } from "../../utils/format";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 
 const TABS = [
+  { id: "active-orders", label: "Đơn đang xử lý", icon: Package },
   { id: "warranties", label: "Bảo hành của tôi", icon: ShieldCheck },
   { id: "trade-in", label: "Yêu cầu Thu cũ", icon: ArrowLeftRight },
   { id: "alerts", label: "Cảnh báo Giá & Hàng", icon: Bell },
+  { id: "reviews", label: "Đánh giá của tôi", icon: Star },
   { id: "tickets", label: "Hỗ trợ & Tickets", icon: Ticket },
 ];
 
@@ -42,6 +49,7 @@ const TRADE_IN_STATUS = {
 };
 
 const CustomerHubPage = () => {
+  const user = useSelector((state) => state.user.user);
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [claimTarget, setClaimTarget] = useState(null);
@@ -81,6 +89,24 @@ const CustomerHubPage = () => {
     },
   });
 
+  const activeOrdersQuery = useQuery({
+    queryKey: ["my-active-orders", user?.id],
+    enabled: activeTab === "active-orders" && Boolean(user?.id),
+    queryFn: async () => {
+      const res = await getActiveOrdersByUserApi(user.id);
+      return res?.data ?? res ?? [];
+    },
+  });
+
+  const myReviewsQuery = useQuery({
+    queryKey: ["my-reviews"],
+    enabled: activeTab === "reviews",
+    queryFn: async () => {
+      const res = await getMyReviewsApi();
+      return res?.data ?? res ?? [];
+    },
+  });
+
   const deleteAlertMutation = useMutation({
     mutationFn: (id) => unsubscribeAlertApi(id),
     onSuccess: () => {
@@ -108,6 +134,8 @@ const CustomerHubPage = () => {
   const warranties = Array.isArray(warrantiesQuery.data) ? warrantiesQuery.data : [];
   const tradeIns = Array.isArray(tradeInQuery.data) ? tradeInQuery.data : [];
   const alerts = Array.isArray(alertsQuery.data) ? alertsQuery.data : [];
+  const activeOrders = Array.isArray(activeOrdersQuery.data) ? activeOrdersQuery.data : [];
+  const myReviews = Array.isArray(myReviewsQuery.data) ? myReviewsQuery.data : [];
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -154,6 +182,86 @@ const CustomerHubPage = () => {
 
       {/* Tab Content */}
       <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 min-h-[320px]">
+        {activeTab === "active-orders" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Đơn hàng đang xử lý</h2>
+              <Link to="/orders" className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">
+                Xem tất cả đơn
+              </Link>
+            </div>
+            {activeOrdersQuery.isLoading ? (
+              <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+            ) : activeOrdersQuery.isError ? (
+              <div className="py-8 text-center space-y-3">
+                <p className="text-sm text-rose-500">Không thể tải đơn hàng đang xử lý.</p>
+                <button type="button" onClick={() => activeOrdersQuery.refetch()} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer">
+                  Thử lại
+                </button>
+              </div>
+            ) : activeOrders.length === 0 ? (
+              <div className="py-12 text-center space-y-2">
+                <Package className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
+                <p className="text-sm text-slate-600 dark:text-slate-400">Hiện không có đơn hàng nào đang xử lý.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {activeOrders.map((order) => (
+                  <Link
+                    key={order.id}
+                    to={`/orders-detail/${order.id}`}
+                    className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500 flex flex-wrap items-center justify-between gap-3 transition-colors"
+                  >
+                    <div>
+                      <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">{order.orderCode || `#${order.id}`}</p>
+                      <p className="text-xs text-slate-500">{order.createdAt ? new Date(order.createdAt).toLocaleDateString("vi-VN") : ""}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400 tabular-nums">{formatPrice(order.totalPrice || 0)}</span>
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400">{order.status}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "reviews" && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Đánh giá của tôi</h2>
+            {myReviewsQuery.isLoading ? (
+              <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+            ) : myReviewsQuery.isError ? (
+              <div className="py-8 text-center space-y-3">
+                <p className="text-sm text-rose-500">Không thể tải đánh giá của bạn.</p>
+                <button type="button" onClick={() => myReviewsQuery.refetch()} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer">
+                  Thử lại
+                </button>
+              </div>
+            ) : myReviews.length === 0 ? (
+              <div className="py-12 text-center space-y-2">
+                <Star className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
+                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa viết đánh giá sản phẩm nào.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {myReviews.map((rv) => (
+                  <div key={rv.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">{rv.product?.name || `Sản phẩm #${rv.productId}`}</p>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-500 shrink-0">
+                        <Star className="size-3.5 fill-amber-500" /> {rv.rating}/5
+                      </span>
+                    </div>
+                    {rv.comment && <p className="text-sm text-slate-600 dark:text-slate-300">{rv.comment}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {activeTab === "warranties" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">

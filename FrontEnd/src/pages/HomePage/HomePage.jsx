@@ -1,4 +1,14 @@
-import { ArrowRight as FiArrowRight, LayoutGrid as FiGrid, SlidersHorizontal as FiSliders } from "lucide-react";
+import {
+  ArrowRight as FiArrowRight,
+  LayoutGrid as FiGrid,
+  SlidersHorizontal as FiSliders,
+  Zap,
+  Cpu,
+  ArrowLeftRight,
+  ShieldCheck,
+  Award,
+  BookOpen,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertBanner } from "../../components/ui";
@@ -47,6 +57,41 @@ const HomePage = () => {
 
         {/* Bento Hero Grid */}
         <HeroSection homeData={homeData} loading={homeLoading} />
+
+        {/* Quick Feature Discovery Hub (Bento) */}
+        <section className="container-custom pt-4 pb-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+            {[
+              { to: "/flash-sale", label: "Flash Sale", sub: "Giảm sốc mỗi ngày", icon: Zap, tone: "bg-rose-500/10 text-rose-600 dark:text-rose-400" },
+              { to: "/pc-builder", label: "Build PC", sub: "Tự chọn cấu hình", icon: Cpu, tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
+              { to: "/trade-in", label: "Thu cũ AI", sub: "Định giá nhanh", icon: ArrowLeftRight, tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
+              { to: "/warranty-lookup", label: "Bảo hành", sub: "Tra cứu IMEI", icon: ShieldCheck, tone: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" },
+              { to: "/loyalty", label: "Loyalty", sub: "Đổi điểm nhận quà", icon: Award, tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
+              { to: "/tech-hub", label: "Tech Hub", sub: "Tin tức & tư vấn", icon: BookOpen, tone: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400" },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="group p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border hover:border-primary/50 hover:shadow-sm transition-all flex items-center gap-3 min-w-0"
+                >
+                  <span className={`size-9 rounded-xl flex items-center justify-center shrink-0 ${item.tone}`}>
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-primary transition-colors">
+                      {item.label}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {item.sub}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Brand Showcase */}
         <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />

@@ -104,3 +104,8 @@ export const toggleLikeReviewApi = async (reviewId) => {
     return { errCode: 1, errMessage: "Thao tác thất bại" };
   }
 };
+
+export const getMyReviewsApi = async () => {
+  const res = await axiosClient.get("/review/user");
+  return res;
+};
