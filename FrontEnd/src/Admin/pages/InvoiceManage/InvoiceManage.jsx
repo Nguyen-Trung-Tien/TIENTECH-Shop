@@ -4,21 +4,27 @@ import { useTranslation } from "react-i18next";
 import { ReceiptText, RefreshCw, CheckCircle2, XCircle } from "lucide-react";
 import { listAdminInvoicesApi, issueInvoiceApi } from "../../../api/invoiceApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
+import AppPagination from "../../../components/Pagination/Pagination";
 
 const InvoiceManage = () => {
   const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["admin-invoices", statusFilter],
+    queryKey: ["admin-invoices", statusFilter, page],
     queryFn: async () => {
-      const res = await listAdminInvoicesApi({ status: statusFilter });
-      return res?.data?.items ?? res?.items ?? [];
+      const res = await listAdminInvoicesApi({ status: statusFilter, page, limit: 10 });
+      return {
+        items: res?.data?.items ?? res?.items ?? [],
+        pagination: res?.data?.pagination ?? res?.pagination ?? { totalPages: 1 },
+      };
     },
   });
 
-  const invoices = Array.isArray(data) ? data : [];
+  const invoices = Array.isArray(data?.items) ? data.items : [];
+  const totalPages = Math.max(1, Number(data?.pagination?.totalPages) || 1);
 
   const updateMutation = useMutation({
     mutationFn: ({ id, status }) => issueInvoiceApi(id, { status }),
@@ -44,7 +50,10 @@ const InvoiceManage = () => {
         <div className="flex items-center gap-2">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
           >
             <option value="all">{t("invoices.all", "Tất cả")}</option>
@@ -114,6 +123,14 @@ const InvoiceManage = () => {
           </table>
         </div>
       )}
+
+      <AppPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        loading={isLoading}
+        className="flex items-center justify-center gap-2 mt-4"
+      />
     </div>
   );
 };

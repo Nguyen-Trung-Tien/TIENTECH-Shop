@@ -9,6 +9,7 @@ import {
   deleteArticleApi,
 } from "../../../features/tech-hub/articleApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
+import AppPagination from "../../../components/Pagination/Pagination";
 
 const EMPTY_FORM = {
   title: "",
@@ -28,16 +29,21 @@ const ArticleManage = () => {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [modalOpen, setModalOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["admin-articles"],
+    queryKey: ["admin-articles", page],
     queryFn: async () => {
-      const res = await listAdminArticlesApi({ page: 1, limit: 50 });
-      return res?.data?.items ?? res?.items ?? [];
+      const res = await listAdminArticlesApi({ page, limit: 10 });
+      return {
+        items: res?.data?.items ?? res?.items ?? [],
+        pagination: res?.data?.pagination ?? res?.pagination ?? { totalPages: 1 },
+      };
     },
   });
 
-  const articles = Array.isArray(data) ? data : [];
+  const articles = Array.isArray(data?.items) ? data.items : [];
+  const totalPages = Math.max(1, Number(data?.pagination?.totalPages) || 1);
 
   const saveMutation = useMutation({
     mutationFn: () =>
@@ -157,6 +163,14 @@ const ArticleManage = () => {
           </table>
         </div>
       )}
+
+      <AppPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        loading={isLoading}
+        className="flex items-center justify-center gap-2 mt-4"
+      />
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">

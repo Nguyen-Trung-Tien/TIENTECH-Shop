@@ -8,12 +8,16 @@ import {
   deleteLoyaltyRewardApi,
 } from "../../../features/loyalty/loyaltyApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
+import AppPagination from "../../../components/Pagination/Pagination";
+
+const PAGE_SIZE = 9;
 
 const LoyaltyManage = () => {
   const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState({ title: "", description: "", pointsCost: 100, stock: 50, isActive: true });
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-loyalty-rewards"],
@@ -24,6 +28,8 @@ const LoyaltyManage = () => {
   });
 
   const rewards = Array.isArray(data) ? data : [];
+  const totalPages = Math.max(1, Math.ceil(rewards.length / PAGE_SIZE));
+  const pagedRewards = rewards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const createMutation = useMutation({
     mutationFn: () => createLoyaltyRewardApi({ ...form, pointsCost: Number(form.pointsCost), stock: Number(form.stock) }),
@@ -82,7 +88,7 @@ const LoyaltyManage = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {rewards.map((r) => (
+          {pagedRewards.map((r) => (
             <div key={r.id} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-bold text-slate-900 dark:text-white">{r.title}</h2>
@@ -99,6 +105,14 @@ const LoyaltyManage = () => {
           ))}
         </div>
       )}
+
+      <AppPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        loading={isLoading}
+        className="flex items-center justify-center gap-2 mt-4"
+      />
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">

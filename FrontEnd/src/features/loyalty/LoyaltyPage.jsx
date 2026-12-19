@@ -27,6 +27,7 @@ import {
   redeemLoyaltyRewardApi,
 } from "./loyaltyApi";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
+import AppPagination from "../../components/Pagination/Pagination";
 
 const TIER_STYLES = {
   Bronze: "from-amber-700 to-orange-600",
@@ -39,6 +40,7 @@ const LoyaltyPage = () => {
   const user = useSelector((state) => state.user.user);
   const queryClient = useQueryClient();
   const [simulatedOrder, setSimulatedOrder] = useState(5000000);
+  const [historyPage, setHistoryPage] = useState(1);
 
   const summaryQuery = useQuery({
     queryKey: ["loyalty-summary"],
@@ -51,12 +53,15 @@ const LoyaltyPage = () => {
   });
 
   const historyQuery = useQuery({
-    queryKey: ["loyalty-history"],
+    queryKey: ["loyalty-history", historyPage],
     enabled: Boolean(user),
     retry: 1,
     queryFn: async () => {
-      const res = await getLoyaltyHistoryApi({ page: 1, limit: 10 });
-      return res?.data?.items ?? res?.items ?? [];
+      const res = await getLoyaltyHistoryApi({ page: historyPage, limit: 8 });
+      return {
+        items: res?.data?.items ?? res?.items ?? [],
+        pagination: res?.data?.pagination ?? res?.pagination ?? { totalPages: 1 },
+      };
     },
   });
 
@@ -103,7 +108,8 @@ const LoyaltyPage = () => {
   const userPoints = Number(summaryQuery.data?.points ?? user?.points ?? 0);
   const progress = getTierProgress(userPoints, summaryQuery.data?.rank || user?.rank);
   const rewards = Array.isArray(rewardsQuery.data) ? rewardsQuery.data : [];
-  const historyItems = Array.isArray(historyQuery.data) ? historyQuery.data : [];
+  const historyItems = Array.isArray(historyQuery.data?.items) ? historyQuery.data.items : [];
+  const historyTotalPages = Math.max(1, Number(historyQuery.data?.pagination?.totalPages) || 1);
   const heroGradient = TIER_STYLES[progress.currentTier.name] || TIER_STYLES.Bronze;
 
   const estimatedEarn = Math.floor(Math.max(0, simulatedOrder) / EARN_UNIT_VND);
@@ -361,6 +367,13 @@ const LoyaltyPage = () => {
               ))}
             </div>
           )}
+          <AppPagination
+            page={historyPage}
+            totalPages={historyTotalPages}
+            onPageChange={setHistoryPage}
+            loading={historyQuery.isLoading}
+            className="flex items-center justify-center gap-1.5 pt-2"
+          />
         </div>
       </section>
     </div>

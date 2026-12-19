@@ -10,6 +10,9 @@ import {
   deleteAttributeValueApi,
 } from "../../../api/attributeApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
+import AppPagination from "../../../components/Pagination/Pagination";
+
+const PAGE_SIZE = 8;
 
 const AttributeManage = () => {
   const { t } = useTranslation("admin");
@@ -18,6 +21,7 @@ const AttributeManage = () => {
   const [code, setCode] = useState("");
   const [newValues, setNewValues] = useState({});
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-attributes"],
@@ -28,6 +32,8 @@ const AttributeManage = () => {
   });
 
   const attributes = Array.isArray(data) ? data : [];
+  const totalPages = Math.max(1, Math.ceil(attributes.length / PAGE_SIZE));
+  const pagedAttributes = attributes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const createMutation = useMutation({
     mutationFn: () => createAttributeApi({ name: name.trim(), code: code.trim() || undefined }),
@@ -143,7 +149,7 @@ const AttributeManage = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {attributes.map((attr) => (
+          {pagedAttributes.map((attr) => (
             <div
               key={attr.id}
               className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-5 space-y-4 min-w-0"
@@ -211,6 +217,14 @@ const AttributeManage = () => {
           ))}
         </div>
       )}
+
+      <AppPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        loading={isLoading}
+        className="flex items-center justify-center gap-2 mt-4"
+      />
 
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">

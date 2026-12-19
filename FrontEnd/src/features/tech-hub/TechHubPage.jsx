@@ -5,10 +5,14 @@ import { BookOpen, Search, Clock, ArrowRight, Cpu, Zap, ArrowLeftRight } from "l
 import { listPublicArticlesApi } from "./articleApi";
 import { TECH_ARTICLES, TECH_CATEGORIES } from "./techArticles";
 import SeoHead from "../../components/shared/SeoHead";
+import AppPagination from "../../components/Pagination/Pagination";
+
+const PAGE_SIZE = 6;
 
 const TechHubPage = () => {
   const [category, setCategory] = useState("Tất cả");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
 
   const { data: apiArticles } = useQuery({
     queryKey: ["public-articles"],
@@ -48,6 +52,9 @@ const TechHubPage = () => {
     });
   }, [sourceArticles, category, search]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE));
+  const pagedArticles = filteredArticles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       <SeoHead
@@ -74,7 +81,10 @@ const TechHubPage = () => {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Tìm bài viết, hướng dẫn..."
               className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
@@ -128,7 +138,10 @@ const TechHubPage = () => {
           <button
             key={cat}
             type="button"
-            onClick={() => setCategory(cat)}
+            onClick={() => {
+              setCategory(cat);
+              setPage(1);
+            }}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
               category === cat
                 ? "bg-blue-600 text-white"
@@ -147,7 +160,7 @@ const TechHubPage = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredArticles.map((article) => (
+          {pagedArticles.map((article) => (
             <Link
               key={article.slug}
               to={`/tech-hub/${article.slug}`}
@@ -183,6 +196,13 @@ const TechHubPage = () => {
           ))}
         </div>
       )}
+
+      <AppPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        className="flex items-center justify-center gap-2 mt-4"
+      />
     </div>
   );
 };
