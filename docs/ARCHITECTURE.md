@@ -1,8 +1,8 @@
 # TIENTECH-Shop System Architecture Document
 
-> **Phiên bản tài liệu:** 1.0.0  
-> **Trạng thái:** Production-Ready  
-> **Ngôn ngữ & Nền tảng:** Node.js 22 LTS, Express 5, React 19, MySQL 8, Redis 6+
+> **Phiên bản tài liệu:** 2.0.0  
+> **Trạng thái:** Production-Ready (HEAD `8c7a7d5`)  
+> **Ngôn ngữ & Nền tảng:** Node.js 22 LTS, Express 5, React 19, Vite 7, MySQL 8, Redis 7
 
 ---
 
@@ -15,25 +15,31 @@ Dự án **TIENTECH-Shop** được tổ chức dưới dạng **Monorepo** phâ
 
 ```
 TIENTECH-Shop (Monorepo Root)
-├── BackEnd/              # Express 5, Sequelize ORM, Socket.IO, Redis, Gemini/OpenAI
+├── BackEnd/              # Express 5, Sequelize 6, Socket.IO, Redis 7, Gemini AI
 │   ├── src/
-│   │   ├── config/       # Kết nối DB, Redis, Cloudinary, Gemini, Passport
-│   │   ├── controllers/  # Tiếp nhận Request, điều phối Response
-│   │   ├── services/     # Tầng Logic nghiệp vụ cốt lõi (Business Layer)
-│   │   ├── models/       # Định nghĩa bảng và quan hệ cơ sở dữ liệu (Sequelize)
-│   │   ├── middleware/   # JWT Auth, Rate Limiter, Role Guard, Maintenance Mode
-│   │   ├── cron/         # Task tự động (Đơn hàng, Tồn kho, Flash Sale)
-│   │   └── utils/        # ServiceResult, AppError, jwtHelper, formatter
-│   └── tests/            # Test suite Jest (Unit & Integration)
-├── FrontEnd/             # React 19, Redux Toolkit, Tailwind CSS 4, Framer Motion
+│   │   ├── config/       # DB pool (max 20 prod), Redis (singleflight/hash), Cloudinary, Gemini, Passport, Zod env
+│   │   ├── controllers/  # 33 Controllers (Envelope JSON + Socket.IO io wiring)
+│   │   ├── routes/       # 36 Routers (gồm Loyalty, Shipping, Invoice, Article, Warranty, TradeIn, SeoRouter)
+│   │   ├── services/     # 72 Services (domain logic, transactions, notifications, AI, VectorIndexService)
+│   │   ├── models/       # 40 Sequelize Models
+│   │   ├── migrations/   # 53 Append-Only MySQL Migrations
+│   │   ├── middleware/   # 8 Middlewares (JWT Fail-Closed 503, RBAC, IDOR, Zod, Idempotency, Rate Limit, Cache-Control)
+│   │   ├── cron/         # 3 Cron jobs (order, inventory, alert) có Redis distributed lock
+│   │   └── utils/        # ServiceResult, AppError, jwtHelper, priceHelper, loyaltyHelper, logger
+│   └── tests/            # 49 Jest test files (Unit & Integration)
+├── FrontEnd/             # React 19, Vite 7, TanStack Query v5, Redux Toolkit, Tailwind 4, Framer Motion 12
 │   └── src/
-│       ├── Admin/        # Phân hệ quản trị (Dashboard, Quản lý sản phẩm/đơn/khách)
-│       ├── pages/        # Trang giao diện khách hàng (Home, Detail, Cart, Checkout, Order)
-│       ├── components/   # UI Components kính mờ (Glassmorphic Components)
-│       ├── redux/        # Quản lý Global State (User, Cart, Settings)
-│       └── api/          # HTTP Client (Axios interceptor kèm tự động gắn Access Token)
+│       ├── Admin/        # 23 Admin pages (Shell, CommandPalette, Widgets, TanStack Query counters)
+│       ├── features/     # 15 feature-sliced modules (compare, loyalty, flash-sale, pc-builder, tech-hub, warranty, trade-in...)
+│       ├── pages/        # 27 Storefront & Auth pages
+│       ├── components/   # ui/ (SafeImage, BackToTopButton, CookieConsentBanner, SuccessBurst...), shared/ (SharePopover...)
+│       ├── locales/      # i18n JSON (vi/ & en/ — 7 namespaces)
+│       ├── redux/        # Client UI State (user, cart, checkout)
+│       ├── api/          # Axios Client + i18n Error Mapper
+│       └── tests/        # 43 Vitest test files (195 tests)
 ├── deploy/local/         # Kubernetes manifests (Deployments, Services, PVC)
-└── docs/                 # Tài liệu kỹ thuật chi tiết
+├── scripts/              # Monorepo quality gates (migration-gate.js)
+└── docs/                 # Tài liệu kỹ thuật, đặc tả & ADRs
 ```
 
 ---

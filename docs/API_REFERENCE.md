@@ -98,6 +98,66 @@ Base URL: `/api/v1`
 
 ---
 
+## 7. Loyalty & Đổi thưởng (`/loyalty`)
+
+| Method | Endpoint | Quyền (Auth) | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/loyalty/summary` | Authenticated | Tổng điểm, hạng thành viên (`Bronze → Diamond`) và mốc kế tiếp |
+| `GET` | `/loyalty/history` | Authenticated | Lịch sử cộng/trừ/đổi điểm có phân trang |
+| `GET` | `/loyalty/rewards` | Public / Admin (`?all=true`) | Danh sách quà đổi thưởng |
+| `POST` | `/loyalty/redeem` | Authenticated | Đổi điểm lấy quà (cấp **voucher riêng single-use** `LOY-...` + notification) |
+| `POST` / `PUT` / `DELETE` | `/loyalty/admin/rewards(/:id)` | Admin | CRUD quà đổi thưởng |
+| `POST` | `/loyalty/admin/adjust` | Admin | Điều chỉnh điểm user (tự tính lại `rank`, ghi AuditLog chính xác + notification) |
+
+---
+
+## 8. Vận chuyển & Webhook (`/shipping`)
+
+| Method | Endpoint | Quyền (Auth) | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/shipping/calculate-fee` | Public / Optional Auth | Tính phí ship GHN/GHTK & ngày giao dự kiến (miễn phí từ 5.000.000đ) |
+| `POST` | `/shipping/admin/create-shipment/:orderId` | Admin | Tạo vận đơn & bắn notification mã tracking cho khách |
+| `POST` | `/shipping/webhook/:provider` | HMAC / Token Signature | Nhận cập nhật trạng thái (`timingSafeEqual`, fail-closed `503` khi thiếu secret ở prod, whitelist status + notification) |
+
+---
+
+## 9. Hóa đơn VAT (`/invoices`)
+
+| Method | Endpoint | Quyền (Auth) | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/invoices/request` | Authenticated | Gửi/cập nhật yêu cầu hóa đơn VAT (chặn ghi đè khi đã `issued`, thông báo Admin) |
+| `GET` | `/invoices/order/:orderId` | Owner / Admin | Xem thông tin/trạng thái hóa đơn theo đơn |
+| `GET` | `/invoices/admin/all` | Admin | Danh sách yêu cầu hóa đơn |
+| `PUT` | `/invoices/admin/:id/issue` | Admin | Phát hành (`issued`, bắt buộc `invoiceUrl`) hoặc từ chối (`rejected`) + notification |
+
+---
+
+## 10. Bảo hành, Thu cũ đổi mới & Tech Hub (`/warranty`, `/trade-in`, `/articles`)
+
+| Method | Endpoint | Quyền (Auth) | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/warranty/lookup/:serial` | Public | Tra cứu bảo hành theo Serial/IMEI (ẩn số điện thoại) |
+| `GET` | `/warranty/my-warranties` | Authenticated | Danh sách phiếu bảo hành của tôi |
+| `POST` | `/warranty/register` | Admin | Kích hoạt bảo hành điện tử + notification cho chủ đơn |
+| `POST` | `/warranty/:id/request-claim` | Owner | Khách gửi yêu cầu bảo hành + notification cho Admin |
+| `PUT` | `/warranty/:id/claim` | Admin | Cập nhật tiến độ bảo hành + notification cho chủ phiếu |
+| `POST` | `/trade-in/estimate` | Public | Ước tính giá thu cũ bằng AI (fallback heuristic) |
+| `POST` | `/trade-in/requests` | Public / Optional Auth | Gửi yêu cầu thu cũ + notification cho Admin |
+| `PUT` | `/trade-in/admin/:id` | Admin | Cập nhật thẩm định/báo giá + notification cho chủ yêu cầu |
+| `GET` | `/articles` | Public (`Cache-Control: 120s`) | Danh sách bài viết Tech Hub (Redis cache) |
+| `GET` | `/articles/:slug` | Public (`Cache-Control: 120s`) | Chi tiết bài viết (Redis cache + buffered `viewCount`) |
+
+---
+
+## 11. SEO (`/sitemap.xml`, `/robots.txt`)
+
+| Method | Endpoint | Mô tả |
+| :--- | :--- | :--- |
+| `GET` | `/robots.txt` | Trả cấu hình bot & đường dẫn sitemap (`Cache-Control: public, max-age=3600`) |
+| `GET` | `/sitemap.xml` | Sitemap XML tự động (Products, Categories, Brands, Articles), Redis cache 3600s + `Cache-Control: public, max-age=1800` |
+
+---
+
 ## 7. Cấu hình Hệ thống & Dashboard (`/system-settings`, `/admin`)
 
 | Method | Endpoint | Quyền (Auth) | Mô tả |
