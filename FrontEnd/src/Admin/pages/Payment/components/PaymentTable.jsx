@@ -41,40 +41,40 @@ const PaymentTable = ({
   };
 
   return (
-    <div className="overflow-x-auto custom-scrollbar">
+    <div className="overflow-x-auto adm-scrollbar">
       <table className="w-full text-left border-collapse min-w-[720px] md:min-w-full">
         <thead>
-          <tr className="bg-slate-50/50 dark:bg-dark-bg/50 border-b border-slate-100 dark:border-dark-border">
-            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-dark-text-secondary">
+          <tr className="bg-[var(--adm-surface-2)]/60 border-b border-[var(--adm-border)]">
+            <th className="px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">
               Giao dịch
             </th>
-            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-dark-text-secondary">
+            <th className="px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">
               Mã GD
             </th>
-            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-dark-text-secondary">
+            <th className="px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">
               Khách hàng
             </th>
-            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-dark-text-secondary text-right">
+            <th className="px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-right">
               Số tiền
             </th>
-            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-dark-text-secondary text-center">
+            <th className="px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-center">
               Phương thức
             </th>
-            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-dark-text-secondary text-center">
+            <th className="px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-center">
               Trạng thái
             </th>
-            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-dark-text-secondary text-center print:hidden">
+            <th className="px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-center print:hidden">
               Hành động
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-50 dark:divide-dark-border">
+        <tbody className="divide-y divide-[var(--adm-border)]">
           {loading ? (
             <tr>
-              <td colSpan="7" className="px-6 py-24 text-center">
-                <div className="flex flex-col items-center justify-center gap-3">
-                  <UnifiedSpinner size="lg" variant="primary" />
-                  <p className="text-xs font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-wider">
+              <td colSpan="7" className="px-6 py-20 text-center">
+                <div className="flex flex-col items-center justify-center gap-2.5">
+                  <UnifiedSpinner size="md" variant="primary" />
+                  <p className="text-xs font-medium text-[var(--adm-text-3)]">
                     {t("payments.loadingTable")}
                   </p>
                 </div>
@@ -82,7 +82,7 @@ const PaymentTable = ({
             </tr>
           ) : payments.length === 0 ? (
             <tr>
-              <td colSpan="7" className="px-6 py-16 text-center">
+              <td colSpan="7" className="px-6 py-14 text-center">
                 <EmptyState
                   title={t("payments.emptyTitle")}
                   description={t("payments.emptyDesc")}
@@ -94,78 +94,76 @@ const PaymentTable = ({
             payments.map((p) => (
               <tr
                 key={p.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-dark-bg/50 transition-colors group"
+                className="hover:bg-[var(--adm-surface-2)]/60 transition-colors group"
               >
-                <td className="px-6 py-5">
-                  <p className="text-xs font-black text-slate-900 dark:text-dark-text-primary mb-1 uppercase tracking-wider">
+                <td className="px-4 py-3">
+                  <p className="text-xs font-semibold adm-mono text-[var(--adm-text-1)] mb-0.5">
                     #{p.order?.orderCode || p.id}
                   </p>
-                  <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
+                  <div className="flex items-center gap-1.5 text-[10px] adm-mono text-[var(--adm-text-3)]">
                     <Calendar className="size-3" />
                     {new Date(p.createdAt).toLocaleDateString("vi-VN")}
                   </div>
                 </td>
-                <td className="px-6 py-5">
-                  <p className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-1 rounded-lg inline-block">
+                <td className="px-4 py-3">
+                  <p className="text-[11px] adm-mono font-semibold text-[var(--adm-accent)] bg-[var(--adm-accent-soft)] border border-[var(--adm-accent-border)] px-2 py-0.5 rounded inline-block">
                     {formatPaymentTxnCode(p)}
                   </p>
                 </td>
-                <td className="px-6 py-5">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 bg-slate-100 dark:bg-dark-bg rounded-xl flex items-center justify-center text-slate-400 dark:text-dark-text-secondary shrink-0">
-                      <User className="size-4" />
-                    </div>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="size-8 bg-[var(--adm-surface-2)] border border-[var(--adm-border)] rounded-md flex items-center justify-center text-[var(--adm-text-3)] shrink-0">
+                      <User className="size-3.5" />
+                    </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 dark:text-dark-text-primary leading-none mb-1 truncate">
+                      <p className="text-xs font-medium text-[var(--adm-text-1)] leading-tight truncate">
                         {p.user?.username || t("payments.anonymous")}
                       </p>
-                      <p className="text-[10px] font-medium text-slate-400 dark:text-dark-text-secondary truncate">
+                      <p className="text-[11px] text-[var(--adm-text-3)] truncate">
                         {p.user?.email}
                       </p>
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-5 text-right">
-                  <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
+                <td className="px-4 py-3 text-right">
+                  <span className="text-xs font-semibold adm-mono text-[var(--adm-emerald)]">
                     {Number(p.amount).toLocaleString("vi-VN")} ₫
                   </span>
                 </td>
-                <td className="px-6 py-5 text-center">
+                <td className="px-4 py-3 text-center">
                   <span
-                    className={`inline-flex px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${
+                    className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${
                       METHOD_BADGE[p.method] ||
-                      "bg-slate-100 dark:bg-dark-card dark:text-dark-text-secondary"
+                      "bg-[var(--adm-surface-2)] border-[var(--adm-border)] text-[var(--adm-text-2)]"
                     }`}
                   >
                     {p.method}
                   </span>
                 </td>
-                <td className="px-6 py-5 text-center">
-                  <Badge
-                    variant={getBadgeVariant(p.status)}
-                    size="sm"
-                    className="font-black uppercase tracking-wider"
-                  >
-                    {STATUS_LABELS[p.status]?.textKey ? t(STATUS_LABELS[p.status].textKey) : STATUS_LABELS[p.status]?.text || p.status}
+                <td className="px-4 py-3 text-center">
+                  <Badge variant={getBadgeVariant(p.status)} size="sm">
+                    {STATUS_LABELS[p.status]?.textKey
+                      ? t(STATUS_LABELS[p.status].textKey)
+                      : STATUS_LABELS[p.status]?.text || p.status}
                   </Badge>
                   {p.status === "refunded" && (p.refundNote || p.note) && (
                     <p
-                      className="text-[10px] text-rose-500 font-medium italic mt-1 max-w-[150px] truncate mx-auto"
+                      className="text-[10px] text-[var(--adm-rose)] italic mt-1 max-w-[150px] truncate mx-auto"
                       title={p.refundNote || p.note}
                     >
                       &ldquo;{p.refundNote || p.note}&rdquo;
                     </p>
                   )}
                 </td>
-                <td className="px-6 py-5 print:hidden">
-                  <div className="flex items-center justify-center gap-2">
+                <td className="px-4 py-3 print:hidden">
+                  <div className="flex items-center justify-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => onSelectPayment(p)}
                       aria-label={t("payments.viewReceiptAria")}
-                      className="size-10 rounded-xl bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm cursor-pointer active:scale-95"
+                      className="size-8 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-2)] flex items-center justify-center hover:bg-[var(--adm-accent-solid)] hover:text-white hover:border-transparent transition-colors cursor-pointer"
                     >
-                      <Info className="size-4" />
+                      <Info className="size-3.5" />
                     </button>
 
                     {p.status === "pending" && (
@@ -173,9 +171,9 @@ const PaymentTable = ({
                         type="button"
                         onClick={() => onCompletePayment(p.id)}
                         aria-label={t("payments.completeAria")}
-                        className="size-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-600 hover:text-white transition-all shadow-sm border border-emerald-100 dark:border-emerald-900/30 cursor-pointer active:scale-95"
+                        className="size-8 rounded-md bg-[var(--adm-emerald-soft)] text-[var(--adm-emerald)] border border-[var(--adm-emerald)]/20 flex items-center justify-center hover:bg-[var(--adm-emerald)] hover:text-white transition-colors cursor-pointer"
                       >
-                        <CheckCircle2 className="size-4" />
+                        <CheckCircle2 className="size-3.5" />
                       </button>
                     )}
 
@@ -184,9 +182,9 @@ const PaymentTable = ({
                         type="button"
                         onClick={() => onRefundPayment(p.id)}
                         aria-label={t("payments.refundAria")}
-                        className="size-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center hover:bg-amber-600 hover:text-white transition-all shadow-sm border border-amber-100 dark:border-amber-900/30 cursor-pointer active:scale-95"
+                        className="size-8 rounded-md bg-[var(--adm-amber-soft)] text-[var(--adm-amber)] border border-[var(--adm-amber)]/20 flex items-center justify-center hover:bg-[var(--adm-amber)] hover:text-white transition-colors cursor-pointer"
                       >
-                        <ArrowLeft className="size-4" />
+                        <ArrowLeft className="size-3.5" />
                       </button>
                     )}
 
@@ -194,9 +192,9 @@ const PaymentTable = ({
                       type="button"
                       onClick={() => onDeletePayment(p.id)}
                       aria-label={t("payments.deleteAria")}
-                      className="size-10 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 flex items-center justify-center hover:bg-rose-600 hover:text-white transition-all shadow-sm border border-rose-100 dark:border-rose-900/30 cursor-pointer active:scale-95"
+                      className="size-8 rounded-md bg-[var(--adm-rose-soft)] text-[var(--adm-rose)] border border-[var(--adm-rose)]/20 flex items-center justify-center hover:bg-[var(--adm-rose)] hover:text-white transition-colors cursor-pointer"
                     >
-                      <Trash2 className="size-4" />
+                      <Trash2 className="size-3.5" />
                     </button>
                   </div>
                 </td>

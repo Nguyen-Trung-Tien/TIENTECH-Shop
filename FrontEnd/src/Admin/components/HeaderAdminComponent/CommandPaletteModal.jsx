@@ -2,17 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  LayoutDashboard,
-  Box,
-  Layers,
-  ClipboardList,
-  Users,
-  Warehouse,
-  History,
-  TicketPercent,
-  BarChart2,
-  DollarSign,
-  Settings,
   Sun,
   Moon,
   Globe,
@@ -20,7 +9,6 @@ import {
   ShoppingBag,
   Package,
   User,
-  Tag,
 } from "lucide-react";
 import CommandPalette, {
   CommandGroup,
@@ -30,21 +18,7 @@ import { globalSearchApi, exportRevenue } from "../../../api/adminApi";
 import { showInfoToast, showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import debounce from "../../../utils/debounce";
 import { formatCurrency } from "../../../utils/format";
-
-const ADMIN_NAV_ITEMS = [
-  { key: "dashboard", labelKey: "admin:commandPalette.navItems.dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
-  { key: "products", labelKey: "admin:commandPalette.navItems.products", path: "/admin/products", icon: Box },
-  { key: "orders", labelKey: "admin:commandPalette.navItems.orders", path: "/admin/orders", icon: ClipboardList },
-  { key: "inventory", labelKey: "admin:commandPalette.navItems.inventory", path: "/admin/inventory", icon: Warehouse },
-  { key: "users", labelKey: "admin:commandPalette.navItems.users", path: "/admin/users", icon: Users },
-  { key: "vouchers", labelKey: "admin:commandPalette.navItems.vouchers", path: "/admin/vouchers", icon: TicketPercent },
-  { key: "categories", labelKey: "admin:commandPalette.navItems.categories", path: "/admin/categories", icon: Layers },
-  { key: "brands", labelKey: "admin:commandPalette.navItems.brands", path: "/admin/brands", icon: Tag },
-  { key: "revenue", labelKey: "admin:commandPalette.navItems.revenue", path: "/admin/revenue", icon: BarChart2 },
-  { key: "payment", labelKey: "admin:commandPalette.navItems.payment", path: "/admin/payment", icon: DollarSign },
-  { key: "audit", labelKey: "admin:commandPalette.navItems.audit", path: "/admin/audit-logs", icon: History },
-  { key: "settings", labelKey: "admin:commandPalette.navItems.settings", path: "/admin/settings", icon: Settings },
-];
+import { getAdminDomains } from "../../config/adminNavigation";
 
 const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
   const { t, i18n } = useTranslation(["common", "admin"]);
@@ -53,6 +27,19 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState({ products: [], orders: [], users: [] });
   const [isLoading, setIsLoading] = useState(false);
+
+  const navItems = useMemo(() => {
+    const domains = getAdminDomains((key) => t(`admin:${key}`));
+    return domains.flatMap((d) =>
+      d.items.map((item) => ({
+        key: `${d.id}-${item.to}`,
+        label: item.label,
+        group: d.label,
+        path: item.to,
+        icon: item.icon,
+      })),
+    );
+  }, [t]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -140,7 +127,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       loading={isLoading}
       shouldFilter={!query.trim()}
       emptyMessage={t("commandPalette.empty")}
-      footerHint="Admin Ctrl+K"
+      footerHint="Obsidian Ctrl+K"
       ariaLabel={t("commandPalette.title")}
     >
       {results.products.length > 0 && (
@@ -151,16 +138,22 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
               value={`prod-${p.id}-${p.name}`}
               icon={ShoppingBag}
               badge={formatCurrency(p.basePrice, i18n.language)}
-              onSelect={() => runAndClose(() => navigate(`/admin/products?search=${encodeURIComponent(p.name)}`))}
+              onSelect={() =>
+                runAndClose(() =>
+                  navigate(`/admin/products?search=${encodeURIComponent(p.name)}`),
+                )
+              }
             >
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                <p className="truncate font-medium text-[var(--adm-text-1)]">
                   {p.name}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2 tabular-nums">
+                <p className="text-xs text-[var(--adm-text-3)] flex items-center gap-2 adm-mono">
                   <span>SKU: {p.sku || "N/A"}</span>
                   <span aria-hidden="true">/</span>
-                  <span>{t("admin:commandPalette.stockLabel", { count: p.totalStock ?? 0 })}</span>
+                  <span>
+                    {t("admin:commandPalette.stockLabel", { count: p.totalStock ?? 0 })}
+                  </span>
                 </p>
               </div>
             </CommandItem>
@@ -176,15 +169,17 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
               value={`order-${o.id}-${o.orderCode || ""}`}
               icon={Package}
               badge={formatCurrency(o.totalPrice, i18n.language)}
-              onSelect={() => runAndClose(() => navigate(`/admin/orders?search=${encodeURIComponent(o.orderCode || o.id)}`))}
+              onSelect={() =>
+                runAndClose(() =>
+                  navigate(`/admin/orders?search=${encodeURIComponent(o.orderCode || o.id)}`),
+                )
+              }
             >
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <p className="truncate font-medium text-[var(--adm-text-1)] adm-mono">
                   #{o.orderCode || o.id}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
-                  {o.status}
-                </p>
+                <p className="text-xs text-[var(--adm-text-3)] truncate">{o.status}</p>
               </div>
             </CommandItem>
           ))}
@@ -199,15 +194,17 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
               value={`user-${u.id}-${u.email}`}
               icon={User}
               badge={u.role}
-              onSelect={() => runAndClose(() => navigate(`/admin/users?search=${encodeURIComponent(u.email || u.username)}`))}
+              onSelect={() =>
+                runAndClose(() =>
+                  navigate(`/admin/users?search=${encodeURIComponent(u.email || u.username)}`),
+                )
+              }
             >
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                <p className="truncate font-medium text-[var(--adm-text-1)]">
                   {u.username || u.email}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
-                  {u.email}
-                </p>
+                <p className="text-xs text-[var(--adm-text-3)] truncate">{u.email}</p>
               </div>
             </CommandItem>
           ))}
@@ -215,19 +212,17 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       )}
 
       <CommandGroup heading={t("commandPalette.groups.navigation")}>
-        {ADMIN_NAV_ITEMS.map((item) => {
-          const itemLabel = t(item.labelKey);
-          return (
-            <CommandItem
-              key={item.key}
-              value={`nav-${item.key}-${itemLabel}`}
-              icon={item.icon}
-              onSelect={() => runAndClose(() => navigate(item.path))}
-            >
-              <span>{itemLabel}</span>
-            </CommandItem>
-          );
-        })}
+        {navItems.map((item) => (
+          <CommandItem
+            key={item.key}
+            value={`nav-${item.key}-${item.label}-${item.group}`}
+            icon={item.icon}
+            badge={item.group}
+            onSelect={() => runAndClose(() => navigate(item.path))}
+          >
+            <span>{item.label}</span>
+          </CommandItem>
+        ))}
       </CommandGroup>
 
       <CommandGroup heading={t("commandPalette.groups.quickActions")}>

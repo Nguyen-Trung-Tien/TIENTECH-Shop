@@ -8,7 +8,7 @@ import { BrandLoader } from "../../components/Loading";
 
 /**
  * Generic Table component for Admin Management pages
- * Built on shared DataTable + AdminPageShell.
+ * Obsidian Command styling built on shared DataTable + AdminPageShell.
  */
 const GenericAdminTable = ({
   title,
@@ -48,20 +48,20 @@ const GenericAdminTable = ({
         <button
           type="button"
           onClick={() => onEditClick?.(item)}
-          className="size-10 sm:size-8 text-primary dark:text-blue-400 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-lg sm:rounded-md hover:border-primary transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          className="size-10 sm:size-8 text-[var(--adm-text-2)] hover:text-[var(--adm-accent)] bg-[var(--adm-surface-2)] hover:bg-[var(--adm-accent-soft)] border border-[var(--adm-border)] hover:border-[var(--adm-accent-border)] rounded-md transition-colors cursor-pointer flex items-center justify-center active:scale-95"
           title={t("actions.edit")}
           aria-label={t("actions.edit")}
         >
-          <FiEdit2 className="size-4 sm:size-3.5" />
+          <FiEdit2 className="size-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onDeleteClick?.(item)}
-          className="size-10 sm:size-8 text-rose-600 dark:text-rose-400 bg-white dark:bg-dark-card border border-rose-200 dark:border-rose-900/50 rounded-lg sm:rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          className="size-10 sm:size-8 text-[var(--adm-text-2)] hover:text-[var(--adm-rose)] bg-[var(--adm-surface-2)] hover:bg-[var(--adm-rose-soft)] border border-[var(--adm-border)] hover:border-[var(--adm-rose)]/30 rounded-md transition-colors cursor-pointer flex items-center justify-center active:scale-95"
           title={t("actions.delete")}
           aria-label={t("actions.delete")}
         >
-          <FiTrash2 className="size-4 sm:size-3.5" />
+          <FiTrash2 className="size-3.5" />
         </button>
       </div>
     );
@@ -78,7 +78,7 @@ const GenericAdminTable = ({
       variant="primary"
       onClick={onAddClick}
       icon={FiPlus}
-      className="shrink-0 h-10 sm:h-9 px-3.5 rounded-md text-xs font-semibold"
+      className="shrink-0 h-9 sm:h-8 px-3 rounded-md text-xs font-medium bg-[var(--adm-accent-solid)] hover:bg-[var(--adm-accent-hover)] border-0 text-white"
     >
       {addLabel || t("actions.add")}
     </Button>
@@ -89,8 +89,8 @@ const GenericAdminTable = ({
       title={
         <span className="flex items-center gap-2">
           {Icon && (
-            <span className="size-8 rounded-md bg-primary text-white flex items-center justify-center shrink-0">
-              {React.isValidElement(Icon) ? Icon : <Icon className="size-4" />}
+            <span className="size-7 rounded-md bg-[var(--adm-accent-soft)] border border-[var(--adm-accent-border)] text-[var(--adm-accent)] flex items-center justify-center shrink-0">
+              {React.isValidElement(Icon) ? Icon : <Icon className="size-3.5" />}
             </span>
           )}
           <span className="truncate">{title}</span>
@@ -116,25 +116,27 @@ const GenericAdminTable = ({
 
       {bulkActionsBar}
 
-      <DataTable
-        columns={columns}
-        data={data}
-        isLoading={loading}
-        isError={isError}
-        errorMessage={errorMessage}
-        onRetry={onRetry}
-        page={page}
-        totalPages={totalPages}
-        onPageChange={onPageChange}
-        searchValue={searchTerm}
-        onSearchChange={onSearchChange}
-        searchPlaceholder={searchPlaceholder || t("actions.search")}
-        toolbarExtra={extraControls}
-        renderActions={renderActions || defaultRenderActions}
-        renderMobileCard={renderMobileCard}
-        mobileView={mobileView}
-        ariaLabel={typeof title === "string" ? title : t("table.dataTableBadge")}
-      />
+      <div className="adm-panel overflow-hidden">
+        <DataTable
+          columns={columns}
+          data={data}
+          isLoading={loading}
+          isError={isError}
+          errorMessage={errorMessage}
+          onRetry={onRetry}
+          page={page}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          searchValue={searchTerm}
+          onSearchChange={onSearchChange}
+          searchPlaceholder={searchPlaceholder || t("actions.search")}
+          toolbarExtra={extraControls}
+          renderActions={renderActions || defaultRenderActions}
+          renderMobileCard={renderMobileCard}
+          mobileView={mobileView}
+          ariaLabel={typeof title === "string" ? title : t("table.dataTableBadge")}
+        />
+      </div>
     </AdminPageShell>
   );
 };

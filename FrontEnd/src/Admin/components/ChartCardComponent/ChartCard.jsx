@@ -2,15 +2,14 @@ import { useTranslation } from "react-i18next";
 import { RefreshCw as FiRefreshCw } from "lucide-react";
 import { useState, useMemo } from "react";
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import { m as Motion } from "framer-motion";
 import { useAdminDashboardQuery } from "../../../features/shared/queries/adminQueries";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import { useOptionalTheme } from "../../../context/useTheme";
@@ -54,180 +53,172 @@ const ChartCard = ({
     const resolvedRaw = externalData || queriedData || {};
     return {
       totalRevenue: parseFloat(resolvedRaw?.totalRevenue) || 0,
-      revenueByWeek: convertRevenueData(
-        resolvedRaw?.revenueByWeek,
-        "date",
-        "revenue",
-      ),
-      revenueByMonth: convertRevenueData(
-        resolvedRaw?.revenueByMonth,
-        "date",
-        "revenue",
-      ),
-      revenueByYear: convertRevenueData(
-        resolvedRaw?.revenueByYear,
-        "date",
-        "revenue",
-      ),
+      revenueByWeek: convertRevenueData(resolvedRaw?.revenueByWeek, "date", "revenue"),
+      revenueByMonth: convertRevenueData(resolvedRaw?.revenueByMonth, "date", "revenue"),
+      revenueByYear: convertRevenueData(resolvedRaw?.revenueByYear, "date", "revenue"),
     };
   }, [externalData, queriedData]);
 
   const selectedData = useMemo(() => {
-    const data = type === PERIOD.WEEK
-      ? dashboardData.revenueByWeek
-      : type === PERIOD.MONTH
-        ? dashboardData.revenueByMonth
-        : dashboardData.revenueByYear;
-    
+    const data =
+      type === PERIOD.WEEK
+        ? dashboardData.revenueByWeek
+        : type === PERIOD.MONTH
+          ? dashboardData.revenueByMonth
+          : dashboardData.revenueByYear;
     return Array.isArray(data) ? data : [];
   }, [type, dashboardData]);
 
+  const strokeColor = isDark ? "#818cf8" : "#4f46e5";
+
   return (
-    <Motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`w-full transition-colors duration-300 ${
-        embedded
-          ? ""
-          : "bg-white dark:bg-dark-surface rounded-3xl border border-slate-200 dark:border-dark-border shadow-soft overflow-hidden p-4 sm:p-6 md:p-8"
-      }`}
-    >
+    <div className={`w-full ${embedded ? "" : "adm-panel p-4 sm:p-5"}`}>
       {!embedded && (
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-[var(--adm-border)]">
           <div>
-            <h5 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h5 className="text-sm font-semibold text-[var(--adm-text-1)] tracking-tight">
               {t("chartCard.title")}
             </h5>
-            <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest mt-0.5">
+            <p className="text-[11px] text-[var(--adm-text-3)] mt-0.5">
               {t("chartCard.subtitle")}
             </p>
           </div>
           <button
+            type="button"
             onClick={fetchDashboard}
             disabled={loading}
-            className="flex items-center gap-2 min-h-[44px] px-5 bg-slate-100 hover:bg-slate-200 dark:bg-dark-bg dark:hover:bg-slate-800 text-slate-700 dark:text-dark-text-secondary rounded-2xl text-xs font-bold transition-all border border-slate-200/80 dark:border-dark-border active:scale-95 shadow-sm cursor-pointer"
+            className="flex items-center gap-1.5 h-8 px-3 bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] rounded-md text-xs font-medium border border-[var(--adm-border)] cursor-pointer transition-colors"
           >
             {loading ? (
               <UnifiedSpinner size="xs" variant="primary" />
             ) : (
-              <FiRefreshCw className="size-4" />
+              <FiRefreshCw className="size-3.5" />
             )}
             <span>{t("chartCard.refreshData")}</span>
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6 md:mb-8">
-        <div className="bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-500/10 rounded-2xl p-4 sm:p-5">
-          <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+        <div>
+          <p className="text-[10px] font-semibold text-[var(--adm-text-3)] uppercase tracking-wider mb-0.5">
             {t("chartCard.totalRevenue")}
           </p>
-          <h3 className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight">
+          <p className="text-xl sm:text-2xl font-bold text-[var(--adm-text-1)] adm-mono tracking-tight">
             {formatCurrency(dashboardData.totalRevenue, t("chartCard.billion"))}{" "}
-            <span className="text-base font-bold opacity-70">₫</span>
-          </h3>
+            <span className="text-sm font-medium text-[var(--adm-text-3)]">₫</span>
+          </p>
         </div>
-        <div className="flex items-center justify-start md:justify-end gap-2 flex-wrap">
-          {Object.values(PERIOD).map((p) => (
-            <button
-              key={p}
-              onClick={() => setType(p)}
-              className={`min-h-[44px] px-5 rounded-2xl text-xs font-black uppercase tracking-widest transition-all cursor-pointer ${
-                type === p
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/25"
-                  : "bg-slate-100 dark:bg-dark-bg border border-slate-200/80 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:border-indigo-400"
-              }`}
-            >
-              {p === "week" ? t("chartCard.periodWeek") : p === "month" ? t("chartCard.periodMonth") : t("chartCard.periodYear")}
-            </button>
-          ))}
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="inline-flex items-center p-0.5 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)]">
+            {Object.values(PERIOD).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setType(p)}
+                className={`px-2.5 h-7 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                  type === p
+                    ? "bg-[var(--adm-accent-solid)] text-white"
+                    : "text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)]"
+                }`}
+              >
+                {p === "week"
+                  ? t("chartCard.periodWeek")
+                  : p === "month"
+                    ? t("chartCard.periodMonth")
+                    : t("chartCard.periodYear")}
+              </button>
+            ))}
+          </div>
           {embedded && (
             <button
+              type="button"
               onClick={fetchDashboard}
               disabled={loading}
-              className="flex items-center gap-2 min-h-[44px] px-4 bg-slate-100 hover:bg-slate-200 dark:bg-dark-bg dark:hover:bg-slate-800 text-slate-700 dark:text-dark-text-secondary rounded-2xl text-xs font-bold transition-all border border-slate-200/80 dark:border-dark-border active:scale-95 shadow-sm cursor-pointer"
+              className="size-8 inline-flex items-center justify-center rounded-md bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer transition-colors"
               title={t("chartCard.refreshData")}
             >
               {loading ? (
                 <UnifiedSpinner size="xs" variant="primary" />
               ) : (
-                <FiRefreshCw className="size-4" />
+                <FiRefreshCw className="size-3.5" />
               )}
             </button>
           )}
         </div>
       </div>
 
-      <div className="h-[280px] sm:h-[360px] md:h-[400px] w-full bg-slate-50/40 dark:bg-dark-bg/30 rounded-3xl p-2 sm:p-4 md:p-6 border border-slate-100 dark:border-dark-border overflow-x-auto">
+      <div className="h-[250px] sm:h-[300px] w-full rounded-lg bg-[var(--adm-surface-0)] border border-[var(--adm-border)] p-2 sm:p-3 overflow-x-auto adm-scrollbar">
         {loading ? (
-          <div className="h-full w-full flex flex-col items-center justify-center gap-3">
-            <UnifiedSpinner size="lg" variant="primary" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("chartCard.analyzing")}</span>
+          <div className="h-full w-full flex flex-col items-center justify-center gap-2">
+            <UnifiedSpinner size="md" variant="primary" />
+            <span className="text-[11px] text-[var(--adm-text-3)]">{t("chartCard.analyzing")}</span>
           </div>
         ) : selectedData.length === 0 ? (
-          <div className="h-full w-full flex flex-col items-center justify-center gap-2 text-center p-4">
-            <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
+          <div className="h-full w-full flex flex-col items-center justify-center gap-1 text-center p-4">
+            <p className="text-xs font-medium text-[var(--adm-text-2)]">
               {t("chartCard.emptyTitle")}
             </p>
-            <p className="text-xs text-slate-400 dark:text-slate-500">
-              {t("chartCard.emptyDesc")}
-            </p>
+            <p className="text-[11px] text-[var(--adm-text-3)]">{t("chartCard.emptyDesc")}</p>
           </div>
         ) : (
-          <div className="h-full min-w-[500px] sm:min-w-full">
+          <div className="h-full min-w-[460px] sm:min-w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={selectedData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
+              <AreaChart data={selectedData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="admRevenueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={strokeColor} stopOpacity={isDark ? 0.28 : 0.16} />
+                    <stop offset="95%" stopColor={strokeColor} stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="currentColor"
-                  className="text-slate-200 dark:text-slate-800"
+                  stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(9,9,11,0.06)"}
                   vertical={false}
                 />
                 <XAxis
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "currentColor", fontSize: 10, fontWeight: 700 }}
-                  className="text-slate-400 dark:text-dark-text-secondary"
-                  dy={10}
+                  tick={{ fill: isDark ? "#71717a" : "#71717a", fontSize: 10, fontFamily: "JetBrains Mono, monospace" }}
+                  dy={8}
                 />
-                <YAxis 
-                  hide={false}
+                <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "currentColor", fontSize: 10, fontWeight: 700 }}
-                  className="text-slate-400 dark:text-dark-text-secondary"
+                  tick={{ fill: isDark ? "#71717a" : "#71717a", fontSize: 10, fontFamily: "JetBrains Mono, monospace" }}
                   tickFormatter={(v) => formatCurrency(v, t("chartCard.billion"))}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(255, 255, 255, 0.96)",
-                    borderRadius: "16px",
-                    border: isDark ? "1px solid rgba(255,255,255,0.1)" : "1px solid rgba(226,232,240,0.9)",
-                    backdropFilter: "blur(12px)",
-                    boxShadow: isDark ? "0 20px 25px -5px rgba(0,0,0,0.4)" : "0 16px 24px -6px rgba(15,23,42,0.12)",
-                    padding: "10px 14px",
-                    color: isDark ? "#f8fafc" : "#0f172a",
+                    backgroundColor: isDark ? "#12141a" : "#ffffff",
+                    borderRadius: "8px",
+                    border: isDark ? "1px solid rgba(255,255,255,0.12)" : "1px solid #e4e4e7",
+                    boxShadow: isDark ? "0 12px 32px rgba(0,0,0,0.5)" : "0 8px 24px rgba(9,9,11,0.08)",
+                    padding: "8px 12px",
+                    color: isDark ? "#f4f4f5" : "#09090b",
                   }}
-                  itemStyle={{ fontSize: "12px", fontWeight: "900", color: isDark ? "#818cf8" : "#4f46e5" }}
-                  labelStyle={{ fontSize: "10px", fontWeight: "bold", color: isDark ? "#94a3b8" : "#64748b", marginBottom: "2px" }}
-                  cursor={{ stroke: "#6366f1", strokeWidth: 2, strokeDasharray: "5 5" }}
+                  itemStyle={{ fontSize: "12px", fontWeight: "700", color: strokeColor, fontFamily: "JetBrains Mono, monospace" }}
+                  labelStyle={{ fontSize: "10px", color: "#71717a", marginBottom: "2px", fontFamily: "JetBrains Mono, monospace" }}
+                  cursor={{ stroke: strokeColor, strokeWidth: 1, strokeDasharray: "4 4" }}
                 />
-                <Line
+                <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="#6366f1"
-                  strokeWidth={3}
-                  dot={{ fill: "#6366f1", strokeWidth: 2, r: 4, stroke: "#fff" }}
-                  activeDot={{ r: 7, strokeWidth: 3, stroke: "rgba(99, 102, 241, 0.3)" }}
-                  animationDuration={1200}
+                  stroke={strokeColor}
+                  strokeWidth={2}
+                  fill="url(#admRevenueGrad)"
+                  dot={{ fill: strokeColor, strokeWidth: 1.5, r: 3, stroke: isDark ? "#12141a" : "#fff" }}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? "rgba(129,140,248,0.3)" : "rgba(79,70,229,0.2)" }}
+                  animationDuration={800}
                 />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
       </div>
-    </Motion.div>
+    </div>
   );
 };
 

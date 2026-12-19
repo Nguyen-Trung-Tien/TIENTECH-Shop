@@ -1,13 +1,14 @@
 import React from "react";
 
 /**
- * Unified shell for all Admin management pages, enforcing consistent
- * header typography, responsive action slots, optional KPI/filter bars,
- * and zero-overflow flex layout.
+ * Obsidian Command Page Shell for all Admin management views.
+ * Compact header with hairline bottom divider, optional metric strip, filter toolbar,
+ * and zero-overflow responsive flex layout.
  */
 const AdminPageShell = ({
   title,
   subtitle,
+  badge,
   actions,
   stats,
   filters,
@@ -15,17 +16,20 @@ const AdminPageShell = ({
   className = "",
 }) => {
   return (
-    <div className={`space-y-4 sm:space-y-5 min-w-0 ${className}`}>
+    <div className={`space-y-4 min-w-0 ${className}`}>
       {(title || actions) && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[var(--adm-border)] min-w-0">
           <div className="min-w-0 flex-1">
-            {title && (
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">
-                {title}
-              </h1>
-            )}
+            <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+              {title && (
+                <h1 className="text-base sm:text-lg font-semibold tracking-tight text-[var(--adm-text-1)] break-words [overflow-wrap:anywhere]">
+                  {title}
+                </h1>
+              )}
+              {badge && <div className="shrink-0">{badge}</div>}
+            </div>
             {subtitle && (
-              <p className="text-xs sm:text-[13px] text-slate-500 dark:text-dark-text-secondary mt-0.5 break-words [overflow-wrap:anywhere]">
+              <p className="text-xs text-[var(--adm-text-3)] mt-0.5 break-words [overflow-wrap:anywhere]">
                 {subtitle}
               </p>
             )}
@@ -40,7 +44,7 @@ const AdminPageShell = ({
 
       {stats && <div className="min-w-0">{stats}</div>}
       {filters && <div className="min-w-0">{filters}</div>}
-      <div className="min-w-0 space-y-4 sm:space-y-5">{children}</div>
+      <div className="min-w-0 space-y-4">{children}</div>
     </div>
   );
 };

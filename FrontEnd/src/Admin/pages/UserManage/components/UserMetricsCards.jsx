@@ -1,56 +1,49 @@
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { Users, UserCheck, AlertCircle, UserX, Shield } from "lucide-react";
-import { StatCard } from "../../../../components/ui";
+import AdminMetricStrip from "../../../components/AdminMetricStrip";
 
 const UserMetricsCards = ({ metrics, loadingMetrics, totalItems }) => {
   const { t } = useTranslation("admin");
-  const cards = [
+  const items = [
     {
+      id: "total",
       label: t("usersUi.metricTotal"),
-      value: metrics?.totalUsers ?? totalItems,
-      icon: Users,
-      tone: "primary",
+      value: loadingMetrics ? "..." : metrics?.totalUsers ?? totalItems,
+      icon: <Users className="size-3.5" />,
+      tone: "accent",
     },
     {
+      id: "active",
       label: t("usersUi.metricActive"),
-      value: metrics?.activeUsers ?? 0,
-      icon: UserCheck,
-      tone: "success",
+      value: loadingMetrics ? "..." : metrics?.activeUsers ?? 0,
+      icon: <UserCheck className="size-3.5" />,
+      tone: "emerald",
     },
     {
+      id: "pending",
       label: t("usersUi.metricPending"),
-      value: metrics?.pendingUsers ?? 0,
-      icon: AlertCircle,
-      tone: "warning",
+      value: loadingMetrics ? "..." : metrics?.pendingUsers ?? 0,
+      icon: <AlertCircle className="size-3.5" />,
+      tone: "amber",
     },
     {
+      id: "suspended",
       label: t("usersUi.metricSuspended"),
-      value: metrics?.suspendedUsers ?? 0,
-      icon: UserX,
-      tone: "danger",
+      value: loadingMetrics ? "..." : metrics?.suspendedUsers ?? 0,
+      icon: <UserX className="size-3.5" />,
+      tone: "rose",
     },
     {
+      id: "admin",
       label: t("usersUi.metricAdmin"),
-      value: metrics?.adminUsers ?? 0,
-      icon: Shield,
-      tone: "primary",
+      value: loadingMetrics ? "..." : metrics?.adminUsers ?? 0,
+      icon: <Shield className="size-3.5" />,
+      tone: "accent",
     },
   ];
 
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-2">
-      {cards.map((card) => (
-        <StatCard
-          key={card.label}
-          label={card.label}
-          value={loadingMetrics ? "..." : card.value}
-          icon={card.icon}
-          tone={card.tone}
-        />
-      ))}
-    </div>
-  );
+  return <AdminMetricStrip items={items} loading={loadingMetrics} />;
 };
 
 export default UserMetricsCards;

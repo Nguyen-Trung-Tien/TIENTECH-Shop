@@ -5,7 +5,7 @@ import { FormModal, DirtyFormBanner } from "../../components/shared";
 
 /**
  * Generic Modal for Add/Edit forms in Admin pages
- * Built on shared FormModal (max-h-[90dvh], submit lock on saving).
+ * Obsidian Command styling built on shared FormModal (max-h-[90dvh], submit lock on saving).
  */
 const GenericAdminModal = ({
   show,
@@ -68,6 +68,7 @@ const GenericAdminModal = ({
   const handleImageChange = (e, fieldName) => {
     const file = e.target.files[0];
     if (file) {
+      setIsDirty(true);
       setFormData((prev) => ({ ...prev, [`${fieldName}File`]: file }));
       const prevUrl = previews?.[fieldName];
       if (typeof prevUrl === "string" && prevUrl.startsWith("blob:")) {
@@ -85,6 +86,9 @@ const GenericAdminModal = ({
     onSave(formData);
   };
 
+  const inputCls =
+    "w-full min-h-[40px] bg-[var(--adm-surface-2)] border border-[var(--adm-border)] rounded-lg px-3.5 text-sm font-medium focus:border-[var(--adm-accent)] focus:ring-2 focus:ring-[var(--adm-accent-soft)] transition-all outline-none text-[var(--adm-text-1)] placeholder:text-[var(--adm-text-3)]";
+
   return (
     <FormModal
       isOpen={Boolean(show)}
@@ -98,9 +102,9 @@ const GenericAdminModal = ({
       }
       submittingLabel={t("common:actions.saving")}
       title={
-        <span className="flex items-center gap-3 min-w-0">
-          <span className="size-9 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center shrink-0">
-            {editingItem ? <FiEdit3 className="size-4.5" /> : <FiPlusCircle className="size-4.5" />}
+        <span className="flex items-center gap-2.5 min-w-0">
+          <span className="size-8 bg-[var(--adm-accent-soft)] border border-[var(--adm-accent-border)] text-[var(--adm-accent)] rounded-lg flex items-center justify-center shrink-0">
+            {editingItem ? <FiEdit3 className="size-4" /> : <FiPlusCircle className="size-4" />}
           </span>
           <span className="min-w-0 flex-1 truncate">
             {editingItem
@@ -120,9 +124,9 @@ const GenericAdminModal = ({
             key={field.name}
             className={field.fullWidth ? "md:col-span-2" : ""}
           >
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 ml-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-2)] mb-1.5">
               {field.label}{" "}
-              {field.required && <span className="text-rose-500">*</span>}
+              {field.required && <span className="text-[var(--adm-rose)]">*</span>}
             </label>
 
             {field.type === "textarea" ? (
@@ -131,7 +135,7 @@ const GenericAdminModal = ({
                 value={formData[field.name] || ""}
                 onChange={handleChange}
                 placeholder={field.placeholder}
-                className="w-full bg-slate-50 dark:bg-dark-bg/60 border border-slate-200 dark:border-dark-border rounded-2xl p-4 text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none min-h-[110px] text-slate-900 dark:text-white placeholder:text-slate-400"
+                className={`${inputCls} p-3 min-h-[104px]`}
                 required={field.required}
               />
             ) : field.type === "select" ? (
@@ -139,7 +143,7 @@ const GenericAdminModal = ({
                 name={field.name}
                 value={formData[field.name] || ""}
                 onChange={handleChange}
-                className="w-full min-h-[44px] bg-slate-50 dark:bg-dark-bg/60 border border-slate-200 dark:border-dark-border rounded-2xl px-4 text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none appearance-none text-slate-900 dark:text-white dark:[color-scheme:dark] [&>option]:bg-white [&>option]:text-slate-900 dark:[&>option]:bg-dark-surface dark:[&>option]:text-slate-100"
+                className={`${inputCls} dark:[color-scheme:dark]`}
                 required={field.required}
               >
                 <option value="">-- {field.label} --</option>
@@ -151,7 +155,7 @@ const GenericAdminModal = ({
               </select>
             ) : field.type === "image" ? (
               <div className="flex items-center gap-3">
-                <div className="relative group size-24 sm:size-28 aspect-square shrink-0 bg-slate-50 dark:bg-dark-bg/60 rounded-lg overflow-hidden border border-dashed border-slate-300 dark:border-dark-border hover:border-primary transition-colors">
+                <div className="relative group size-24 aspect-square shrink-0 bg-[var(--adm-surface-2)] rounded-lg overflow-hidden border border-dashed border-[var(--adm-border-strong)] hover:border-[var(--adm-accent)] transition-colors">
                   {previews[field.name] ? (
                     <img
                       src={previews[field.name]}
@@ -159,8 +163,8 @@ const GenericAdminModal = ({
                       className="w-full h-full object-contain p-1.5"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-2 text-center">
-                      <FiImage className="size-6 text-primary/70" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-[var(--adm-text-3)] p-2 text-center">
+                      <FiImage className="size-5 text-[var(--adm-accent)]" />
                     </div>
                   )}
                   <input
@@ -170,20 +174,20 @@ const GenericAdminModal = ({
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
                 </div>
-                <p className="text-xs text-slate-500 dark:text-dark-text-secondary">
+                <p className="text-xs text-[var(--adm-text-3)]">
                   {field.placeholder || field.label}
                 </p>
               </div>
             ) : field.type === "checkbox" ? (
-              <div className="flex items-center gap-3 min-h-[44px] p-3.5 bg-slate-50 dark:bg-dark-bg/60 rounded-2xl border border-slate-200 dark:border-dark-border">
+              <div className="flex items-center gap-3 min-h-[40px] px-3 bg-[var(--adm-surface-2)] rounded-lg border border-[var(--adm-border)]">
                 <input
                   type="checkbox"
                   name={field.name}
                   checked={!!formData[field.name]}
                   onChange={handleChange}
-                  className="size-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  className="size-4 rounded border-[var(--adm-border-strong)] text-[var(--adm-accent-solid)] focus:ring-[var(--adm-accent)] cursor-pointer"
                 />
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <span className="text-xs font-medium text-[var(--adm-text-1)]">
                   {field.placeholder || field.label}
                 </span>
               </div>
@@ -194,7 +198,7 @@ const GenericAdminModal = ({
                 value={formData[field.name] || ""}
                 onChange={handleChange}
                 placeholder={field.placeholder}
-                className="w-full min-h-[44px] bg-slate-50 dark:bg-dark-bg/60 border border-slate-200 dark:border-dark-border rounded-2xl px-4 text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
+                className={inputCls}
                 required={field.required}
               />
             )}

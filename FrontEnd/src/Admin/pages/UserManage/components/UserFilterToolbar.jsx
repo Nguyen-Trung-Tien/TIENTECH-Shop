@@ -13,12 +13,12 @@ const UserFilterToolbar = ({
   const { t } = useTranslation("admin");
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-dark-card px-3 py-1.5 rounded-lg border border-slate-200 dark:border-dark-border">
-        <Filter className="text-slate-400 size-3 shrink-0" />
+      <div className="flex items-center gap-1.5 bg-[var(--adm-surface-2)] px-2.5 h-8 rounded-md border border-[var(--adm-border)]">
+        <Filter className="text-[var(--adm-text-3)] size-3 shrink-0" />
         <select
           value={statusFilter}
           onChange={(e) => onStatusChange(e.target.value)}
-          className="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer dark:[color-scheme:dark] [&>option]:bg-white [&>option]:text-slate-900 dark:[&>option]:bg-dark-surface dark:[&>option]:text-slate-100"
+          className="bg-transparent text-xs font-medium text-[var(--adm-text-1)] focus:outline-none cursor-pointer dark:[color-scheme:dark] [&>option]:bg-[var(--adm-surface-1)] [&>option]:text-[var(--adm-text-1)]"
           aria-label={t("usersUi.filterStatusAria")}
         >
           <option value="all">{t("usersUi.allStatuses")}</option>
@@ -28,12 +28,12 @@ const UserFilterToolbar = ({
         </select>
       </div>
 
-      <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-dark-card px-3 py-1.5 rounded-lg border border-slate-200 dark:border-dark-border">
-        <Shield className="text-slate-400 size-3 shrink-0" />
+      <div className="flex items-center gap-1.5 bg-[var(--adm-surface-2)] px-2.5 h-8 rounded-md border border-[var(--adm-border)]">
+        <Shield className="text-[var(--adm-text-3)] size-3 shrink-0" />
         <select
           value={roleFilter}
           onChange={(e) => onRoleChange(e.target.value)}
-          className="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer dark:[color-scheme:dark] [&>option]:bg-white [&>option]:text-slate-900 dark:[&>option]:bg-dark-surface dark:[&>option]:text-slate-100"
+          className="bg-transparent text-xs font-medium text-[var(--adm-text-1)] focus:outline-none cursor-pointer dark:[color-scheme:dark] [&>option]:bg-[var(--adm-surface-1)] [&>option]:text-[var(--adm-text-1)]"
           aria-label={t("usersUi.filterRoleAria")}
         >
           <option value="all">{t("usersUi.allRoles")}</option>
@@ -46,7 +46,7 @@ const UserFilterToolbar = ({
         <button
           type="button"
           onClick={onResetFilters}
-          className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2.5 h-8 text-xs font-medium text-[var(--adm-text-2)] hover:text-[var(--adm-rose)] transition-colors cursor-pointer"
           title={t("usersUi.resetFiltersTitle")}
         >
           <RotateCcw className="size-3" />
@@ -57,10 +57,10 @@ const UserFilterToolbar = ({
       <button
         type="button"
         onClick={onOpenGlobalAudit}
-        className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border hover:border-primary rounded-lg transition-all cursor-pointer shadow-xs"
+        className="flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] bg-[var(--adm-surface-2)] border border-[var(--adm-border)] hover:border-[var(--adm-accent-border)] rounded-md transition-colors cursor-pointer"
         title={t("usersUi.auditLogsTitle")}
       >
-        <Activity className="size-3.5 text-primary" />
+        <Activity className="size-3.5 text-[var(--adm-accent)]" />
         <span className="hidden md:inline">{t("usersUi.auditLogsBtn")}</span>
       </button>
     </div>

@@ -67,39 +67,39 @@ const RevenueForecastWidget = () => {
   }, [data, actualLabel, forecastLabel]);
 
   return (
-    <div className="glass-card overflow-hidden mt-8">
+    <div className="adm-panel overflow-hidden">
       <button
         type="button"
         aria-expanded={isExpanded}
-        className="w-full p-5 sm:p-6 cursor-pointer flex items-center justify-between gap-4 bg-slate-50/40 dark:bg-dark-bg/40 hover:bg-slate-100/60 dark:hover:bg-dark-bg/70 transition-colors text-left"
+        className="w-full p-4 cursor-pointer flex items-center justify-between gap-3 bg-[var(--adm-surface-2)]/40 hover:bg-[var(--adm-surface-2)] transition-colors text-left"
         onClick={() => setIsExpanded((prev) => !prev)}
       >
-        <div className="flex items-center gap-4 min-w-0 flex-1">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <div
-            className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+            className={`size-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
               isExpanded
-                ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
-                : "bg-slate-200/80 dark:bg-dark-card border border-transparent dark:border-dark-border text-slate-600 dark:text-dark-text-secondary"
+                ? "bg-[var(--adm-emerald)] text-white"
+                : "bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-emerald)]"
             }`}
           >
-            <FiActivity className="size-5" aria-hidden="true" />
+            <FiActivity className="size-4" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+            <h3 className="text-sm font-semibold text-[var(--adm-text-1)] tracking-tight truncate">
               {t("revenueForecast.title")}
             </h3>
-            <p className="text-xs font-medium text-slate-500 dark:text-dark-text-secondary truncate">
+            <p className="text-[11px] text-[var(--adm-text-3)] truncate">
               {t("revenueForecast.subtitle")}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <div
-            className={`size-8 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 transition-transform ${
+            className={`size-7 rounded-md flex items-center justify-center bg-[var(--adm-surface-1)] border border-[var(--adm-border)] text-[var(--adm-text-2)] transition-transform ${
               isExpanded ? "rotate-0" : "rotate-180"
             }`}
           >
-            <FiChevronUp className="size-4" aria-hidden="true" />
+            <FiChevronUp className="size-3.5" aria-hidden="true" />
           </div>
         </div>
       </button>

@@ -1,14 +1,21 @@
-import { Search as FiSearch, Package as FiPackage, ShoppingBag as FiShoppingBag, Users as FiUsers, Pencil as FiEdit2, Eye as FiEye, X as FiX } from "lucide-react";
-import React from "react";
+import {
+  Search as FiSearch,
+  Package as FiPackage,
+  ShoppingBag as FiShoppingBag,
+  Users as FiUsers,
+  Pencil as FiEdit2,
+  Eye as FiEye,
+  X as FiX,
+} from "lucide-react";
+import React, { useState } from "react";
 import MediaThumb from "../../components/MediaThumb";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { globalSearchApi } from "../../../api/adminApi";
 import { queryKeys } from "../../../features/shared/queries/queryKeys";
-import { getProductImage, handleImageError } from "../../../utils/imageHelper";
+import { getProductImage } from "../../../utils/imageHelper";
 import { AdminTableSkeleton } from "../../../components/Loading";
-import { m as Motion } from "framer-motion";
 import AdminPageShell from "../../components/AdminPageShell";
 import { EmptyState, ErrorState } from "../../../components/ui";
 
@@ -17,26 +24,13 @@ const priceFormatter = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
 });
 
-const SectionHeader = React.memo(({ icon: Icon, title, count, colorClass }) => (
-  <div className="flex items-center justify-between mb-6 bg-white dark:bg-dark-surface p-4 rounded-2xl border border-slate-100 dark:border-dark-border shadow-sm transition-colors">
-    <div className="flex items-center gap-3">
-      <div className={`size-10 rounded-xl ${colorClass} flex items-center justify-center text-white shadow-lg`}>
-        {Icon && (React.isValidElement(Icon) ? Icon : (typeof Icon === "function" || Icon?.$$typeof) ? <Icon /> : null)}
-      </div>
-      <div>
-        <h3 className="text-sm font-black uppercase tracking-widest text-slate-800 dark:text-white">{title}</h3>
-        <p className="text-[10px] text-slate-400 dark:text-dark-text-secondary font-bold uppercase">Tìm thấy {count} kết quả</p>
-      </div>
-    </div>
-  </div>
-));
-
 const AdminSearch = () => {
   const { t } = useTranslation("admin");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = searchParams.get("q") || "";
   const trimmedQuery = query.trim();
+  const [activeTab, setActiveTab] = useState("all");
 
   const {
     data: results = { products: [], orders: [], users: [] },
@@ -60,42 +54,74 @@ const AdminSearch = () => {
     },
   });
 
-  const formatPrice = (price) => {
-    return priceFormatter.format(price);
-  };
+  const prodCount = results?.products?.length || 0;
+  const orderCount = results?.orders?.length || 0;
+  const userCount = results?.users?.length || 0;
+  const totalCount = prodCount + orderCount + userCount;
 
-  // Tính tổng kết quả an toàn
-  const totalCount = (results?.products?.length || 0) + 
-                     (results?.orders?.length || 0) + 
-                     (results?.users?.length || 0);
+  const tabs = [
+    { id: "all", label: "Tất cả", count: totalCount },
+    { id: "products", label: "Sản phẩm", count: prodCount, icon: FiPackage },
+    { id: "orders", label: "Đơn hàng", count: orderCount, icon: FiShoppingBag },
+    { id: "users", label: "Khách hàng", count: userCount, icon: FiUsers },
+  ];
+
+  const showProducts = activeTab === "all" || activeTab === "products";
+  const showOrders = activeTab === "all" || activeTab === "orders";
+  const showUsers = activeTab === "all" || activeTab === "users";
 
   return (
     <AdminPageShell
       title={
-        <span className="flex items-center gap-3">
-          <FiSearch className="size-4 text-primary shrink-0" />
+        <span className="flex items-center gap-2">
+          <span className="size-7 rounded-md bg-[var(--adm-accent-soft)] border border-[var(--adm-accent-border)] text-[var(--adm-accent)] flex items-center justify-center shrink-0">
+            <FiSearch className="size-3.5" />
+          </span>
           <span>Kết quả tìm kiếm</span>
         </span>
       }
       subtitle={
-        <span>
-          Đang hiển thị kết quả cho từ khóa:{" "}
-          <span className="text-primary dark:text-primary-light font-bold italic">"{query}"</span>
+        trimmedQuery ? (
+          <span>
+            Từ khóa:{" "}
+            <span className="text-[var(--adm-accent)] font-semibold adm-mono">
+              "{query}"
+            </span>
+          </span>
+        ) : (
+          "Tìm kiếm nhanh sản phẩm, đơn hàng và khách hàng bằng Ctrl+K"
+        )
+      }
+      badge={
+        <span className="px-2 py-0.5 rounded bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[10px] adm-mono text-[var(--adm-text-2)]">
+          {totalCount} kết quả
         </span>
       }
-      actions={
-        <div className="px-5 py-2 bg-white dark:bg-dark-surface rounded-xl border border-slate-200 dark:border-dark-border shadow-xs text-center">
-          <span className="text-[10px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest block">
-            Tổng cộng
-          </span>
-          <span className="text-lg font-black text-slate-900 dark:text-white">
-            {totalCount}
-          </span>
+      filters={
+        <div className="inline-flex items-center gap-1 p-0.5 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] overflow-x-auto max-w-full">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-2.5 h-7 rounded text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? "bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] border border-[var(--adm-border)] shadow-xs"
+                    : "text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)] border border-transparent"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="text-[10px] adm-mono px-1 rounded bg-[var(--adm-surface-2)] text-[var(--adm-text-2)]">
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       }
-      className="pb-16"
     >
-
       {isError ? (
         <ErrorState
           title={t("search.errorTitle")}
@@ -103,187 +129,172 @@ const AdminSearch = () => {
           onRetry={() => refetch()}
         />
       ) : loading ? (
-        <div className="space-y-12">
-          <div className="space-y-4">
-             <div className="h-10 w-48 bg-slate-100 dark:bg-dark-surface animate-pulse rounded-xl" />
-             <AdminTableSkeleton rows={3} cols={5} />
-          </div>
-          <div className="space-y-4">
-             <div className="h-10 w-48 bg-slate-100 dark:bg-dark-surface animate-pulse rounded-xl" />
-             <AdminTableSkeleton rows={3} cols={5} />
-          </div>
+        <AdminTableSkeleton rows={5} cols={5} />
+      ) : totalCount === 0 ? (
+        <div className="adm-panel p-8">
+          <EmptyState
+            icon={FiX}
+            title="Rất tiếc, không có kết quả nào!"
+            description="Vui lòng thử tìm kiếm với từ khóa khác hoặc kiểm tra lại chính tả."
+            actionLabel="Quay lại Dashboard"
+            onAction={() => navigate("/admin/dashboard")}
+          />
         </div>
       ) : (
-        <div className="space-y-12">
-          {/* Products Results */}
-          <section>
-            <SectionHeader 
-              icon={FiPackage} 
-              title="Sản phẩm" 
-              count={results.products?.length || 0} 
-              colorClass="bg-indigo-600" 
-            />
-            {results.products?.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {results.products.map((p, idx) => (
-                  <Motion.div
+        <div className="space-y-4">
+          {showProducts && prodCount > 0 && (
+            <section className="adm-panel overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[var(--adm-border)] bg-[var(--adm-surface-2)]/60 flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--adm-text-1)]">
+                  <FiPackage className="size-3.5 text-[var(--adm-accent)]" />
+                  Sản phẩm
+                </span>
+                <span className="text-[10px] adm-mono text-[var(--adm-text-3)]">{prodCount}</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 divide-y md:divide-y-0 md:gap-px bg-[var(--adm-border)]">
+                {results.products.map((p) => (
+                  <div
                     key={p.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.04 }}
-                    className="bg-white dark:bg-dark-surface rounded-lg border border-slate-200 dark:border-dark-border p-3.5 hover:border-primary/40 transition-colors group"
+                    className="bg-[var(--adm-surface-1)] hover:bg-[var(--adm-surface-2)]/70 p-3.5 flex gap-3 min-w-0 transition-colors"
                   >
-                    <div className="flex gap-3 min-w-0">
-                      <MediaThumb
-                        src={getProductImage(p)}
-                        alt={p.name || "Sản phẩm"}
-                        variant="table"
-                        fallbackType="product"
-                        className="size-12"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <h4
-                          className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-white group-hover:text-primary transition-colors line-clamp-2 break-words [overflow-wrap:anywhere] leading-snug"
-                          title={p.name}
+                    <MediaThumb
+                      src={getProductImage(p)}
+                      alt={p.name || "Sản phẩm"}
+                      variant="table"
+                      fallbackType="product"
+                      className="size-11 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs font-semibold text-[var(--adm-text-1)] line-clamp-1">
+                        {p.name}
+                      </h4>
+                      <p className="text-[10px] adm-mono text-[var(--adm-text-3)] mt-0.5">
+                        SKU: {p.sku || "N/A"}
+                      </p>
+                      <div className="flex items-center justify-between mt-2">
+                        <span className="text-xs font-semibold adm-mono text-[var(--adm-emerald)]">
+                          {priceFormatter.format(p.basePrice || 0)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/admin/product/edit/${p.id}`)}
+                          className="size-7 inline-flex items-center justify-center rounded-md bg-[var(--adm-surface-2)] hover:bg-[var(--adm-accent-solid)] text-[var(--adm-text-2)] hover:text-white border border-[var(--adm-border)] transition-colors cursor-pointer"
                         >
-                          {p.name}
-                        </h4>
-                        <p className="text-[10px] font-mono font-semibold text-slate-400 dark:text-dark-text-secondary uppercase mt-1 whitespace-nowrap">
-                          SKU: {p.sku || "N/A"}
-                        </p>
-                        <div className="flex items-center justify-between mt-2">
-                          <span className="text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                            {formatPrice(p.basePrice || 0)}
-                          </span>
-                          <button
-                            onClick={() => navigate(`/admin/product/edit/${p.id}`)}
-                            className="size-8 inline-flex items-center justify-center bg-slate-50 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary rounded-md hover:bg-primary hover:text-white transition-colors border border-slate-200/70 dark:border-dark-border"
-                          >
-                             <FiEdit2 size={14} />
-                          </button>
-                        </div>
+                          <FiEdit2 className="size-3.5" />
+                        </button>
                       </div>
                     </div>
-                  </Motion.div>
+                  </div>
                 ))}
               </div>
-            ) : (
-              <div className="bg-slate-50/50 dark:bg-dark-bg/50 rounded-2xl p-10 text-center border border-dashed border-slate-200 dark:border-dark-border transition-colors">
-                <p className="text-slate-400 dark:text-dark-text-secondary font-bold text-sm italic">Không tìm thấy sản phẩm nào</p>
-              </div>
-            )}
-          </section>
+            </section>
+          )}
 
-          {/* Orders Results */}
-          <section>
-            <SectionHeader 
-              icon={FiShoppingBag} 
-              title="Đơn hàng" 
-              count={results.orders?.length || 0} 
-              colorClass="bg-emerald-500" 
-            />
-            {results.orders?.length > 0 ? (
-               <div className="bg-white dark:bg-dark-surface rounded-[2.5rem] border border-slate-100 dark:border-dark-border shadow-soft overflow-hidden transition-colors">
-                  <div className="overflow-x-auto custom-scrollbar">
-                    <table className="w-full text-left min-w-[600px] md:min-w-full">
-                      <thead>
-                        <tr className="bg-slate-50/50 dark:bg-dark-bg/50 border-b border-slate-100 dark:border-dark-border">
-                          <th className="px-4 sm:px-6 md:px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">Mã đơn</th>
-                          <th className="px-4 sm:px-6 md:px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">Khách hàng</th>
-                          <th className="px-4 sm:px-6 md:px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">Ngày đặt</th>
-                          <th className="px-4 sm:px-6 md:px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary text-right">Tổng tiền</th>
-                          <th className="px-4 sm:px-6 md:px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary text-center">Trạng thái</th>
-                          <th className="px-4 sm:px-6 md:px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary text-right">Thao tác</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-50 dark:divide-dark-border">
-                        {results.orders.map((o) => (
-                          <tr 
-                            key={o.id} 
-                            className="hover:bg-emerald-50/10 dark:hover:bg-emerald-500/5 transition-colors group cursor-pointer"
-                            onClick={() => navigate(`/admin/orders?search=${o.orderCode}`)}
+          {showOrders && orderCount > 0 && (
+            <section className="adm-panel overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[var(--adm-border)] bg-[var(--adm-surface-2)]/60 flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--adm-text-1)]">
+                  <FiShoppingBag className="size-3.5 text-[var(--adm-emerald)]" />
+                  Đơn hàng
+                </span>
+                <span className="text-[10px] adm-mono text-[var(--adm-text-3)]">{orderCount}</span>
+              </div>
+              <div className="overflow-x-auto adm-scrollbar">
+                <table className="w-full text-left min-w-[600px]">
+                  <thead>
+                    <tr className="border-b border-[var(--adm-border)] bg-[var(--adm-surface-2)]/30">
+                      <th className="px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">Mã đơn</th>
+                      <th className="px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">Khách hàng</th>
+                      <th className="px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">Ngày đặt</th>
+                      <th className="px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-right">Tổng tiền</th>
+                      <th className="px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-center">Trạng thái</th>
+                      <th className="px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-right">Xem</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--adm-border)]">
+                    {results.orders.map((o) => (
+                      <tr
+                        key={o.id}
+                        onClick={() => navigate(`/admin/orders?search=${o.orderCode}`)}
+                        className="hover:bg-[var(--adm-surface-2)]/60 transition-colors cursor-pointer"
+                      >
+                        <td className="px-4 py-2.5 text-xs font-semibold adm-mono text-[var(--adm-text-1)]">
+                          #{o.orderCode}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs text-[var(--adm-text-2)]">
+                          {o.user?.username || "Ẩn danh"}
+                        </td>
+                        <td className="px-4 py-2.5 text-[11px] adm-mono text-[var(--adm-text-3)]">
+                          {o.createdAt ? new Date(o.createdAt).toLocaleDateString("vi-VN") : "—"}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs font-semibold adm-mono text-[var(--adm-text-1)] text-right">
+                          {priceFormatter.format(o.totalPrice || 0)}
+                        </td>
+                        <td className="px-4 py-2.5 text-center">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                              o.status === "delivered"
+                                ? "bg-[var(--adm-emerald-soft)] text-[var(--adm-emerald)]"
+                                : "bg-[var(--adm-amber-soft)] text-[var(--adm-amber)]"
+                            }`}
                           >
-                            <td className="px-4 sm:px-6 md:px-8 py-3.5">
-                              <span className="text-sm font-black text-slate-800 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">#{o.orderCode}</span>
-                            </td>
-                            <td className="px-4 sm:px-6 md:px-8 py-3.5">
-                              <span className="text-sm font-bold text-slate-600 dark:text-dark-text-secondary transition-colors truncate max-w-[150px] block">{o.user?.username || "Ẩn danh"}</span>
-                            </td>
-                            <td className="px-4 sm:px-6 md:px-8 py-3.5">
-                              <span className="text-[11px] font-bold text-slate-400 dark:text-dark-text-secondary whitespace-nowrap">{o.createdAt ? new Date(o.createdAt).toLocaleDateString('vi-VN') : "—"}</span>
-                            </td>
-                            <td className="px-4 sm:px-6 md:px-8 py-3.5 text-right">
-                              <span className="text-sm font-black text-slate-900 dark:text-white transition-colors whitespace-nowrap">{formatPrice(o.totalPrice || 0)}</span>
-                            </td>
-                            <td className="px-4 sm:px-6 md:px-8 py-3.5 text-center">
-                              <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest whitespace-nowrap ${o.status === 'delivered' ? 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400'}`}>
-                                {o.status}
-                              </span>
-                            </td>
-                            <td className="px-4 sm:px-6 md:px-8 py-3.5 text-right">
-                              <button 
-                                className="p-2 bg-slate-50 dark:bg-dark-bg text-slate-400 dark:text-dark-text-secondary rounded-xl group-hover:bg-emerald-500 group-hover:text-white transition-all shadow-sm dark:border dark:border-transparent dark:group-hover:border-emerald-500"
-                              >
-                                <FiEye className="size-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-               </div>
-            ) : (
-              <div className="bg-slate-50/50 dark:bg-dark-bg/50 rounded-2xl p-10 text-center border border-dashed border-slate-200 dark:border-dark-border transition-colors">
-                <p className="text-slate-400 dark:text-dark-text-secondary font-bold text-sm italic">Không tìm thấy đơn hàng nào</p>
+                            {o.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-right">
+                          <span className="inline-flex size-7 items-center justify-center rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-2)]">
+                            <FiEye className="size-3.5" />
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            )}
-          </section>
+            </section>
+          )}
 
-          {/* Users Results */}
-          <section>
-            <SectionHeader 
-              icon={FiUsers} 
-              title="Khách hàng" 
-              count={results.users?.length || 0} 
-              colorClass="bg-rose-500" 
-            />
-            {results.users?.length > 0 ? (
-               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {results.users.map((u) => (
-                    <div key={u.id} className="bg-white dark:bg-dark-surface rounded-[2rem] border border-slate-100 dark:border-dark-border p-6 shadow-soft hover:shadow-xl dark:hover:shadow-none transition-all group text-center">
-                       <div className="size-16 rounded-2xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center text-rose-500 dark:text-rose-400 text-2xl font-black mx-auto mb-4 group-hover:bg-rose-500 dark:group-hover:bg-rose-500 group-hover:text-white transition-all shadow-inner">
-                          {u.username?.charAt(0).toUpperCase() || "U"}
-                       </div>
-                       <h4 className="font-black text-slate-800 dark:text-white truncate">{u.username}</h4>
-                       <p className="text-xs text-slate-400 dark:text-dark-text-secondary font-bold mt-1 truncate">{u.email}</p>
-                       <button 
-                        onClick={() => navigate(`/admin/users?editId=${u.id}`)}
-                        className="mt-6 w-full py-3 bg-slate-50 dark:bg-dark-bg text-slate-400 dark:text-dark-text-secondary rounded-xl hover:bg-rose-500 hover:text-white transition-all font-black text-[10px] uppercase tracking-widest shadow-sm dark:border dark:border-transparent dark:hover:border-rose-500"
-                       >
-                         Quản lý khách hàng
-                       </button>
+          {showUsers && userCount > 0 && (
+            <section className="adm-panel overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[var(--adm-border)] bg-[var(--adm-surface-2)]/60 flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--adm-text-1)]">
+                  <FiUsers className="size-3.5 text-[var(--adm-rose)]" />
+                  Khách hàng
+                </span>
+                <span className="text-[10px] adm-mono text-[var(--adm-text-3)]">{userCount}</span>
+              </div>
+              <div className="divide-y divide-[var(--adm-border)]">
+                {results.users.map((u) => (
+                  <div
+                    key={u.id}
+                    className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[var(--adm-surface-2)]/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="size-8 rounded-md bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] flex items-center justify-center text-xs font-bold shrink-0">
+                        {u.username?.charAt(0).toUpperCase() || "U"}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[var(--adm-text-1)] truncate">
+                          {u.username}
+                        </p>
+                        <p className="text-[11px] adm-mono text-[var(--adm-text-3)] truncate">
+                          {u.email}
+                        </p>
+                      </div>
                     </div>
-                  ))}
-               </div>
-            ) : (
-              <div className="bg-slate-50/50 dark:bg-dark-bg/50 rounded-2xl p-10 text-center border border-dashed border-slate-200 dark:border-dark-border transition-colors">
-                <p className="text-slate-400 dark:text-dark-text-secondary font-bold text-sm italic">Không tìm thấy khách hàng nào</p>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/admin/users?editId=${u.id}`)}
+                      className="h-7 px-2.5 rounded-md bg-[var(--adm-surface-2)] hover:bg-[var(--adm-accent-solid)] text-[var(--adm-text-2)] hover:text-white border border-[var(--adm-border)] text-[11px] font-medium transition-colors cursor-pointer shrink-0"
+                    >
+                      Quản lý
+                    </button>
+                  </div>
+                ))}
               </div>
-            )}
-          </section>
+            </section>
+          )}
         </div>
-      )}
-
-      {/* Empty State */}
-      {!loading && totalCount === 0 && (
-        <EmptyState
-          icon={FiX}
-          title="Rất tiếc, không có kết quả nào!"
-          description="Vui lòng thử tìm kiếm với từ khóa khác hoặc kiểm tra lại chính tả."
-          actionLabel="Quay lại Dashboard"
-          onAction={() => navigate("/admin/dashboard")}
-        />
       )}
     </AdminPageShell>
   );
