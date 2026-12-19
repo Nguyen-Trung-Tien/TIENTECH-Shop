@@ -79,7 +79,11 @@ export const LiveChatConsole: React.FC = () => {
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  const { data: sessionsRes, isFetching: loading } = useQuery({
+  const {
+    data: sessionsRes,
+    isLoading: sessionsInitialLoading,
+    isFetching: loading,
+  } = useQuery({
     queryKey: queryKeys.liveChat.sessions(statusFilter, page),
     placeholderData: keepPreviousData,
     staleTime: 10 * 1000,
@@ -98,7 +102,11 @@ export const LiveChatConsole: React.FC = () => {
   const totalPages = sessionsRes?.pagination?.totalPages || 1;
   const totalItems = sessionsRes?.pagination?.totalItems ?? sessions.length;
 
-  const { data: messagesRes } = useQuery({
+  const {
+    data: messagesRes,
+    isLoading: messagesInitialLoading,
+    isFetching: messagesFetching,
+  } = useQuery({
     queryKey: queryKeys.liveChat.messages(selectedId),
     enabled: Boolean(selectedId),
     staleTime: 5 * 1000,
@@ -413,12 +421,49 @@ export const LiveChatConsole: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100dvh-15rem)] min-h-[400px] lg:h-[620px] min-w-0">
         <div
-          className={`bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex-col justify-between gap-3 overflow-hidden shadow-sm ${
+          className={`relative bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex-col justify-between gap-3 overflow-hidden shadow-sm ${
             selectedId ? "hidden lg:flex" : "flex"
           }`}
         >
-          <div className="space-y-2 overflow-y-auto flex-1 pr-1">
-            {sessions.length === 0 ? (
+          {/* Top Shimmer Progress Bar while refreshing sessions */}
+          {loading && !sessionsInitialLoading && (
+            <div
+              aria-hidden="true"
+              className="absolute top-0 left-0 right-0 h-0.5 overflow-hidden bg-primary/15 z-10"
+            >
+              <div className="h-full w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent animate-[shimmer_1.2s_infinite]" />
+            </div>
+          )}
+
+          <div
+            className={`space-y-2 overflow-y-auto flex-1 pr-1 transition-opacity duration-200 ${
+              loading && sessions.length > 0 ? "opacity-65" : "opacity-100"
+            }`}
+          >
+            {sessionsInitialLoading || (loading && sessions.length === 0) ? (
+              <div
+                aria-busy="true"
+                aria-label="Loading chat sessions"
+                className="space-y-2.5 py-1"
+              >
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl border border-slate-100 dark:border-dark-border space-y-2.5 animate-pulse"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="size-3.5 rounded bg-slate-200 dark:bg-slate-700 shrink-0" />
+                      <div className="size-8 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" />
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="h-3 w-2/3 rounded bg-slate-200 dark:bg-slate-700" />
+                        <div className="h-2.5 w-4/5 rounded bg-slate-100 dark:bg-slate-800" />
+                      </div>
+                      <div className="h-5 w-14 rounded-full bg-slate-200 dark:bg-slate-700 shrink-0" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : sessions.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 text-center text-slate-400">
                 <MessageSquare className="size-8 mb-2 opacity-30" />
                 <p className="text-xs font-medium">{t("liveChatUi.emptySessions")}</p>
@@ -592,10 +637,49 @@ export const LiveChatConsole: React.FC = () => {
                   </p>
                 </div>
               )}
-              <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/40 dark:bg-dark-bg/20">
-                {messages.map((m) => (
+              <div className="relative flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/40 dark:bg-dark-bg/20">
+                {/* Subtle Sync Bar when refreshing messages */}
+                {messagesFetching && !messagesInitialLoading && (
                   <div
+                    aria-hidden="true"
+                    className="sticky top-0 left-0 right-0 -mx-4 -mt-4 mb-2 h-0.5 overflow-hidden bg-primary/15 z-10"
+                  >
+                    <div className="h-full w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent animate-[shimmer_1.2s_infinite]" />
+                  </div>
+                )}
+
+                {messagesInitialLoading || (messagesFetching && messages.length === 0) ? (
+                  <div
+                    aria-busy="true"
+                    aria-label="Loading messages"
+                    className="space-y-4 py-2"
+                  >
+                    {[
+                      { align: "items-start", w: "w-3/5", h: "h-12" },
+                      { align: "items-end", w: "w-1/2", h: "h-10" },
+                      { align: "items-start", w: "w-2/3", h: "h-16" },
+                      { align: "items-end", w: "w-2/5", h: "h-10" },
+                      { align: "items-start", w: "w-1/2", h: "h-12" },
+                    ].map((row, idx) => (
+                      <div key={idx} className={`flex flex-col ${row.align} animate-pulse gap-1.5`}>
+                        <div className="h-2.5 w-20 rounded bg-slate-200 dark:bg-slate-700" />
+                        <div
+                          className={`${row.w} ${row.h} rounded-2xl ${
+                            row.align === "items-end"
+                              ? "bg-primary/20 rounded-br-sm"
+                              : "bg-slate-200/80 dark:bg-slate-800 rounded-bl-sm"
+                          }`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                messages.map((m) => (
+                  <Motion.div
                     key={m.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18 }}
                     className={`flex flex-col ${
                       m.senderRole === "agent"
                         ? "items-end"
@@ -634,8 +718,9 @@ export const LiveChatConsole: React.FC = () => {
                         </div>
                       </div>
                     )}
-                  </div>
-                ))}
+                  </Motion.div>
+                ))
+                )}
                 <div ref={messagesEndRef} />
               </div>
               {selectedSession?.status === "closed" ? (

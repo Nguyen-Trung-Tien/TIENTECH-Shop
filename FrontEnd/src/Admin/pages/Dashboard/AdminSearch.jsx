@@ -12,8 +12,11 @@ import {
   CreditCard,
   TicketPercent,
   Layers,
+  Clock,
+  Loader2,
+  Compass,
 } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import MediaThumb from "../../components/MediaThumb";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -24,6 +27,10 @@ import { getProductImage } from "../../../utils/imageHelper";
 import { AdminTableSkeleton } from "../../../components/Loading";
 import AdminPageShell from "../../components/AdminPageShell";
 import { EmptyState, ErrorState } from "../../../components/ui";
+import { getAdminDomains } from "../../config/adminNavigation";
+
+const RECENT_SEARCHES_KEY = "tientech_admin_recent_searches";
+const MAX_RECENT_SEARCHES = 6;
 
 const priceFormatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -77,6 +84,42 @@ const QUICK_MODULES = [
   },
 ];
 
+const readRecentSearches = () => {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT_SEARCHES) : [];
+  } catch {
+    return [];
+  }
+};
+
+const normalizeVi = (str = "") =>
+  String(str)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+
+const HighlightText = ({ text = "", keyword = "" }) => {
+  const safeText = String(text || "");
+  const cleanKey = String(keyword || "").trim();
+  if (!cleanKey) return <>{safeText}</>;
+
+  const idx = safeText.toLowerCase().indexOf(cleanKey.toLowerCase());
+  if (idx === -1) return <>{safeText}</>;
+
+  return (
+    <>
+      {safeText.slice(0, idx)}
+      <mark className="bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] rounded px-0.5 font-semibold">
+        {safeText.slice(idx, idx + cleanKey.length)}
+      </mark>
+      {safeText.slice(idx + cleanKey.length)}
+    </>
+  );
+};
+
 const AdminSearch = () => {
   const { t } = useTranslation("admin");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -85,27 +128,136 @@ const AdminSearch = () => {
   const trimmedQuery = query.trim();
 
   const [inputValue, setInputValue] = useState(query);
+  const [debouncedInput, setDebouncedInput] = useState(query.trim());
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [highlightedIdx, setHighlightedIdx] = useState(-1);
   const [activeTab, setActiveTab] = useState("all");
+  const [recentSearches, setRecentSearches] = useState(() => readRecentSearches());
 
+  const containerRef = useRef(null);
+
+  // Sync URL query to input
   useEffect(() => {
     setInputValue(query);
+    setDebouncedInput(query.trim());
   }, [query]);
+
+  // Debounce live typing for smart autocomplete
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedInput(inputValue.trim());
+    }, 240);
+    return () => clearTimeout(timer);
+  }, [inputValue]);
+
+  // Close suggestions dropdown on outside click
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const onOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [dropdownOpen]);
+
+  const saveRecentSearch = (term) => {
+    const clean = term.trim();
+    if (!clean) return;
+    setRecentSearches((prev) => {
+      const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(
+        0,
+        MAX_RECENT_SEARCHES,
+      );
+      try {
+        localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  };
+
+  const removeRecentSearch = (term) => {
+    setRecentSearches((prev) => {
+      const next = prev.filter((item) => item !== term);
+      try {
+        localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const clearRecentSearches = () => {
+    setRecentSearches([]);
+    try {
+      localStorage.removeItem(RECENT_SEARCHES_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const submitSearch = (val) => {
     const next = val.trim();
+    setDropdownOpen(false);
+    setHighlightedIdx(-1);
     if (!next) {
       setSearchParams({}, { replace: true });
     } else {
+      saveRecentSearch(next);
       setSearchParams({ q: next }, { replace: true });
     }
     setActiveTab("all");
   };
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    submitSearch(inputValue);
-  };
+  // All admin routes for smart page suggestions
+  const allNavItems = useMemo(() => {
+    const domains = getAdminDomains(t);
+    return domains.flatMap((d) =>
+      d.items.map((item) => ({
+        to: item.to,
+        label: item.label,
+        group: d.label,
+        icon: item.icon,
+      })),
+    );
+  }, [t]);
 
+  const matchedPages = useMemo(() => {
+    const clean = normalizeVi(inputValue.trim());
+    if (!clean) return [];
+    return allNavItems
+      .filter(
+        (item) =>
+          normalizeVi(item.label).includes(clean) ||
+          normalizeVi(item.group).includes(clean) ||
+          normalizeVi(item.to).includes(clean),
+      )
+      .slice(0, 4);
+  }, [allNavItems, inputValue]);
+
+  // Live autocomplete query (runs as user types)
+  const { data: suggestData, isFetching: suggestFetching } = useQuery({
+    queryKey: queryKeys.admin.search(debouncedInput),
+    enabled: dropdownOpen && debouncedInput.length >= 2,
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const res = await globalSearchApi(debouncedInput);
+      if (res && res.errCode === 0) {
+        return {
+          products: res.data?.products || [],
+          orders: res.data?.orders || [],
+          users: res.data?.users || [],
+        };
+      }
+      return { products: [], orders: [], users: [] };
+    },
+  });
+
+  // Main results query (synced to URL ?q=)
   const {
     data: results = { products: [], orders: [], users: [] },
     isLoading: loading,
@@ -128,6 +280,81 @@ const AdminSearch = () => {
     },
   });
 
+  // Flatten keyboard-navigable suggestions
+  const flatSuggestions = useMemo(() => {
+    const list = [];
+    const typing = inputValue.trim();
+    if (!typing) {
+      recentSearches.forEach((term) => {
+        list.push({ type: "recent", id: `recent-${term}`, term });
+      });
+      return list;
+    }
+
+    matchedPages.forEach((pg) => {
+      list.push({ type: "page", id: `page-${pg.to}`, ...pg });
+    });
+
+    (suggestData?.products || []).slice(0, 4).forEach((p) => {
+      list.push({ type: "product", id: `prod-${p.id}`, data: p });
+    });
+    (suggestData?.orders || []).slice(0, 3).forEach((o) => {
+      list.push({ type: "order", id: `order-${o.id}`, data: o });
+    });
+    (suggestData?.users || []).slice(0, 3).forEach((u) => {
+      list.push({ type: "user", id: `user-${u.id}`, data: u });
+    });
+
+    return list;
+  }, [inputValue, recentSearches, matchedPages, suggestData]);
+
+  const handleSelectSuggestion = (item) => {
+    setDropdownOpen(false);
+    setHighlightedIdx(-1);
+    if (item.type === "recent") {
+      setInputValue(item.term);
+      submitSearch(item.term);
+    } else if (item.type === "page") {
+      navigate(item.to);
+    } else if (item.type === "product") {
+      saveRecentSearch(item.data.name || inputValue);
+      navigate(`/admin/product/edit/${item.data.id}`);
+    } else if (item.type === "order") {
+      saveRecentSearch(item.data.orderCode || inputValue);
+      navigate(`/admin/orders?search=${encodeURIComponent(item.data.orderCode || "")}`);
+    } else if (item.type === "user") {
+      saveRecentSearch(item.data.username || item.data.email || inputValue);
+      navigate(`/admin/users?editId=${item.data.id}`);
+    }
+  };
+
+  const handleInputKeyDown = (e) => {
+    if (!dropdownOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      setDropdownOpen(true);
+      return;
+    }
+    if (e.key === "Escape") {
+      setDropdownOpen(false);
+      setHighlightedIdx(-1);
+      return;
+    }
+    if (e.key === "ArrowDown" && flatSuggestions.length > 0) {
+      e.preventDefault();
+      setHighlightedIdx((prev) => (prev + 1) % flatSuggestions.length);
+    } else if (e.key === "ArrowUp" && flatSuggestions.length > 0) {
+      e.preventDefault();
+      setHighlightedIdx((prev) => (prev <= 0 ? flatSuggestions.length - 1 : prev - 1));
+    } else if (e.key === "Enter" && highlightedIdx >= 0 && flatSuggestions[highlightedIdx]) {
+      e.preventDefault();
+      handleSelectSuggestion(flatSuggestions[highlightedIdx]);
+    }
+  };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    submitSearch(inputValue);
+  };
+
   const prodCount = results?.products?.length || 0;
   const orderCount = results?.orders?.length || 0;
   const userCount = results?.users?.length || 0;
@@ -144,6 +371,11 @@ const AdminSearch = () => {
   const showOrders = activeTab === "all" || activeTab === "orders";
   const showUsers = activeTab === "all" || activeTab === "users";
 
+  const showDropdown =
+    dropdownOpen &&
+    ((!inputValue.trim() && recentSearches.length > 0) ||
+      inputValue.trim().length > 0);
+
   return (
     <AdminPageShell
       title={
@@ -154,7 +386,7 @@ const AdminSearch = () => {
           <span>Tìm kiếm toàn cục</span>
         </span>
       }
-      subtitle="Tra cứu tức thì sản phẩm, đơn hàng, mã giao dịch và khách hàng trên toàn hệ thống."
+      subtitle="Tra cứu tức thì sản phẩm, đơn hàng, mã giao dịch và khách hàng với gợi ý thông minh."
       badge={
         trimmedQuery ? (
           <span className="px-3 py-1 rounded-full bg-[var(--adm-accent-soft)] border border-[var(--adm-accent-border)] text-xs font-semibold adm-mono text-[var(--adm-accent)]">
@@ -163,41 +395,326 @@ const AdminSearch = () => {
         ) : null
       }
     >
-      {/* Prominent Live Search Hero Card */}
-      <div className="adm-panel p-5 sm:p-6 space-y-4">
-        <form onSubmit={handleFormSubmit} className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1 min-w-0">
-            <FiSearch className="size-5 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--adm-accent)] pointer-events-none" />
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Nhập tên sản phẩm, SKU, mã đơn hàng (#ORD-...), tên hoặc email khách hàng..."
-              className="w-full h-12 pl-12 pr-10 rounded-xl bg-[var(--adm-surface-2)] focus:bg-[var(--adm-surface-1)] border border-[var(--adm-border-strong)] focus:border-[var(--adm-accent)] focus:ring-4 focus:ring-[var(--adm-accent-soft)] text-sm font-medium text-[var(--adm-text-1)] placeholder:text-[var(--adm-text-3)] outline-none transition-all"
-            />
-            {inputValue && (
-              <button
-                type="button"
-                onClick={() => {
-                  setInputValue("");
-                  submitSearch("");
+      {/* Live Smart Search Hero Card */}
+      <div className="adm-panel p-5 sm:p-6 space-y-4 overflow-visible relative z-20">
+        <div ref={containerRef} className="relative">
+          <form onSubmit={handleFormSubmit} className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1 min-w-0">
+              <FiSearch className="size-5 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--adm-accent)] pointer-events-none" />
+              <input
+                type="text"
+                role="combobox"
+                aria-expanded={showDropdown}
+                aria-autocomplete="list"
+                autoComplete="off"
+                value={inputValue}
+                onFocus={() => setDropdownOpen(true)}
+                onKeyDown={handleInputKeyDown}
+                onChange={(e) => {
+                  setInputValue(e.target.value);
+                  setDropdownOpen(true);
+                  setHighlightedIdx(-1);
                 }}
-                aria-label="Xóa từ khóa"
-                className="size-7 rounded-lg absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-3)] transition-colors cursor-pointer"
-              >
-                <FiX className="size-4" />
-              </button>
-            )}
-          </div>
+                placeholder="Gõ để nhận gợi ý ngay: tên sản phẩm, SKU, mã đơn (#ORD-...), email, tên trang..."
+                className="w-full h-12 pl-12 pr-20 rounded-xl bg-[var(--adm-surface-2)] focus:bg-[var(--adm-surface-1)] border border-[var(--adm-border-strong)] focus:border-[var(--adm-accent)] focus:ring-4 focus:ring-[var(--adm-accent-soft)] text-sm font-medium text-[var(--adm-text-1)] placeholder:text-[var(--adm-text-3)] outline-none transition-all"
+              />
+              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {suggestFetching && inputValue.trim().length >= 2 && (
+                  <Loader2 className="size-4 animate-spin text-[var(--adm-accent)] mr-1" />
+                )}
+                {inputValue && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputValue("");
+                      setDebouncedInput("");
+                      submitSearch("");
+                    }}
+                    aria-label="Xóa từ khóa"
+                    className="size-7 rounded-lg flex items-center justify-center text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-3)] transition-colors cursor-pointer"
+                  >
+                    <FiX className="size-4" />
+                  </button>
+                )}
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            className="h-12 px-6 rounded-xl adm-btn-primary text-sm font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-2 shrink-0"
-          >
-            <FiSearch className="size-4" />
-            <span>Tìm kiếm</span>
-          </button>
-        </form>
+            <button
+              type="submit"
+              className="h-12 px-6 rounded-xl adm-btn-primary text-sm font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-2 shrink-0"
+            >
+              <FiSearch className="size-4" />
+              <span>Tìm kiếm</span>
+            </button>
+          </form>
+
+          {/* Smart Live Suggestions Dropdown */}
+          {showDropdown && (
+            <div
+              role="listbox"
+              className="absolute left-0 right-0 sm:right-[140px] top-full mt-2 rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border-strong)] shadow-[var(--adm-shadow-panel)] overflow-hidden z-40 max-h-[420px] overflow-y-auto adm-scrollbar"
+            >
+              {!inputValue.trim() ? (
+                <div className="p-2">
+                  <div className="px-3 py-1.5 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">
+                      <Clock className="size-3.5" />
+                      Tìm kiếm gần đây
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearRecentSearches}
+                      className="text-[11px] font-medium text-[var(--adm-rose)] hover:underline cursor-pointer"
+                    >
+                      Xóa tất cả
+                    </button>
+                  </div>
+                  <div className="space-y-0.5 mt-1">
+                    {recentSearches.map((term, idx) => {
+                      const active = highlightedIdx === idx;
+                      return (
+                        <div
+                          key={term}
+                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer transition-colors ${
+                            active
+                              ? "bg-[var(--adm-accent-soft)] text-[var(--adm-accent)]"
+                              : "hover:bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+                          }`}
+                          onMouseEnter={() => setHighlightedIdx(idx)}
+                          onClick={() => handleSelectSuggestion({ type: "recent", term })}
+                        >
+                          <span className="flex items-center gap-2.5 text-sm truncate">
+                            <Clock className="size-3.5 text-[var(--adm-text-3)] shrink-0" />
+                            <span className="truncate">{term}</span>
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Xóa ${term}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeRecentSearch(term);
+                            }}
+                            className="size-6 rounded-md flex items-center justify-center text-[var(--adm-text-3)] hover:text-[var(--adm-rose)] hover:bg-[var(--adm-rose-soft)] cursor-pointer shrink-0"
+                          >
+                            <FiX className="size-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="p-2 space-y-2">
+                  {/* Matched Pages */}
+                  {matchedPages.length > 0 && (
+                    <div>
+                      <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
+                        <Compass className="size-3.5" />
+                        Trang quản trị
+                      </p>
+                      <div className="space-y-0.5">
+                        {matchedPages.map((pg, i) => {
+                          const Icon = pg.icon;
+                          const flatIdx = flatSuggestions.findIndex((s) => s.id === `page-${pg.to}`);
+                          const active = highlightedIdx === flatIdx;
+                          return (
+                            <button
+                              key={`${pg.to}-${i}`}
+                              type="button"
+                              onMouseEnter={() => setHighlightedIdx(flatIdx)}
+                              onClick={() => handleSelectSuggestion({ type: "page", ...pg })}
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                                active ? "bg-[var(--adm-accent-soft)]" : "hover:bg-[var(--adm-surface-2)]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5 min-w-0">
+                                <span className="size-7 rounded-lg bg-[var(--adm-surface-2)] text-[var(--adm-accent)] flex items-center justify-center shrink-0">
+                                  <Icon className="size-3.5" />
+                                </span>
+                                <span className="text-sm font-medium text-[var(--adm-text-1)] truncate">
+                                  <HighlightText text={pg.label} keyword={inputValue} />
+                                </span>
+                              </span>
+                              <span className="text-[11px] text-[var(--adm-text-3)] shrink-0">
+                                {pg.group}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Loading Skeleton inside dropdown */}
+                  {suggestFetching && !suggestData && inputValue.trim().length >= 2 && (
+                    <div className="px-3 py-2 space-y-2 animate-pulse">
+                      {[0, 1, 2].map((i) => (
+                        <div key={i} className="flex items-center gap-3">
+                          <div className="size-9 rounded-lg bg-[var(--adm-surface-2)] shrink-0" />
+                          <div className="flex-1 space-y-1.5">
+                            <div className="h-3 w-2/3 rounded bg-[var(--adm-surface-2)]" />
+                            <div className="h-2.5 w-1/3 rounded bg-[var(--adm-surface-2)]" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Matched Products */}
+                  {(suggestData?.products || []).length > 0 && (
+                    <div>
+                      <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
+                        <FiPackage className="size-3.5 text-[var(--adm-accent)]" />
+                        Sản phẩm gợi ý
+                      </p>
+                      <div className="space-y-0.5">
+                        {suggestData.products.slice(0, 4).map((p) => {
+                          const flatIdx = flatSuggestions.findIndex((s) => s.id === `prod-${p.id}`);
+                          const active = highlightedIdx === flatIdx;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onMouseEnter={() => setHighlightedIdx(flatIdx)}
+                              onClick={() => handleSelectSuggestion({ type: "product", data: p })}
+                              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                                active ? "bg-[var(--adm-accent-soft)]" : "hover:bg-[var(--adm-surface-2)]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-3 min-w-0">
+                                <MediaThumb
+                                  src={getProductImage(p)}
+                                  alt={p.name}
+                                  variant="table"
+                                  fallbackType="product"
+                                  className="size-9 rounded-lg shrink-0"
+                                />
+                                <span className="min-w-0">
+                                  <span className="block text-sm font-medium text-[var(--adm-text-1)] truncate">
+                                    <HighlightText text={p.name} keyword={inputValue} />
+                                  </span>
+                                  <span className="block text-[11px] adm-mono text-[var(--adm-text-3)]">
+                                    SKU: {p.sku || "N/A"}
+                                  </span>
+                                </span>
+                              </span>
+                              <span className="text-xs font-semibold adm-mono text-[var(--adm-emerald)] shrink-0">
+                                {priceFormatter.format(p.basePrice || 0)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Matched Orders */}
+                  {(suggestData?.orders || []).length > 0 && (
+                    <div>
+                      <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
+                        <FiShoppingBag className="size-3.5 text-[var(--adm-emerald)]" />
+                        Đơn hàng gợi ý
+                      </p>
+                      <div className="space-y-0.5">
+                        {suggestData.orders.slice(0, 3).map((o) => {
+                          const flatIdx = flatSuggestions.findIndex((s) => s.id === `order-${o.id}`);
+                          const active = highlightedIdx === flatIdx;
+                          return (
+                            <button
+                              key={o.id}
+                              type="button"
+                              onMouseEnter={() => setHighlightedIdx(flatIdx)}
+                              onClick={() => handleSelectSuggestion({ type: "order", data: o })}
+                              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                                active ? "bg-[var(--adm-accent-soft)]" : "hover:bg-[var(--adm-surface-2)]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5 min-w-0">
+                                <span className="size-8 rounded-lg bg-[var(--adm-emerald-soft)] text-[var(--adm-emerald)] flex items-center justify-center shrink-0">
+                                  <FiShoppingBag className="size-3.5" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-sm font-semibold adm-mono text-[var(--adm-text-1)] truncate">
+                                    #<HighlightText text={o.orderCode || String(o.id)} keyword={inputValue} />
+                                  </span>
+                                  <span className="block text-[11px] text-[var(--adm-text-3)] truncate">
+                                    {o.user?.username || "Khách hàng"} · {o.status}
+                                  </span>
+                                </span>
+                              </span>
+                              <span className="text-xs font-semibold adm-mono text-[var(--adm-text-1)] shrink-0">
+                                {priceFormatter.format(o.totalPrice || 0)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Matched Users */}
+                  {(suggestData?.users || []).length > 0 && (
+                    <div>
+                      <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
+                        <FiUsers className="size-3.5 text-[var(--adm-rose)]" />
+                        Khách hàng gợi ý
+                      </p>
+                      <div className="space-y-0.5">
+                        {suggestData.users.slice(0, 3).map((u) => {
+                          const flatIdx = flatSuggestions.findIndex((s) => s.id === `user-${u.id}`);
+                          const active = highlightedIdx === flatIdx;
+                          return (
+                            <button
+                              key={u.id}
+                              type="button"
+                              onMouseEnter={() => setHighlightedIdx(flatIdx)}
+                              onClick={() => handleSelectSuggestion({ type: "user", data: u })}
+                              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                                active ? "bg-[var(--adm-accent-soft)]" : "hover:bg-[var(--adm-surface-2)]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5 min-w-0">
+                                <span className="size-8 rounded-lg adm-btn-primary flex items-center justify-center text-xs font-bold shrink-0">
+                                  {u.username?.charAt(0).toUpperCase() || "U"}
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-sm font-medium text-[var(--adm-text-1)] truncate">
+                                    <HighlightText text={u.username || u.email} keyword={inputValue} />
+                                  </span>
+                                  <span className="block text-[11px] text-[var(--adm-text-3)] truncate">
+                                    <HighlightText text={u.email} keyword={inputValue} />
+                                  </span>
+                                </span>
+                              </span>
+                              <ArrowRight className="size-3.5 text-[var(--adm-text-3)] shrink-0" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Footer: View all results */}
+                  <div className="pt-1 border-t border-[var(--adm-border)]">
+                    <button
+                      type="button"
+                      onClick={() => submitSearch(inputValue)}
+                      className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-xs font-semibold text-[var(--adm-accent)] hover:bg-[var(--adm-accent-soft)] transition-colors cursor-pointer"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <FiSearch className="size-3.5" />
+                        Xem tất cả kết quả cho &ldquo;{inputValue.trim()}&rdquo;
+                      </span>
+                      <span className="text-[10px] adm-mono px-1.5 py-0.5 rounded bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-3)]">
+                        Enter ↵
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Quick Search Chips */}
         <div className="flex flex-wrap items-center gap-2">
@@ -350,7 +867,7 @@ const AdminSearch = () => {
                     />
                     <div className="min-w-0 flex-1 space-y-1">
                       <h3 className="text-sm font-semibold text-[var(--adm-text-1)] line-clamp-1 group-hover:text-[var(--adm-accent)] transition-colors">
-                        {p.name}
+                        <HighlightText text={p.name} keyword={trimmedQuery} />
                       </h3>
                       <p className="text-xs adm-mono text-[var(--adm-text-3)] truncate">
                         SKU: {p.sku || "N/A"}
@@ -412,10 +929,10 @@ const AdminSearch = () => {
                         className="hover:bg-[var(--adm-surface-2)]/60 transition-colors cursor-pointer"
                       >
                         <td className="px-5 py-3.5 text-sm font-semibold adm-mono text-[var(--adm-accent)]">
-                          #{o.orderCode}
+                          #<HighlightText text={o.orderCode} keyword={trimmedQuery} />
                         </td>
                         <td className="px-5 py-3.5 text-sm font-medium text-[var(--adm-text-1)]">
-                          {o.user?.username || "Ẩn danh"}
+                          <HighlightText text={o.user?.username || "Ẩn danh"} keyword={trimmedQuery} />
                         </td>
                         <td className="px-5 py-3.5 text-xs adm-mono text-[var(--adm-text-3)]">
                           {o.createdAt ? new Date(o.createdAt).toLocaleDateString("vi-VN") : "—"}
@@ -470,10 +987,10 @@ const AdminSearch = () => {
                       </span>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-[var(--adm-text-1)] truncate">
-                          {u.username}
+                          <HighlightText text={u.username} keyword={trimmedQuery} />
                         </p>
                         <p className="text-xs text-[var(--adm-text-3)] truncate">
-                          {u.email}
+                          <HighlightText text={u.email} keyword={trimmedQuery} />
                         </p>
                       </div>
                     </div>
