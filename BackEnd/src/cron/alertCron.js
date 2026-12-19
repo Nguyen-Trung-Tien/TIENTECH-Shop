@@ -1,6 +1,7 @@
 const cron = require("node-cron");
 const ProductAlertService = require("../services/marketing/ProductAlertService");
 const AbandonedCartRecoveryService = require("../services/order/AbandonedCartRecoveryService");
+const UserReminderService = require("../services/notification/UserReminderService");
 const { acquireCronLock, releaseLock } = require("../config/redis");
 const logger = require("../utils/logger");
 
@@ -12,6 +13,7 @@ const initAlertCron = (getIo = () => null) => {
       const io = typeof getIo === "function" ? getIo() : null;
       await ProductAlertService.processPendingAlerts(io);
       await AbandonedCartRecoveryService.scanAndNotify(io);
+      await UserReminderService.processAllReminders(io);
     } catch (error) {
       logger.error({ err: error?.message }, "initAlertCron error");
     } finally {
