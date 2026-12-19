@@ -38,3 +38,8 @@ export const updateWarrantyClaimApi = (
   id: number,
   payload: { status?: string; note: string }
 ) => axiosClient.put(`/warranty/${id}/claim`, payload);
+
+export const requestWarrantyClaimApi = (
+  id: number,
+  payload: { note: string; issueImages?: string[] }
+) => axiosClient.post(`/warranty/${id}/request-claim`, payload);

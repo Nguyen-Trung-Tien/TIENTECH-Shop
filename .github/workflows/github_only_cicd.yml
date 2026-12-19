@@ -94,8 +94,13 @@ jobs:
 
       - name: Feature & Security Regression Gate
         run: |
-          npm --prefix BackEnd exec jest tests/unit/accountAppeal.test.js tests/unit/orderReturnWindow.test.js tests/unit/voucherTargetedVisibility.test.js tests/unit/migrationsOrder.test.js tests/unit/phase1AdminModules.test.js
+          npm --prefix BackEnd exec jest tests/unit/accountAppeal.test.js tests/unit/orderReturnWindow.test.js tests/unit/voucherTargetedVisibility.test.js tests/unit/migrationsOrder.test.js tests/unit/phase1AdminModules.test.js tests/unit/chatAndVnpayService.test.js
           npm --prefix FrontEnd run test -- src/tests/accountSupport.test.jsx src/tests/contactManage.test.jsx src/tests/phase3FrontendArch.test.jsx src/tests/orderReturnWindow.test.jsx src/tests/voucherManageVisibility.test.jsx src/tests/ui3ProductDetail.test.jsx src/tests/newFeaturesPages.test.jsx
+
+      - name: New Modules Smoke Check (CMS, Loyalty, Shipping, Invoice, SEO)
+        working-directory: ./BackEnd
+        run: |
+          node -e "['./src/models/Article','./src/models/LoyaltyTransaction','./src/models/LoyaltyReward','./src/models/OrderInvoice','./src/routes/ArticleRouter','./src/routes/LoyaltyRouter','./src/routes/ShippingRouter','./src/routes/InvoiceRouter','./src/routes/SeoRouter'].forEach(m => require(m)); console.log('New modules smoke check PASSED');"
 
       - name: Frontend - Lint, Typecheck, i18n Check, Test & Build
         working-directory: ./FrontEnd

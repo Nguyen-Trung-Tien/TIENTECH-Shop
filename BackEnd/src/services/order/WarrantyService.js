@@ -163,6 +163,32 @@ class WarrantyService {
 
     return { errCode: 0, errMessage: "Đã cập nhật trạng thái bảo hành.", data: record };
   }
+
+  async requestCustomerClaim(id, { note, issueImages = [] }, userId) {
+    const record = await db.WarrantyRecord.findByPk(id);
+    if (!record) {
+      return { errCode: 2, statusCode: 404, errMessage: "WARRANTY_NOT_FOUND" };
+    }
+    if (String(record.userId) !== String(userId)) {
+      return { errCode: 403, statusCode: 403, errMessage: "FORBIDDEN" };
+    }
+    if (["expired", "void", "replaced"].includes(record.status)) {
+      return { errCode: 1, statusCode: 409, errMessage: "WARRANTY_NOT_ELIGIBLE" };
+    }
+
+    const history = Array.isArray(record.claimHistory) ? [...record.claimHistory] : [];
+    history.push({
+      action: "CUSTOMER_CLAIM_REQUESTED",
+      stage: "pending_review",
+      note: String(note || "").trim(),
+      images: Array.isArray(issueImages) ? issueImages.slice(0, 5) : [],
+      by: userId,
+      at: new Date().toISOString(),
+    });
+
+    await record.update({ status: "in_repair", claimHistory: history });
+    return { errCode: 0, data: record };
+  }
 }
 
 module.exports = new WarrantyService();

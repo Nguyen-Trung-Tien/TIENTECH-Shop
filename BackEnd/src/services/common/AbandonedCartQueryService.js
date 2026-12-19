@@ -1,7 +1,7 @@
 const db = require("../../models");
 const { Op } = require("sequelize");
 
-class AbandonedCartService {
+class AbandonedCartQueryService {
   async getAbandonedCarts({ page = 1, limit = 20, status } = {}) {
     const safePage = Math.max(1, parseInt(page, 10) || 1);
     const safeLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
@@ -52,4 +52,4 @@ class AbandonedCartService {
   }
 }
 
-module.exports = new AbandonedCartService();
+module.exports = new AbandonedCartQueryService();

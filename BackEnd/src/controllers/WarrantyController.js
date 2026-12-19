@@ -46,10 +46,20 @@ const handleUpdateWarrantyClaim = async (req, res) => {
   }
 };
 
+const handleRequestWarrantyClaim = async (req, res) => {
+  try {
+    const result = await WarrantyService.requestCustomerClaim(req.params.id, req.body, req.user.id);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (e) {
+    return handleError(res, e, "handleRequestWarrantyClaim");
+  }
+};
+
 module.exports = {
   handleLookupWarranty,
   handleGetMyWarranties,
   handleGetAllWarranties,
   handleRegisterWarranty,
   handleUpdateWarrantyClaim,
+  handleRequestWarrantyClaim,
 };

@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Zap, Clock, Flame, ShoppingBag, RefreshCw, ArrowRight } from "lucide-react";
-import axiosClient from "../../utils/axiosClient";
+import { getAllProductApi } from "../../api/productApi";
+import SafeImage from "../../components/ui/SafeImage";
 import { formatCurrency } from "../../utils/format";
 import {
   isFlashSaleActive,
@@ -33,9 +34,7 @@ const FlashSalePage = () => {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["flash-sale-products"],
     queryFn: async () => {
-      const res = await axiosClient.get("/product/get-all", {
-        params: { limit: 100, isFlashSale: true },
-      });
+      const res = await getAllProductApi(1, 100, "", "", true);
       const payload = res?.data ?? res;
       if (Array.isArray(payload)) return payload;
       if (Array.isArray(payload?.products)) return payload.products;
@@ -211,10 +210,9 @@ const FlashSalePage = () => {
               >
                 <div className="relative aspect-square bg-slate-50 dark:bg-slate-800/60 overflow-hidden">
                   {thumb ? (
-                    <img
+                    <SafeImage
                       src={thumb}
                       alt={product.name}
-                      loading="lazy"
                       className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (

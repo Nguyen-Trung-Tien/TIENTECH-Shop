@@ -43,6 +43,8 @@ export const createTradeInRequestApi = (payload: {
   conditionNotes?: string;
 }) => axiosClient.post("/trade-in/request", payload);
 
+export const getMyTradeInRequestsApi = () => axiosClient.get("/trade-in/my-requests");
+
 export const getAllTradeInRequestsApi = (params: Record<string, unknown> = {}) =>
   axiosClient.get("/trade-in/admin/all", { params });
 

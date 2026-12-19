@@ -1,0 +1,50 @@
+const express = require("express");
+const { z } = require("zod");
+const router = express.Router();
+const InvoiceController = require("../controllers/InvoiceController");
+const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { adminMutationLimiter } = require("../middleware/rateLimiter");
+const { validate } = require("../middleware/zodMiddleware");
+
+const requestInvoiceSchema = z.object({
+  body: z.object({
+    orderId: z.coerce.number().int().positive(),
+    companyName: z.string().trim().min(2).max(255),
+    taxCode: z.string().trim().min(8).max(50),
+    companyAddress: z.string().trim().min(5).max(500),
+    invoiceEmail: z.string().trim().email().max(255),
+  }),
+});
+
+const issueInvoiceSchema = z.object({
+  params: z.object({ id: z.coerce.number().int().positive() }),
+  body: z.object({
+    status: z.enum(["issued", "rejected"]),
+    invoiceUrl: z.string().trim().url().max(500).optional(),
+    rejectReason: z.string().trim().max(255).optional(),
+  }),
+});
+
+router.post(
+  "/request",
+  authenticateToken,
+  validate(requestInvoiceSchema),
+  InvoiceController.handleRequestInvoice,
+);
+router.get("/order/:orderId", authenticateToken, InvoiceController.handleGetInvoiceByOrder);
+router.get(
+  "/admin/all",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  InvoiceController.handleListAdminInvoices,
+);
+router.put(
+  "/admin/:id/issue",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  adminMutationLimiter,
+  validate(issueInvoiceSchema),
+  InvoiceController.handleIssueInvoice,
+);
+
+module.exports = router;

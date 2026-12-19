@@ -18,7 +18,8 @@ import {
   X,
   ExternalLink,
 } from "lucide-react";
-import axiosClient from "../../utils/axiosClient";
+import { getAllProductApi } from "../../api/productApi";
+import SafeImage from "../../components/ui/SafeImage";
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
@@ -42,11 +43,12 @@ const PCBuilderPage = () => {
   const [selected, setSelected] = useState({});
   const [pickerSlot, setPickerSlot] = useState(null);
   const [search, setSearch] = useState("");
+  const [showAllInPicker, setShowAllInPicker] = useState(false);
 
-  const { data: catalog = [], isLoading } = useQuery({
+  const { data: catalog = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["pc-builder-catalog"],
     queryFn: async () => {
-      const res = await axiosClient.get("/product/get-all", { params: { limit: 120 } });
+      const res = await getAllProductApi(1, 120);
       const payload = res?.data ?? res;
       if (Array.isArray(payload)) return payload;
       if (Array.isArray(payload?.products)) return payload.products;
@@ -56,14 +58,26 @@ const PCBuilderPage = () => {
   });
 
   const filteredProducts = useMemo(() => {
+    let base = catalog;
+    if (pickerSlot?.keyword && !showAllInPicker && !search.trim()) {
+      const kw = pickerSlot.keyword.toLowerCase();
+      const matched = catalog.filter((p) => {
+        const name = String(p?.name || "").toLowerCase();
+        const cat = String(p?.category?.name || "").toLowerCase();
+        const slug = String(p?.category?.slug || "").toLowerCase();
+        return name.includes(kw) || cat.includes(kw) || slug.includes(kw);
+      });
+      base = matched.length > 0 ? matched : catalog;
+    }
     const q = search.trim().toLowerCase();
-    if (!q) return catalog;
-    return catalog.filter(
+    if (!q) return base;
+    return base.filter(
       (p) =>
         String(p?.name || "").toLowerCase().includes(q) ||
-        String(p?.brand?.name || "").toLowerCase().includes(q),
+        String(p?.brand?.name || "").toLowerCase().includes(q) ||
+        String(p?.category?.name || "").toLowerCase().includes(q),
     );
-  }, [catalog, search]);
+  }, [catalog, pickerSlot, showAllInPicker, search]);
 
   const totalPrice = useMemo(
     () =>
@@ -216,6 +230,7 @@ const PCBuilderPage = () => {
                     onClick={() => {
                       setPickerSlot(slot);
                       setSearch("");
+                      setShowAllInPicker(false);
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
                   >
@@ -331,7 +346,7 @@ const PCBuilderPage = () => {
               </button>
             </div>
 
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-2">
               <div className="relative">
                 <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
@@ -343,6 +358,15 @@ const PCBuilderPage = () => {
                   className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
                 />
               </div>
+              <label className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showAllInPicker}
+                  onChange={(e) => setShowAllInPicker(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                Hiển thị tất cả sản phẩm (bỏ lọc theo nhóm linh kiện)
+              </label>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
@@ -351,6 +375,17 @@ const PCBuilderPage = () => {
                   {[1, 2, 3, 4].map((i) => (
                     <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
                   ))}
+                </div>
+              ) : isError ? (
+                <div className="py-10 text-center space-y-3">
+                  <p className="text-sm text-rose-500">Không thể tải danh sách linh kiện.</p>
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                  >
+                    Thử lại
+                  </button>
                 </div>
               ) : filteredProducts.length === 0 ? (
                 <p className="text-sm text-center text-slate-500 py-8">
@@ -369,7 +404,7 @@ const PCBuilderPage = () => {
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="size-11 rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0 overflow-hidden">
                           {thumb && (
-                            <img src={thumb} alt={product.name} className="w-full h-full object-contain p-1" />
+                            <SafeImage src={thumb} alt={product.name} className="w-full h-full object-contain p-1" />
                           )}
                         </div>
                         <div className="min-w-0">

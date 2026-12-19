@@ -24,8 +24,19 @@ const updateWarrantySchema = z.object({
   }),
 });
 
+const customerClaimSchema = z.object({
+  params: z.object({
+    id: z.coerce.number().int().positive(),
+  }),
+  body: z.object({
+    note: z.string().trim().min(5, "Vui lòng mô tả tình trạng lỗi tối thiểu 5 ký tự.").max(500),
+    issueImages: z.array(z.string().trim().url()).max(5).optional(),
+  }),
+});
+
 router.get("/lookup/:serial", generalLimiter, WarrantyController.handleLookupWarranty);
 router.get("/my-warranties", authenticateToken, WarrantyController.handleGetMyWarranties);
+router.post("/:id/request-claim", authenticateToken, validate(customerClaimSchema), WarrantyController.handleRequestWarrantyClaim);
 router.get("/admin/all", authenticateToken, authorizeRole(["admin"]), WarrantyController.handleGetAllWarranties);
 router.post("/register", authenticateToken, authorizeRole(["admin"]), validate(registerWarrantySchema), WarrantyController.handleRegisterWarranty);
 router.put("/:id/claim", authenticateToken, authorizeRole(["admin"]), validate(updateWarrantySchema), WarrantyController.handleUpdateWarrantyClaim);

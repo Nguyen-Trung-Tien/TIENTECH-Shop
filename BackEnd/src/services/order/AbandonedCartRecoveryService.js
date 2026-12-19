@@ -7,7 +7,7 @@ const logger = require("../../utils/logger");
 const STAGE_1_DELAY_MS = 2 * 60 * 60 * 1000; // 2 hours
 const STAGE_2_DELAY_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-class AbandonedCartService {
+class AbandonedCartRecoveryService {
   async scanAndNotify(io = null) {
     const now = Date.now();
     const cutoff2h = new Date(now - STAGE_1_DELAY_MS);
@@ -99,4 +99,4 @@ class AbandonedCartService {
   }
 }
 
-module.exports = new AbandonedCartService();
+module.exports = new AbandonedCartRecoveryService();

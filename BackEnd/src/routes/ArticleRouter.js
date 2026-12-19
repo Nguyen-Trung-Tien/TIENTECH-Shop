@@ -1,0 +1,67 @@
+const express = require("express");
+const { z } = require("zod");
+const router = express.Router();
+const ArticleController = require("../controllers/ArticleController");
+const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { adminMutationLimiter } = require("../middleware/rateLimiter");
+const { validate } = require("../middleware/zodMiddleware");
+
+const createArticleSchema = z.object({
+  body: z.object({
+    title: z.string().trim().min(3).max(255),
+    slug: z.string().trim().min(2).max(255).optional(),
+    summary: z.string().trim().max(1000).optional().nullable(),
+    content: z.string().trim().min(10),
+    thumbnail: z.string().trim().max(500).optional().nullable(),
+    category: z.string().trim().min(2).max(100).optional(),
+    tags: z.array(z.string().trim().min(1).max(60)).optional().nullable(),
+    status: z.enum(["draft", "published"]).optional(),
+    metaTitle: z.string().trim().max(255).optional().nullable(),
+    metaDescription: z.string().trim().max(500).optional().nullable(),
+  }),
+});
+
+const updateArticleSchema = z.object({
+  params: z.object({ id: z.coerce.number().int().positive() }),
+  body: createArticleSchema.shape.body.partial(),
+});
+
+const idParamSchema = z.object({
+  params: z.object({ id: z.coerce.number().int().positive() }),
+});
+
+router.get("/", ArticleController.handleListPublicArticles);
+router.get(
+  "/admin/all",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  ArticleController.handleListAdminArticles,
+);
+router.get("/:slug", ArticleController.handleGetArticleBySlug);
+
+router.post(
+  "/",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  adminMutationLimiter,
+  validate(createArticleSchema),
+  ArticleController.handleCreateArticle,
+);
+router.put(
+  "/:id",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  adminMutationLimiter,
+  validate(updateArticleSchema),
+  ArticleController.handleUpdateArticle,
+);
+router.delete(
+  "/:id",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  adminMutationLimiter,
+  validate(idParamSchema),
+  ArticleController.handleDeleteArticle,
+);
+
+module.exports = router;

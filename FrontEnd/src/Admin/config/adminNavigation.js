@@ -18,6 +18,10 @@ import {
   Boxes,
   ShieldAlert,
   ShoppingCart,
+  SlidersHorizontal,
+  FileText,
+  Award,
+  ReceiptText,
 } from "lucide-react";
 
 /**
@@ -76,6 +80,11 @@ export const getAdminDomains = (t) => [
         badgeTone: "amber",
       },
       {
+        to: "/admin/invoices",
+        label: t("sidebar.items.invoices"),
+        icon: ReceiptText,
+      },
+      {
         to: "/admin/payment",
         label: t("sidebar.items.payment"),
         icon: CreditCard,
@@ -107,9 +116,19 @@ export const getAdminDomains = (t) => [
         icon: Tag,
       },
       {
+        to: "/admin/attributes",
+        label: t("sidebar.items.attributes"),
+        icon: SlidersHorizontal,
+      },
+      {
         to: "/admin/inventory",
-        label: "Kho & Biến động",
+        label: t("sidebar.items.inventory"),
         icon: Boxes,
+      },
+      {
+        to: "/admin/articles",
+        label: t("sidebar.items.articles"),
+        icon: FileText,
       },
     ],
   },
@@ -131,22 +150,27 @@ export const getAdminDomains = (t) => [
         icon: TicketPercent,
       },
       {
+        to: "/admin/loyalty",
+        label: t("sidebar.items.loyalty"),
+        icon: Award,
+      },
+      {
         to: "/admin/abandoned-carts",
-        label: "Giỏ hàng bỏ quên",
+        label: t("sidebar.items.abandonedCarts"),
         icon: ShoppingCart,
         badgeKey: "abandonedCartsCount",
         badgeTone: "amber",
       },
       {
         to: "/admin/trade-in",
-        label: "Thu cũ đổi mới",
+        label: t("sidebar.items.tradeIn"),
         icon: ArrowLeftRight,
         badgeKey: "pendingTradeInsCount",
         badgeTone: "amber",
       },
       {
         to: "/admin/warranties",
-        label: "Bảo hành điện tử",
+        label: t("sidebar.items.warranties"),
         icon: ShieldCheck,
         badgeKey: "inRepairWarrantiesCount",
         badgeTone: "rose",
@@ -176,7 +200,7 @@ export const getAdminDomains = (t) => [
     items: [
       {
         to: "/admin/audit-logs",
-        label: "Nhật ký bảo mật",
+        label: t("sidebar.items.auditLogs"),
         icon: ShieldAlert,
       },
       {

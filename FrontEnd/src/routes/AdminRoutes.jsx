@@ -26,6 +26,10 @@ const WarrantyManage = lazy(() => import("../Admin/pages/WarrantyManage/Warranty
 const InventoryManage = lazy(() => import("../Admin/pages/InventoryManage/InventoryManage"));
 const AuditLogManage = lazy(() => import("../Admin/pages/AuditLogManage/AuditLogManage"));
 const AbandonedCartsPage = lazy(() => import("../Admin/pages/AbandonedCarts/AbandonedCartsPage"));
+const AttributeManage = lazy(() => import("../Admin/pages/AttributeManage/AttributeManage"));
+const ArticleManage = lazy(() => import("../Admin/pages/ArticleManage/ArticleManage"));
+const LoyaltyManage = lazy(() => import("../Admin/pages/LoyaltyManage/LoyaltyManage"));
+const InvoiceManage = lazy(() => import("../Admin/pages/InvoiceManage/InvoiceManage"));
 const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
 const ServerErrorPage = lazy(() => import("../pages/ServerError/ServerErrorPage"));
 
@@ -73,6 +77,10 @@ const AdminRoutes = () => {
             <Route path="inventory" element={<InventoryManage />} />
             <Route path="audit-logs" element={<AuditLogManage />} />
             <Route path="abandoned-carts" element={<AbandonedCartsPage />} />
+            <Route path="attributes" element={<AttributeManage />} />
+            <Route path="articles" element={<ArticleManage />} />
+            <Route path="loyalty" element={<LoyaltyManage />} />
+            <Route path="invoices" element={<InvoiceManage />} />
             <Route path="settings" element={<SystemSettingsPage />} />
             <Route path="500" element={<ServerErrorPage />} />
             <Route path="*" element={<NotFound />} />

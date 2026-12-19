@@ -10,7 +10,9 @@ import {
   ExternalLink,
   RefreshCw,
 } from "lucide-react";
-import axiosClient from "../../utils/axiosClient";
+import { getMyWarrantiesApi } from "../warranty/warrantyApi";
+import { getMyTradeInRequestsApi } from "../trade-in/tradeInApi";
+import { getMyAlertsApi, unsubscribeAlertApi } from "../alerts/alertApi";
 import { formatCurrency as formatPrice } from "../../utils/format";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 
@@ -52,7 +54,7 @@ const CustomerHubPage = () => {
     queryKey: ["my-warranties"],
     enabled: activeTab === "warranties",
     queryFn: async () => {
-      const res = await axiosClient.get("/warranty/my-warranties");
+      const res = await getMyWarrantiesApi();
       return res?.data ?? res ?? [];
     },
   });
@@ -61,7 +63,7 @@ const CustomerHubPage = () => {
     queryKey: ["my-trade-in-requests"],
     enabled: activeTab === "trade-in",
     queryFn: async () => {
-      const res = await axiosClient.get("/trade-in/my-requests");
+      const res = await getMyTradeInRequestsApi();
       return res?.data ?? res ?? [];
     },
   });
@@ -70,13 +72,13 @@ const CustomerHubPage = () => {
     queryKey: ["my-product-alerts"],
     enabled: activeTab === "alerts",
     queryFn: async () => {
-      const res = await axiosClient.get("/alerts/my-alerts");
+      const res = await getMyAlertsApi();
       return res?.data ?? res ?? [];
     },
   });
 
   const deleteAlertMutation = useMutation({
-    mutationFn: (id) => axiosClient.delete(`/alerts/${id}`),
+    mutationFn: (id) => unsubscribeAlertApi(id),
     onSuccess: () => {
       showSuccessToast("Đã hủy theo dõi cảnh báo.");
       queryClient.invalidateQueries({ queryKey: ["my-product-alerts"] });
@@ -149,7 +151,7 @@ const CustomerHubPage = () => {
                   <RefreshCw className="size-4" />
                 </button>
                 <Link
-                  to="/warranty"
+                  to="/warranty-lookup"
                   className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700"
                 >
                   Tra cứu IMEI
@@ -159,7 +161,16 @@ const CustomerHubPage = () => {
             {warrantiesQuery.isLoading ? (
               <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : warrantiesQuery.isError ? (
-              <p className="text-sm text-rose-500 py-8 text-center">Không thể tải danh sách bảo hành.</p>
+              <div className="py-8 text-center space-y-3">
+                <p className="text-sm text-rose-500">Không thể tải danh sách bảo hành.</p>
+                <button
+                  type="button"
+                  onClick={() => warrantiesQuery.refetch()}
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                >
+                  Thử lại
+                </button>
+              </div>
             ) : warranties.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <ShieldCheck className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
@@ -204,7 +215,16 @@ const CustomerHubPage = () => {
             {tradeInQuery.isLoading ? (
               <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : tradeInQuery.isError ? (
-              <p className="text-sm text-rose-500 py-8 text-center">Không thể tải yêu cầu thu cũ.</p>
+              <div className="py-8 text-center space-y-3">
+                <p className="text-sm text-rose-500">Không thể tải yêu cầu thu cũ.</p>
+                <button
+                  type="button"
+                  onClick={() => tradeInQuery.refetch()}
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                >
+                  Thử lại
+                </button>
+              </div>
             ) : tradeIns.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <ArrowLeftRight className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
@@ -245,7 +265,16 @@ const CustomerHubPage = () => {
             {alertsQuery.isLoading ? (
               <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : alertsQuery.isError ? (
-              <p className="text-sm text-rose-500 py-8 text-center">Không thể tải danh sách cảnh báo.</p>
+              <div className="py-8 text-center space-y-3">
+                <p className="text-sm text-rose-500">Không thể tải danh sách cảnh báo.</p>
+                <button
+                  type="button"
+                  onClick={() => alertsQuery.refetch()}
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                >
+                  Thử lại
+                </button>
+              </div>
             ) : alerts.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <Bell className="size-10 mx-auto text-slate-300 dark:text-slate-600" />

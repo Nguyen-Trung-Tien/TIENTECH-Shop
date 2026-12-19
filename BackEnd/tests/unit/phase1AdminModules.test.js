@@ -17,7 +17,7 @@ const db = require("../../src/models");
 const WarrantyService = require("../../src/services/order/WarrantyService");
 const InventoryLogService = require("../../src/services/common/InventoryLogService");
 const AuditLogService = require("../../src/services/common/AuditLogService");
-const AbandonedCartService = require("../../src/services/common/AbandonedCartService");
+const AbandonedCartQueryService = require("../../src/services/common/AbandonedCartQueryService");
 const InventoryLogRouter = require("../../src/routes/InventoryLogRouter");
 const AuditLogRouter = require("../../src/routes/AuditLogRouter");
 const AbandonedCartRouter = require("../../src/routes/AbandonedCartRouter");
@@ -101,13 +101,13 @@ describe("Phase 1 Admin Modules (Warranty, Inventory, Audit, AbandonedCart)", ()
     expect(res.data.items).toHaveLength(1);
   });
 
-  test("AbandonedCartService.getAbandonedCarts computes recovery rate accurately", async () => {
+  test("AbandonedCartQueryService.getAbandonedCarts computes recovery rate accurately", async () => {
     db.AbandonedCartLog.findAndCountAll.mockResolvedValue({ rows: [{ id: 1 }], count: 1 });
     db.AbandonedCartLog.count
       .mockResolvedValueOnce(10)
       .mockResolvedValueOnce(3);
 
-    const res = await AbandonedCartService.getAbandonedCarts({ page: 1, limit: 20 });
+    const res = await AbandonedCartQueryService.getAbandonedCarts({ page: 1, limit: 20 });
     expect(res.errCode).toBe(0);
     expect(res.data.summary).toEqual({
       totalCount: 10,

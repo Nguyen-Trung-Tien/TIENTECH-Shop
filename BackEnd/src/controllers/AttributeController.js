@@ -28,7 +28,57 @@ const handleGetAttributeByCode = async (req, res) => {
   }
 };
 
+const handleCreateAttribute = async (req, res) => {
+  try {
+    const result = await AttributeService.createAttribute(req.body);
+    return handleResponse(res, result, result.statusCode || 201);
+  } catch (error) {
+    return handleError(res, error, "handleCreateAttribute");
+  }
+};
+
+const handleUpdateAttribute = async (req, res) => {
+  try {
+    const result = await AttributeService.updateAttribute(req.params.id, req.body);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (error) {
+    return handleError(res, error, "handleUpdateAttribute");
+  }
+};
+
+const handleDeleteAttribute = async (req, res) => {
+  try {
+    const result = await AttributeService.deleteAttribute(req.params.id);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (error) {
+    return handleError(res, error, "handleDeleteAttribute");
+  }
+};
+
+const handleAddAttributeValue = async (req, res) => {
+  try {
+    const result = await AttributeService.addAttributeValue(req.params.id, req.body.value);
+    return handleResponse(res, result, result.statusCode || 201);
+  } catch (error) {
+    return handleError(res, error, "handleAddAttributeValue");
+  }
+};
+
+const handleDeleteAttributeValue = async (req, res) => {
+  try {
+    const result = await AttributeService.deleteAttributeValue(req.params.valueId);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (error) {
+    return handleError(res, error, "handleDeleteAttributeValue");
+  }
+};
+
 module.exports = {
   handleGetAllAttributes,
-  handleGetAttributeByCode
+  handleGetAttributeByCode,
+  handleCreateAttribute,
+  handleUpdateAttribute,
+  handleDeleteAttribute,
+  handleAddAttributeValue,
+  handleDeleteAttributeValue,
 };
