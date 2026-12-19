@@ -69,7 +69,7 @@ describe("Phase 2 & 3 Storefront Feature Pages", () => {
     expect(screen.getByText(/Sạc GaN là gì/i)).toBeTruthy();
   });
 
-  it("renders ArticleDetailPage for valid slug and fallback for invalid slug", () => {
+  it("renders ArticleDetailPage for valid slug and fallback for invalid slug", async () => {
     renderWithProviders(
       <Routes>
         <Route path="/tech-hub/:slug" element={<ArticleDetailPage />} />
@@ -84,6 +84,6 @@ describe("Phase 2 & 3 Storefront Feature Pages", () => {
       </Routes>,
       { route: "/tech-hub/not-found-slug" },
     );
-    expect(screen.getByText(/Không tìm thấy bài viết/i)).toBeTruthy();
+    expect(await screen.findByText(/Không tìm thấy bài viết/i)).toBeTruthy();
   });
 });
