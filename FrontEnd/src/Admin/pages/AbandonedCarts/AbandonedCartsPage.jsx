@@ -32,7 +32,19 @@ const AbandonedCartsPage = () => {
       showSuccessToast("Đã gửi thông báo nhắc nhở cho khách hàng!");
       queryClient.invalidateQueries({ queryKey: ["admin-abandoned-carts"] });
     },
-    onError: () => showErrorToast("Không thể gửi nhắc nhở cho giỏ hàng này."),
+    onError: (err) => {
+      const code =
+        err?.response?.data?.error?.code || err?.response?.data?.errMessage;
+      if (code === "CART_EMPTY") {
+        showErrorToast("Giỏ hàng này hiện đã trống, không thể gửi nhắc nhở.");
+        return;
+      }
+      if (code === "CART_NOT_FOUND") {
+        showErrorToast("Không tìm thấy giỏ hàng này.");
+        return;
+      }
+      showErrorToast("Không thể gửi nhắc nhở cho giỏ hàng này.");
+    },
   });
 
   const { data, isLoading, isError, refetch } = useQuery({

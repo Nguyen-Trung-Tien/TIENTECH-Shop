@@ -26,10 +26,9 @@ const queryClient = new QueryClient({
 });
 
 const initialOptions = {
-  "client-id": appConfig.paypalClientId,
+  "client-id": appConfig.paypalClientId || "test",
   currency: appConfig.paypalCurrency,
   intent: "capture",
-  deferLoading: true,
 };
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -40,7 +39,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           <ThemeProvider>
             <DialogProvider>
               <SystemSettingsProvider>
-                <PayPalScriptProvider options={initialOptions}>
+                <PayPalScriptProvider options={initialOptions} deferLoading={true}>
                   <App />
                 </PayPalScriptProvider>
               </SystemSettingsProvider>

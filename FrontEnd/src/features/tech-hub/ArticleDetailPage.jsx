@@ -9,9 +9,14 @@ import SeoHead from "../../components/shared/SeoHead";
 const ArticleDetailPage = () => {
   const { slug } = useParams();
 
+  const fallbackArticle = useMemo(
+    () => TECH_ARTICLES.find((a) => a.slug === slug) || null,
+    [slug],
+  );
+
   const { data: cmsArticle, isLoading } = useQuery({
     queryKey: ["public-article", slug],
-    enabled: Boolean(slug),
+    enabled: Boolean(slug) && !fallbackArticle,
     retry: false,
     queryFn: async () => {
       const res = await getArticleBySlugApi(slug);
@@ -28,8 +33,8 @@ const ArticleDetailPage = () => {
         sections: Array.isArray(cmsArticle.sections) ? cmsArticle.sections : [],
       };
     }
-    return TECH_ARTICLES.find((a) => a.slug === slug) || null;
-  }, [cmsArticle, slug]);
+    return fallbackArticle;
+  }, [cmsArticle, fallbackArticle]);
 
   if (isLoading && !article) {
     return (

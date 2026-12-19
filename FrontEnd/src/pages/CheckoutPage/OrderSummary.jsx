@@ -5,12 +5,45 @@ import {
   ArrowRight as FiArrowRight,
   CheckCircle2 as FiCheckCircle,
 } from "lucide-react";
-import React from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { PayPalButtons } from "@paypal/react-paypal-js";
+import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
 import { Button } from "../../components/ui/Button";
+import { appConfig } from "../../config/runtimeConfig";
 import { useSystemSettings } from "../../context/useSystemSettings";
 import { calculatePointsEarned } from "../../utils/loyaltyHelper";
+
+const DeferredPayPalButtons = ({
+  total,
+  appliedVoucherCode,
+  pointsUsed,
+  selectedCount,
+  disabled,
+  onPayPalCreateOrder,
+  onPayPalApprove,
+}) => {
+  const [{ isInitial }, dispatch] = usePayPalScriptReducer();
+
+  useEffect(() => {
+    if (isInitial && appConfig.paypalClientId) {
+      dispatch({ type: "setLoadingStatus", value: "pending" });
+    }
+  }, [isInitial, dispatch]);
+
+  if (!appConfig.paypalClientId) {
+    return null;
+  }
+
+  return (
+    <PayPalButtons
+      style={{ layout: "vertical", shape: "rect", color: "blue" }}
+      forceReRender={[total, appliedVoucherCode, pointsUsed, selectedCount]}
+      disabled={disabled}
+      createOrder={() => onPayPalCreateOrder?.()}
+      onApprove={onPayPalApprove}
+    />
+  );
+};
 
 const OrderSummary = ({
   selectedItems = [],
@@ -116,17 +149,14 @@ const OrderSummary = ({
       <div>
         {paymentMethod === "PAYPAL" ? (
           <div className="mb-5">
-            <PayPalButtons
-              style={{ layout: "vertical", shape: "rect", color: "blue" }}
-              forceReRender={[
-                total,
-                appliedVoucher?.code || "",
-                pointsUsed,
-                selectedItems.length,
-              ]}
+            <DeferredPayPalButtons
+              total={total}
+              appliedVoucherCode={appliedVoucher?.code || ""}
+              pointsUsed={pointsUsed}
+              selectedCount={selectedItems.length}
               disabled={selectedItems.length === 0 || loading}
-              createOrder={() => onPayPalCreateOrder?.()}
-              onApprove={onPayPalApprove}
+              onPayPalCreateOrder={onPayPalCreateOrder}
+              onPayPalApprove={onPayPalApprove}
             />
           </div>
         ) : (

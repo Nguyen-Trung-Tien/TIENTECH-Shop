@@ -38,6 +38,7 @@ export const useNotificationBell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
+  const isInitializing = useSelector((state) => state.user.isInitializing);
   const dropdownRef = useRef(null);
 
   const [notifications, setNotifications] = useState([]);
@@ -64,7 +65,7 @@ export const useNotificationBell = () => {
   }, []);
 
   const fetchNotifications = useCallback(async () => {
-    if (!user) return;
+    if (!user || isInitializing) return;
     try {
       setLoading(true);
       const res = await getNotificationsApi(1, 15, activeFilter);
@@ -83,7 +84,7 @@ export const useNotificationBell = () => {
     } finally {
       setLoading(false);
     }
-  }, [user, activeFilter]);
+  }, [user, isInitializing, activeFilter]);
 
   const triggerDebouncedFetch = useCallback(() => {
     if (fetchDebounceRef.current) clearTimeout(fetchDebounceRef.current);
