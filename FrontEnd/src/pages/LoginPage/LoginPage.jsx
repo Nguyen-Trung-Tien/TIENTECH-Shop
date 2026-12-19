@@ -229,7 +229,8 @@ const LoginPage = () => {
   return (
     <>
       <AuthShell
-        variant="user"
+        variant="storefront"
+        activeAuthTab="login"
         title={twoFactorState.required ? t("auth:login.twoFactorTitle") : t("auth:login.title")}
         subtitle={
           twoFactorState.required

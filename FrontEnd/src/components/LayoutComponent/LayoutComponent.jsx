@@ -1,6 +1,5 @@
 import { Wrench as FiTool, RefreshCw as FiRefreshCw, PhoneCall as FiPhoneCall, Mail as FiMail } from "lucide-react";
 import React, { lazy, Suspense } from "react";
-import { m as Motion } from "framer-motion";
 import Header from "../HeaderComponent/Header";
 import Footer from "../FooterComponent/Footer";
 import MobileBottomNav from "./MobileBottomNav";
@@ -104,15 +103,9 @@ const LayoutComponent = ({
         tabIndex={-1}
         className="flex-1 flex flex-col focus:outline-none"
       >
-        <Motion.div
-          key={location.pathname}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          className="flex-1 flex flex-col"
-        >
+        <div className="flex-1 flex flex-col">
           {children}
-        </Motion.div>
+        </div>
       </main>
 
       {isShowFooter && !shouldHideFooter && <Footer />}

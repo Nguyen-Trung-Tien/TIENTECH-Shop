@@ -64,7 +64,8 @@ const RegisterPage = () => {
     <>
       {isSubmitting && <BrandLoader fullScreen size="lg" />}
       <AuthShell
-        variant="user"
+        variant="storefront"
+        activeAuthTab="register"
         title={t("auth:register.title")}
         subtitle={t("auth:register.subtitle")}
         maxWidth="max-w-[460px]"

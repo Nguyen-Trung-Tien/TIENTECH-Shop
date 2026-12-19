@@ -52,6 +52,7 @@
     "viewAllOrders": "View All Orders"
   },
   "list": {
+    "searchPlaceholder": "Search order code, product...",
     "title": "My Orders",
     "subtitle": "Track and manage your purchase history.",
     "supportBtn": "Support & Feedback",

@@ -306,6 +306,12 @@ describe("SupportTicketsPage Component", () => {
       expect(screen.getAllByText("Hỏi về driver card mạng").length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText(/Bạn tải bản driver v22.10 từ trang chủ Intel nhé/i).length).toBeGreaterThanOrEqual(1);
     });
+
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Yêu cầu #TK401")).not.toBeInTheDocument();
+    });
   });
 
   it("locks edit and delete features when ticket status is in_progress, displays lock badge and notice", async () => {

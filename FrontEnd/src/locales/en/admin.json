@@ -332,6 +332,7 @@
     "manageInventory": "Manage Inventory"
   },
   "chartCard": {
+    "billion": "B",
     "billionSuffix": "B",
     "title": "Revenue Chart",
     "subtitle": "Real-time analytics",
@@ -628,6 +629,7 @@
     "tplWelcomeText": "TIENTECH thanks you very much! We look forward to serving you in future orders."
   },
   "ordersUi": {
+    "cancel": "Cancel",
     "adminApproveCancelNote": "Admin approved cancellation request",
     "approveCancelSuccess": "Cancellation approved and stock restored!",
     "cancelOrderFail": "Unable to cancel order",

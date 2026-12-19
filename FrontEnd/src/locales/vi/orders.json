@@ -52,6 +52,7 @@
     "viewAllOrders": "Xem tất cả đơn hàng"
   },
   "list": {
+    "searchPlaceholder": "Tìm mã đơn, sản phẩm...",
     "title": "Đơn hàng của tôi",
     "subtitle": "Theo dõi và quản lý lịch sử mua hàng của bạn.",
     "supportBtn": "Hỗ trợ & Phản hồi",

@@ -3,7 +3,6 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { m as Motion } from "framer-motion";
 
 const HIDE_BOTTOM_NAV_PREFIXES = ["/product-detail", "/checkout"];
 
@@ -70,10 +69,8 @@ const MobileBottomNav = () => {
                 }`}
               >
                 {isActive && (
-                  <Motion.span
-                    layoutId="mobile-nav-indicator"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-primary dark:bg-primary-light"
+                  <span
+                    className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-primary dark:bg-primary-light transition-opacity duration-150"
                   />
                 )}
               <div className="relative">

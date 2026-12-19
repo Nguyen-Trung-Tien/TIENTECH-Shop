@@ -112,6 +112,7 @@ const AdminLogin = () => {
   return (
     <>
       <AuthShell
+        variant="admin"
         badge={t("auth:adminLogin.badge")}
         title={twoFactorState.required ? t("auth:login.twoFactorTitle") : t("auth:adminLogin.title")}
         subtitle={

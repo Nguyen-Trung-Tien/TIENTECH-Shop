@@ -1,5 +1,6 @@
 {
   "home": {
+    "loadError": "Không thể tải dữ liệu trang chủ. Vui lòng thử lại.",
     "metaTitle": "Trang chủ",
     "metaDescription": "Khám phá laptop, smartphone, gaming gear chính hãng cùng trợ lý AI Vector Search, so sánh hiệu năng và tư vấn cấu hình tại TIENTECH Shop.",
     "bento": {
@@ -56,6 +57,7 @@
     "personalizedTitle": "Dành Riêng Cho Bạn"
   },
   "products": {
+    "addedToCart": "Đã thêm!",
     "title": "Danh sách sản phẩm",
     "allProductsTitle": "TẤT CẢ SẢN PHẨM",
     "brandPrefix": "THƯƠNG HIỆU",

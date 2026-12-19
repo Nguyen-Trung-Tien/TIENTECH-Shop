@@ -152,17 +152,10 @@ function Header() {
                   to={link.path}
                   className={`relative px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                     isActive
-                      ? "text-blue-600 dark:text-blue-400"
+                      ? "text-blue-600 dark:text-blue-400 bg-white dark:bg-[#131926] shadow-xs"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  {isActive && (
-                    <Motion.span
-                      layoutId="desktop-nav-active"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#131926] shadow-xs -z-10"
-                    />
-                  )}
                   <span className="shrink-0 relative z-10 flex items-center">{link.icon}</span>
                   <span className="whitespace-nowrap relative z-10">{link.name}</span>
                 </Link>

@@ -12,6 +12,7 @@ import {
   Pencil,
   Trash2,
   Search,
+  Loader2,
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +39,6 @@ const VoucherManage = () => {
     setSearchTerm,
     page,
     totalPages,
-    fetchData,
     handleShowModal,
     handleCloseModal,
     handleSave,
@@ -48,7 +48,10 @@ const VoucherManage = () => {
     deletingItem,
     confirmDelete,
     setPage,
+    setData,
   } = useAdminCrud(voucherApi, { itemName: t("admin:vouchers.entity"), initialLimit: 8 });
+
+  const [togglingId, setTogglingId] = useState(null);
 
   const [assignModalVoucher, setAssignModalVoucher] = useState(null);
   const [assignIsPublic, setAssignIsPublic] = useState(true);
@@ -81,17 +84,30 @@ const VoucherManage = () => {
   }, [assignModalVoucher, userSearch]);
 
   const handleToggleVisibility = async (item) => {
+    if (togglingId === item.id) return;
+    const prevPublic = item.isPublic;
+    const nextPublic = item.isPublic === false;
+    setTogglingId(item.id);
+    setData((prev) =>
+      prev.map((v) => (v.id === item.id ? { ...v, isPublic: nextPublic } : v)),
+    );
     try {
-      const nextPublic = item.isPublic === false;
       const res = await voucherApi.update(item.id, { isPublic: nextPublic });
       if (res?.errCode === 0 || res?.success === true) {
         showSuccessToast(null, t("admin:vouchers.toggleSuccess"));
-        await fetchData();
       } else {
+        setData((prev) =>
+          prev.map((v) => (v.id === item.id ? { ...v, isPublic: prevPublic } : v)),
+        );
         showErrorToast(res);
       }
     } catch (err) {
+      setData((prev) =>
+        prev.map((v) => (v.id === item.id ? { ...v, isPublic: prevPublic } : v)),
+      );
       showErrorToast(err);
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -117,14 +133,22 @@ const VoucherManage = () => {
     if (!assignModalVoucher || savingAssign) return;
     setSavingAssign(true);
     try {
+      const nextTargetIds = selectedUserIds.length > 0 ? selectedUserIds : null;
       const res = await voucherApi.update(assignModalVoucher.id, {
         isPublic: assignIsPublic,
-        targetUserIds: selectedUserIds.length > 0 ? selectedUserIds : null,
+        targetUserIds: nextTargetIds,
       });
       if (res?.errCode === 0 || res?.success === true) {
+        const updatedId = assignModalVoucher.id;
+        setData((prev) =>
+          prev.map((v) =>
+            v.id === updatedId
+              ? { ...v, isPublic: assignIsPublic, targetUserIds: nextTargetIds }
+              : v,
+          ),
+        );
         showSuccessToast(null, t("admin:vouchers.toggleSuccess"));
         setAssignModalVoucher(null);
-        await fetchData();
       } else {
         showErrorToast(res);
       }
@@ -322,11 +346,18 @@ const VoucherManage = () => {
         <button
           type="button"
           onClick={() => handleToggleVisibility(item)}
-          className="size-10 sm:size-8 text-amber-600 dark:text-amber-400 bg-white dark:bg-dark-card border border-amber-200 dark:border-amber-900/50 rounded-lg sm:rounded-md hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          disabled={togglingId === item.id}
+          className="size-10 sm:size-8 text-amber-600 dark:text-amber-400 bg-white dark:bg-dark-card border border-amber-200 dark:border-amber-900/50 rounded-lg sm:rounded-md hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all cursor-pointer flex items-center justify-center active:scale-95 disabled:opacity-60 disabled:cursor-wait"
           title={t("admin:vouchers.toggleVisibility")}
           aria-label={t("admin:vouchers.toggleVisibility")}
         >
-          {item.isPublic !== false ? <Eye className="size-4 sm:size-3.5" /> : <EyeOff className="size-4 sm:size-3.5" />}
+          {togglingId === item.id ? (
+            <Loader2 className="size-4 sm:size-3.5 animate-spin" />
+          ) : item.isPublic !== false ? (
+            <Eye className="size-4 sm:size-3.5" />
+          ) : (
+            <EyeOff className="size-4 sm:size-3.5" />
+          )}
         </button>
         <button
           type="button"

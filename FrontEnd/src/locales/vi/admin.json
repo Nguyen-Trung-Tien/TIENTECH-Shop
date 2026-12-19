@@ -332,6 +332,7 @@
     "manageInventory": "Quản lý kho hàng"
   },
   "chartCard": {
+    "billion": "tỷ",
     "billionSuffix": "tỷ",
     "title": "Biểu đồ doanh thu",
     "subtitle": "Dữ liệu thời gian thực (Real-time analytics)",
@@ -628,6 +629,7 @@
     "tplWelcomeText": "TIENTECH xin cảm ơn bạn rất nhiều! Rất hân hạnh được phục vụ bạn trong các đơn hàng tiếp theo."
   },
   "ordersUi": {
+    "cancel": "Hủy bỏ",
     "adminApproveCancelNote": "Admin duyệt yêu cầu hủy đơn",
     "approveCancelSuccess": "Đã chấp nhận hủy đơn và hoàn tồn kho!",
     "cancelOrderFail": "Không thể hủy đơn hàng",

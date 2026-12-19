@@ -1,5 +1,4 @@
-import React, { useId } from "react";
-import { m as Motion } from "framer-motion";
+import React from "react";
 
 /**
  * Unified responsive Tabs component (pill or underline variant)
@@ -12,7 +11,6 @@ const Tabs = ({
   variant = "pill",
   className = "",
 }) => {
-  const indicatorId = useId();
   if (!items.length) return null;
 
   return (
@@ -53,25 +51,17 @@ const Tabs = ({
             disabled={item.disabled}
             onClick={() => onChange && onChange(item.key)}
             className={`${baseClasses} ${variantClasses} ${
-              item.disabled ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+              isActive && variant === "pill"
+                ? "bg-white dark:bg-dark-surface shadow-sm border border-surface-200/70 dark:border-dark-border"
+                : ""
+            } ${
+              isActive && variant === "underline"
+                ? "border-b-2 border-primary dark:border-primary-light"
+                : variant === "underline"
+                  ? "border-b-2 border-transparent"
+                  : ""
+            } ${item.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
           >
-            {isActive && variant === "pill" && (
-              <Motion.span
-                layoutId={`tab-pill-${indicatorId}`}
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-xl bg-white dark:bg-dark-surface shadow-sm border border-surface-200/70 dark:border-dark-border -z-0"
-                aria-hidden="true"
-              />
-            )}
-            {isActive && variant === "underline" && (
-              <Motion.span
-                layoutId={`tab-underline-${indicatorId}`}
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary dark:bg-primary-light rounded-full"
-                aria-hidden="true"
-              />
-            )}
             <span className="relative z-10 inline-flex items-center gap-2">
               {Icon && (
                 <Icon

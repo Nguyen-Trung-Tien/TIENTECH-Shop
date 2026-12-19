@@ -1,5 +1,5 @@
 import { HelpCircle as FiHelpCircle, Plus as FiPlus, Clock as FiClock, CheckCircle2 as FiCheckCircle, SquarePen as FiEdit3, Trash2 as FiTrash2, Search as FiSearch, RefreshCw as FiRefreshCw, ChevronRight as FiChevronRight, Eye as FiEye, Lock as FiLock } from "lucide-react";
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
@@ -61,9 +61,10 @@ const SUBJECT_OPTIONS = [
 ];
 
 export const SupportTicketsPage = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const ticketIdFromUrl = searchParams.get("ticketId");
+  const handledTicketUrlRef = useRef(null);
 
   const user = useSelector(
     (state) => state.user?.user || (state.user?.id ? state.user : null) || state.auth?.user
@@ -181,17 +182,31 @@ export const SupportTicketsPage = () => {
 
   // Deep-link from notification bell (?ticketId=...)
   useEffect(() => {
-    if (ticketIdFromUrl && tickets.length > 0) {
+    if (!ticketIdFromUrl) {
+      handledTicketUrlRef.current = null;
+      return;
+    }
+    if (tickets.length > 0 && handledTicketUrlRef.current !== ticketIdFromUrl) {
       const match = tickets.find(
         (t) =>
           String(t.id) === String(ticketIdFromUrl) ||
           t.ticketCode === ticketIdFromUrl
       );
       if (match) {
+        handledTicketUrlRef.current = ticketIdFromUrl;
         modal.open("detail", match);
       }
     }
   }, [ticketIdFromUrl, tickets, modal]);
+
+  const closeDetailModal = useCallback(() => {
+    modal.close();
+    if (searchParams.has("ticketId")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("ticketId");
+      setSearchParams(next, { replace: true });
+    }
+  }, [modal, searchParams, setSearchParams]);
 
   // Filtered & Searched tickets
   const filteredTickets = useMemo(() => {
@@ -698,7 +713,7 @@ export const SupportTicketsPage = () => {
       {/* DETAIL MODAL */}
       <Modal
         isOpen={Boolean(selectedTicket)}
-        onClose={() => modal.close()}
+        onClose={closeDetailModal}
         title={`Yêu cầu #${selectedTicket?.ticketCode}`}
         subtitle={selectedTicket?.subject}
         size="lg"
@@ -739,7 +754,7 @@ export const SupportTicketsPage = () => {
                 </div>
               )}
             </div>
-            <Button variant="secondary" onClick={() => modal.close()}>
+            <Button variant="secondary" onClick={closeDetailModal}>
               Đóng
             </Button>
           </div>

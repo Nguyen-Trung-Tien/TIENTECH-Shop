@@ -1,5 +1,6 @@
 {
   "home": {
+    "loadError": "Unable to load homepage data. Please try again.",
     "metaTitle": "Home",
     "metaDescription": "Discover genuine laptops, smartphones, and gaming gear with AI Vector Search, spec comparison, and configuration advice at TIENTECH Shop.",
     "bento": {
@@ -56,6 +57,7 @@
     "personalizedTitle": "Picked For You"
   },
   "products": {
+    "addedToCart": "Added!",
     "title": "Product Catalog",
     "allProductsTitle": "ALL PRODUCTS",
     "brandPrefix": "BRAND",
