@@ -1,52 +1,55 @@
 /* ==========================================================================
-   TIENTECH-Shop Admin Console — "Obsidian Command" Design Tokens
-   Linear / Raycast inspired | Scoped to [data-admin-theme] (Storefront safe)
-   Electric Indigo (#6366F1 / #818CF8) + Emerald Signal (#10B981 / #34D399)
+   TIENTECH-Shop Admin Console — Modern Elevated Design Tokens
+   Stripe / Apple / Shopify Polaris inspired | Scoped to [data-admin-theme]
+   Light (#F5F7FB) & Deep Navy Dark (#0B1120) | Vibrant Blue -> Indigo Accent
    ========================================================================== */
 
 [data-admin-theme] {
   color-scheme: light;
 
-  /* Surface Hierarchy (Crisp Slate Light Mode) */
-  --adm-canvas: #f4f4f5;
-  --adm-rail: #ececef;
-  --adm-surface-0: #fafafa;
+  /* Surface Hierarchy (Light Mode — Clean Airy Slate) */
+  --adm-canvas: #f5f7fb;
+  --adm-rail: #ffffff;
+  --adm-surface-0: #f5f7fb;
   --adm-surface-1: #ffffff;
-  --adm-surface-2: #f4f4f5;
-  --adm-surface-3: #e4e4e7;
+  --adm-surface-2: #f1f5f9;
+  --adm-surface-3: #e2e8f0;
 
-  /* Borders (1px Structural Hairlines) */
-  --adm-border: #e4e4e7;
-  --adm-border-subtle: rgba(9, 9, 11, 0.06);
-  --adm-border-strong: #d4d4d8;
+  /* Soft Structural Borders */
+  --adm-border: rgba(15, 23, 42, 0.08);
+  --adm-border-subtle: rgba(15, 23, 42, 0.05);
+  --adm-border-strong: rgba(15, 23, 42, 0.14);
 
   /* Typography Hierarchy */
-  --adm-text-1: #09090b;
-  --adm-text-2: #52525b;
-  --adm-text-3: #71717a;
+  --adm-text-1: #0f172a;
+  --adm-text-2: #475569;
+  --adm-text-3: #64748b;
 
-  /* Accent: Electric Indigo */
-  --adm-accent: #4f46e5;
-  --adm-accent-solid: #4f46e5;
-  --adm-accent-hover: #4338ca;
-  --adm-accent-soft: rgba(79, 70, 229, 0.09);
-  --adm-accent-border: rgba(79, 70, 229, 0.25);
+  /* Accent: Vibrant Blue -> Indigo */
+  --adm-accent: #2563eb;
+  --adm-accent-solid: #2563eb;
+  --adm-accent-hover: #1d4ed8;
+  --adm-accent-soft: #eff6ff;
+  --adm-accent-border: rgba(37, 99, 235, 0.22);
+  --adm-accent-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
 
   /* Semantic Signals */
   --adm-emerald: #059669;
-  --adm-emerald-soft: rgba(5, 150, 105, 0.1);
+  --adm-emerald-soft: #ecfdf5;
   --adm-amber: #d97706;
-  --adm-amber-soft: rgba(217, 119, 6, 0.1);
+  --adm-amber-soft: #fffbeb;
   --adm-rose: #e11d48;
-  --adm-rose-soft: rgba(225, 29, 72, 0.1);
+  --adm-rose-soft: #fff1f2;
   --adm-sky: #0284c7;
-  --adm-sky-soft: rgba(2, 132, 199, 0.1);
+  --adm-sky-soft: #f0f9ff;
 
-  /* Elevation */
-  --adm-shadow-xs: 0 1px 2px 0 rgba(9, 9, 11, 0.04);
-  --adm-shadow-panel: 0 8px 32px -8px rgba(9, 9, 11, 0.12), 0 0 0 1px var(--adm-border);
+  /* Modern Soft Elevation */
+  --adm-shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --adm-shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --adm-shadow-panel: 0 12px 36px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--adm-border);
+  --adm-shadow-accent: 0 6px 18px -6px rgba(37, 99, 235, 0.45);
 
-  /* Map shared tokens inside Admin subtree so reused ui/ & shared/ inherit cleanly */
+  /* Shared UI Variable Mappings */
   --surface-0: var(--adm-surface-0);
   --surface-1: var(--adm-surface-1);
   --surface-2: var(--adm-surface-2);
@@ -75,46 +78,49 @@
 :root.dark [data-admin-theme] {
   color-scheme: dark;
 
-  /* Surface Hierarchy (Obsidian Dark Mode) */
-  --adm-canvas: #09090b;
-  --adm-rail: #070709;
-  --adm-surface-0: #0c0d10;
-  --adm-surface-1: #12141a;
-  --adm-surface-2: #181b23;
-  --adm-surface-3: #222631;
+  /* Surface Hierarchy (Rich Deep Navy Dark Mode) */
+  --adm-canvas: #0b1120;
+  --adm-rail: #0f172a;
+  --adm-surface-0: #0b1120;
+  --adm-surface-1: #111c33;
+  --adm-surface-2: #172540;
+  --adm-surface-3: #1e2f4f;
 
-  /* Borders (1px Hairlines) */
-  --adm-border: rgba(255, 255, 255, 0.08);
-  --adm-border-subtle: rgba(255, 255, 255, 0.05);
-  --adm-border-strong: rgba(255, 255, 255, 0.16);
+  /* Crisp Subtle Borders */
+  --adm-border: rgba(148, 163, 184, 0.14);
+  --adm-border-subtle: rgba(148, 163, 184, 0.08);
+  --adm-border-strong: rgba(148, 163, 184, 0.24);
 
-  /* Typography Hierarchy */
-  --adm-text-1: #f4f4f5;
-  --adm-text-2: #a1a1aa;
-  --adm-text-3: #71717a;
+  /* High-Contrast Typography */
+  --adm-text-1: #f8fafc;
+  --adm-text-2: #cbd5e1;
+  --adm-text-3: #94a3b8;
 
-  /* Accent: Electric Indigo */
-  --adm-accent: #818cf8;
-  --adm-accent-solid: #6366f1;
-  --adm-accent-hover: #818cf8;
-  --adm-accent-soft: rgba(99, 102, 241, 0.14);
-  --adm-accent-border: rgba(129, 140, 248, 0.3);
+  /* Accent: Luminous Blue -> Indigo */
+  --adm-accent: #60a5fa;
+  --adm-accent-solid: #3b82f6;
+  --adm-accent-hover: #2563eb;
+  --adm-accent-soft: rgba(59, 130, 246, 0.16);
+  --adm-accent-border: rgba(96, 165, 250, 0.34);
+  --adm-accent-gradient: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
 
   /* Semantic Signals */
   --adm-emerald: #34d399;
-  --adm-emerald-soft: rgba(16, 185, 129, 0.14);
+  --adm-emerald-soft: rgba(16, 185, 129, 0.16);
   --adm-amber: #fbbf24;
-  --adm-amber-soft: rgba(245, 158, 11, 0.14);
+  --adm-amber-soft: rgba(245, 158, 11, 0.16);
   --adm-rose: #fb7185;
-  --adm-rose-soft: rgba(244, 63, 94, 0.14);
+  --adm-rose-soft: rgba(244, 63, 94, 0.16);
   --adm-sky: #38bdf8;
-  --adm-sky-soft: rgba(56, 189, 248, 0.14);
+  --adm-sky-soft: rgba(56, 189, 248, 0.16);
 
   /* Elevation */
-  --adm-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --adm-shadow-panel: 0 16px 48px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--adm-border);
+  --adm-shadow-xs: 0 1px 2px 0 rgba(2, 6, 23, 0.35);
+  --adm-shadow-card: 0 4px 20px -6px rgba(2, 6, 23, 0.55), 0 0 0 1px var(--adm-border);
+  --adm-shadow-panel: 0 18px 48px -12px rgba(2, 6, 23, 0.72), 0 0 0 1px var(--adm-border-strong);
+  --adm-shadow-accent: 0 8px 24px -6px rgba(59, 130, 246, 0.48);
 
-  /* Map shared tokens inside Admin subtree */
+  /* Shared UI Variable Mappings */
   --surface-0: var(--adm-surface-0);
   --surface-1: var(--adm-surface-1);
   --surface-2: var(--adm-surface-2);
@@ -140,17 +146,18 @@
   --color-dark-border: var(--adm-border);
 }
 
-/* Scoped Admin Surface Utilities */
+/* Modern Elevated Card & Surface Utilities */
 [data-admin-theme] .adm-panel {
   background: var(--adm-surface-1);
   border: 1px solid var(--adm-border);
-  border-radius: 10px;
+  border-radius: 16px;
+  box-shadow: var(--adm-shadow-card);
 }
 
 [data-admin-theme] .adm-panel-inset {
   background: var(--adm-surface-2);
   border: 1px solid var(--adm-border);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 [data-admin-theme] .adm-mono {
@@ -158,11 +165,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+[data-admin-theme] .adm-btn-primary {
+  background: var(--adm-accent-gradient);
+  color: #ffffff;
+  box-shadow: var(--adm-shadow-accent);
+}
+
+[data-admin-theme] .adm-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
 [data-admin-theme] .adm-bg-grid {
   background-image:
     linear-gradient(to right, var(--adm-border-subtle) 1px, transparent 1px),
     linear-gradient(to bottom, var(--adm-border-subtle) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-size: 36px 36px;
 }
 
 [data-admin-theme] .adm-focus-ring:focus-visible {
@@ -171,8 +188,8 @@
 }
 
 [data-admin-theme] .adm-scrollbar::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 [data-admin-theme] .adm-scrollbar::-webkit-scrollbar-track {

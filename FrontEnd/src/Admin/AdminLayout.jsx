@@ -1,23 +1,21 @@
 import React, { useState, useCallback, useEffect, useMemo, Suspense } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { getAdminCounters } from "../api/adminApi";
 import { BrandLoader } from "../components/Loading";
 import { useTheme } from "../context/useTheme";
 import { getAdminDomains, findActiveDomain } from "./config/adminNavigation";
-import AdminRail from "./components/Shell/AdminRail";
-import AdminSubNav from "./components/Shell/AdminSubNav";
+import Sidebar from "./components/SidebarComponent/Sidebar";
 import AdminTopbar from "./components/Shell/AdminTopbar";
 
 const AdminLayout = () => {
   const { t } = useTranslation("admin");
   const location = useLocation();
-  const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
   const { theme, toggleTheme } = useTheme();
 
-  const [subNavCollapsed, setSubNavCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [counters, setCounters] = useState({
     cancelRequestedCount: 0,
@@ -58,18 +56,12 @@ const AdminLayout = () => {
     }
   }, [user]);
 
-  const handleSelectDomain = useCallback(
-    (domain) => {
-      setSubNavCollapsed(false);
-      if (domain.id !== activeDomain?.id && domain.defaultTo) {
-        navigate(domain.defaultTo);
-      }
-    },
-    [activeDomain?.id, navigate],
-  );
-
-  const handleToggleSubNav = useCallback(() => {
-    setSubNavCollapsed((prev) => !prev);
+  const handleToggleSidebar = useCallback(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setCollapsed((prev) => !prev);
+    }
   }, []);
 
   const handleCloseMobile = useCallback(() => {
@@ -79,39 +71,29 @@ const AdminLayout = () => {
   return (
     <div
       data-admin-theme=""
-      className="h-dvh w-full max-w-full min-w-0 overflow-hidden bg-[var(--adm-surface-0)] text-[var(--adm-text-1)] flex transition-colors duration-150"
+      className="h-dvh w-full max-w-full min-w-0 overflow-hidden bg-[var(--adm-surface-0)] text-[var(--adm-text-1)] flex transition-colors duration-200"
     >
-      <AdminRail
-        domains={domains}
-        activeDomainId={activeDomain?.id}
-        onSelectDomain={handleSelectDomain}
-        counters={counters}
-        theme={theme}
-        toggleTheme={toggleTheme}
-      />
-
-      <AdminSubNav
-        domains={domains}
-        activeDomain={activeDomain}
-        counters={counters}
-        collapsed={subNavCollapsed}
-        onToggleCollapse={handleToggleSubNav}
+      {/* Single Sleek Modern Sidebar */}
+      <Sidebar
+        collapsed={collapsed}
         mobileOpen={mobileOpen}
         onCloseMobile={handleCloseMobile}
+        counters={counters}
       />
 
+      {/* Main Workspace */}
       <div className="flex flex-col flex-1 h-dvh w-full min-w-0 overflow-hidden">
         <AdminTopbar
           activeDomain={activeDomain}
-          subNavCollapsed={subNavCollapsed}
-          onToggleSubNav={handleToggleSubNav}
+          sidebarCollapsed={collapsed}
+          onToggleSidebar={handleToggleSidebar}
           onOpenMobileMenu={() => setMobileOpen(true)}
           theme={theme}
           toggleTheme={toggleTheme}
         />
 
         <main className="flex-1 min-w-0 overflow-y-auto adm-scrollbar bg-[var(--adm-surface-0)]">
-          <div className="px-4 py-4 sm:px-6 sm:py-5 mx-auto max-w-[1600px] w-full min-w-0">
+          <div className="px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 mx-auto max-w-[1480px] w-full min-w-0">
             <Suspense
               fallback={
                 <BrandLoader

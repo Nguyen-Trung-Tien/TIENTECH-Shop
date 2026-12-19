@@ -3,12 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Menu,
-  PanelLeftOpen,
   Search,
   Plus,
   ChevronRight,
   Sun,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { LanguageSwitcher } from "../../../components/shared";
 import NotificationBell from "../../../components/HeaderComponent/NotificationBell";
@@ -34,8 +35,8 @@ const ROUTE_LABEL_KEYS = {
 
 const AdminTopbar = ({
   activeDomain,
-  subNavCollapsed,
-  onToggleSubNav,
+  sidebarCollapsed,
+  onToggleSidebar,
   onOpenMobileMenu,
   theme,
   toggleTheme,
@@ -64,79 +65,85 @@ const AdminTopbar = ({
   })();
 
   return (
-    <header className="sticky top-0 z-30 h-12 w-full max-w-full overflow-x-clip flex items-center justify-between gap-2 px-3 sm:px-4 bg-[var(--adm-surface-1)]/95 backdrop-blur-md border-b border-[var(--adm-border)] shrink-0">
-      {/* Left: Mobile Menu / Desktop SubNav Expand + Breadcrumb */}
-      <div className="flex items-center gap-2 min-w-0 shrink-0">
+    <header className="sticky top-0 z-30 h-16 w-full max-w-full overflow-x-clip flex items-center justify-between gap-3 px-4 sm:px-6 bg-[var(--adm-surface-1)]/90 backdrop-blur-md border-b border-[var(--adm-border)] shrink-0">
+      {/* Left: Toggle + Breadcrumb */}
+      <div className="flex items-center gap-3 min-w-0 shrink-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={t("header.menuAria")}
-          className="md:hidden size-8 rounded-md flex items-center justify-center text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer shrink-0"
+          className="md:hidden size-10 rounded-xl flex items-center justify-center bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] cursor-pointer shrink-0 transition-colors"
         >
-          <Menu className="size-4" />
+          <Menu className="size-4.5" />
         </button>
 
-        {subNavCollapsed && (
-          <button
-            type="button"
-            onClick={onToggleSubNav}
-            aria-label={t("header.expandSidebar")}
-            title={t("header.expandSidebar")}
-            className="hidden md:flex size-8 rounded-md items-center justify-center text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer shrink-0"
-          >
-            <PanelLeftOpen className="size-4" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={
+            sidebarCollapsed ? t("header.expandSidebar") : t("header.collapseSidebar")
+          }
+          title={
+            sidebarCollapsed ? t("header.expandSidebar") : t("header.collapseSidebar")
+          }
+          className="hidden md:flex size-9 rounded-xl items-center justify-center text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer shrink-0 transition-colors"
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="size-4.5" />
+          ) : (
+            <PanelLeftClose className="size-4.5" />
+          )}
+        </button>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm min-w-0">
           {activeDomain && (
             <>
-              <span className="hidden sm:inline text-[var(--adm-text-3)] font-medium truncate max-w-[140px]">
+              <span className="hidden sm:inline text-[var(--adm-text-3)] font-medium truncate max-w-[160px]">
                 {activeDomain.label}
               </span>
-              <ChevronRight className="hidden sm:inline size-3 text-[var(--adm-text-3)] shrink-0" />
+              <ChevronRight className="hidden sm:inline size-3.5 text-[var(--adm-text-3)] shrink-0" />
             </>
           )}
-          <span className="font-semibold text-[var(--adm-text-1)] truncate max-w-[160px] sm:max-w-[240px]">
+          <span className="font-semibold text-[var(--adm-text-1)] truncate max-w-[170px] sm:max-w-[260px]">
             {currentPageLabel}
           </span>
         </nav>
       </div>
 
-      {/* Center: Raycast-style Command Trigger */}
-      <div className="hidden md:flex flex-1 max-w-sm mx-3">
+      {/* Center: Spacious Search / Command Trigger */}
+      <div className="hidden md:flex flex-1 max-w-md mx-4">
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="w-full h-8 px-2.5 rounded-md flex items-center justify-between gap-2 bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)]/80 border border-[var(--adm-border)] hover:border-[var(--adm-accent-border)] text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)] text-xs transition-colors cursor-pointer"
+          className="w-full h-10 px-3.5 rounded-xl flex items-center justify-between gap-2.5 bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-1)] border border-[var(--adm-border)] hover:border-[var(--adm-accent-border)] text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)] text-sm transition-all cursor-pointer shadow-2xs"
         >
-          <span className="flex items-center gap-2 min-w-0">
-            <Search className="size-3.5 shrink-0" />
+          <span className="flex items-center gap-2.5 min-w-0">
+            <Search className="size-4 shrink-0 text-[var(--adm-text-3)]" />
             <span className="truncate">{t("header.searchPlaceholder")}</span>
           </span>
-          <kbd className="px-1.5 py-0.5 rounded bg-[var(--adm-surface-1)] border border-[var(--adm-border)] text-[10px] adm-mono text-[var(--adm-text-3)] shrink-0">
+          <kbd className="px-2 py-0.5 rounded-md bg-[var(--adm-surface-1)] border border-[var(--adm-border)] text-[11px] adm-mono text-[var(--adm-text-3)] shrink-0">
             Ctrl K
           </kbd>
         </button>
       </div>
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
           aria-label={t("header.searchAria")}
-          className="md:hidden size-8 rounded-md flex items-center justify-center bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer shrink-0"
+          className="md:hidden size-10 rounded-xl flex items-center justify-center bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer shrink-0"
         >
-          <Search className="size-3.5" />
+          <Search className="size-4" />
         </button>
 
         <Link
           to="/admin/products"
           title={t("header.addProductTitle")}
-          className="hidden lg:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-[var(--adm-accent-solid)] hover:bg-[var(--adm-accent-hover)] text-white text-xs font-medium transition-colors shrink-0"
+          className="hidden lg:inline-flex items-center gap-1.5 h-10 px-4 rounded-xl adm-btn-primary text-xs font-semibold transition-all shrink-0"
         >
-          <Plus className="size-3.5" />
+          <Plus className="size-4" />
           <span>{t("header.addProductShort")}</span>
         </Link>
 
@@ -146,12 +153,13 @@ const AdminTopbar = ({
           type="button"
           onClick={toggleTheme}
           aria-label={t("header.toggleThemeAria")}
-          className="md:hidden size-8 rounded-md flex items-center justify-center bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer shrink-0"
+          title={theme === "dark" ? t("header.switchToLight") : t("header.switchToDark")}
+          className="size-10 sm:size-9 rounded-xl flex items-center justify-center bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer shrink-0 transition-colors"
         >
           {theme === "dark" ? (
-            <Sun className="size-3.5 text-[var(--adm-amber)]" />
+            <Sun className="size-4 text-[var(--adm-amber)]" />
           ) : (
-            <Moon className="size-3.5" />
+            <Moon className="size-4" />
           )}
         </button>
 

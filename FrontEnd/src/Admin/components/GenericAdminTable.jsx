@@ -8,7 +8,7 @@ import { BrandLoader } from "../../components/Loading";
 
 /**
  * Generic Table component for Admin Management pages
- * Obsidian Command styling built on shared DataTable + AdminPageShell.
+ * Modern elevated styling built on shared DataTable + AdminPageShell.
  */
 const GenericAdminTable = ({
   title,
@@ -44,24 +44,24 @@ const GenericAdminTable = ({
 
   const defaultRenderActions = (item) => {
     const actionButtons = (
-      <div className="flex items-center justify-end gap-1.5 opacity-100 sm:opacity-75 sm:group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center justify-end gap-2 opacity-100 sm:opacity-80 sm:group-hover:opacity-100 transition-opacity">
         <button
           type="button"
           onClick={() => onEditClick?.(item)}
-          className="size-10 sm:size-8 text-[var(--adm-text-2)] hover:text-[var(--adm-accent)] bg-[var(--adm-surface-2)] hover:bg-[var(--adm-accent-soft)] border border-[var(--adm-border)] hover:border-[var(--adm-accent-border)] rounded-md transition-colors cursor-pointer flex items-center justify-center active:scale-95"
+          className="size-10 sm:size-9 text-[var(--adm-text-2)] hover:text-[var(--adm-accent)] bg-[var(--adm-surface-2)] hover:bg-[var(--adm-accent-soft)] border border-[var(--adm-border)] hover:border-[var(--adm-accent-border)] rounded-xl transition-all cursor-pointer flex items-center justify-center active:scale-95"
           title={t("actions.edit")}
           aria-label={t("actions.edit")}
         >
-          <FiEdit2 className="size-3.5" />
+          <FiEdit2 className="size-4" />
         </button>
         <button
           type="button"
           onClick={() => onDeleteClick?.(item)}
-          className="size-10 sm:size-8 text-[var(--adm-text-2)] hover:text-[var(--adm-rose)] bg-[var(--adm-surface-2)] hover:bg-[var(--adm-rose-soft)] border border-[var(--adm-border)] hover:border-[var(--adm-rose)]/30 rounded-md transition-colors cursor-pointer flex items-center justify-center active:scale-95"
+          className="size-10 sm:size-9 text-[var(--adm-text-2)] hover:text-[var(--adm-rose)] bg-[var(--adm-surface-2)] hover:bg-[var(--adm-rose-soft)] border border-[var(--adm-border)] hover:border-[var(--adm-rose)]/30 rounded-xl transition-all cursor-pointer flex items-center justify-center active:scale-95"
           title={t("actions.delete")}
           aria-label={t("actions.delete")}
         >
-          <FiTrash2 className="size-3.5" />
+          <FiTrash2 className="size-4" />
         </button>
       </div>
     );
@@ -78,7 +78,7 @@ const GenericAdminTable = ({
       variant="primary"
       onClick={onAddClick}
       icon={FiPlus}
-      className="shrink-0 h-9 sm:h-8 px-3 rounded-md text-xs font-medium bg-[var(--adm-accent-solid)] hover:bg-[var(--adm-accent-hover)] border-0 text-white"
+      className="shrink-0 h-10 px-4 rounded-xl text-sm font-semibold adm-btn-primary border-0"
     >
       {addLabel || t("actions.add")}
     </Button>
@@ -87,10 +87,10 @@ const GenericAdminTable = ({
   return (
     <AdminPageShell
       title={
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-3">
           {Icon && (
-            <span className="size-7 rounded-md bg-[var(--adm-accent-soft)] border border-[var(--adm-accent-border)] text-[var(--adm-accent)] flex items-center justify-center shrink-0">
-              {React.isValidElement(Icon) ? Icon : <Icon className="size-3.5" />}
+            <span className="size-10 rounded-xl adm-btn-primary flex items-center justify-center shrink-0 [&>svg]:size-5">
+              {React.isValidElement(Icon) ? Icon : <Icon className="size-5" />}
             </span>
           )}
           <span className="truncate">{title}</span>

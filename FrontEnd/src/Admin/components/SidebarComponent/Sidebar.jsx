@@ -1,157 +1,56 @@
-import { Home as FiHome, ShoppingCart as FiShoppingCart, Box as FiBox, Users as FiUsers, Layers as FiLayers, LogOut as FiLogOut, BarChart as FiBarChart, DollarSign as FiDollarSign, MessageSquare as FiMessageSquare, MessageCircle as FiMessageCircle, Tag as FiTag, ChevronDown as FiChevronDown, X as FiX, Settings as FiSettings, Mail as FiMail } from "lucide-react";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { LogOut, X, Store } from "lucide-react";
+import { m as Motion, AnimatePresence } from "framer-motion";
 import { logoutUserApi } from "../../../api/userApi";
-import { getAdminCounters } from "../../../api/adminApi";
 import { removeUser } from "../../../redux/userSlice";
 import { clearCart } from "../../../redux/cartSlice";
 import { showSuccessToast } from "../../../utils/toastHelper";
-import { m as Motion, AnimatePresence } from "framer-motion";
-
-import Logo from "../../../components/ui/Logo";
+import { getAdminDomains, isAdminNavItemActive } from "../../config/adminNavigation";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import MediaThumb from "../MediaThumb";
 
-const getMenuSections = (t) => [
-  {
-    title: t("sidebar.sections.overview"),
-    items: [
-      { to: "/admin/dashboard", icon: <FiHome className="size-4.5" />, label: t("sidebar.items.dashboard") },
-      { to: "/admin/revenue", icon: <FiBarChart className="size-4.5" />, label: t("sidebar.items.revenue") },
-    ],
-  },
-  {
-    title: t("sidebar.sections.sales"),
-    items: [
-      {
-        id: "orders",
-        label: t("sidebar.items.orders"),
-        icon: <FiShoppingCart className="size-4.5" />,
-        subItems: [
-          { to: "/admin/orders", label: t("sidebar.items.allOrders") },
-          {
-            to: "/admin/orders?tab=cancel_requested",
-            label: t("sidebar.items.cancelRequests"),
-            badgeKey: "cancelRequestedCount",
-          },
-          {
-            to: "/admin/orders?tab=return_requested",
-            label: t("sidebar.items.returnRequests"),
-            badgeKey: "returnRequestedCount",
-          },
-        ],
-      },
-      { to: "/admin/payment", icon: <FiDollarSign className="size-4.5" />, label: t("sidebar.items.payment") },
-    ],
-  },
-  {
-    title: t("sidebar.sections.catalog"),
-    items: [
-      {
-        to: "/admin/products",
-        icon: <FiBox className="size-4.5" />,
-        label: t("sidebar.items.products"),
-        badgeKey: "lowStockCount",
-      },
-      { to: "/admin/categories", icon: <FiLayers className="size-4.5" />, label: t("sidebar.items.categories") },
-      { to: "/admin/brands", icon: <FiTag className="size-4.5" />, label: t("sidebar.items.brands") },
-    ],
-  },
-  {
-    title: t("sidebar.sections.customers"),
-    items: [
-      { to: "/admin/users", icon: <FiUsers className="size-4.5" />, label: t("sidebar.items.users") },
-      { to: "/admin/vouchers", icon: <FiTag className="size-4.5" />, label: t("sidebar.items.vouchers") },
-      { to: "/admin/reviews", icon: <FiMessageSquare className="size-4.5" />, label: t("sidebar.items.reviews") },
-      { to: "/admin/contacts", icon: <FiMail className="size-4.5" />, label: t("sidebar.items.contacts") },
-      { to: "/admin/live-chat", icon: <FiMessageCircle className="size-4.5" />, label: t("sidebar.items.liveChat") },
-    ],
-  },
-  {
-    title: t("sidebar.sections.config"),
-    items: [
-      {
-        to: "/admin/settings",
-        icon: <FiSettings className="size-4.5" />,
-        label: t("sidebar.items.settings"),
-      },
-    ],
-  },
-];
+const badgeToneClass = (tone, active) => {
+  if (active) {
+    return "bg-white/20 text-white border border-white/25";
+  }
+  if (tone === "rose") {
+    return "bg-[var(--adm-rose-soft)] text-[var(--adm-rose)]";
+  }
+  if (tone === "amber") {
+    return "bg-[var(--adm-amber-soft)] text-[var(--adm-amber)]";
+  }
+  return "bg-[var(--adm-accent-soft)] text-[var(--adm-accent)]";
+};
 
-const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
+const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, counters = {} }) => {
   const { t } = useTranslation("admin");
-  const menuSections = useMemo(() => getMenuSections(t), [t]);
+  const domains = useMemo(() => getAdminDomains(t), [t]);
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.user);
 
   const [loggingOut, setLoggingOut] = useState(false);
-  const [expandedMenus, setExpandedMenus] = useState(["orders"]);
-  const [counters, setCounters] = useState({
-    cancelRequestedCount: 0,
-    returnRequestedCount: 0,
-    lowStockCount: 0,
-  });
-
-  const prevPathnameRef = useRef(location.pathname);
-
-  // Tự động đóng mobile drawer CHỈ khi pathname thực sự thay đổi (chuyển trang)
-  useEffect(() => {
-    if (prevPathnameRef.current !== location.pathname) {
-      prevPathnameRef.current = location.pathname;
-      if (onCloseMobile) {
-        onCloseMobile();
-      }
-    }
-  }, [location.pathname, onCloseMobile]);
+  const prevPathRef = useRef(`${location.pathname}${location.search}`);
 
   useEffect(() => {
-    const fetchCounters = async () => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      try {
-        const res = await getAdminCounters();
-        if (res.errCode === 0) {
-          setCounters(res.data);
-        }
-      } catch {
-        console.error("Error fetching admin counters");
-      }
-    };
-
-    if (user && ["admin", "root"].includes(user.role)) {
-      fetchCounters();
-      const interval = setInterval(fetchCounters, 40000);
-      const handleVisibilityChange = () => {
-        if (!document.hidden) fetchCounters();
-      };
-      document.addEventListener("visibilitychange", handleVisibilityChange);
-      return () => {
-        clearInterval(interval);
-        document.removeEventListener(
-          "visibilitychange",
-          handleVisibilityChange,
-        );
-      };
+    const current = `${location.pathname}${location.search}`;
+    if (prevPathRef.current !== current) {
+      prevPathRef.current = current;
+      onCloseMobile?.();
     }
-  }, [user]);
-
-  const toggleMenu = (label) => {
-    setExpandedMenus((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label],
-    );
-  };
+  }, [location.pathname, location.search, onCloseMobile]);
 
   const handleLogout = async () => {
     if (loggingOut || !user) return;
     setLoggingOut(true);
     try {
       await logoutUserApi();
-    } catch (err) {
-      console.error("Logout error:", err);
+    } catch {
+      // ignore logout API failure and clear local session
     } finally {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("user");
@@ -165,9 +64,11 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
 
   if (!user) return null;
 
+  const isExpanded = mobileOpen || !collapsed;
+
   return (
     <>
-      {/* Mobile Backdrop Overlay */}
+      {/* Mobile Backdrop */}
       <AnimatePresence>
         {mobileOpen && (
           <Motion.div
@@ -175,215 +76,130 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onCloseMobile}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-md z-50 md:hidden"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 md:hidden"
           />
         )}
       </AnimatePresence>
 
       <aside
-        className={`fixed md:sticky top-0 left-0 h-dvh bg-white/95 dark:bg-[#0f1523]/95 backdrop-blur-xl text-slate-600 dark:text-dark-text-secondary transition-all duration-300 ease-in-out z-50 flex flex-col border-r border-slate-200/80 dark:border-dark-border/80 ${
+        className={`fixed md:sticky top-0 left-0 h-dvh bg-[var(--adm-surface-1)] border-r border-[var(--adm-border)] shadow-sm md:shadow-none flex flex-col z-50 transition-all duration-200 ease-out shrink-0 ${
           mobileOpen
-            ? "translate-x-0 w-[264px] max-w-[85vw] shadow-2xl"
+            ? "translate-x-0 w-[280px] max-w-[85vw] shadow-2xl"
             : "-translate-x-full md:translate-x-0"
-        } ${collapsed ? "md:w-16" : "md:w-[228px]"}`}
+        } ${collapsed ? "md:w-[76px]" : "md:w-[256px]"}`}
       >
-        {/* Brand Logo Header */}
-        <div className="h-14 flex items-center justify-between px-3.5 border-b border-slate-100 dark:border-dark-border/60 shrink-0 bg-white/40 dark:bg-dark-surface/40">
+        {/* Brand Header */}
+        <div
+          className={`h-16 flex items-center border-b border-[var(--adm-border)] shrink-0 ${
+            isExpanded ? "justify-between px-5" : "justify-center px-2"
+          }`}
+        >
           <Link
             to="/admin/dashboard"
-            className="flex items-center gap-2 w-full min-w-0"
+            className="flex items-center gap-3 min-w-0"
           >
-            <Logo showText={mobileOpen || !collapsed} size="sm" />
+            <span className="size-9 rounded-xl adm-btn-primary flex items-center justify-center font-mono font-extrabold text-xs tracking-tight shrink-0">
+              TT
+            </span>
+            {isExpanded && (
+              <div className="min-w-0">
+                <p className="text-sm font-bold tracking-tight text-[var(--adm-text-1)] leading-tight truncate">
+                  TienTech
+                </p>
+                <p className="text-[11px] font-medium text-[var(--adm-text-3)] truncate">
+                  Admin Console
+                </p>
+              </div>
+            )}
           </Link>
+
           {mobileOpen && (
             <button
               type="button"
               onClick={onCloseMobile}
               aria-label={t("sidebar.closeAria")}
-              className="md:hidden size-9 rounded-lg bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
+              className="md:hidden size-9 rounded-xl bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] flex items-center justify-center cursor-pointer shrink-0"
             >
-              <FiX className="size-4.5" />
+              <X className="size-4" />
             </button>
           )}
         </div>
 
-        {/* Navigation Menu (Grouped by Category) */}
-        <nav className="flex-1 px-2.5 py-3 space-y-4 overflow-y-auto custom-scrollbar">
-          {menuSections.map((section, sIdx) => (
-            <div key={sIdx} className="space-y-1">
-              {(mobileOpen || !collapsed) && (
-                <div className="px-3 mb-1.5 flex items-center justify-between">
-                  <span className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
-                    {section.title}
-                  </span>
-                </div>
-              )}
-              {collapsed && !mobileOpen && (
-                <div className="w-8 h-[1px] bg-slate-200/60 dark:bg-dark-border/60 mx-auto my-2" />
+        {/* Navigation Groups */}
+        <nav className="flex-1 overflow-y-auto adm-scrollbar px-3 py-4 space-y-5">
+          {domains.map((domain) => (
+            <div key={domain.id} className="space-y-1">
+              {isExpanded ? (
+                <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">
+                  {domain.label}
+                </p>
+              ) : (
+                <div className="w-8 h-px bg-[var(--adm-border)] mx-auto my-2" />
               )}
 
-              {section.items.map((item) => {
-                // Sub-menu logic
-                if (item.subItems) {
-                  const menuKey = item.id || item.label;
-                  const isExpanded = expandedMenus.includes(menuKey);
-                  const currentFullPath = location.pathname + location.search;
-                  const isSubActive = item.subItems.some((sub) =>
-                    sub.to.includes("?")
-                      ? currentFullPath === sub.to
-                      : location.pathname === sub.to &&
-                        !location.search.includes("tab="),
-                  );
-                  const totalBadges =
-                    counters.cancelRequestedCount +
-                    counters.returnRequestedCount;
-
-                  return (
-                    <div key={menuKey} className="space-y-1 relative group">
-                      <button
-                        type="button"
-                        onClick={() => toggleMenu(menuKey)}
-                        aria-label={item.label}
-                        aria-expanded={isExpanded}
-                        className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all duration-150 cursor-pointer ${
-                          isSubActive
-                            ? "text-primary dark:text-blue-400 bg-primary/10 dark:bg-primary/20 font-bold border-l-2 border-primary"
-                            : "hover:bg-slate-100/80 dark:hover:bg-dark-bg text-slate-700 dark:text-dark-text-secondary"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            className={`text-base flex-shrink-0 transition-colors ${
-                              isSubActive
-                                ? "text-primary dark:text-blue-400"
-                                : "text-slate-400 dark:text-dark-text-secondary group-hover:text-primary"
-                            }`}
-                          >
-                            {item.icon}
-                          </span>
-                          {(mobileOpen || !collapsed) && (
-                            <span className="text-xs font-bold truncate">
-                              {item.label}
-                            </span>
-                          )}
-                        </div>
-
-                        {(mobileOpen || !collapsed) && (
-                          <div className="flex items-center gap-1.5">
-                            {totalBadges > 0 && (
-                              <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-rose-600 text-white text-[9px] font-mono font-black rounded shadow-xs">
-                                {totalBadges > 99 ? "99+" : totalBadges}
-                              </span>
-                            )}
-                            <FiChevronDown
-                              className={`text-slate-400 text-xs transition-transform duration-200 ${
-                                isExpanded ? "rotate-180" : ""
-                              }`}
-                            />
-                          </div>
-                        )}
-                      </button>
-
-                      {/* Tooltip when collapsed */}
-                      {collapsed && !mobileOpen && (
-                        <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1 bg-slate-900 dark:bg-dark-card border border-transparent dark:border-dark-border text-white text-xs font-mono font-bold rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-all z-50 whitespace-nowrap">
-                          {item.label}
-                        </div>
-                      )}
-
-                      {/* Sub-items dropdown */}
-                        <AnimatePresence>
-                          {(!collapsed || mobileOpen) && isExpanded && (
-                            <Motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="overflow-hidden ml-3 pl-3 border-l border-slate-200 dark:border-dark-border space-y-0.5 pt-0.5"
-                            >
-                              {item.subItems.map((sub) => {
-                                const badgeCount = sub.badgeKey
-                                  ? counters[sub.badgeKey]
-                                  : 0;
-                                const isItemActive = sub.to.includes("?")
-                                  ? currentFullPath === sub.to
-                                  : location.pathname === sub.to &&
-                                    !location.search.includes("tab=");
-                                return (
-                                  <Link
-                                    key={sub.to}
-                                    to={sub.to}
-                                    onClick={onCloseMobile}
-                                    className={`flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-all ${
-                                      isItemActive
-                                        ? "text-primary dark:text-blue-400 bg-primary/10 dark:bg-primary/20 font-bold"
-                                        : "text-slate-500 dark:text-dark-text-secondary hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-dark-bg"
-                                    }`}
-                                  >
-                                    <span className="truncate">
-                                      {sub.label}
-                                    </span>
-                                    {badgeCount > 0 && (
-                                      <span className="flex items-center justify-center min-w-[16px] h-[16px] px-1 bg-rose-600 text-white text-[9px] font-mono font-black rounded shadow-xs">
-                                        {badgeCount > 99 ? "99+" : badgeCount}
-                                      </span>
-                                    )}
-                                  </Link>
-                                );
-                              })}
-                            </Motion.div>
-                          )}
-                        </AnimatePresence>
-                    </div>
-                  );
-                }
-
-                // Regular Single Link
-                const isActive = location.pathname.startsWith(item.to);
-                const itemBadgeCount = item.badgeKey
-                  ? counters[item.badgeKey] || 0
+              {domain.items.map((item) => {
+                const Icon = item.icon;
+                const active = isAdminNavItemActive(
+                  item,
+                  location.pathname,
+                  location.search,
+                );
+                const badgeCount = item.badgeKey
+                  ? Number(counters?.[item.badgeKey]) || 0
                   : 0;
 
                 return (
                   <div key={item.to} className="relative group">
                     <Link
                       to={item.to}
-                      onClick={onCloseMobile}
-                      className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg transition-all duration-150 ${
-                        isActive
-                          ? "bg-primary text-white font-bold shadow-xs"
-                          : "hover:bg-slate-100/80 dark:hover:bg-dark-bg text-slate-700 dark:text-dark-text-secondary"
+                      onClick={mobileOpen ? onCloseMobile : undefined}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center justify-between gap-2.5 rounded-xl h-10 transition-all duration-150 ${
+                        isExpanded ? "px-3" : "justify-center px-0"
+                      } ${
+                        active
+                          ? "adm-btn-primary font-semibold"
+                          : "text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] font-medium"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`text-base flex-shrink-0 ${
-                            isActive
+                      <span className="flex items-center gap-3 min-w-0">
+                        <Icon
+                          className={`size-[18px] shrink-0 ${
+                            active
                               ? "text-white"
-                              : "text-slate-400 dark:text-dark-text-secondary group-hover:text-primary"
+                              : "text-[var(--adm-text-3)] group-hover:text-[var(--adm-accent)]"
                           }`}
-                        >
-                          {item.icon}
-                        </span>
-                        {(mobileOpen || !collapsed) && (
-                          <span className="text-xs truncate">{item.label}</span>
+                          strokeWidth={active ? 2.1 : 1.85}
+                        />
+                        {isExpanded && (
+                          <span className="text-[13.5px] truncate">
+                            {item.label}
+                          </span>
                         )}
-                      </div>
-                      {(mobileOpen || !collapsed) && itemBadgeCount > 0 && (
+                      </span>
+
+                      {isExpanded && badgeCount > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none shrink-0 ${
-                            isActive
-                              ? "bg-white text-primary"
-                              : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                          }`}
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold adm-mono leading-none shrink-0 ${badgeToneClass(
+                            item.badgeTone,
+                            active,
+                          )}`}
                         >
-                          {itemBadgeCount}
+                          {badgeCount > 99 ? "99+" : badgeCount}
                         </span>
+                      )}
+
+                      {!isExpanded && badgeCount > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-1.5 right-2 size-2 rounded-full bg-[var(--adm-rose)] ring-2 ring-[var(--adm-surface-1)]"
+                        />
                       )}
                     </Link>
 
                     {/* Tooltip when collapsed */}
-                    {collapsed && !mobileOpen && (
-                      <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1 bg-slate-900 dark:bg-dark-card border border-transparent dark:border-dark-border text-white text-xs font-mono font-bold rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-all z-50 whitespace-nowrap">
+                    {!isExpanded && (
+                      <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-[var(--adm-surface-1)] border border-[var(--adm-border-strong)] text-[var(--adm-text-1)] text-xs font-semibold shadow-lg whitespace-nowrap z-50">
                         {item.label}
                       </div>
                     )}
@@ -394,10 +210,20 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
           ))}
         </nav>
 
-        {/* User Info & Quick Logout Footer */}
-        <div className="p-2.5 border-t border-slate-200/80 dark:border-dark-border/80 shrink-0 bg-slate-50/60 dark:bg-dark-bg/40">
-          {(mobileOpen || !collapsed) && (
-            <div className="flex items-center gap-2 p-2 mb-2 rounded-lg bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border/80">
+        {/* Footer: Storefront + User + Logout */}
+        <div className="p-3 border-t border-[var(--adm-border)] space-y-2.5 shrink-0 bg-[var(--adm-surface-2)]/40">
+          {isExpanded && (
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--adm-text-2)] hover:text-[var(--adm-accent)] hover:bg-[var(--adm-surface-1)] border border-transparent hover:border-[var(--adm-border)] transition-all"
+            >
+              <Store className="size-4 shrink-0" />
+              <span className="truncate">{t("header.storefrontHomeTitle")}</span>
+            </Link>
+          )}
+
+          {isExpanded && (
+            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)]">
               <div className="relative shrink-0">
                 <MediaThumb
                   src={user.avatar}
@@ -405,12 +231,16 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
                   variant="avatar"
                   fallbackType="user"
                   fallbackText={user.username || "A"}
+                  className="size-9 bg-[var(--adm-accent-solid)] text-white border-0"
                 />
-                <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-dark-surface" />
+                <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-[var(--adm-emerald)] ring-2 ring-[var(--adm-surface-1)]" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                <p className="text-xs font-semibold text-[var(--adm-text-1)] truncate">
                   {user.username || "Admin"}
+                </p>
+                <p className="text-[11px] text-[var(--adm-text-3)] truncate">
+                  {user.email}
                 </p>
               </div>
             </div>
@@ -421,17 +251,16 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile }) => {
             onClick={handleLogout}
             disabled={loggingOut}
             aria-label={t("sidebar.logoutAria")}
-            className={`flex items-center gap-2 px-3 h-9 w-full rounded-md text-rose-600 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/20 hover:bg-rose-600 hover:text-white transition-all duration-150 group disabled:opacity-60 cursor-pointer text-xs font-semibold border border-rose-200/60 dark:border-rose-900/40 ${
-              collapsed && !mobileOpen ? "justify-center px-0" : ""
+            className={`flex items-center gap-2.5 h-10 w-full rounded-xl text-[var(--adm-rose)] bg-[var(--adm-rose-soft)] hover:bg-[var(--adm-rose)] hover:text-white transition-all cursor-pointer text-xs font-semibold disabled:opacity-60 ${
+              isExpanded ? "px-3 justify-start" : "justify-center px-0"
             }`}
-            title={collapsed ? t("sidebar.logout") : ""}
           >
             {loggingOut ? (
               <UnifiedSpinner size="xs" variant="danger" />
             ) : (
-              <FiLogOut className="size-4 flex-shrink-0 group-hover:-translate-x-0.5 transition-transform" />
+              <LogOut className="size-4 shrink-0" />
             )}
-            {(mobileOpen || !collapsed) && (
+            {isExpanded && (
               <span className="truncate">
                 {loggingOut ? t("sidebar.processing") : t("sidebar.logout")}
               </span>
