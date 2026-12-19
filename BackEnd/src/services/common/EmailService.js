@@ -18,7 +18,7 @@ const transporter = nodemailer.createTransport({
     pass: emailPass,
   },
   tls: {
-    rejectUnauthorized: false,
+    rejectUnauthorized: process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== "false",
   },
   connectionTimeout: 10000,
   greetingTimeout: 5000,

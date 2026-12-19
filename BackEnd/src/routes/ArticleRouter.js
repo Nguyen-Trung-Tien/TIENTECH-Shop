@@ -5,6 +5,7 @@ const ArticleController = require("../controllers/ArticleController");
 const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { validate } = require("../middleware/zodMiddleware");
+const { setPublicCache } = require("../middleware/cacheControlMiddleware");
 
 const createArticleSchema = z.object({
   body: z.object({
@@ -30,14 +31,14 @@ const idParamSchema = z.object({
   params: z.object({ id: z.coerce.number().int().positive() }),
 });
 
-router.get("/", ArticleController.handleListPublicArticles);
+router.get("/", setPublicCache(120, 300), ArticleController.handleListPublicArticles);
 router.get(
   "/admin/all",
   authenticateToken,
   authorizeRole(["admin", "root"]),
   ArticleController.handleListAdminArticles,
 );
-router.get("/:slug", ArticleController.handleGetArticleBySlug);
+router.get("/:slug", setPublicCache(120, 300), ArticleController.handleGetArticleBySlug);
 
 router.post(
   "/",

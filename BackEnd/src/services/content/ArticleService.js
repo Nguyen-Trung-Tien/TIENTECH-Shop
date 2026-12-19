@@ -1,5 +1,18 @@
 const db = require("../../models");
 const { Op } = require("sequelize");
+const {
+  getOrSetCache,
+  deleteCacheByPattern,
+  incrHashCounter,
+  flushHashCounters,
+} = require("../../config/redis");
+
+const ARTICLE_CACHE_PREFIX = "articles:public:";
+const ARTICLE_VIEWS_HASH = "metrics:article_views";
+
+const clearArticleCache = async () => {
+  await deleteCacheByPattern(`${ARTICLE_CACHE_PREFIX}*`);
+};
 
 const toSlug = (text) =>
   String(text || "")
@@ -14,67 +27,104 @@ const toSlug = (text) =>
 const listPublicArticles = async ({ page = 1, limit = 12, category, search } = {}) => {
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(50, Math.max(1, Number(limit) || 12));
-  const where = { status: "published" };
+  const normalizedCategory = category && category !== "all" ? String(category).trim() : "all";
+  const normalizedSearch = search && String(search).trim() ? String(search).trim().toLowerCase() : "";
 
-  if (category && category !== "all") {
-    where.category = String(category).trim();
-  }
-  if (search && String(search).trim()) {
-    const q = `%${String(search).trim()}%`;
-    where[Op.or] = [{ title: { [Op.like]: q } }, { summary: { [Op.like]: q } }];
-  }
+  const fetchList = async () => {
+    const where = { status: "published" };
 
-  const { rows, count } = await db.Article.findAndCountAll({
-    where,
-    attributes: [
-      "id",
-      "title",
-      "slug",
-      "summary",
-      "thumbnail",
-      "category",
-      "tags",
-      "publishedAt",
-      "viewCount",
-      "createdAt",
-    ],
-    include: [
-      { model: db.User, as: "author", attributes: ["id", "username", "avatar"] },
-    ],
-    order: [
-      ["publishedAt", "DESC"],
-      ["createdAt", "DESC"],
-    ],
-    offset: (safePage - 1) * safeLimit,
-    limit: safeLimit,
-  });
+    if (normalizedCategory !== "all") {
+      where.category = normalizedCategory;
+    }
+    if (normalizedSearch) {
+      const q = `%${normalizedSearch}%`;
+      where[Op.or] = [{ title: { [Op.like]: q } }, { summary: { [Op.like]: q } }];
+    }
 
-  return {
-    errCode: 0,
-    data: {
-      items: rows,
-      pagination: {
-        page: safePage,
-        limit: safeLimit,
-        total: count,
-        totalPages: Math.ceil(count / safeLimit),
+    const { rows, count } = await db.Article.findAndCountAll({
+      where,
+      attributes: [
+        "id",
+        "title",
+        "slug",
+        "summary",
+        "thumbnail",
+        "category",
+        "tags",
+        "publishedAt",
+        "viewCount",
+        "createdAt",
+      ],
+      include: [
+        { model: db.User, as: "author", attributes: ["id", "username", "avatar"] },
+      ],
+      order: [
+        ["publishedAt", "DESC"],
+        ["createdAt", "DESC"],
+      ],
+      offset: (safePage - 1) * safeLimit,
+      limit: safeLimit,
+    });
+
+    return {
+      errCode: 0,
+      data: {
+        items: rows,
+        pagination: {
+          page: safePage,
+          limit: safeLimit,
+          total: count,
+          totalPages: Math.ceil(count / safeLimit),
+        },
       },
-    },
+    };
   };
+
+  if (normalizedSearch) {
+    return fetchList();
+  }
+
+  const cacheKey = `${ARTICLE_CACHE_PREFIX}list:${safePage}:${safeLimit}:${normalizedCategory}`;
+  return getOrSetCache(cacheKey, 120, fetchList);
 };
 
 const getArticleBySlug = async (slug) => {
-  const article = await db.Article.findOne({
-    where: { slug: String(slug || "").trim(), status: "published" },
-    include: [
-      { model: db.User, as: "author", attributes: ["id", "username", "avatar"] },
-    ],
+  const cleanSlug = String(slug || "").trim();
+  const cacheKey = `${ARTICLE_CACHE_PREFIX}slug:${cleanSlug}`;
+  const article = await getOrSetCache(cacheKey, 300, async () => {
+    const found = await db.Article.findOne({
+      where: { slug: cleanSlug, status: "published" },
+      include: [
+        { model: db.User, as: "author", attributes: ["id", "username", "avatar"] },
+      ],
+    });
+    return found ? found.toJSON() : null;
   });
+
   if (!article) {
     return { errCode: 1, statusCode: 404, errMessage: "ARTICLE_NOT_FOUND" };
   }
-  await article.increment("viewCount", { by: 1 });
+
+  // Buffer view counts in Redis to avoid write-amplification / hot row locks
+  const buffered = await incrHashCounter(ARTICLE_VIEWS_HASH, article.id, 1);
+  if (!buffered) {
+    db.Article.increment("viewCount", { by: 1, where: { id: article.id } }).catch(() => {});
+  }
+
   return { errCode: 0, data: article };
+};
+
+const flushArticleViewCounts = async () => {
+  const deltas = await flushHashCounters(ARTICLE_VIEWS_HASH);
+  const entries = Object.entries(deltas);
+  if (entries.length === 0) return 0;
+
+  await Promise.allSettled(
+    entries.map(([id, inc]) =>
+      db.Article.increment("viewCount", { by: inc, where: { id: Number(id) } }),
+    ),
+  );
+  return entries.length;
 };
 
 const listAdminArticles = async ({ page = 1, limit = 20, status, category, search } = {}) => {
@@ -141,6 +191,7 @@ const createArticle = async (payload, authorId) => {
     metaDescription: payload.metaDescription || null,
   });
 
+  await clearArticleCache();
   return { errCode: 0, statusCode: 201, data: article };
 };
 
@@ -180,6 +231,7 @@ const updateArticle = async (id, payload) => {
       payload.metaDescription !== undefined ? payload.metaDescription : article.metaDescription,
   });
 
+  await clearArticleCache();
   return { errCode: 0, data: article };
 };
 
@@ -189,12 +241,14 @@ const deleteArticle = async (id) => {
     return { errCode: 1, statusCode: 404, errMessage: "ARTICLE_NOT_FOUND" };
   }
   await article.destroy();
+  await clearArticleCache();
   return { errCode: 0, data: { id: article.id } };
 };
 
 module.exports = {
   listPublicArticles,
   getArticleBySlug,
+  flushArticleViewCounts,
   listAdminArticles,
   createArticle,
   updateArticle,

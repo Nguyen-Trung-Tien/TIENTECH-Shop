@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const db = require("../../models");
 const { calculateRankFromPoints } = require("../../utils/loyaltyHelper");
 
@@ -93,9 +94,48 @@ const redeemReward = async (userId, rewardId) => {
       return { errCode: 1, statusCode: 409, errMessage: "INSUFFICIENT_POINTS" };
     }
 
-    const balanceAfter = Number(user.points) - Number(reward.pointsCost);
+    if (reward.voucher) {
+      const now = new Date();
+      if (!reward.voucher.isActive) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 409, errMessage: "REWARD_VOUCHER_INACTIVE" };
+      }
+      if (reward.voucher.endDate && new Date(reward.voucher.endDate) < now) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 409, errMessage: "REWARD_VOUCHER_EXPIRED" };
+      }
+    }
+
+    const previousPoints = Number(user.points || 0);
+    const balanceAfter = previousPoints - Number(reward.pointsCost);
     await user.update({ points: balanceAfter }, { transaction: t });
     await reward.update({ stock: Number(reward.stock) - 1 }, { transaction: t });
+
+    let issuedVoucherCode = null;
+    if (reward.voucher) {
+      const uniqueSuffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+      issuedVoucherCode = `LOY-${reward.id}-${user.id}-${uniqueSuffix}`;
+      await db.Voucher.create(
+        {
+          code: issuedVoucherCode,
+          name: reward.voucher.name || reward.title,
+          description: `Voucher đổi thưởng Loyalty: ${reward.title}`,
+          type: reward.voucher.type || "fixed",
+          value: reward.voucher.value,
+          minOrderValue: reward.voucher.minOrderValue || 0,
+          maxDiscount: reward.voucher.maxDiscount || null,
+          maxUsage: 1,
+          perUserUsage: 1,
+          usedCount: 0,
+          startDate: new Date(),
+          endDate: reward.voucher.endDate,
+          isActive: true,
+          isPublic: false,
+          targetUserIds: [Number(user.id)],
+        },
+        { transaction: t },
+      );
+    }
 
     const tx = await db.LoyaltyTransaction.create(
       {
@@ -114,7 +154,7 @@ const redeemReward = async (userId, rewardId) => {
       data: {
         transaction: tx,
         balanceAfter,
-        voucherCode: reward.voucher?.code || null,
+        voucherCode: issuedVoucherCode,
         rewardTitle: reward.title,
       },
     };
@@ -165,9 +205,12 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId) => {
       await t.rollback();
       return { errCode: 1, statusCode: 404, errMessage: "USER_NOT_FOUND" };
     }
+    const previousPoints = Number(user.points || 0);
+    const previousRank = user.rank || calculateRankFromPoints(previousPoints);
     const delta = Number(points);
-    const balanceAfter = Math.max(0, Number(user.points || 0) + delta);
-    await user.update({ points: balanceAfter }, { transaction: t });
+    const balanceAfter = Math.max(0, previousPoints + delta);
+    const nextRank = calculateRankFromPoints(balanceAfter);
+    await user.update({ points: balanceAfter, rank: nextRank }, { transaction: t });
 
     const tx = await db.LoyaltyTransaction.create(
       {
@@ -186,8 +229,8 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId) => {
           adminId,
           targetUserId: user.id,
           action: "LOYALTY_ADJUST_POINTS",
-          previousState: { points: Number(user.points || 0) - delta },
-          newState: { points: balanceAfter },
+          previousState: { points: previousPoints, rank: previousRank },
+          newState: { points: balanceAfter, rank: nextRank },
           status: "success",
           reason: reason || null,
         },
@@ -196,7 +239,7 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId) => {
     }
 
     await t.commit();
-    return { errCode: 0, data: { transaction: tx, balanceAfter } };
+    return { errCode: 0, data: { transaction: tx, balanceAfter, rank: nextRank } };
   } catch (error) {
     await t.rollback();
     return { errCode: -1, statusCode: 500, errMessage: error.message };

@@ -9,12 +9,16 @@ const requestInvoice = async (userId, payload) => {
 
   const existing = await db.OrderInvoice.findOne({ where: { orderId: order.id } });
   if (existing) {
+    if (existing.status === "issued") {
+      return { errCode: 1, statusCode: 409, errMessage: "INVOICE_ALREADY_ISSUED" };
+    }
     await existing.update({
       companyName: payload.companyName,
       taxCode: payload.taxCode,
       companyAddress: payload.companyAddress,
       invoiceEmail: payload.invoiceEmail,
       status: "requested",
+      rejectReason: null,
     });
     return { errCode: 0, data: existing };
   }
@@ -75,13 +79,30 @@ const listAdminInvoices = async ({ page = 1, limit = 20, status } = {}) => {
   };
 };
 
+const ALLOWED_INVOICE_TRANSITIONS = {
+  requested: new Set(["issued", "rejected"]),
+  rejected: new Set(["requested", "issued"]),
+  issued: new Set([]),
+};
+
 const updateInvoiceStatus = async (id, { status, invoiceUrl, rejectReason }) => {
   const invoice = await db.OrderInvoice.findByPk(id);
   if (!invoice) return { errCode: 1, statusCode: 404, errMessage: "INVOICE_NOT_FOUND" };
 
+  const currentStatus = invoice.status || "requested";
+  const allowedNext = ALLOWED_INVOICE_TRANSITIONS[currentStatus];
+  if (!allowedNext || !allowedNext.has(status)) {
+    return { errCode: 1, statusCode: 409, errMessage: "INVALID_INVOICE_STATUS_TRANSITION" };
+  }
+
+  const nextUrl = status === "issued" ? (invoiceUrl || invoice.invoiceUrl || "").trim() : invoice.invoiceUrl;
+  if (status === "issued" && !nextUrl) {
+    return { errCode: 1, statusCode: 400, errMessage: "INVOICE_URL_REQUIRED" };
+  }
+
   await invoice.update({
     status,
-    invoiceUrl: status === "issued" ? invoiceUrl || invoice.invoiceUrl : invoice.invoiceUrl,
+    invoiceUrl: nextUrl || null,
     rejectReason: status === "rejected" ? rejectReason || null : null,
     issuedAt: status === "issued" ? new Date() : invoice.issuedAt,
   });

@@ -21,7 +21,11 @@ const handleCreateShipment = async (req, res) => {
 
 const handleWebhook = async (req, res) => {
   try {
-    const result = await ShippingProviderService.handleWebhook(req.params.provider, req.body);
+    const result = await ShippingProviderService.handleWebhook(
+      req.params.provider,
+      req.body,
+      req.headers,
+    );
     return handleResponse(res, result, result.statusCode || 200);
   } catch (e) {
     return handleError(res, e, "ShippingController.handleWebhook");

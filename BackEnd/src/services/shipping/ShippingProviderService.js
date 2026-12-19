@@ -1,4 +1,92 @@
+const crypto = require("crypto");
 const db = require("../../models");
+
+const ALLOWED_SHIPPING_STATUSES = new Set([
+  "ready_to_pick",
+  "picking",
+  "picked",
+  "storing",
+  "in_transit",
+  "delivering",
+  "delivered",
+  "delivery_fail",
+  "returning",
+  "returned",
+  "cancelled",
+]);
+
+const PROVIDER_STATUS_MAP = {
+  ready_to_pick: "ready_to_pick",
+  picking: "picking",
+  picked: "picked",
+  storing: "storing",
+  transporting: "in_transit",
+  sorting: "in_transit",
+  in_transit: "in_transit",
+  delivering: "delivering",
+  delivered: "delivered",
+  delivery_fail: "delivery_fail",
+  return: "returning",
+  return_transporting: "returning",
+  returning: "returning",
+  returned: "returned",
+  cancel: "cancelled",
+  cancelled: "cancelled",
+};
+
+const verifyWebhookSignature = (provider, headers = {}, rawBody = null) => {
+  const secret =
+    provider === "ghtk"
+      ? process.env.GHTK_WEBHOOK_SECRET || process.env.SHIPPING_WEBHOOK_SECRET
+      : process.env.GHN_WEBHOOK_SECRET || process.env.SHIPPING_WEBHOOK_SECRET;
+
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      return { ok: false, statusCode: 503, code: "SERVICE_UNAVAILABLE" };
+    }
+    // In dev/test without secret configured, allow only when explicitly opted out
+    return process.env.NODE_ENV === "test"
+      ? { ok: true }
+      : { ok: false, statusCode: 401, code: "WEBHOOK_SECRET_NOT_CONFIGURED" };
+  }
+
+  const providedSig = String(
+    headers["x-webhook-signature"] ||
+      headers["x-signature"] ||
+      headers["x-shipping-token"] ||
+      headers["token"] ||
+      "",
+  ).trim();
+
+  if (!providedSig) {
+    return { ok: false, statusCode: 401, code: "UNAUTHORIZED" };
+  }
+
+  const payloadString = rawBody
+    ? typeof rawBody === "string"
+      ? rawBody
+      : JSON.stringify(rawBody)
+    : "";
+  const expectedHmac = crypto
+    .createHmac("sha256", secret)
+    .update(payloadString)
+    .digest("hex");
+
+  const sigBuf = Buffer.from(providedSig);
+  const hmacBuf = Buffer.from(expectedHmac);
+  const secretBuf = Buffer.from(secret);
+
+  const matchHmac =
+    sigBuf.length === hmacBuf.length && crypto.timingSafeEqual(sigBuf, hmacBuf);
+  const matchToken =
+    sigBuf.length === secretBuf.length && crypto.timingSafeEqual(sigBuf, secretBuf);
+
+  if (!matchHmac && !matchToken) {
+    return { ok: false, statusCode: 401, code: "INVALID_WEBHOOK_SIGNATURE" };
+  }
+
+  return { ok: true };
+};
 
 const PROVINCE_BASE_FEES = {
   "ho chi minh": 22000,
@@ -73,7 +161,21 @@ const createShipment = async (orderId, { provider = "ghn" } = {}) => {
   };
 };
 
-const handleWebhook = async (provider, payload = {}) => {
+const handleWebhook = async (provider, payload = {}, headers = {}) => {
+  const safeProvider = String(provider || "").toLowerCase();
+  if (!["ghn", "ghtk"].includes(safeProvider)) {
+    return { errCode: 1, statusCode: 400, errMessage: "INVALID_SHIPPING_PROVIDER" };
+  }
+
+  const authCheck = verifyWebhookSignature(safeProvider, headers, payload);
+  if (!authCheck.ok) {
+    return {
+      errCode: 1,
+      statusCode: authCheck.statusCode,
+      errMessage: authCheck.code,
+    };
+  }
+
   const trackingCode = payload.OrderCode || payload.label_id || payload.trackingCode;
   if (!trackingCode) {
     return { errCode: 1, statusCode: 400, errMessage: "MISSING_TRACKING_CODE" };
@@ -82,10 +184,22 @@ const handleWebhook = async (provider, payload = {}) => {
   if (!order) {
     return { errCode: 1, statusCode: 404, errMessage: "SHIPMENT_NOT_FOUND" };
   }
-  const nextStatus = payload.Status || payload.status || "in_transit";
+  const rawStatus = String(payload.Status || payload.status || "in_transit")
+    .trim()
+    .toLowerCase();
+  const nextStatus = PROVIDER_STATUS_MAP[rawStatus];
+  if (!nextStatus || !ALLOWED_SHIPPING_STATUSES.has(nextStatus)) {
+    return { errCode: 1, statusCode: 400, errMessage: "INVALID_SHIPPING_STATUS" };
+  }
+
   await order.update({
-    shippingStatus: String(nextStatus),
-    shippingMeta: { ...(order.shippingMeta || {}), lastWebhookAt: new Date().toISOString(), provider },
+    shippingStatus: nextStatus,
+    shippingMeta: {
+      ...(order.shippingMeta || {}),
+      lastWebhookAt: new Date().toISOString(),
+      provider: safeProvider,
+      lastRawStatus: rawStatus,
+    },
   });
   return { errCode: 0, data: { orderId: order.id, trackingCode, shippingStatus: nextStatus } };
 };
@@ -94,4 +208,6 @@ module.exports = {
   calculateFee,
   createShipment,
   handleWebhook,
+  verifyWebhookSignature,
+  ALLOWED_SHIPPING_STATUSES,
 };

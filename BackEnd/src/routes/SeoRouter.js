@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../models");
-const { getRedisClient } = require("../config/redis");
+const { getCache, setCache } = require("../config/redis");
 
 const BASE_URL = process.env.FRONTEND_URL || "https://tientech-shop.vercel.app";
 const CACHE_KEY = "seo:sitemap.xml";
@@ -15,6 +15,7 @@ const escapeXml = (str) =>
     .replace(/'/g, "&apos;");
 
 router.get("/robots.txt", (_req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   res.type("text/plain");
   res.send(
     [
@@ -29,13 +30,11 @@ router.get("/robots.txt", (_req, res) => {
 
 router.get("/sitemap.xml", async (_req, res) => {
   try {
-    const redis = getRedisClient();
-    if (redis && redis.isOpen) {
-      const cached = await redis.get(CACHE_KEY);
-      if (cached) {
-        res.type("application/xml");
-        return res.send(cached);
-      }
+    const cached = await getCache(CACHE_KEY);
+    if (cached && typeof cached === "string") {
+      res.setHeader("Cache-Control", "public, max-age=1800, stale-while-revalidate=3600");
+      res.type("application/xml");
+      return res.send(cached);
     }
 
     const origin = BASE_URL.replace(/\/+$/, "");
@@ -107,10 +106,9 @@ router.get("/sitemap.xml", async (_req, res) => {
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 
-    if (redis && redis.isOpen) {
-      await redis.setEx(CACHE_KEY, 3600, xml).catch(() => {});
-    }
+    await setCache(CACHE_KEY, xml, 3600);
 
+    res.setHeader("Cache-Control", "public, max-age=1800, stale-while-revalidate=3600");
     res.type("application/xml");
     return res.send(xml);
   } catch {

@@ -75,9 +75,9 @@ module.exports = {
     dialectModule: mysql2,
     dialectOptions: buildSslDialectOptions(),
     pool: {
-      max: parseInt(process.env.DB_POOL_MAX || "10", 10),
-      min: parseInt(process.env.DB_POOL_MIN || "0", 10),
-      acquire: 30000,
+      max: parseInt(process.env.DB_POOL_MAX || "20", 10),
+      min: parseInt(process.env.DB_POOL_MIN || "5", 10),
+      acquire: parseInt(process.env.DB_POOL_ACQUIRE || "20000", 10),
       idle: 10000,
     },
     logging: false,

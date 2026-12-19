@@ -193,11 +193,77 @@ const releaseLock = async (key, lockToken = null) => {
   }
 };
 
+const inflightFetches = new Map();
+
+const getOrSetCache = async (key, ttl = 300, fetcher) => {
+  if (typeof fetcher !== "function") {
+    throw new TypeError("getOrSetCache requires a fetcher function");
+  }
+  const cached = await getCache(key);
+  if (cached !== null && cached !== undefined) {
+    return cached;
+  }
+  if (inflightFetches.has(key)) {
+    return inflightFetches.get(key);
+  }
+  const promise = (async () => {
+    try {
+      const fresh = await fetcher();
+      if (fresh !== null && fresh !== undefined) {
+        await setCache(key, fresh, ttl);
+      }
+      return fresh;
+    } finally {
+      inflightFetches.delete(key);
+    }
+  })();
+  inflightFetches.set(key, promise);
+  return promise;
+};
+
+const incrHashCounter = async (hashKey, field, delta = 1) => {
+  if (!isRedisConnected || !redisClient || typeof redisClient.hIncrBy !== "function") {
+    return false;
+  }
+  try {
+    await redisClient.hIncrBy(hashKey, String(field), Number(delta) || 1);
+    return true;
+  } catch (err) {
+    logger.warn(`[Redis] incrHashCounter error for ${hashKey}.${field}:`, err?.message);
+    return false;
+  }
+};
+
+const flushHashCounters = async (hashKey) => {
+  if (!isRedisConnected || !redisClient || typeof redisClient.hGetAll !== "function") {
+    return {};
+  }
+  try {
+    const entries = await redisClient.hGetAll(hashKey);
+    if (!entries || Object.keys(entries).length === 0) return {};
+    await redisClient.del(hashKey);
+    const parsed = {};
+    for (const [k, v] of Object.entries(entries)) {
+      const num = parseInt(v, 10);
+      if (Number.isFinite(num) && num > 0) {
+        parsed[k] = num;
+      }
+    }
+    return parsed;
+  } catch (err) {
+    logger.warn(`[Redis] flushHashCounters error for ${hashKey}:`, err?.message);
+    return {};
+  }
+};
+
 module.exports = {
   redisClient,
   getCache,
   setCache,
   setCacheNx,
+  getOrSetCache,
+  incrHashCounter,
+  flushHashCounters,
   deleteCache,
   deleteCacheByPattern,
   flushAllCache,
