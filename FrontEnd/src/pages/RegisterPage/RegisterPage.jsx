@@ -110,7 +110,7 @@ const RegisterPage = () => {
               <div className="w-full border-t border-slate-200/80 dark:border-slate-700/80" />
             </div>
             <div className="relative flex justify-center">
-              <span className="px-3 bg-white dark:bg-[#111c33] text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              <span className="px-3 bg-white dark:bg-[#0f172a] text-[11px] font-medium uppercase tracking-wider text-slate-400">
                 {t("auth:register.orContinueWith")}
               </span>
             </div>

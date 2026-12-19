@@ -13,6 +13,7 @@ import RegisterPage from "../pages/RegisterPage/RegisterPage";
 const HomePage = lazy(() => import("../pages/HomePage/HomePage"));
 const LoginSuccess = lazy(() => import("../pages/LoginSuccess/LoginSuccess"));
 const VerifyEmail = lazy(() => import("../pages/VerifyEmail/VerifyEmail"));
+const ResetPasswordPage = lazy(() => import("../pages/ResetPasswordPage/ResetPasswordPage"));
 const OTPVerification = lazy(() => import("../pages/OTPVerification/OTPVerification"));
 const CartPage = lazy(() => import("../pages/CartPage/CartPage"));
 const CheckoutPage = lazy(() => import("../pages/CheckoutPage/CheckoutPage"));
@@ -83,6 +84,14 @@ const UserRoutes = () => {
         <Route
           path="verify-email"
           element={<VerifyEmail />}
+        />
+        <Route
+          path="reset-password"
+          element={
+            <LayoutComponent isShowHeader={false} isShowFooter={false}>
+              <ResetPasswordPage />
+            </LayoutComponent>
+          }
         />
         <Route
           path="verify-account"

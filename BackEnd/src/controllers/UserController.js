@@ -314,6 +314,16 @@ const handleResetPassword = async (req, res) => {
   }
 };
 
+const handleResetPasswordWithBackupCode = async (req, res) => {
+  try {
+    const { email, backupCode, newPassword } = req.body;
+    const result = await AuthService.resetPasswordWithBackupCode(email, backupCode, newPassword);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleResetPasswordWithBackupCode");
+  }
+};
+
 const handleVerifyEmail = async (req, res) => {
   try {
     const result = await AuthService.verifyEmail(req.body.email, req.body.token);
@@ -444,6 +454,7 @@ module.exports = {
   handleChangePassword,
   handleForgotPassword,
   handleResetPassword,
+  handleResetPasswordWithBackupCode,
   handleVerifyResetToken,
   handleGetMe,
   handleVerifyEmail,

@@ -18,6 +18,7 @@ const {
   forgotPasswordSchema,
   verifyResetTokenSchema,
   resetPasswordSchema,
+  resetPasswordWithBackupCodeSchema,
   verifyEmailSchema,
   resendVerificationSchema,
   updateUserSchema,
@@ -176,6 +177,12 @@ router.put(
 router.post("/forgot-password", sensitiveActionLimiter, validate(forgotPasswordSchema), UserController.handleForgotPassword);
 router.post("/verify-reset-token", otpVerificationLimiter, validate(verifyResetTokenSchema), UserController.handleVerifyResetToken);
 router.post("/reset-password", sensitiveActionLimiter, validate(resetPasswordSchema), UserController.handleResetPassword);
+router.post(
+  "/reset-password-backup-code",
+  otpVerificationLimiter,
+  validate(resetPasswordWithBackupCodeSchema),
+  UserController.handleResetPasswordWithBackupCode
+);
 router.post("/verify-email", otpVerificationLimiter, validate(verifyEmailSchema), UserController.handleVerifyEmail);
 router.post("/resend-verification", sensitiveActionLimiter, validate(resendVerificationSchema), UserController.handleResendVerification);
 

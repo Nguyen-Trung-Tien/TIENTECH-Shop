@@ -404,6 +404,86 @@ class AuthService {
     }
   }
 
+  async resetPasswordWithBackupCode(email, backupCode, newPassword) {
+    try {
+      const normalizedEmail = String(email || "").trim().toLowerCase();
+      const passCheck = validatePasswordStrength(newPassword);
+      if (!passCheck.valid) return { errCode: 4, errMessage: passCheck.message };
+
+      const hashedInput = TwoFactorService.hashBackupCode(backupCode);
+      const inputBuf = Buffer.from(hashedInput, "hex");
+
+      const txResult = await db.sequelize.transaction(async (t) => {
+        const user = await db.User.findOne({
+          where: { email: normalizedEmail },
+          transaction: t,
+          lock: t.LOCK.UPDATE,
+        });
+
+        if (!user || !user.twoFactorEnabled) {
+          return { errCode: 1, errorCode: "BACKUP_CODE_INVALID", errMessage: "Email hoặc mã dự phòng 2FA không hợp lệ." };
+        }
+
+        const storedCodes = Array.isArray(user.twoFactorBackupCodes)
+          ? user.twoFactorBackupCodes
+          : [];
+
+        const matchedIndex = storedCodes.findIndex((storedHash) => {
+          if (typeof storedHash !== "string" || storedHash.length !== hashedInput.length) {
+            return false;
+          }
+          try {
+            return crypto.timingSafeEqual(Buffer.from(storedHash, "hex"), inputBuf);
+          } catch (_err) {
+            return false;
+          }
+        });
+
+        if (matchedIndex === -1) {
+          return { errCode: 1, errorCode: "BACKUP_CODE_INVALID", errMessage: "Email hoặc mã dự phòng 2FA không hợp lệ." };
+        }
+
+        const remainingCodes = storedCodes.filter((_, idx) => idx !== matchedIndex);
+        user.password = await hashUserPassword(newPassword);
+        user.twoFactorBackupCodes = remainingCodes;
+        user.resetToken = null;
+        user.resetTokenExpiresAt = null;
+        user.refreshTokenHash = null;
+        user.refreshTokenExpiresAt = null;
+        user.tokenVersion = (user.tokenVersion || 0) + 1;
+        await user.save({ transaction: t });
+
+        return { errCode: 0, userId: user.id, remainingCount: remainingCodes.length };
+      });
+
+      if (txResult.errCode !== 0) {
+        const failCount = await recordOtpFailure("backup_reset", normalizedEmail);
+        if (failCount >= OTP_MAX_ATTEMPTS) {
+          return {
+            errCode: 2,
+            errorCode: "OTP_MAX_ATTEMPTS",
+            errMessage: "Bạn đã nhập sai quá số lần quy định. Vui lòng thử lại sau.",
+          };
+        }
+        return txResult;
+      }
+
+      await clearOtpFailure("backup_reset", normalizedEmail);
+      await deleteCache(getUserProfileKey(txResult.userId));
+      await deleteCache(getRefreshTokenKey(txResult.userId));
+      await deleteCache(getUserStatusKey(txResult.userId));
+
+      return {
+        errCode: 0,
+        errMessage: "Đổi mật khẩu thành công bằng mã dự phòng 2FA!",
+        data: { remainingBackupCodes: txResult.remainingCount },
+      };
+    } catch (error) {
+      logger.error("AuthService.resetPasswordWithBackupCode error:", error);
+      return { errCode: -1, errMessage: error.message };
+    }
+  }
+
   async verifyEmail(email, token) {
     try {
       const user = await db.User.findOne({ where: { email } });

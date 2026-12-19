@@ -290,3 +290,4 @@ module.exports = new TwoFactorService();
 module.exports.verifyTotpToken = verifyTotpToken;
 module.exports.generateTotpAt = generateTotpAt;
 module.exports.base32Encode = base32Encode;
+module.exports.hashBackupCode = hashBackupCode;

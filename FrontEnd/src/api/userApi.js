@@ -81,6 +81,11 @@ export const resetPasswordApi = (emailOrData, token, newPassword) => {
   return axiosClient.post(`/user/reset-password`, data);
 };
 
+export const resetPasswordWithBackupCodeApi = (emailOrData, backupCode, newPassword) => {
+  const data = typeof emailOrData === 'object' ? emailOrData : { email: emailOrData, backupCode, newPassword };
+  return axiosClient.post(`/user/reset-password-backup-code`, data);
+};
+
 export const verify2faLoginApi = (tempToken, code) =>
   axiosClient.post(`/user/2fa/verify-login`, { tempToken, code });
 
@@ -122,6 +127,7 @@ export const userApi = {
   updatePassword: updatePasswordApi,
   forgotPassword: forgotPasswordApi,
   resetPassword: resetPasswordApi,
+  resetPasswordWithBackupCode: resetPasswordWithBackupCodeApi,
   updateStatus: updateUserStatusApi,
   bulkUpdateStatus: bulkUpdateUserStatusApi,
   getMetrics: getUserMetricsApi,

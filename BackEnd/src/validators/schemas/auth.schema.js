@@ -70,6 +70,18 @@ const resetPasswordSchema = z.object({
   }),
 });
 
+const resetPasswordWithBackupCodeSchema = z.object({
+  body: z.object({
+    email: z.string().email("Email không hợp lệ"),
+    backupCode: z
+      .string()
+      .trim()
+      .min(6, "Mã dự phòng không hợp lệ")
+      .max(24, "Mã dự phòng không hợp lệ"),
+    newPassword: strongPasswordSchema,
+  }),
+});
+
 const verifyEmailSchema = z.object({
   body: z.object({
     email: z.string().email("Email không hợp lệ"),
@@ -176,6 +188,7 @@ module.exports = {
   forgotPasswordSchema,
   verifyResetTokenSchema,
   resetPasswordSchema,
+  resetPasswordWithBackupCodeSchema,
   verifyEmailSchema,
   resendVerificationSchema,
   updateUserSchema,

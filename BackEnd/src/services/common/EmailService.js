@@ -155,6 +155,8 @@ class EmailService {
   async sendForgotPasswordEmail(user, token) {
     if (!user?.email) return false;
     const subject = "[TIENTECH] Khoi phuc mat khau tai khoan";
+    const cleanBase = String(getFrontendUrl() || "").replace(/\/+$/, "");
+    const resetUrl = `${cleanBase}/reset-password?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(token)}`;
     const html = renderEmailShell({
       accent: "#1d4ed8",
       headerTitle: "TIENTECH Shop",
@@ -162,14 +164,26 @@ class EmailService {
       bodyHtml: `
         <h3 class="tt-email-text" style="color: #0f172a; margin-top: 0; font-size: 16px;">Xin chào ${user.username || "bạn"},</h3>
         <p class="tt-email-muted" style="color: #475569; font-size: 14px; line-height: 1.6;">
-          Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản TIENTECH. Vui lòng sử dụng mã OTP sau đây để tiếp tục:
+          Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản TIENTECH. Bạn có thể nhấn trực tiếp vào nút bên dưới để đặt lại mật khẩu nhanh chóng:
         </p>
         <div style="text-align: center; margin: 24px 0;">
-          <div class="tt-email-box" style="display: inline-block; background: #eff6ff; border: 1px solid #1d4ed8; border-radius: 8px; padding: 12px 24px; font-family: monospace; font-size: 22px; font-weight: 800; color: #1d4ed8; letter-spacing: 4px; font-variant-numeric: tabular-nums;">
+          <a href="${resetUrl}"
+             style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 26px; border-radius: 10px; font-weight: 700; font-size: 14px;">
+            Đặt lại mật khẩu ngay
+          </a>
+        </div>
+        <p class="tt-email-muted" style="color: #475569; font-size: 14px; line-height: 1.6;">
+          Hoặc sao chép mã xác nhận một lần sau đây để nhập trong ứng dụng:
+        </p>
+        <div style="text-align: center; margin: 20px 0;">
+          <div class="tt-email-box" style="display: inline-block; background: #eff6ff; border: 1px solid #1d4ed8; border-radius: 8px; padding: 12px 24px; font-family: monospace; font-size: 20px; font-weight: 800; color: #1d4ed8; letter-spacing: 2px; font-variant-numeric: tabular-nums;">
             ${token}
           </div>
         </div>
-        <p class="tt-email-muted" style="color: #64748b; font-size: 13px;">Mã xác nhận có hiệu lực trong vòng 15 phút. Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.</p>
+        <p class="tt-email-muted" style="color: #64748b; font-size: 12px; word-break: break-all;">
+          Nếu nút không hoạt động, mở đường dẫn: <a href="${resetUrl}" style="color: #2563eb;">${resetUrl}</a>
+        </p>
+        <p class="tt-email-muted" style="color: #64748b; font-size: 13px;">Liên kết và mã xác nhận chỉ sử dụng một lần và có hiệu lực trong vòng 15 phút. Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.</p>
         <p style="margin-top: 20px; font-size: 14px; font-weight: 600;">Trân trọng,<br>Đội ngũ hỗ trợ TIENTECH</p>
       `,
       footerText: "Đây là email tự động, vui lòng không trả lời trực tiếp.",
