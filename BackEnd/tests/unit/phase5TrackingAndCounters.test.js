@@ -65,6 +65,9 @@ describe("Phase 5: Public Order Tracking & Admin Low-Stock Counters", () => {
       .mockResolvedValueOnce(2)
       .mockResolvedValueOnce(1);
     jest.spyOn(db.Product, "count").mockResolvedValue(4);
+    jest.spyOn(db.TradeInRequest, "count").mockResolvedValue(3);
+    jest.spyOn(db.WarrantyRecord, "count").mockResolvedValue(2);
+    jest.spyOn(db.AbandonedCartLog, "count").mockResolvedValue(5);
 
     const res = await AdminService.getAdminCounters();
     expect(res.errCode).toBe(0);
@@ -72,6 +75,9 @@ describe("Phase 5: Public Order Tracking & Admin Low-Stock Counters", () => {
       cancelRequestedCount: 2,
       returnRequestedCount: 1,
       lowStockCount: 4,
+      pendingTradeInsCount: 3,
+      inRepairWarrantiesCount: 2,
+      abandonedCartsCount: 5,
     });
   });
 });
