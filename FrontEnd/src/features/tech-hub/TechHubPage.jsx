@@ -1,26 +1,59 @@
 import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Search, Clock, ArrowRight, Cpu, Zap, ArrowLeftRight } from "lucide-react";
+import { listPublicArticlesApi } from "./articleApi";
 import { TECH_ARTICLES, TECH_CATEGORIES } from "./techArticles";
+import SeoHead from "../../components/shared/SeoHead";
 
 const TechHubPage = () => {
   const [category, setCategory] = useState("Tất cả");
   const [search, setSearch] = useState("");
 
+  const { data: apiArticles } = useQuery({
+    queryKey: ["public-articles"],
+    queryFn: async () => {
+      const res = await listPublicArticlesApi({ page: 1, limit: 24 });
+      return res?.data?.items ?? res?.items ?? [];
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  const sourceArticles = useMemo(() => {
+    if (Array.isArray(apiArticles) && apiArticles.length > 0) {
+      return apiArticles.map((a) => ({
+        ...a,
+        readTime: a.readTime || "5 phút đọc",
+        summary: a.summary || "",
+      }));
+    }
+    return TECH_ARTICLES;
+  }, [apiArticles]);
+
+  const categories = useMemo(() => {
+    const dyn = Array.from(new Set(sourceArticles.map((a) => a.category).filter(Boolean)));
+    return dyn.length > 0 ? ["Tất cả", ...dyn] : TECH_CATEGORIES;
+  }, [sourceArticles]);
+
   const filteredArticles = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return TECH_ARTICLES.filter((a) => {
+    return sourceArticles.filter((a) => {
       const matchCat = category === "Tất cả" || a.category === category;
       const matchQuery =
         !q ||
-        a.title.toLowerCase().includes(q) ||
-        a.summary.toLowerCase().includes(q);
+        String(a.title || "").toLowerCase().includes(q) ||
+        String(a.summary || "").toLowerCase().includes(q);
       return matchCat && matchQuery;
     });
-  }, [category, search]);
+  }, [sourceArticles, category, search]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+      <SeoHead
+        title="TienTech Tech Hub — Góc Công Nghệ, Cẩm Nang & Đánh Giá"
+        description="Tổng hợp kinh nghiệm chọn mua đồ công nghệ, mẹo sử dụng bền bỉ và so sánh chuyên sâu từ đội ngũ TienTech."
+      />
       {/* Hero */}
       <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-6 sm:p-10 space-y-4">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-blue-300 text-xs font-bold uppercase tracking-wider">
@@ -91,7 +124,7 @@ const TechHubPage = () => {
 
       {/* Category Filter */}
       <div className="flex flex-wrap gap-2">
-        {TECH_CATEGORIES.map((cat) => (
+        {categories.map((cat) => (
           <button
             key={cat}
             type="button"

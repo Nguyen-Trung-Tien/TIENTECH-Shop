@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import {
   Cpu,
@@ -17,8 +18,10 @@ import {
   Search,
   X,
   ExternalLink,
+  ShoppingCart,
 } from "lucide-react";
 import { getAllProductApi } from "../../api/productApi";
+import { addCart } from "../../api/cartApi";
 import SafeImage from "../../components/ui/SafeImage";
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
@@ -40,10 +43,37 @@ const getProductThumb = (product) =>
   "";
 
 const PCBuilderPage = () => {
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.user.user);
   const [selected, setSelected] = useState({});
   const [pickerSlot, setPickerSlot] = useState(null);
   const [search, setSearch] = useState("");
   const [showAllInPicker, setShowAllInPicker] = useState(false);
+  const [addingAll, setAddingAll] = useState(false);
+
+  const handleAddAllToCart = async () => {
+    const pickedItems = Object.values(selected).filter(Boolean);
+    if (pickedItems.length === 0) return;
+    if (!user?.id) {
+      showErrorToast("Vui lòng đăng nhập để thêm cấu hình vào giỏ hàng.");
+      navigate("/login");
+      return;
+    }
+    setAddingAll(true);
+    try {
+      await Promise.all(
+        pickedItems.map((product) =>
+          addCart({ productId: product.id, quantity: 1 }),
+        ),
+      );
+      showSuccessToast(`Đã thêm ${pickedItems.length} linh kiện vào giỏ hàng!`);
+      navigate("/cart");
+    } catch {
+      showErrorToast("Một số linh kiện không thể thêm vào giỏ. Vui lòng kiểm tra tồn kho.");
+    } finally {
+      setAddingAll(false);
+    }
+  };
 
   const { data: catalog = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["pc-builder-catalog"],
@@ -310,6 +340,15 @@ const PCBuilderPage = () => {
           </div>
 
           <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              disabled={chosenCount === 0 || addingAll}
+              onClick={handleAddAllToCart}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
+            >
+              <ShoppingCart className="size-4" />
+              {addingAll ? "Đang thêm..." : "Thêm tất cả vào giỏ"}
+            </button>
             <Link
               to="/compare"
               className="w-full text-center py-2.5 px-4 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"

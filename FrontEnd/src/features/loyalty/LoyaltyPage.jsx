@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Award,
   Gift,
@@ -9,6 +10,7 @@ import {
   Calculator,
   ArrowRight,
   Lock,
+  History,
 } from "lucide-react";
 import {
   LOYALTY_TIERS,
@@ -18,6 +20,13 @@ import {
   getTierProgress,
 } from "../../utils/loyaltyHelper";
 import { formatCurrency } from "../../utils/format";
+import {
+  getLoyaltySummaryApi,
+  getLoyaltyHistoryApi,
+  listLoyaltyRewardsApi,
+  redeemLoyaltyRewardApi,
+} from "./loyaltyApi";
+import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 
 const TIER_STYLES = {
   Bronze: "from-amber-700 to-orange-600",
@@ -28,10 +37,73 @@ const TIER_STYLES = {
 
 const LoyaltyPage = () => {
   const user = useSelector((state) => state.user.user);
+  const queryClient = useQueryClient();
   const [simulatedOrder, setSimulatedOrder] = useState(5000000);
 
-  const userPoints = Number(user?.points || 0);
-  const progress = getTierProgress(userPoints, user?.rank);
+  const summaryQuery = useQuery({
+    queryKey: ["loyalty-summary"],
+    enabled: Boolean(user),
+    retry: 1,
+    queryFn: async () => {
+      const res = await getLoyaltySummaryApi();
+      return res?.data ?? res ?? null;
+    },
+  });
+
+  const historyQuery = useQuery({
+    queryKey: ["loyalty-history"],
+    enabled: Boolean(user),
+    retry: 1,
+    queryFn: async () => {
+      const res = await getLoyaltyHistoryApi({ page: 1, limit: 10 });
+      return res?.data?.items ?? res?.items ?? [];
+    },
+  });
+
+  const rewardsQuery = useQuery({
+    queryKey: ["loyalty-rewards"],
+    retry: 1,
+    queryFn: async () => {
+      const res = await listLoyaltyRewardsApi();
+      return res?.data ?? res ?? [];
+    },
+  });
+
+  const redeemMutation = useMutation({
+    mutationFn: (rewardId) => {
+      const key =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `redeem-${rewardId}-${Date.now()}`;
+      return redeemLoyaltyRewardApi(rewardId, key);
+    },
+    onSuccess: (res) => {
+      const voucherCode = res?.data?.voucherCode;
+      showSuccessToast(
+        voucherCode
+          ? `Đổi thưởng thành công! Mã voucher: ${voucherCode}`
+          : "Đổi thưởng thành công!",
+      );
+      queryClient.invalidateQueries({ queryKey: ["loyalty-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["loyalty-history"] });
+      queryClient.invalidateQueries({ queryKey: ["loyalty-rewards"] });
+    },
+    onError: (err) => {
+      const code = err?.response?.data?.error?.code;
+      showErrorToast(
+        code === "INSUFFICIENT_POINTS"
+          ? "Bạn chưa đủ điểm để đổi phần thưởng này."
+          : code === "REWARD_OUT_OF_STOCK"
+            ? "Phần thưởng đã hết lượt đổi."
+            : "Không thể đổi thưởng lúc này.",
+      );
+    },
+  });
+
+  const userPoints = Number(summaryQuery.data?.points ?? user?.points ?? 0);
+  const progress = getTierProgress(userPoints, summaryQuery.data?.rank || user?.rank);
+  const rewards = Array.isArray(rewardsQuery.data) ? rewardsQuery.data : [];
+  const historyItems = Array.isArray(historyQuery.data) ? historyQuery.data : [];
   const heroGradient = TIER_STYLES[progress.currentTier.name] || TIER_STYLES.Bronze;
 
   const estimatedEarn = Math.floor(Math.max(0, simulatedOrder) / EARN_UNIT_VND);
@@ -216,6 +288,79 @@ const LoyaltyPage = () => {
               Trung tâm Quyền lợi
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Rewards & History */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Gift className="size-5 text-amber-500" />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Đổi điểm lấy ưu đãi</h2>
+          </div>
+          {rewardsQuery.isLoading ? (
+            <div className="space-y-2">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+          ) : rewards.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">
+              Hiện chưa có phần thưởng đổi điểm nào đang mở.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {rewards.map((reward) => {
+                const canRedeem = Boolean(user) && userPoints >= Number(reward.pointsCost) && Number(reward.stock) > 0;
+                return (
+                  <div key={reward.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{reward.title}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {Number(reward.pointsCost).toLocaleString("vi-VN")} điểm • Còn {reward.stock} lượt
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!canRedeem || redeemMutation.isPending}
+                      onClick={() => redeemMutation.mutate(reward.id)}
+                      className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-40 cursor-pointer shrink-0"
+                    >
+                      Đổi ngay
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <History className="size-5 text-blue-600 dark:text-blue-400" />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Lịch sử điểm gần đây</h2>
+          </div>
+          {!user ? (
+            <p className="text-sm text-slate-500 py-6 text-center">Đăng nhập để xem lịch sử cộng / trừ điểm.</p>
+          ) : historyQuery.isLoading ? (
+            <div className="space-y-2">{[1, 2, 3].map((i) => <div key={i} className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+          ) : historyItems.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">
+              Bạn chưa có giao dịch điểm thưởng nào.
+            </p>
+          ) : (
+            <div className="space-y-2.5 max-h-72 overflow-y-auto">
+              {historyItems.map((tx) => (
+                <div key={tx.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-medium text-slate-800 dark:text-slate-200 truncate">{tx.description || tx.type}</p>
+                    <p className="text-[11px] text-slate-400">
+                      {new Date(tx.createdAt).toLocaleDateString("vi-VN")}
+                    </p>
+                  </div>
+                  <span className={`font-bold tabular-nums shrink-0 ${Number(tx.points) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                    {Number(tx.points) >= 0 ? `+${tx.points}` : tx.points}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

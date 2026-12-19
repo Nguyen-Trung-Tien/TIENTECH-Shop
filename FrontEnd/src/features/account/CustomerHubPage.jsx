@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -9,8 +9,10 @@ import {
   Trash2,
   ExternalLink,
   RefreshCw,
+  Wrench,
+  X,
 } from "lucide-react";
-import { getMyWarrantiesApi } from "../warranty/warrantyApi";
+import { getMyWarrantiesApi, requestWarrantyClaimApi } from "../warranty/warrantyApi";
 import { getMyTradeInRequestsApi } from "../trade-in/tradeInApi";
 import { getMyAlertsApi, unsubscribeAlertApi } from "../alerts/alertApi";
 import { formatCurrency as formatPrice } from "../../utils/format";
@@ -42,6 +44,8 @@ const TRADE_IN_STATUS = {
 const CustomerHubPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const [claimTarget, setClaimTarget] = useState(null);
+  const [claimNote, setClaimNote] = useState("");
 
   const activeTab = useMemo(() => {
     const tab = searchParams.get("tab");
@@ -85,6 +89,19 @@ const CustomerHubPage = () => {
     },
     onError: () => {
       showErrorToast("Không thể hủy cảnh báo lúc này.");
+    },
+  });
+
+  const claimMutation = useMutation({
+    mutationFn: ({ id, note }) => requestWarrantyClaimApi(id, { note }),
+    onSuccess: () => {
+      showSuccessToast("Đã gửi yêu cầu bảo hành. Bộ phận kỹ thuật sẽ liên hệ sớm!");
+      setClaimTarget(null);
+      setClaimNote("");
+      queryClient.invalidateQueries({ queryKey: ["my-warranties"] });
+    },
+    onError: () => {
+      showErrorToast("Không thể gửi yêu cầu bảo hành lúc này.");
     },
   });
 
@@ -189,9 +206,24 @@ const CustomerHubPage = () => {
                         </div>
                         <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{meta.label}</span>
                       </div>
-                      <div className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
-                        <span>Đơn: {w.order?.orderCode || `#${w.orderId}`}</span>
-                        <span>Hết hạn: {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString("vi-VN") : "—"}</span>
+                      <div className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-x-4 gap-y-1">
+                          <span>Đơn: {w.order?.orderCode || `#${w.orderId}`}</span>
+                          <span>Hết hạn: {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString("vi-VN") : "—"}</span>
+                        </div>
+                        {w.status === "active" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setClaimTarget(w);
+                              setClaimNote("");
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25 cursor-pointer"
+                          >
+                            <Wrench className="size-3" />
+                            Gửi yêu cầu BH
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -336,6 +368,71 @@ const CustomerHubPage = () => {
           </div>
         )}
       </div>
+
+      {claimTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Gửi yêu cầu bảo hành
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
+                  {claimTarget.serialOrImei}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setClaimTarget(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (claimNote.trim().length < 5) {
+                  showErrorToast("Vui lòng mô tả lỗi tối thiểu 5 ký tự.");
+                  return;
+                }
+                claimMutation.mutate({ id: claimTarget.id, note: claimNote.trim() });
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Mô tả tình trạng lỗi
+                </label>
+                <textarea
+                  required
+                  rows={4}
+                  value={claimNote}
+                  onChange={(e) => setClaimNote(e.target.value)}
+                  placeholder="Ví dụ: Màn hình nhấp nháy khi bật độ sáng tối đa, không lên nguồn..."
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setClaimTarget(null)}
+                  className="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={claimMutation.isPending}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                >
+                  Gửi yêu cầu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

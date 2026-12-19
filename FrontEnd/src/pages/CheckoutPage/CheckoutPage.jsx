@@ -1,8 +1,13 @@
+import { createOrder } from "../../api/orderApi";
+import { calculateShippingFeeApi } from "../../api/shippingApi";
+import { requestInvoiceApi } from "../../api/invoiceApi";
 import {
   ChevronRight as FiChevronRight,
   CheckCircle2 as FiCheckCircle,
   ShoppingBag as FiShoppingBag,
   Award as FiAward,
+  Truck,
+  ReceiptText,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -12,7 +17,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
-import { createOrder } from "../../api/orderApi";
 import {
   createVnpayPaymentApi,
   createPaypalOrderApi,
@@ -75,6 +79,15 @@ const CheckoutPage = () => {
   const checkoutMode = location.state?.mode || checkoutState?.mode || "cart";
 
   const [checkoutBannerError, setCheckoutBannerError] = useState(null);
+  const [shippingProvider, setShippingProvider] = useState("ghn");
+  const [shippingQuote, setShippingQuote] = useState(null);
+  const [needVatInvoice, setNeedVatInvoice] = useState(false);
+  const [vatForm, setVatForm] = useState({
+    companyName: "",
+    taxCode: "",
+    companyAddress: "",
+    invoiceEmail: "",
+  });
   const isSubmittingRef = useRef(false);
   const orderCompletedRef = useRef(false);
   const pendingPaypalOrderIdRef = useRef(null);
@@ -277,6 +290,26 @@ const CheckoutPage = () => {
       });
 
       if (res && res.errCode === 0) {
+        if (
+          needVatInvoice &&
+          vatForm.companyName.trim() &&
+          vatForm.taxCode.trim() &&
+          vatForm.companyAddress.trim() &&
+          vatForm.invoiceEmail.trim() &&
+          res.data?.id
+        ) {
+          try {
+            await requestInvoiceApi({
+              orderId: res.data.id,
+              companyName: vatForm.companyName.trim(),
+              taxCode: vatForm.taxCode.trim(),
+              companyAddress: vatForm.companyAddress.trim(),
+              invoiceEmail: vatForm.invoiceEmail.trim(),
+            });
+          } catch {
+            showWarningToast("Đơn hàng đã tạo thành công, nhưng chưa thể gửi yêu cầu hóa đơn VAT.");
+          }
+        }
         await handleAfterOrderSuccess();
 
         if (values.paymentMethod === "VNPAY") {
@@ -507,6 +540,103 @@ const CheckoutPage = () => {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Dynamic Shipping Quote (GHN / GHTK) */}
+          <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
+                <Truck className="size-4 text-primary shrink-0" />
+                <span>Ước tính phí vận chuyển</span>
+              </h3>
+              <div className="flex items-center gap-2">
+                <select
+                  value={shippingProvider}
+                  onChange={(e) => setShippingProvider(e.target.value)}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
+                >
+                  <option value="ghn">GHN</option>
+                  <option value="ghtk">GHTK</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const addr = watch("address") || "Ho Chi Minh";
+                    try {
+                      const res = await calculateShippingFeeApi({
+                        provider: shippingProvider,
+                        province: addr,
+                        orderTotal: subtotal,
+                      });
+                      setShippingQuote(res?.data ?? res ?? null);
+                    } catch {
+                      showErrorToast("Không thể tính phí vận chuyển lúc này.");
+                    }
+                  }}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-primary text-white cursor-pointer"
+                >
+                  Tính phí
+                </button>
+              </div>
+            </div>
+            {shippingQuote && (
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-slate-700 dark:text-slate-300 uppercase">
+                  {shippingQuote.provider} • Dự kiến {shippingQuote.estimatedDays} ngày
+                </span>
+                <span className="font-black text-primary font-mono">
+                  {shippingQuote.isFreeShip ? "Miễn phí" : `${Number(shippingQuote.fee || 0).toLocaleString()}₫`}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* VAT Invoice Request */}
+          <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border space-y-4">
+            <label className="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={needVatInvoice}
+                onChange={(e) => setNeedVatInvoice(e.target.checked)}
+                className="size-4 rounded border-slate-300"
+              />
+              <span className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
+                <ReceiptText className="size-4 text-primary shrink-0" />
+                <span>Yêu cầu xuất hóa đơn VAT điện tử</span>
+              </span>
+            </label>
+            {needVatInvoice && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <input
+                  type="text"
+                  placeholder="Tên công ty / đơn vị"
+                  value={vatForm.companyName}
+                  onChange={(e) => setVatForm((p) => ({ ...p, companyName: e.target.value }))}
+                  className="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
+                />
+                <input
+                  type="text"
+                  placeholder="Mã số thuế"
+                  value={vatForm.taxCode}
+                  onChange={(e) => setVatForm((p) => ({ ...p, taxCode: e.target.value }))}
+                  className="px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
+                />
+                <input
+                  type="text"
+                  placeholder="Địa chỉ xuất hóa đơn"
+                  value={vatForm.companyAddress}
+                  onChange={(e) => setVatForm((p) => ({ ...p, companyAddress: e.target.value }))}
+                  className="sm:col-span-2 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
+                />
+                <input
+                  type="email"
+                  placeholder="Email nhận hóa đơn điện tử"
+                  value={vatForm.invoiceEmail}
+                  onChange={(e) => setVatForm((p) => ({ ...p, invoiceEmail: e.target.value }))}
+                  className="sm:col-span-2 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
+                />
+              </div>
+            )}
           </div>
 
           {/* Voucher & Loyalty Points Redemption */}
