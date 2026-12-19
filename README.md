@@ -1,41 +1,45 @@
 <div align="center">
 
   <!-- Logo Header -->
-  <a href="https://github.com/Nguyen-Trung-Tien/Project-App">
-    <img src="FrontEnd/src/assets/logo.svg" alt="TIENTECH Logo" width="280" style="margin-bottom: 15px;" />
+  <a href="https://github.com/Nguyen-Trung-Tien/TIENTECH-Shop">
+    <img src="FrontEnd/src/assets/logo.svg" alt="TIENTECH Logo" width="260" />
   </a>
 
   <!-- Hero Banner -->
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:667eea,100:764ba2&height=220&section=header&text=TIENTECH%20PREMIUM%20SHOP&fontSize=42&fontColor=fff&animation=fadeIn&fontAlignY=35&desc=Next-Gen%20AI-Driven%20E-Commerce%20Ecosystem&descSize=18&descAlignY=58&descAlign=50" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1d4ed8,100:0f172a&height=210&section=header&text=TIENTECH%20SHOP&fontSize=44&fontColor=fff&animation=fadeIn&fontAlignY=35&desc=Full-Stack%20AI-Driven%20E-Commerce%20Ecosystem&descSize=18&descAlignY=58&descAlign=50" width="100%" />
 
   <br />
 
   <p>
     <img src="https://img.shields.io/badge/Node.js-v22.x+-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
     <img src="https://img.shields.io/badge/React-v19.x-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
+    <img src="https://img.shields.io/badge/Vite-v7.x-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
     <img src="https://img.shields.io/badge/Express-v5.x-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
     <img src="https://img.shields.io/badge/MySQL-8.x-005C84?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
-    <img src="https://img.shields.io/badge/Redis-6.x+-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis" />
+    <img src="https://img.shields.io/badge/Redis-7.x-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis" />
   </p>
 
   <p>
-    <img src="https://img.shields.io/github/repo-size/Nguyen-Trung-Tien/Project-App?style=flat-square&color=orange" alt="Repo Size" />
-    <img src="https://img.shields.io/github/issues/Nguyen-Trung-Tien/Project-App?style=flat-square&color=red" alt="Open Issues" />
-    <img src="https://img.shields.io/github/last-commit/Nguyen-Trung-Tien/Project-App?style=flat-square&color=green" alt="Last Commit" />
-    <img src="https://img.shields.io/badge/Architecture-Clean_Layered-blue?style=flat-square" alt="Architecture" />
-    <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square" alt="PRs Welcome" />
+    <img src="https://img.shields.io/badge/Models-40-blue?style=flat-square" alt="40 Models" />
+    <img src="https://img.shields.io/badge/Migrations-53_Append--Only-indigo?style=flat-square" alt="53 Migrations" />
+    <img src="https://img.shields.io/badge/Services-72-teal?style=flat-square" alt="72 Services" />
+    <img src="https://img.shields.io/badge/BE_Tests-49_files-success?style=flat-square" alt="BE Tests" />
+    <img src="https://img.shields.io/badge/FE_Tests-43_files_(195_tests)-success?style=flat-square" alt="FE Tests" />
+    <img src="https://img.shields.io/badge/i18n-vi%2Fen_(7_namespaces)-orange?style=flat-square" alt="i18n" />
   </p>
 
   <p>
-    <b>TIENTECH Shop</b> là hệ sinh thái thương mại điện tử tích hợp <b>Trí tuệ nhân tạo (AI)</b> chuyên sâu vào mua sắm và quản trị. Dự án xây dựng trên nền tảng <b>React 19 + Vite 7 + TanStack Query v5</b> và <b>Express 5 + Sequelize 6 + MySQL 8 + Redis</b> cùng giao diện <b>Glassmorphic High-Tech</b> đồng bộ Light/Dark mode.
+    <b>TIENTECH Shop</b> là hệ sinh thái thương mại điện tử công nghệ tích hợp <b>Trí tuệ nhân tạo (Gemini AI)</b> chuyên sâu cho mua sắm, hậu mãi và quản trị. Dự án xây dựng theo kiến trúc phân tầng trên <b>React 19 + Vite 7 + TanStack Query v5 + Redux Toolkit</b> và <b>Express 5 + Sequelize 6 + MySQL 8 + Redis + Socket.IO</b> với giao diện <b>Precision Tech Hybrid (Light/Dark)</b>.
   </p>
 
   <p>
     <a href="#cai-dat-va-trien-khai-local"><strong>Bắt đầu ngay</strong></a>
     &nbsp;&nbsp;|&nbsp;&nbsp;
-    <a href="#he-sinh-thai-ai"><strong>Khám phá AI</strong></a>
+    <a href="#he-sinh-thai-tinh-nang"><strong>Tính năng</strong></a>
     &nbsp;&nbsp;|&nbsp;&nbsp;
-    <a href="https://github.com/Nguyen-Trung-Tien/Project-App/issues"><strong>Báo lỗi</strong></a>
+    <a href="#tai-lieu-noi-bo-docs"><strong>Tài liệu kỹ thuật</strong></a>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <a href="https://github.com/Nguyen-Trung-Tien/TIENTECH-Shop/issues"><strong>Báo lỗi</strong></a>
   </p>
 
 </div>
@@ -44,40 +48,52 @@
 
 ## Mục lục
 
-- [Tại sao chọn TIENTECH?](#tai-sao-chon-tientech)
-- [Đột phá UI/UX và Nâng cấp mới nhất](#dot-pha-uiux-va-nang-cap-moi-nhat)
+- [Quy mô mã nguồn hiện tại](#quy-mo-ma-nguon-hien-tai)
+- [Hệ sinh thái tính năng](#he-sinh-thai-tinh-nang)
 - [Hệ sinh thái AI](#he-sinh-thai-ai)
 - [Kiến trúc hệ thống](#kien-truc-he-thong)
 - [Tech Stack toàn diện](#tech-stack-toan-dien)
-- [Tính năng chủ chốt](#tinh-nang-chu-chot)
+- [Giao diện, Modal & Hiệu ứng UI/UX](#giao-dien-modal--hieu-ung-uiux)
 - [Cấu trúc dự án (Anatomy)](#cau-truc-du-an-anatomy)
 - [Cài đặt và Triển khai Local](#cai-dat-va-trien-khai-local)
-- [Bảo mật và Hiệu năng](#bao-mat-va-hieu-nang)
-- [Đóng góp và Phát triển](#dong-gop-va-phat-trien)
+- [Bảo mật, Thông báo & Hiệu năng](#bao-mat-thong-bao--hieu-nang)
+- [CI/CD & Quality Gates](#cicd--quality-gates)
+- [Tài liệu nội bộ (`docs/`)](#tai-lieu-noi-bo-docs)
 
 ---
 
-## Tại sao chọn TIENTECH?
+## Quy mô mã nguồn hiện tại
 
-**TIENTECH** tập trung cá nhân hóa trải nghiệm người dùng thông qua dữ liệu và AI:
+Số liệu quét trực tiếp từ repository (HEAD `ce2ec07`):
 
-- **Modern Frontend:** **React 19** + **Vite 7**, tách bạch Server State (**TanStack Query v5**) và Client UI State (**Redux Toolkit**), chuẩn **Glassmorphic High-Tech Design System** + **Bento Layout** với `lucide-react` 100% và i18n `vi`/`en`.
-- **High Performance Backend:** API viết trên **Express 5**, chuẩn hóa Response Envelope (`{ success, data, meta }` / `{ success: false, error: { code, details } }`), **Redis Cache**, **Pino** structured logging và **Sequelize 6** chống N+1 query.
-- **AI Suite Hợp nhất:** Tích hợp Omni-Chatbot, Visual Image Search, Tư vấn Phong thủy, Dự báo xu hướng giá và AI Insights Admin qua quota/rate-limit và circuit-breaker fallback thống nhất.
-- **Global & Local Payment:** Hỗ trợ **VNPay (Nội địa)** và **PayPal (Quốc tế)** kèm `X-Idempotency-Key` chống thanh toán trùng lặp.
-- **Enterprise Admin:** Dashboard Bento trực quan, tìm kiếm toàn cục `Ctrl + K` và quản lý đơn hàng/kho hàng thời gian thực.
+| Thành phần | Backend (`BackEnd/`) | Frontend (`FrontEnd/`) |
+| :--- | :--- | :--- |
+| **Modules chính** | `36` route files · `33` controllers · `72` services | `27` storefront/auth pages · `23` Admin pages · `15` feature folders |
+| **Dữ liệu & Lịch trình** | `40` Sequelize models · `53` append-only migrations · `3` cron jobs | `7` i18n namespaces đồng bộ (`vi/` & `en/`) |
+| **Bảo mật & Middleware** | `8` middlewares (Auth Fail-Closed `503`, RBAC, IDOR, Zod, Idempotency, Rate Limit, Cache-Control, Pagination) | `0` emoji (100% `lucide-react`) · Strict Light/Dark tokens · Anti-Scroll Admin |
+| **Kiểm thử tự động** | `49` Jest test files (`unit` + `integration`) | `43` Vitest test files (`195` tests passed) |
 
 ---
 
-## Đột phá UI/UX và Nâng cấp mới nhất
+## Hệ sinh thái tính năng
 
-| Hạng mục | Chi tiết nâng cấp |
-| :--- | :--- |
-| **Search System (`Ctrl + K`)** | Tìm kiếm nhanh bằng phím tắt `Ctrl + K`, hỗ trợ AI Vision Search, gợi ý từ khóa và lịch sử tìm kiếm. |
-| **System-Wide Filter** | Bộ lọc đồng bộ URL (`useSearchParams`): chọn nhanh khoảng giá preset, thương hiệu, danh mục và thông số kỹ thuật. |
-| **Glassmorphic Modal & Toast** | Modal (`max-h-[90dvh]`) và Toast dạng kính mờ (`backdrop-blur-xl`) với 5 trạng thái UI chuẩn (`Loading`, `Empty`, `Error`, `Partial`, `Success`). |
-| **Anti-Scroll & Responsive** | Storefront cuộn tự nhiên, Admin cố định khung `h-dvh`, `0` scroll ngang trên `360px`, `768px`, `1440px+`. |
-| **i18n & Error Code Mapper** | BackEnd chỉ trả `error.code` (`UPPER_SNAKE_CASE`), FrontEnd dịch song ngữ `vi`/`en` qua `i18next` (`7` namespaces đồng bộ). |
+### Dành cho Khách hàng (Storefront)
+- **Xác thực & Bảo mật tài khoản:** Đăng nhập Google OAuth 2.0, xác thực email/OTP, bật **2FA**, quản lý phiên đăng nhập đa thiết bị và luồng khiếu nại khóa tài khoản.
+- **Mua sắm & Tìm kiếm thông minh:** Lọc đa tiêu chí đồng bộ URL (`useSearchParams`), Omni-Search (`Ctrl + K`), Visual Search bằng hình ảnh, **So sánh sản phẩm** (`/compare` với benchmark scoring & AI verdict), **Flash Sale Hub** (`/flash-sale`), Wishlist và **PC Builder** (`/pc-builder`).
+- **Giỏ hàng & Thanh toán an toàn:** Đồng bộ giỏ hàng khách → user sau đăng nhập, áp mã Voucher (public & targeted per-user), thanh toán **VNPay (IPN)**, **PayPal**, **COD** bảo vệ bằng `X-Idempotency-Key` và khóa tồn kho chống oversell.
+- **Hậu mãi & Nội dung:**
+  - **Loyalty** (`/loyalty`): tích điểm, thăng/giảm hạng (`Bronze → Diamond`), đổi thưởng cấp **mã voucher riêng single-use** (`LOY-...`) có kiểm tra hạn dùng.
+  - **Hóa đơn điện tử VAT**: gửi yêu cầu từ chi tiết đơn hàng (`InvoiceRequestModal`), theo dõi trạng thái `requested → issued / rejected` (state machine khóa sửa sau khi phát hành).
+  - **Bảo hành điện tử** (`/warranty-lookup`): tra cứu theo Serial/IMEI, gửi yêu cầu bảo hành (`WarrantyClaimModal`).
+  - **Thu cũ đổi mới** (`/trade-in`): ước tính giá nhanh bằng AI & theo dõi thẩm định.
+  - **Tech Hub CMS** (`/tech-hub`): bài viết công nghệ có Redis cache, buffered `viewCount`, `Cache-Control` và SEO `/sitemap.xml` + `/robots.txt`.
+  - **Hỗ trợ:** Live Chat real-time (Socket.IO), Support Tickets, Customer Hub (`/my-hub`), thông báo real-time & email.
+
+### Dành cho Quản trị viên (Admin Portal — `23` trang)
+- **Dashboard & Phân tích:** Bento KPIs, `AIInsightsWidget`, `RevenueForecastWidget`, biểu đồ doanh thu (`Recharts`), `AdminSearch` (`Ctrl + K`), badge đếm realtime bằng TanStack Query (`AdminLayout`).
+- **Vận hành & Đơn hàng:** `OrderManage`, `PaymentPage`, `InvoiceManage`, `InventoryManage`, `AbandonedCartsPage`, vận chuyển GHN/GHTK (kèm webhook xác thực HMAC-SHA256).
+- **Danh mục & Khuyến mãi:** `ProductManage` (biến thể ma trận + Flash Sale), `Categories`, `BrandManage`, `AttributeManage`, `VoucherManage`, `LoyaltyManage`, `ArticleManage`.
+- **CSKH & Quản trị hệ thống:** `UserManage` (Bulk actions & Audit logs), `ReviewPage`, `ContactManage`, `LiveChatConsole`, `TradeInManage`, `WarrantyManage`, `AuditLogManage`, `SystemSettingsPage`.
 
 ---
 
@@ -85,49 +101,50 @@
 
 | Tính năng | Công nghệ | Mô tả |
 | :--- | :--- | :--- |
-| **Omni-Chatbot** | Gemini AI (`@google/genai`) | Trợ lý ảo hiểu ngữ cảnh, hỗ trợ tra cứu đơn hàng, tư vấn sản phẩm và giải đáp thắc mắc 24/7. |
-| **Tư vấn Phong thủy** | Gemini AI | Phân tích năm sinh người dùng để gợi ý sản phẩm (màu sắc, bản mệnh) phù hợp. |
-| **Visual Search** | Vision AI + Vector Index | Tìm kiếm sản phẩm bằng hình ảnh thông qua tải ảnh trực tiếp hoặc embedding vector. |
-| **Price Predictor** | AI Analytics | Dự đoán xu hướng giá sản phẩm giúp khách hàng chọn thời điểm mua tối ưu. |
-| **AI Insights Admin** | Gemini AI | Phân tích tồn kho, doanh số và đề xuất chiến dịch marketing cho Quản trị viên. |
+| **Omni-Chatbot** | `@google/genai` | Trợ lý ảo hiểu ngữ cảnh, tư vấn sản phẩm, tra cứu đơn hàng 24/7. |
+| **Visual Search & Hybrid Search** | Vision AI + `VectorIndexService` | Tìm kiếm theo hình ảnh & ngữ nghĩa trên ma trận `Float32Array` đồng bộ qua Redis Pub/Sub. |
+| **Tư vấn Phong thủy** | Gemini AI (`/fortune-products`) | Gợi ý sản phẩm theo năm sinh, màu sắc và bản mệnh. |
+| **Price Predictor** | AI Analytics | Dự đoán xu hướng giá hỗ trợ quyết định mua sắm. |
+| **Trade-In Estimator** | Gemini AI + Heuristic Fallback | Thẩm định khoảng giá thu cũ đổi mới tự động. |
+| **Admin AI Insights & Revenue Forecast** | Gemini AI + Redis Cache | Phân tích tồn kho, doanh thu và gợi ý vận hành cho Admin. |
 
 ---
 
 ## Kiến trúc hệ thống
 
-Dự án tuân thủ mô hình phân tầng **Clean Layered Architecture**:
-
 ```mermaid
 graph TD
-    subgraph Client_Layer ["Frontend - React 19 + Vite 7"]
-        UI["UI / Shared / Features (Glassmorphism)"] --> TQ["TanStack Query v5 (Server State)"]
-        UI --> Redux["Redux Toolkit (Client UI State)"]
-        TQ --> API_Client["Axios Client + i18n Error Mapper"]
+    subgraph Client ["Frontend (React 19 + Vite 7)"]
+        UI["components/ui + shared + features + pages + Admin"] --> TQ["TanStack Query v5 (Server State)"]
+        UI --> Redux["Redux Toolkit + Persist (Client State)"]
+        UI --> Motion["LazyMotion + reducedMotion (60fps)"]
+        TQ --> Axios["Axios Client + i18n Error Mapper"]
     end
 
-    subgraph API_Gateway ["Backend - Express 5 (6-Layer Security Pipeline)"]
-        API_Client --> Sec["rateLimiter -> authenticateToken (Fail-Closed 503) -> authorizeRoles"]
-        Sec --> Val["validate (Zod) -> checkResourceOwnership (IDOR) -> idempotencyGuard"]
-        Val --> Controllers["Controllers (Envelope JSON)"]
+    subgraph API ["Backend (Express 5 — 6-Layer Security Pipeline)"]
+        Axios --> Sec["rateLimiter (ResilientRedisStore) -> auth (Fail-Closed 503) -> authorizeRole"]
+        Sec --> Val["validate (Zod 4) -> checkResourceOwnership (IDOR) -> idempotencyGuard"]
+        Val --> Ctrl["33 Controllers (Envelope JSON)"]
     end
 
-    subgraph Business_Logic ["Service Layer"]
-        Controllers --> Services["Services (Transactions + Anti N+1)"]
-        Services --> AI["Unified AI Suite (Quota + Circuit Breaker)"]
-        Services --> Socket["Socket.IO + Redis Adapter"]
+    subgraph Services ["Service Layer (72 Services)"]
+        Ctrl --> Svc["Domain Services (Transactions + Anti N+1)"]
+        Svc --> Noti["NotificationService (DB + Socket.IO)"]
+        Svc --> AI["Unified AI Suite + VectorIndexService"]
+        Svc --> Cron["3 Cron Jobs (Distributed Redis Lock)"]
     end
 
-    subgraph Data_Layer ["Persistence & Cache"]
-        Services --> ORM["Sequelize 6 ORM"]
-        ORM --> MySQL[("MySQL 8.0")]
-        Services --> Cache[("Redis Cache & Idempotency")]
-        Services --> Storage["Cloudinary (Media)"]
+    subgraph Data ["Persistence, Cache & Realtime"]
+        Svc --> ORM["Sequelize 6 (40 Models / 53 Migrations)"]
+        ORM --> MySQL[("MySQL 8.0 (Pool max 20 prod)")]
+        Svc --> Redis[("Redis 7 (Singleflight Cache, Hash Counters, Rate Limit, Socket Adapter)")]
+        Svc --> Cloud["Cloudinary (Sharp image optimization)"]
     end
 
-    subgraph External_APIs ["Third Party"]
-        Services --> VNPay["VNPay Gateway (IPN)"]
-        Services --> PayPal["PayPal API"]
-        Services --> Mail["Nodemailer"]
+    subgraph External ["Third Party"]
+        Svc --> Pay["VNPay (IPN) & PayPal"]
+        Svc --> Ship["Shipping GHN/GHTK (HMAC Webhook)"]
+        Svc --> Mail["Nodemailer (Strict TLS)"]
     end
 ```
 
@@ -135,42 +152,22 @@ graph TD
 
 ## Tech Stack toàn diện
 
-### Frontend Ecosystem
-
-- **Core:** React 19, Vite 7, TypeScript/JSX
-- **State:** TanStack Query v5 (Server State) + Redux Toolkit / Redux Persist (Client UI State)
-- **Styling:** Tailwind CSS 4, Glassmorphism Design Tokens (Light/Dark), `lucide-react`
-- **Animation:** Framer Motion 12
-- **Visualization:** Recharts (Admin Dashboards)
-- **Forms & Validation:** React Hook Form + Zod 4
-- **i18n & Testing:** `i18next` (`vi`/`en`), Vitest + Testing Library
-
-### Backend Ecosystem
-
-- **Core:** Node.js 22+, Express 5
-- **ORM:** Sequelize 6 + `mysql2`
-- **Caching & Realtime:** Redis 5 client (`@socket.io/redis-adapter`), Socket.IO 4
-- **Security:** Passport.js (Google OAuth), JWT, `bcryptjs`, Zod 4 (Validation & `.env` Fail-Fast), Helmet, `express-rate-limit`, `xss`
-- **Observability & Media:** Pino (`pino-http`), Cloudinary SDK, Sharp, `node-cron`
-- **Testing:** Jest + Supertest
+- **Frontend:** React 19, Vite 7, TypeScript 6 / JSX, Tailwind CSS 4, TanStack Query v5, Redux Toolkit, Framer Motion 12 (`LazyMotion`), Radix UI, Recharts 3, React Hook Form + Zod 4, `i18next` (`vi`/`en`), `lucide-react`, Socket.IO Client, Vitest + Testing Library.
+- **Backend:** Node.js 22+, Express 5, Sequelize 6, `mysql2`, Redis 5 (`@socket.io/redis-adapter`), Socket.IO 4, `@google/genai`, Passport.js (Google OAuth 2.0), JWT, `bcryptjs`, Zod 4, Helmet, `express-rate-limit`, `xss`, Pino (`pino-http`), Cloudinary, Sharp, `node-cron`, Nodemailer, ExcelJS, Jest + Supertest.
+- **DevOps & Quality:** npm workspaces monorepo, Husky (`pre-commit` lint-staged + `i18n:check`, `pre-push` full gate), GitHub Actions CI/CD (MySQL 8 + Redis 7 services, Docker dry-run & GHCR publish, GitHub Pages deploy), Kubernetes manifests (`deploy/local/`).
 
 ---
 
-## Tính năng chủ chốt
+## Giao diện, Modal & Hiệu ứng UI/UX
 
-### Dành cho Khách hàng
-
-- **Smart Authentication:** Đăng nhập Google OAuth, xác thực OTP qua Email, 2FA và quản lý phiên đăng nhập.
-- **Advanced Shopping:** Giỏ hàng thông minh, áp mã Voucher đa lớp, tìm kiếm sản phẩm ngữ nghĩa, Visual Search và so sánh sản phẩm (`/compare`).
-- **Checkout & Tracking:** Thanh toán VNPay/PayPal bảo vệ bởi `X-Idempotency-Key` và khóa tồn kho Flash Sale (`LOCK.UPDATE`), theo dõi hành trình đơn hàng.
-- **Interactive Review & Support:** Đánh giá sản phẩm kèm hình ảnh, tra cứu bảo hành, thu cũ đổi mới (Trade-In), Live Chat và Support Tickets.
-
-### Dành cho Quản trị viên
-
-- **Enterprise Dashboard:** Bento KPIs, biểu đồ doanh thu/đơn hàng và cảnh báo tồn kho thấp.
-- **Global Search (`Ctrl + K`):** Tìm nhanh Sản phẩm, Đơn hàng và Người dùng trên thanh Header Admin.
-- **Inventory & Promotion Control:** Quản lý kho hàng, biến thể sản phẩm, Flash Sale và mã giảm giá.
-- **Order Fulfillment & CRM:** Xử lý đơn hàng, hoàn tiền có ghi chú, quản lý liên hệ, Live Chat Console và AI Insights.
+- **Thành phần toàn cục:** `AnnouncementBar` (cấu hình từ `SystemSettings`), `BackToTopButton`, `CookieConsentBanner`, `NetworkStatusBanner`, `RouteProgressBar`, `KeyboardShortcutsModal`, `FloatingCompareBar`, `CartDrawer`.
+- **Modal nghiệp vụ mới:** `QuickViewModal` (xem nhanh sản phẩm), `InvoiceRequestModal` (yêu cầu hóa đơn VAT tại chi tiết đơn), `WarrantyClaimModal` (gửi yêu cầu bảo hành tại trang tra cứu), `SharePopover` (copy link & chia sẻ Facebook/Telegram), `StickyMobileAddToCart` (thanh mua hàng cố định trên mobile).
+- **Tối ưu hiệu ứng & render 60fps:**
+  - `SuccessBurst` trên `CheckoutSuccess` (CSS/Framer particles nhẹ, 0 library nặng).
+  - `SafeImage` tự reset trạng thái khi đổi `src` + `decoding="async"` + hỗ trợ `fetchPriority`.
+  - `HeroSection` gắn `loading="eager"` + `fetchPriority="high"` cho ảnh LCP flagship.
+  - `FlashSaleCountdown` tách riêng khỏi lưới sản phẩm (chỉ đồng hồ re-render mỗi giây).
+  - `AdminLayout` chuyển polling counters sang TanStack Query (`refetchIntervalInBackground: false`).
 
 ---
 
@@ -178,31 +175,43 @@ graph TD
 
 ```text
 TIENTECH-Shop/
+├── .github/workflows/       # GitHub Pure CI/CD & React Doctor
 ├── BackEnd/
 │   ├── src/
-│   │   ├── config/          # Cấu hình DB, Redis, Cloudinary, Passport, Zod env
-│   │   ├── controllers/     # Request/Response + Envelope JSON
-│   │   ├── services/        # Logic nghiệp vụ (product, order, ai, user, ...)
-│   │   ├── models/          # 37 Sequelize Models
-│   │   ├── migrations/      # Append-Only MySQL Migrations
-│   │   ├── middleware/      # Auth (Fail-Closed 503), RBAC, IDOR, Idempotency, Zod
-│   │   ├── routes/          # Express 5 Routers
-│   │   └── server.js        # Main server & Socket.IO entrypoint
-│   └── tests/               # Jest Unit & Integration tests
+│   │   ├── config/          # DB pool, Redis (singleflight/hash), Cloudinary, Passport, Zod env
+│   │   ├── controllers/     # 33 Controllers (Envelope JSON + Socket.IO io wiring)
+│   │   ├── cron/            # 3 Cron jobs (order, inventory, alert)
+│   │   ├── middleware/      # 8 Middlewares (auth, RBAC, IDOR, idempotency, rateLimiter, cache, zod)
+│   │   ├── migrations/      # 53 Append-Only MySQL Migrations
+│   │   ├── models/          # 40 Sequelize Models
+│   │   ├── repositories/    # ProductRepository
+│   │   ├── routes/          # 36 Express 5 Routers (gồm SeoRouter /sitemap.xml, /robots.txt)
+│   │   ├── seeders/         # Default users & attributes seeders
+│   │   ├── services/        # 72 Services (ai, catalog, chat, common, compare, content, marketing, notification, order, product, shipping, system, user)
+│   │   ├── utils/           # Helpers (AppError, jwtHelper, logger, priceHelper, loyaltyHelper...)
+│   │   └── validators/      # Zod 4 schemas
+│   └── tests/               # 49 Jest test files (unit + integration)
 │
 ├── FrontEnd/
 │   ├── src/
-│   │   ├── ui/              # Design system primitives
-│   │   ├── shared/          # Shared components, hooks, query keys
-│   │   ├── features/        # Feature-sliced modules
-│   │   ├── pages/           # Storefront & Auth pages
-│   │   ├── Admin/           # Admin Portal pages & widgets
-│   │   ├── locales/         # i18n JSON (vi/ & en/ - 7 namespaces)
-│   │   └── tests/           # Vitest suites
-│   └── vite.config.js       # Vite 7 + manualChunks configuration
+│   │   ├── Admin/           # 23 Admin pages, Shell, Sidebar, CommandPalette, Widgets
+│   │   ├── api/             # Axios API modules
+│   │   ├── components/
+│   │   │   ├── ui/          # Design system primitives (Modal, SafeImage, BackToTopButton, SuccessBurst, CookieConsentBanner...)
+│   │   │   ├── shared/      # Shared widgets, hooks, SharePopover, ConfirmDialog, DataTable
+│   │   │   └── ...          # Header, Footer, Cart, Order, ProductCard (QuickViewModal), ChatBot...
+│   │   ├── features/        # 15 feature-sliced modules (compare, loyalty, flash-sale, pc-builder, tech-hub, trade-in, warranty, live-chat...)
+│   │   ├── locales/         # i18n JSON (vi/ & en/ — 7 namespaces)
+│   │   ├── pages/           # 27 Storefront & Auth pages
+│   │   ├── redux/           # Client UI state (user, cart, checkout)
+│   │   ├── routes/          # UserRoutes & AdminRoutes (lazy loaded)
+│   │   ├── styles/          # tokens.css, admin-tokens.css, motion.js
+│   │   └── tests/           # 43 Vitest test files (195 tests)
+│   └── vite.config.js       # Vite 7 + manualChunks code splitting
 │
-├── docs/                    # Architecture, API Reference, Audit Brief & ADRs
-└── scripts/                 # Monorepo gates (migration-gate.js)
+├── deploy/local/            # Kubernetes manifests (MySQL, Redis, BE, FE)
+├── docs/                    # Architecture, API Reference, Audit Briefs, Roadmap & ADRs
+└── scripts/                 # Monorepo quality gates (migration-gate.js)
 ```
 
 ---
@@ -210,98 +219,99 @@ TIENTECH-Shop/
 ## Cài đặt và Triển khai Local
 
 ### 1. Yêu cầu hệ thống
-
-- **Node.js** `v22.x` trở lên (kèm `npm`).
+- **Node.js** `>= 22.x` kèm `npm`.
 - **MySQL 8.0** (hoặc MariaDB tương thích).
-- **Redis 6.x+** (tùy chọn ở local; khuyến nghị bật để dùng cache, rate-limit phân tán và idempotency store).
+- **Redis 6.x+** (tùy chọn ở local; khuyến nghị bật để dùng cache, singleflight, buffered counters, rate-limit phân tán và Socket.IO adapter).
 
-### 2. Cài đặt dependencies và cấu hình `.env`
+### 2. Cài đặt & cấu hình `.env`
 
 ```bash
-# Tại thư mục gốc monorepo
 npm install
-
-# Tạo file .env từ mẫu (KHÔNG commit file .env)
 cp BackEnd/.env.example BackEnd/.env
 cp FrontEnd/.env.example FrontEnd/.env
 ```
 
-> Mở `BackEnd/.env` và `FrontEnd/.env`, thay toàn bộ giá trị `CHANGE_ME` bằng thông tin kết nối MySQL (`DB_HOST`, `DB_PORT`, `DB_DATABASE_NAME`, `DB_USERNAME`, `DB_PASSWORD`) và các secret JWT (`JWT_SECRET`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` >= 32 ký tự).
+Cập nhật các biến kết nối MySQL (`DB_HOST`, `DB_PORT`, `DB_DATABASE_NAME`, `DB_USERNAME`, `DB_PASSWORD`), JWT secrets (`JWT_SECRET`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` >= 32 ký tự), và các secret tùy chọn (`GHN_WEBHOOK_SECRET`, `GHTK_WEBHOOK_SECRET`, `REDIS_URL`, `GEMINI_API_KEY`, `CLOUDINARY_*`, `SMTP_TLS_REJECT_UNAUTHORIZED`).
 
 ### 3. Khởi tạo Database (Migrate & Seed)
 
 ```bash
-# Tạo database rỗng trong MySQL (ví dụ: tientech_shop) trước khi migrate
 npm run db:migrate
-
-# (Tùy chọn) Nạp dữ liệu mẫu ban đầu
-npm run db:seed --prefix BackEnd
+npm run db:seed --prefix BackEnd   # tùy chọn
 ```
 
-> Lưu ý: Hệ thống áp dụng chính sách **Append-Only Migrations** — tuyệt đối không sửa/xóa các file migration cũ trong `BackEnd/src/migrations/`.
+> Hệ thống áp dụng **Append-Only Migrations** — tuyệt đối không sửa/xóa các migration cũ trong `BackEnd/src/migrations/`.
 
-### 4. Chạy môi trường Development
+### 4. Chạy Development
 
 ```bash
-# Terminal 1: Khởi chạy BackEnd (mặc định http://localhost:8080)
+# Terminal 1 — BackEnd (http://localhost:8080)
 npm run dev:backend
 
-# Terminal 2: Khởi chạy FrontEnd (mặc định http://localhost:5173)
+# Terminal 2 — FrontEnd (http://localhost:5173)
 npm run dev:frontend
 ```
 
-### 5. Kiểm thử và Quality Gates
+---
+
+## Bảo mật, Thông báo & Hiệu năng
+
+- **6-Layer Security Pipeline:** `rateLimiter -> authenticateToken (Fail-Closed 503) -> authorizeRole -> validate (Zod 4) -> checkResourceOwnership (IDOR) -> idempotencyGuard`.
+- **Webhook & TLS Hardening:**
+  - `POST /api/v1/shipping/webhook/:provider` xác thực HMAC-SHA256 / token bằng `crypto.timingSafeEqual` (fail-closed `503` ở production khi thiếu secret) và whitelist trạng thái vận đơn.
+  - `EmailService` mặc định bật kiểm tra chứng chỉ TLS (`rejectUnauthorized: true`).
+- **Real-time Notifications (Socket.IO + DB):** `NotificationService` phủ toàn diện các luồng Order, LiveChat, Contact, Inventory, ProductAlert, AbandonedCart, **Loyalty** (đổi thưởng & thay đổi điểm/hạng), **Invoice VAT**, **Shipping** (tạo vận đơn & webhook), **Warranty** (kích hoạt & yêu cầu/cập nhật), **Trade-In** và **ReviewReply**.
+- **Hiệu suất Backend & Redis:**
+  - `getOrSetCache(key, ttl, fetcher)` có singleflight in-process chống cache stampede.
+  - `ArticleService` cache danh sách/chi tiết + đệm `viewCount` vào Redis hash `metrics:article_views` (kèm `flushArticleViewCounts()`).
+  - `SeoRouter` sửa lỗi cache Redis, trả `200 OK` (`application/xml`) kèm `Cache-Control` cho `/sitemap.xml` và `/robots.txt`.
+  - MySQL pool production mặc định `DB_POOL_MAX=20`, `DB_POOL_MIN=5`, `acquire=20000ms`.
+- **Bundle Frontend (Vite 7 build gần nhất):** `index-*.js` `519.51 kB` (gzip `169.67 kB`), `react-vendor` `283.98 kB` (gzip `91.75 kB`), `UserRoutes` `265.24 kB` (gzip `71.66 kB`), `ui-vendor` `165.09 kB` (gzip `53.45 kB`), `vendor-recharts` `473.49 kB` (lazy).
+
+---
+
+## CI/CD & Quality Gates
+
+Pipeline GitHub Actions (`.github/workflows/github_only_cicd.yml`) chạy trên MySQL 8.0 + Redis 7 services:
+
+1. **Migration Append-Only Gate** (`scripts/migration-gate.js`)
+2. **Security Audit** (`npm audit --audit-level=moderate`)
+3. **Backend** — idempotency migrate ×2, ESLint, Jest test suite
+4. **Feature & Security Regression Gate** (bao gồm `tests/unit/auditFixes.test.js`)
+5. **New Modules Smoke Check** (CMS, Loyalty, Shipping `verifyWebhookSignature`, Invoice, SEO, Redis helpers)
+6. **Frontend** — ESLint, `tsc --noEmit`, `i18n:check`, Vitest (`43` files / `195` tests), `vite build`
+7. **Docker Dry-Run / GHCR Push & GitHub Pages Deploy**
+
+Chạy toàn bộ kiểm tra local trước khi tạo PR:
 
 ```bash
-# Chạy toàn bộ test (BackEnd Jest/Supertest + FrontEnd Vitest)
-npm run test
-
-# Chạy riêng BackEnd hoặc FrontEnd tests
-npm run test:backend
-npm run test:frontend
-
-# Kiểm tra ESLint, TypeScript, đồng bộ khóa i18n (vi/en), và Append-Only Migration Gate
-npm run lint
-npm run typecheck --prefix FrontEnd
-npm run i18n:check
-npm run migration:gate
-
-# Chạy toàn bộ Quality Gate tổng hợp (migration:gate + lint + i18n:check + test + build)
 npm run verify
+# Gồm: migration:gate && lint && i18n:check && test && build
 ```
 
 ---
 
-## Bảo mật và Hiệu năng
+## Tài liệu nội bộ (`docs/`)
 
-- **6-Layer Security Pipeline:** `rateLimiter -> authenticateToken (Fail-Closed 503) -> authorizeRoles -> validate (Zod) -> checkResourceOwnership (IDOR) -> idempotencyGuard`.
-- **Zero Oversell & Idempotency:** Khóa tồn kho tuần tự `(productId, variantId)` kèm `LOCK.UPDATE` trong `db.sequelize.transaction()` và `X-Idempotency-Key` cho luồng thanh toán.
-- **Performance:** Redis caching, composite MySQL indexes, Vite 7 `manualChunks` code-splitting (initial JS chunk `~101 KB` gzip), và Cloudinary image optimization.
-
----
-
-## Đóng góp và Phát triển
-
-1. **Fork** dự án.
-2. Tạo nhánh tính năng: `git checkout -b feat/AmazingFeature`.
-3. Commit theo Conventional Commits: `git commit -m 'feat: add AmazingFeature'`.
-4. Chạy `npm run verify` và push lên nhánh: `git push origin feat/AmazingFeature`.
-5. Mở một **Pull Request**.
-
----
-
-## Giấy phép
-
-Dự án này được cấp phép theo Giấy phép **MIT** - xem tệp [LICENSE](LICENSE) để biết chi tiết.
+| Tài liệu | Nội dung |
+| :--- | :--- |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kiến trúc tổng thể Backend & Frontend |
+| [API_REFERENCE.md](docs/API_REFERENCE.md) | Đặc tả API endpoints |
+| [DEPLOYMENT_AND_OPERATIONS.md](docs/DEPLOYMENT_AND_OPERATIONS.md) | Hướng dẫn triển khai & vận hành |
+| [00-upgrade-audit-brief.md](docs/00-upgrade-audit-brief.md) | Báo cáo audit nâng cấp hệ thống |
+| [03-database-migration-safety.md](docs/03-database-migration-safety.md) | Quy chuẩn Append-Only Migrations |
+| [04-api-contract-errors.md](docs/04-api-contract-errors.md) | Chuẩn Response Envelope & error codes |
+| [05-design-system-ui-spec.md](docs/05-design-system-ui-spec.md) | Đặc tả Design System & UI tokens |
+| [07-upgrade-roadmap.md](docs/07-upgrade-roadmap.md) | Lộ trình nâng cấp Phase 1–5 |
 
 ---
 
 <div align="center">
   <p>Được xây dựng bởi <b>Nguyễn Trung Tiến</b></p>
   <p>
-    <a href="https://github.com/Nguyen-Trung-Tien">
-      <img src="https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white" />
+    <a href="https://github.com/Nguyen-Trung-Tien/TIENTECH-Shop">
+      <img src="https://img.shields.io/badge/GitHub-TIENTECH--Shop-100000?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
     </a>
   </p>
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:667eea,100:764ba2&height=100&section=footer" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1d4ed8,100:0f172a&height=100&section=footer" width="100%" />
 </div>
