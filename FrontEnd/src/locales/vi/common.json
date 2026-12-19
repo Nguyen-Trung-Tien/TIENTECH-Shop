@@ -483,6 +483,8 @@
   "notificationsWidget": {
     "bellTitle": "Thông báo",
     "unreadCount": "{{count}} chưa đọc",
+    "unreadLabel": "Chưa đọc",
+    "readLabel": "Đã đọc",
     "muteSound": "Tắt âm thanh thông báo",
     "unmuteSound": "Bật âm thanh thông báo",
     "broadcastTooltip": "Gửi thông báo toàn hệ thống",
@@ -980,5 +982,9 @@
     "recommendedTitle": "Thiết bị gợi ý theo AI Color & Setup:",
     "birthPlaceholder": "Nhập năm sinh (VD: 1998)...",
     "answerPlaceholder": "Nhập câu trả lời..."
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "switchLabel": "Chuyển đổi ngôn ngữ"
   }
 }

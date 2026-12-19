@@ -62,12 +62,8 @@ const NotificationDetailModal = ({ notification, onClose, onNavigate }) => {
                     }`}
                   />
                   {isUnread
-                    ? i18n.language === "en"
-                      ? "Unread"
-                      : "Chưa đọc"
-                    : i18n.language === "en"
-                      ? "Read"
-                      : "Đã đọc"}
+                    ? t("notificationsWidget.unreadLabel")
+                    : t("notificationsWidget.readLabel")}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">

@@ -483,6 +483,8 @@
   "notificationsWidget": {
     "bellTitle": "Notifications",
     "unreadCount": "{{count}} unread",
+    "unreadLabel": "Unread",
+    "readLabel": "Read",
     "muteSound": "Mute notification sound",
     "unmuteSound": "Unmute notification sound",
     "broadcastTooltip": "Send system-wide notification",
@@ -980,5 +982,9 @@
     "recommendedTitle": "AI Color & Setup Recommended Devices:",
     "birthPlaceholder": "Enter birth year (e.g. 1998)...",
     "answerPlaceholder": "Type your answer..."
+  },
+  "language": {
+    "label": "Language",
+    "switchLabel": "Switch language"
   }
 }

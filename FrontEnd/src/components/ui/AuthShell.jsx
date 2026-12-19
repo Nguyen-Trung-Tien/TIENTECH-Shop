@@ -43,29 +43,19 @@ const AuthShell = ({
 
   return (
     <div
-      className={`relative min-h-dvh [.flex-1>&]:min-h-0 flex-1 w-full flex flex-col items-center justify-center p-3 sm:p-4 lg:p-5 overflow-x-clip ${
+      className={`relative min-h-dvh [.flex-1>&]:min-h-0 flex-1 w-full flex flex-col items-center justify-center p-4 sm:p-6 overflow-x-clip ${
         isAdmin
           ? "bg-[#060913] text-slate-100"
-          : "bg-[var(--surface-0)] text-[var(--text-primary)]"
+          : "bg-[#f5f7fb] dark:bg-[#0b1120] text-slate-900 dark:text-slate-100"
       }`}
     >
-      {/* Swiss Technical Grid + Ambient Accent */}
+      {/* Subtle Ambient Accent (Clean Editorial Retail) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-25"
-        style={{
-          backgroundImage: isAdmin
-            ? "linear-gradient(to right, rgba(16,185,129,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.08) 1px, transparent 1px)"
-            : "linear-gradient(to right, rgba(100,116,139,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,0.07) 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[620px] max-w-[92vw] h-72 rounded-full blur-3xl ${
+        className={`pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] max-w-[92vw] h-80 rounded-full blur-3xl ${
           isAdmin
             ? "bg-emerald-500/15"
-            : "bg-blue-500/12 dark:bg-blue-500/15"
+            : "bg-blue-500/10 dark:bg-blue-500/15"
         }`}
       />
 
@@ -99,18 +89,18 @@ const AuthShell = ({
               : "bg-[var(--surface-1)] border-[var(--border-subtle)] shadow-slate-900/10 dark:shadow-black/50"
           }`}
         >
-          {/* Left Bento Showcase / Command-Center Panel (Desktop) */}
+          {/* Left Editorial Showcase / Command-Center Panel (Desktop) */}
           <div
-            className={`hidden lg:flex lg:col-span-6 flex-col justify-between p-6 xl:p-7 border-r relative overflow-hidden ${
+            className={`hidden lg:flex flex-col justify-between p-8 xl:p-10 relative overflow-hidden ${
               isAdmin
-                ? "bg-gradient-to-br from-[#060a14] via-[#0b1220] to-emerald-950/40 border-slate-800 text-white"
-                : "bg-gradient-to-br from-slate-950 via-[#0f172a] to-blue-950 border-[var(--border-subtle)] text-white"
+                ? "lg:col-span-6 bg-gradient-to-br from-[#060a14] via-[#0b1220] to-emerald-950/40 border-r border-slate-800 text-white"
+                : "lg:col-span-5 bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-900 text-white"
             }`}
           >
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -bottom-20 -right-20 size-72 rounded-full blur-3xl ${
-                isAdmin ? "bg-emerald-500/15" : "bg-blue-500/20"
+              className={`pointer-events-none absolute -bottom-24 -right-24 size-80 rounded-full blur-3xl ${
+                isAdmin ? "bg-emerald-500/15" : "bg-sky-400/20"
               }`}
             />
 
@@ -171,70 +161,72 @@ const AuthShell = ({
                 </div>
               </div>
             ) : (
-              /* Storefront Bento Showcase */
-              <div className="relative z-10 flex flex-col justify-between h-full gap-5">
-                <div className="flex items-center justify-between gap-3">
-                  <Logo size="lg" variant="light" />
+              /* Clean Editorial Retail Showcase (Storefront) */
+              <div className="relative z-10 flex flex-col justify-between h-full gap-8">
+                <Logo size="lg" variant="light" />
+
+                <div className="space-y-6">
+                  <div className="space-y-2.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold tracking-wide text-white">
+                      {t("auth:showcase.storefrontEyebrow")}
+                    </span>
+                    <h2 className="text-2xl xl:text-[28px] font-bold tracking-tight leading-tight text-white">
+                      {t("auth:showcase.storefrontTitle")}
+                    </h2>
+                    <p className="text-sm text-blue-100/90 leading-relaxed">
+                      {t("auth:showcase.storefrontDesc")}
+                    </p>
+                  </div>
+
+                  {/* 3 Clean Member Perks Rows */}
+                  <div className="space-y-3 pt-2">
+                    <div className="flex items-start gap-3">
+                      <span className="size-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                        <ShieldCheck className="size-4.5 text-sky-200" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white">
+                          {t("auth:showcase.storefrontMetric1Label")} · {t("auth:showcase.storefrontMetric1Value")}
+                        </p>
+                        <p className="text-xs text-blue-100/80 leading-relaxed">
+                          {t("auth:showcase.storefrontF2Desc")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <span className="size-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                        <Zap className="size-4.5 text-amber-200" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white">
+                          {t("auth:showcase.storefrontMetric2Label")} · {t("auth:showcase.storefrontMetric2Value")}
+                        </p>
+                        <p className="text-xs text-blue-100/80 leading-relaxed">
+                          {t("auth:showcase.storefrontF3Desc")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <span className="size-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                        <Cpu className="size-4.5 text-emerald-200" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white">
+                          {t("auth:showcase.storefrontF1Title")}
+                        </p>
+                        <p className="text-xs text-blue-100/80 leading-relaxed">
+                          {t("auth:showcase.storefrontF1Desc")}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-400">
-                    {t("auth:showcase.storefrontEyebrow")}
-                  </p>
-                  <h2 className="text-2xl xl:text-[26px] font-extrabold tracking-tight leading-snug text-white">
-                    {t("auth:showcase.storefrontTitle")}
-                  </h2>
-                  <p className="text-xs xl:text-sm text-slate-300 leading-relaxed">
-                    {t("auth:showcase.storefrontDesc")}
-                  </p>
-                </div>
-
-                {/* Storefront Bento Grid */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-xs space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xl font-mono font-extrabold tabular-nums text-sky-400">
-                        {t("auth:showcase.storefrontMetric1Value")}
-                      </span>
-                      <ShieldCheck className="size-4 text-sky-400" aria-hidden="true" />
-                    </div>
-                    <p className="text-xs font-bold text-white">
-                      {t("auth:showcase.storefrontMetric1Label")}
-                    </p>
-                    <p className="text-[11px] text-slate-300/85 leading-snug">
-                      {t("auth:showcase.storefrontF2Desc")}
-                    </p>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-xs space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xl font-mono font-extrabold tabular-nums text-lime-400">
-                        {t("auth:showcase.storefrontMetric2Value")}
-                      </span>
-                      <Zap className="size-4 text-lime-400" aria-hidden="true" />
-                    </div>
-                    <p className="text-xs font-bold text-white">
-                      {t("auth:showcase.storefrontMetric2Label")}
-                    </p>
-                    <p className="text-[11px] text-slate-300/85 leading-snug">
-                      {t("auth:showcase.storefrontF3Desc")}
-                    </p>
-                  </div>
-
-                  <div className="col-span-2 p-4 rounded-xl bg-gradient-to-r from-blue-500/15 to-indigo-500/10 border border-blue-400/25 flex items-start gap-3">
-                    <div className="size-9 rounded-lg bg-blue-500/20 text-sky-300 border border-blue-400/30 flex items-center justify-center shrink-0">
-                      <Cpu className="size-4.5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                        {t("auth:showcase.storefrontF1Title")}
-                        <Activity className="size-3.5 text-sky-400" aria-hidden="true" />
-                      </h3>
-                      <p className="text-[11px] text-slate-300/90 mt-0.5 leading-relaxed">
-                        {t("auth:showcase.storefrontF1Desc")}
-                      </p>
-                    </div>
-                  </div>
+                <div className="pt-4 border-t border-white/15 flex items-center justify-between text-[11px] font-medium text-blue-100/80">
+                  <span>TIENTECH SHOP</span>
+                  <span>SSL/TLS SECURED</span>
                 </div>
               </div>
             )}
@@ -242,31 +234,29 @@ const AuthShell = ({
 
           {/* Right Form Panel */}
           <div
-            className={`lg:col-span-6 p-5 sm:p-6 lg:p-7 flex flex-col ${
-              isAdmin ? "justify-center" : "justify-start lg:pt-8"
-            } min-w-0 ${
+            className={`p-6 sm:p-8 lg:p-10 flex flex-col justify-center min-w-0 ${
               isAdmin
-                ? "bg-white dark:bg-dark-surface text-slate-900 dark:text-white"
-                : "bg-[var(--surface-1)]"
+                ? "lg:col-span-6 bg-white dark:bg-dark-surface text-slate-900 dark:text-white"
+                : "lg:col-span-7 bg-white dark:bg-[#111c33]"
             }`}
           >
-            <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1">
+            <div className="w-full max-w-[420px] mx-auto flex flex-col flex-1 justify-center">
               {/* Quick-Switch Login / Register Tabs (Storefront) */}
               {!isAdmin && activeAuthTab && (
                 <div
                   role="tablist"
                   aria-label="Auth mode"
-                  className="grid grid-cols-2 gap-1 p-1 mb-4 rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)]"
+                  className="grid grid-cols-2 gap-1 p-1 mb-6 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={activeAuthTab === "login"}
                     onClick={() => activeAuthTab !== "login" && navigate("/login")}
-                    className={`h-9 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`h-9 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       activeAuthTab === "login"
-                        ? "bg-[var(--surface-1)] text-primary dark:text-primary-light shadow-xs border border-[var(--border-subtle)]"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     {t("auth:showcase.tabLogin")}
@@ -276,10 +266,10 @@ const AuthShell = ({
                     role="tab"
                     aria-selected={activeAuthTab === "register"}
                     onClick={() => activeAuthTab !== "register" && navigate("/register")}
-                    className={`h-9 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`h-9 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       activeAuthTab === "register"
-                        ? "bg-[var(--surface-1)] text-primary dark:text-primary-light shadow-xs border border-[var(--border-subtle)]"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     {t("auth:showcase.tabRegister")}
