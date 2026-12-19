@@ -5,6 +5,29 @@ const maskPhone = (phone) => {
   return `${"*".repeat(Math.max(0, phone.length - 4))}${phone.slice(-4)}`;
 };
 
+const attachProductImage = (record) => {
+  const plain = typeof record?.toJSON === "function" ? record.toJSON() : record;
+  if (plain?.product) {
+    const imgs = Array.isArray(plain.product.images) ? plain.product.images : [];
+    const primary = imgs.find((img) => img.isPrimary) || imgs[0];
+    plain.product.image = primary ? primary.imageUrl : null;
+  }
+  return plain;
+};
+
+const PRODUCT_INCLUDE = {
+  model: db.Product,
+  as: "product",
+  attributes: ["id", "name", "slug"],
+  include: [
+    {
+      model: db.ProductImage,
+      as: "images",
+      attributes: ["imageUrl", "isPrimary"],
+    },
+  ],
+};
+
 class WarrantyService {
   async registerWarranty({ orderItemId, serialOrImei, warrantyMonths = 12 }) {
     const cleanSerial = String(serialOrImei || "").trim().toUpperCase();
@@ -59,7 +82,7 @@ class WarrantyService {
     const record = await db.WarrantyRecord.findOne({
       where: { serialOrImei: cleanSerial },
       include: [
-        { model: db.Product, as: "product", attributes: ["id", "name", "slug", "image"] },
+        PRODUCT_INCLUDE,
         { model: db.Order, as: "order", attributes: ["orderCode", "receiverPhone", "orderDate"] },
       ],
     });
@@ -68,25 +91,26 @@ class WarrantyService {
       return { errCode: 2, statusCode: 404, errMessage: "Không tìm thấy thông tin bảo hành cho mã IMEI/Serial này." };
     }
 
+    const plainRecord = attachProductImage(record);
     const now = Date.now();
-    const exp = record.expiresAt ? new Date(record.expiresAt).getTime() : 0;
+    const exp = plainRecord.expiresAt ? new Date(plainRecord.expiresAt).getTime() : 0;
     const daysRemaining = exp > now ? Math.ceil((exp - now) / (24 * 60 * 60 * 1000)) : 0;
-    const computedStatus = record.status === "active" && exp > 0 && exp <= now ? "expired" : record.status;
+    const computedStatus = plainRecord.status === "active" && exp > 0 && exp <= now ? "expired" : plainRecord.status;
 
     return {
       errCode: 0,
       data: {
-        id: record.id,
-        serialOrImei: record.serialOrImei,
-        product: record.product,
-        orderCode: record.order?.orderCode,
-        maskedPhone: maskPhone(record.order?.receiverPhone),
-        warrantyMonths: record.warrantyMonths,
-        activatedAt: record.activatedAt,
-        expiresAt: record.expiresAt,
+        id: plainRecord.id,
+        serialOrImei: plainRecord.serialOrImei,
+        product: plainRecord.product,
+        orderCode: plainRecord.order?.orderCode,
+        maskedPhone: maskPhone(plainRecord.order?.receiverPhone),
+        warrantyMonths: plainRecord.warrantyMonths,
+        activatedAt: plainRecord.activatedAt,
+        expiresAt: plainRecord.expiresAt,
         daysRemaining,
         status: computedStatus,
-        claimHistory: record.claimHistory || [],
+        claimHistory: plainRecord.claimHistory || [],
       },
     };
   }
@@ -96,11 +120,11 @@ class WarrantyService {
       where: { userId },
       order: [["createdAt", "DESC"]],
       include: [
-        { model: db.Product, as: "product", attributes: ["id", "name", "slug", "image"] },
+        PRODUCT_INCLUDE,
         { model: db.Order, as: "order", attributes: ["orderCode"] },
       ],
     });
-    return { errCode: 0, data: records };
+    return { errCode: 0, data: records.map(attachProductImage) };
   }
 
   async getAllWarranties({ page = 1, limit = 20, status, search } = {}) {
@@ -123,7 +147,7 @@ class WarrantyService {
       offset,
       order: [["createdAt", "DESC"]],
       include: [
-        { model: db.Product, as: "product", attributes: ["id", "name", "slug", "image"] },
+        PRODUCT_INCLUDE,
         { model: db.Order, as: "order", attributes: ["id", "orderCode", "receiverName", "receiverPhone"] },
       ],
     });
@@ -131,7 +155,7 @@ class WarrantyService {
     return {
       errCode: 0,
       data: {
-        items: rows,
+        items: rows.map(attachProductImage),
         pagination: {
           page: safePage,
           limit: safeLimit,

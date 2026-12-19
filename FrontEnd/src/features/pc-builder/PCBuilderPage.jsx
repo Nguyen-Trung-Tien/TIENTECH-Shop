@@ -20,7 +20,7 @@ import {
   ExternalLink,
   ShoppingCart,
 } from "lucide-react";
-import { getAllProductApi } from "../../api/productApi";
+import { getAllProductApi, getProductByIdApi } from "../../api/productApi";
 import { addCart } from "../../api/cartApi";
 import SafeImage from "../../components/ui/SafeImage";
 import { formatCurrency } from "../../utils/format";
@@ -51,6 +51,24 @@ const PCBuilderPage = () => {
   const [showAllInPicker, setShowAllInPicker] = useState(false);
   const [addingAll, setAddingAll] = useState(false);
 
+  const resolveVariantId = async (product) => {
+    if (!product?.hasVariants) return undefined;
+    const localVariants = Array.isArray(product.variants) ? product.variants : [];
+    const pick = (list) =>
+      list.find((v) => v?.isActive !== false && Number(v?.stock ?? 0) > 0)?.id ??
+      list[0]?.id;
+    const localId = pick(localVariants);
+    if (localId) return localId;
+    try {
+      const detail = await getProductByIdApi(product.id);
+      const data = detail?.data ?? detail;
+      const fetchedVariants = Array.isArray(data?.variants) ? data.variants : [];
+      return pick(fetchedVariants);
+    } catch {
+      return undefined;
+    }
+  };
+
   const handleAddAllToCart = async () => {
     const pickedItems = Object.values(selected).filter(Boolean);
     if (pickedItems.length === 0) return;
@@ -61,15 +79,33 @@ const PCBuilderPage = () => {
     }
     setAddingAll(true);
     try {
-      await Promise.all(
-        pickedItems.map((product) =>
-          addCart({ productId: product.id, quantity: 1 }),
-        ),
+      const results = await Promise.allSettled(
+        pickedItems.map(async (product) => {
+          const variantId = await resolveVariantId(product);
+          return addCart({
+            productId: product.id,
+            variantId: variantId ?? null,
+            quantity: 1,
+          });
+        }),
       );
-      showSuccessToast(`Đã thêm ${pickedItems.length} linh kiện vào giỏ hàng!`);
-      navigate("/cart");
-    } catch {
-      showErrorToast("Một số linh kiện không thể thêm vào giỏ. Vui lòng kiểm tra tồn kho.");
+      const succeeded = results.filter((r) => r.status === "fulfilled").length;
+      const failedNames = pickedItems
+        .filter((_, idx) => results[idx].status === "rejected")
+        .map((p) => p.name);
+
+      if (succeeded > 0 && failedNames.length === 0) {
+        showSuccessToast(`Đã thêm ${succeeded} sản phẩm vào giỏ hàng!`);
+        navigate("/cart");
+      } else if (succeeded > 0) {
+        showErrorToast(
+          `Đã thêm ${succeeded}/${pickedItems.length} sản phẩm. Không thêm được: ${failedNames.join(", ")} (hết hàng hoặc cần chọn phiên bản ở trang chi tiết).`,
+        );
+      } else {
+        showErrorToast(
+          "Không thể thêm các sản phẩm đã chọn vào giỏ (hết hàng hoặc cần chọn phiên bản ở trang chi tiết sản phẩm).",
+        );
+      }
     } finally {
       setAddingAll(false);
     }
@@ -87,8 +123,9 @@ const PCBuilderPage = () => {
     },
   });
 
-  const filteredProducts = useMemo(() => {
+  const { filteredProducts, usedSlotFallback } = useMemo(() => {
     let base = catalog;
+    let fallback = false;
     if (pickerSlot?.keyword && !showAllInPicker && !search.trim()) {
       const kw = pickerSlot.keyword.toLowerCase();
       const matched = catalog.filter((p) => {
@@ -97,16 +134,23 @@ const PCBuilderPage = () => {
         const slug = String(p?.category?.slug || "").toLowerCase();
         return name.includes(kw) || cat.includes(kw) || slug.includes(kw);
       });
-      base = matched.length > 0 ? matched : catalog;
+      if (matched.length > 0) {
+        base = matched;
+      } else {
+        fallback = true;
+        base = catalog;
+      }
     }
     const q = search.trim().toLowerCase();
-    if (!q) return base;
-    return base.filter(
-      (p) =>
-        String(p?.name || "").toLowerCase().includes(q) ||
-        String(p?.brand?.name || "").toLowerCase().includes(q) ||
-        String(p?.category?.name || "").toLowerCase().includes(q),
-    );
+    const list = !q
+      ? base
+      : base.filter(
+          (p) =>
+            String(p?.name || "").toLowerCase().includes(q) ||
+            String(p?.brand?.name || "").toLowerCase().includes(q) ||
+            String(p?.category?.name || "").toLowerCase().includes(q),
+        );
+    return { filteredProducts: list, usedSlotFallback: fallback };
   }, [catalog, pickerSlot, showAllInPicker, search]);
 
   const totalPrice = useMemo(
@@ -406,6 +450,11 @@ const PCBuilderPage = () => {
                 />
                 Hiển thị tất cả sản phẩm (bỏ lọc theo nhóm linh kiện)
               </label>
+              {usedSlotFallback && !showAllInPicker && (
+                <p className="text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
+                  Kho hiện chưa có linh kiện khớp nhóm <strong>{pickerSlot.keyword.toUpperCase()}</strong> nên đang hiển thị tạm toàn bộ sản phẩm để bạn chọn.
+                </p>
+              )}
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
