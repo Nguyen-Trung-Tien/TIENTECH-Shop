@@ -368,10 +368,8 @@ const getAllProducts = async (
   if (categoryId) whereCondition.categoryId = categoryId;
 
   if (isFlashSale) {
-    const now = new Date();
+    whereCondition.isActive = true;
     whereCondition.isFlashSale = true;
-    whereCondition.flashSaleStart = { [Op.lte]: now };
-    whereCondition.flashSaleEnd = { [Op.gte]: now };
   } else if (!isAdmin) {
     whereCondition.isActive = true;
   }

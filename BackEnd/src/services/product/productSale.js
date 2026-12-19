@@ -21,8 +21,10 @@ const getFlashSaleProducts = async (page = 1, limit = 10) => {
       where: {
         isActive: true,
         isFlashSale: true,
-        flashSaleStart: { [Op.lte]: now },
-        flashSaleEnd: { [Op.gte]: now },
+        [Op.and]: [
+          { [Op.or]: [{ flashSaleStart: null }, { flashSaleStart: { [Op.lte]: now } }] },
+          { [Op.or]: [{ flashSaleEnd: null }, { flashSaleEnd: { [Op.gte]: now } }] },
+        ],
       },
       attributes: { exclude: ["embedding"] },
       include: [
