@@ -21,6 +21,12 @@ const NotificationDetailModal = ({ notification, onClose, onNavigate }) => {
   const { t, i18n } = useTranslation("common");
   if (!notification) return null;
   const meta = getNotificationTypeMeta(notification.type);
+  const formattedTime = notification.createdAt
+    ? new Date(notification.createdAt).toLocaleString(
+        i18n.language === "en" ? "en-US" : "vi-VN",
+      )
+    : t("notificationsWidget.justNow");
+  const isUnread = notification.isRead === false;
 
   return (
     <Modal
@@ -28,23 +34,46 @@ const NotificationDetailModal = ({ notification, onClose, onNavigate }) => {
       onClose={onClose}
       size="lg"
       title={notification.title}
-      subtitle={
-        notification.createdAt
-          ? new Date(notification.createdAt).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")
-          : t("notificationsWidget.justNow")
-      }
+      subtitle={formattedTime}
     >
-      <div className="space-y-5">
-        <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border">
-          <div
-            className={`size-10 rounded-xl border flex items-center justify-center shrink-0 shadow-xs ${meta.bg}`}
-          >
-            <TypeIcon iconType={meta.iconType} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-white dark:bg-dark-surface text-slate-600 dark:text-dark-text-secondary border border-slate-200/60 dark:border-dark-border">
-              {meta.badge}
-            </span>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`size-10 rounded-xl border flex items-center justify-center shrink-0 ${meta.bg}`}
+            >
+              <TypeIcon iconType={meta.iconType} />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                  {t(meta.badgeKey)}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                    isUnread
+                      ? "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400"
+                      : "bg-slate-200/60 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${
+                      isUnread ? "bg-blue-600 dark:bg-blue-400" : "bg-slate-400"
+                    }`}
+                  />
+                  {isUnread
+                    ? i18n.language === "en"
+                      ? "Unread"
+                      : "Chưa đọc"
+                    : i18n.language === "en"
+                      ? "Read"
+                      : "Đã đọc"}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                {formattedTime}
+              </p>
+            </div>
           </div>
         </div>
 

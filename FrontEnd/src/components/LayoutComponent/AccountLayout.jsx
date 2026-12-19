@@ -2,7 +2,16 @@ import React from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { User, KeyRound, MapPin, Package, Award, Heart, Bell, LifeBuoy } from "lucide-react";
+import {
+  User,
+  KeyRound,
+  MapPin,
+  Package,
+  Award,
+  Heart,
+  Bell,
+  LifeBuoy,
+} from "lucide-react";
 
 const AccountLayout = ({ title, subtitle, actions, children }) => {
   const { t } = useTranslation("common");
@@ -26,48 +35,13 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
             : "info";
 
   const navItems = [
-    {
-      key: "info",
-      label: t("account.info"),
-      to: "/profile?tab=info",
-      icon: User,
-    },
-    {
-      key: "password",
-      label: t("account.password"),
-      to: "/profile?tab=password",
-      icon: KeyRound,
-    },
-    {
-      key: "address",
-      label: t("account.address"),
-      to: "/profile?tab=address",
-      icon: MapPin,
-    },
-    {
-      key: "orders",
-      label: t("account.orders"),
-      to: "/orders",
-      icon: Package,
-    },
-    {
-      key: "wishlist",
-      label: t("account.wishlist"),
-      to: "/wishlist",
-      icon: Heart,
-    },
-    {
-      key: "notifications",
-      label: t("account.notifications"),
-      to: "/notifications",
-      icon: Bell,
-    },
-    {
-      key: "tickets",
-      label: t("account.tickets"),
-      to: "/support-tickets",
-      icon: LifeBuoy,
-    },
+    { key: "info", label: t("account.info"), to: "/profile?tab=info", icon: User },
+    { key: "password", label: t("account.password"), to: "/profile?tab=password", icon: KeyRound },
+    { key: "address", label: t("account.address"), to: "/profile?tab=address", icon: MapPin },
+    { key: "orders", label: t("account.orders"), to: "/orders", icon: Package },
+    { key: "wishlist", label: t("account.wishlist"), to: "/wishlist", icon: Heart },
+    { key: "notifications", label: t("account.notifications"), to: "/notifications", icon: Bell },
+    { key: "tickets", label: t("account.tickets"), to: "/support-tickets", icon: LifeBuoy },
   ];
 
   const initials = (user?.username || user?.email || "U")
@@ -76,13 +50,13 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
     .toUpperCase();
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 min-w-0">
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight break-words [overflow-wrap:anywhere]">
+    <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-8 min-w-0">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight break-words [overflow-wrap:anywhere]">
             {title || t("account.title")}
           </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-[var(--text-muted)] break-words [overflow-wrap:anywhere]">
+          <p className="text-sm text-slate-500 dark:text-slate-400 break-words [overflow-wrap:anywhere]">
             {subtitle || t("account.subtitle")}
           </p>
         </div>
@@ -93,10 +67,10 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
         )}
       </div>
 
-      {/* Mobile Horizontal Scrollable Tabs */}
+      {/* Mobile Horizontal Scrollable Pill Tabs */}
       <nav
         aria-label={t("account.title")}
-        className="lg:hidden flex items-center gap-1.5 overflow-x-auto touch-pan-x pb-2.5 mb-3 -mx-1 px-1"
+        className="lg:hidden flex items-center gap-2 overflow-x-auto scrollbar-hide touch-pan-x pb-3 mb-4 -mx-1 px-1"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -105,10 +79,10 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
             <Link
               key={item.key}
               to={item.to}
-              className={`shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold border transition-colors ${
+              className={`shrink-0 h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold border transition-all ${
                 isActive
-                  ? "bg-primary text-white border-primary"
-                  : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
+                  ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                  : "bg-white dark:bg-[#111c33] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:border-blue-400"
               }`}
             >
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
@@ -118,31 +92,31 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
         })}
       </nav>
 
-      <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 items-start min-w-0">
-        {/* Desktop Fixed-Width Sidebar (232px) */}
-        <aside className="hidden lg:block w-[232px] shrink-0 sticky top-20">
-          <div className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] p-3 space-y-3">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border-subtle)] min-w-0">
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-7 items-start min-w-0">
+        {/* Desktop Elevated Sticky Sidebar (248px) */}
+        <aside className="hidden lg:block w-[248px] shrink-0 sticky top-20">
+          <div className="bg-white dark:bg-[#111c33] rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-xs p-3.5 space-y-4">
+            <div className="flex items-center gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800/80 min-w-0">
               {user?.avatar ? (
                 <img
                   src={user.avatar}
                   alt={user?.username || "Avatar"}
-                  className="size-10 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
+                  className="size-11 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                 />
               ) : (
-                <div className="size-10 rounded-full bg-primary/10 text-primary dark:text-primary-light font-bold text-xs flex items-center justify-center shrink-0">
+                <div className="size-11 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                   {initials}
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                   {user?.username || "Member"}
                 </p>
-                <p className="text-xs text-[var(--text-muted)] truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {user?.email || ""}
                 </p>
                 {user?.rank && (
-                  <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                  <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                     <Award className="size-3 shrink-0" aria-hidden="true" />
                     <span>{user.rank}</span>
                   </span>
@@ -150,7 +124,7 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
               </div>
             </div>
 
-            <nav aria-label={t("account.title")} className="space-y-0.5">
+            <nav aria-label={t("account.title")} className="space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeKey === item.key;
@@ -158,13 +132,18 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
                   <Link
                     key={item.key}
                     to={item.to}
-                    className={`h-9 flex items-center gap-2.5 px-2.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                    className={`h-10 flex items-center gap-2.5 px-3 rounded-xl text-[13.5px] font-medium transition-all ${
                       isActive
-                        ? "bg-primary/10 text-primary dark:text-primary-light"
-                        : "text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
+                        ? "bg-blue-600 text-white font-semibold shadow-xs"
+                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className={`size-4 shrink-0 ${
+                        isActive ? "text-white" : "text-slate-400 dark:text-slate-500"
+                      }`}
+                      aria-hidden="true"
+                    />
                     <span className="truncate">{item.label}</span>
                   </Link>
                 );

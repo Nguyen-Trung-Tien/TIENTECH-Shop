@@ -1,4 +1,9 @@
-import { Clock as FiClock, CheckCircle2 as FiCheckCircle, Package as FiPackage, Truck as FiTruck } from "lucide-react";
+import {
+  Clock as FiClock,
+  CheckCircle2 as FiCheckCircle,
+  Package as FiPackage,
+  Truck as FiTruck,
+} from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -24,31 +29,34 @@ const OrderDetailStepper = ({ orderStatus }) => {
   if (isCancelled) return null;
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-10 border border-surface-200 dark:border-dark-border shadow-sm mb-6 sm:mb-10 print:hidden">
+    <div className="bg-white dark:bg-[#111c33] rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700/70 shadow-xs mb-6 print:hidden">
       {/* Mobile Compact Status */}
       <div className="md:hidden flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
+          <div className="size-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
             {(() => {
               const currentStep = steps[currentStepIndex] || steps[0];
               const Icon = currentStep.icon;
-              return (
-                Icon && (React.isValidElement(Icon) ? Icon : (typeof Icon === "function" || Icon?.$$typeof) ? <Icon size={18} /> : null)
-              );
+              return <Icon className="size-5" />;
             })()}
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary block">
-              {t("orderDetail.stepStatusTitle", { current: currentStepIndex + 1, total: steps.length })}
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+              {t("orderDetail.stepStatusTitle", {
+                current: currentStepIndex + 1,
+                total: steps.length,
+              })}
             </span>
-            <span className="text-sm font-black text-primary truncate block">
-              {steps[currentStepIndex]?.labelKey ? t(steps[currentStepIndex].labelKey) : t("orderDetail.stepProcessing")}
+            <span className="text-sm font-bold text-blue-600 dark:text-blue-400 truncate block">
+              {steps[currentStepIndex]?.labelKey
+                ? t(steps[currentStepIndex].labelKey)
+                : t("orderDetail.stepProcessing")}
             </span>
           </div>
         </div>
-        <div className="w-20 bg-slate-100 dark:bg-dark-bg h-2 rounded-full overflow-hidden shrink-0">
+        <div className="w-20 bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden shrink-0">
           <div
-            className="bg-primary h-full rounded-full transition-all duration-500"
+            className="bg-blue-600 h-full rounded-full transition-all duration-500"
             style={{
               width: `${((currentStepIndex + 1) / steps.length) * 100}%`,
             }}
@@ -57,39 +65,39 @@ const OrderDetailStepper = ({ orderStatus }) => {
       </div>
 
       {/* Desktop Stepper */}
-      <div className="hidden md:block">
+      <div className="hidden md:block pt-1 pb-2">
         <div className="relative flex justify-between">
-          <div className="absolute top-1/2 left-0 w-full h-1 bg-slate-100 dark:bg-dark-bg -translate-y-1/2 z-0"></div>
+          <div className="absolute top-5 left-5 right-5 h-1 rounded-full bg-slate-100 dark:bg-slate-800 z-0" />
           <div
-            className="absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-1000 shadow-[0_0_10px_rgba(var(--color-primary-rgb),0.5)]"
+            className="absolute top-5 left-5 h-1 rounded-full bg-blue-600 z-0 transition-all duration-500"
             style={{
-              width: `${(currentStepIndex / (steps.length - 1)) * 100}%`,
+              width: `calc(${(currentStepIndex / (steps.length - 1)) * 100}% - 10px)`,
             }}
-          ></div>
+          />
 
           {steps.map((step, idx) => {
             const isActive = idx <= currentStepIndex;
+            const isCurrent = idx === currentStepIndex;
             const Icon = step.icon;
             return (
               <div
                 key={step.key}
-                className="relative z-10 flex flex-col items-center"
+                className="relative z-10 flex flex-col items-center gap-2.5 flex-1"
               >
                 <div
-                  className={`size-12 rounded-full flex items-center justify-center border-4 dark:border-dark-surface transition-all duration-500 ${
+                  className={`size-10 rounded-full flex items-center justify-center transition-all duration-300 ${
                     isActive
-                      ? "bg-primary text-white scale-110 shadow-lg"
-                      : "bg-slate-100 dark:bg-dark-bg text-slate-400 dark:text-dark-text-secondary"
+                      ? `bg-blue-600 text-white ${isCurrent ? "ring-4 ring-blue-600/20" : ""}`
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700"
                   }`}
                 >
-                  {Icon &&
-                    (React.isValidElement(Icon) ? Icon : (typeof Icon === "function" || Icon?.$$typeof) ? <Icon size={20} /> : null)}
+                  <Icon className="size-4.5" />
                 </div>
                 <span
-                  className={`absolute top-16 text-[10px] font-black uppercase tracking-widest whitespace-nowrap ${
+                  className={`text-xs font-medium text-center leading-tight ${
                     isActive
-                      ? "text-primary"
-                      : "text-slate-400 dark:text-dark-text-secondary"
+                      ? "text-blue-600 dark:text-blue-400 font-semibold"
+                      : "text-slate-500 dark:text-slate-400"
                   }`}
                 >
                   {t(step.labelKey)}
@@ -98,7 +106,6 @@ const OrderDetailStepper = ({ orderStatus }) => {
             );
           })}
         </div>
-        <div className="mt-20"></div>
       </div>
     </div>
   );

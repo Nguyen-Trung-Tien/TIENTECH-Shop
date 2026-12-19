@@ -7,6 +7,10 @@ import {
   SlidersHorizontal,
   RotateCcw,
   ArrowUpDown,
+  Zap,
+  PackageCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { useProductList } from "../../hooks/useProductList";
 import {
@@ -19,17 +23,13 @@ import { ProductCardSkeleton } from "../Loading";
 import AppPagination from "../Pagination/Pagination";
 import { EmptyState, FilteredEmptyState, ErrorState } from "../ui";
 import SidebarFilterPanel from "./filter/SidebarFilterPanel";
+import BrandPillStrip from "./filter/BrandPillStrip";
+import { UNIFIED_PRICE_PRESETS } from "./filter/productFilterConstants";
 import FilterSlideDrawer from "./FilterSlideDrawer";
 import { formatCurrency } from "../../utils/format";
 
 const SPEC_KEYS = ["ram", "rom", "os", "screen", "battery", "refresh_rate"];
 const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "best_selling"];
-const PRICE_PRESETS = [
-  { key: "under5", label: "< 5tr", minPrice: "", maxPrice: "5000000" },
-  { key: "5to15", label: "5–15tr", minPrice: "5000000", maxPrice: "15000000" },
-  { key: "15to30", label: "15–30tr", minPrice: "15000000", maxPrice: "30000000" },
-  { key: "over30", label: "> 30tr", minPrice: "30000000", maxPrice: "" },
-];
 
 const AllProducts = () => {
   const { t } = useTranslation("catalog");
@@ -55,6 +55,7 @@ const AllProducts = () => {
   const { data: attributes = [] } = useAttributesQuery();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [searchInput, setSearchInput] = useState(filters.q || "");
   const isDebouncing = searchInput.trim() !== (filters.q || "");
   const isFiltering = isDebouncing || Boolean(isFetching) || Boolean(isPlaceholderData);
@@ -93,7 +94,6 @@ const AllProducts = () => {
       const raw = filters[type] ? String(filters[type]) : "";
       const tokens = raw.split(",").map((s) => s.trim()).filter(Boolean);
 
-      // Normalize slug token to ID if present in catalog list
       const sourceList = type === "category" ? categories : brands;
       const normalized = tokens.map((tok) => {
         if (slugStr && tok === slugStr) return idStr;
@@ -110,6 +110,9 @@ const AllProducts = () => {
     },
     [filters, categories, brands, handleUpdateFilters],
   );
+
+  const isInStock = filters.inStock === "true";
+  const isFlashSale = Boolean(filters.isFlashSale === "true" || filters.flashSaleOnly);
 
   const activeChips = useMemo(() => {
     const chips = [];
@@ -181,7 +184,7 @@ const AllProducts = () => {
       });
     }
 
-    if (filters.inStock === "true") {
+    if (isInStock) {
       chips.push({
         id: "inStock",
         label: t("products.inStockChip"),
@@ -189,7 +192,7 @@ const AllProducts = () => {
       });
     }
 
-    if (filters.isFlashSale === "true" || filters.flashSaleOnly) {
+    if (isFlashSale) {
       chips.push({
         id: "isFlashSale",
         label: t("products.flashSaleChip"),
@@ -218,131 +221,197 @@ const AllProducts = () => {
     });
 
     return chips;
-  }, [filters, categories, brands, handleUpdateFilters, t]);
+  }, [filters, categories, brands, handleUpdateFilters, isInStock, isFlashSale, t]);
+
+  const gridColsClass = isSidebarOpen
+    ? "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
   return (
-    <div className="container-custom min-w-0">
-      <div className="flex flex-col md:flex-row gap-6 lg:gap-8 min-w-0">
-        {/* Desktop Sidebar Filter (>= 768px) */}
-        <div className="hidden md:block w-64 lg:w-72 shrink-0">
-          <SidebarFilterPanel
-            filters={filters}
-            categories={categories}
-            brands={brands}
-            attributes={attributes}
-            activeCount={activeChips.length}
-            onUpdateFilters={handleUpdateFilters}
-            onClearFilters={handleClearFilters}
-            onToggleMultiValue={handleToggleMultiValue}
-            isValueSelected={isValueSelected}
-          />
-        </div>
+    <div className="container-custom min-w-0 space-y-4">
+      {/* Top Prominent Brand Logo Pill Strip (CellphoneS / TGDĐ style) */}
+      <BrandPillStrip
+        brands={brands}
+        isValueSelected={isValueSelected}
+        onToggleBrand={handleToggleMultiValue}
+      />
 
-        {/* Main Content */}
-        <div className="flex-1 min-w-0 space-y-5">
-          {/* Top Search, Mobile Filter Button & Sort Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-dark-surface p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-dark-border shadow-xs">
-            {/* Search Input (300ms debounce) */}
-            <div className="relative flex-1 min-w-0">
-              {searchInput.trim() !== (filters.q || "") || isPlaceholderData ? (
-                <Loader2
-                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-primary animate-spin pointer-events-none"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
-                  aria-hidden="true"
-                />
-              )}
-              <input
-                type="search"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={t("products.searchPlaceholder")}
-                aria-label={t("products.searchPlaceholder")}
-                className="w-full pl-9 pr-9 py-2 rounded-xl text-sm bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-primary"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    handleUpdateFilters({ q: "" });
-                  }}
-                  aria-label={t("products.clearSearch")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 size-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
+      <div className="flex flex-col md:flex-row gap-6 lg:gap-7 min-w-0">
+        {/* Toggleable Sticky Desktop Sidebar (>= 768px) */}
+        {isSidebarOpen && (
+          <div className="hidden md:block w-64 lg:w-[276px] shrink-0">
+            <SidebarFilterPanel
+              filters={filters}
+              categories={categories}
+              brands={brands}
+              attributes={attributes}
+              activeCount={activeChips.length}
+              onUpdateFilters={handleUpdateFilters}
+              onClearFilters={handleClearFilters}
+              onToggleMultiValue={handleToggleMultiValue}
+              isValueSelected={isValueSelected}
+            />
+          </div>
+        )}
 
-            {/* Mobile Filter Drawer Trigger + Sort */}
-            <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+        {/* Main Content Area */}
+        <div className="flex-1 min-w-0 space-y-4">
+          {/* Clean Retail Tech Toolbar */}
+          <div className="rounded-2xl bg-white dark:bg-[#111c33] border border-slate-200/80 dark:border-slate-700/70 shadow-xs p-3 sm:p-3.5 space-y-3">
+            {/* Row 1: Filter Toggle + Search + Sort */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              {/* Desktop Sidebar Toggle */}
               <button
                 type="button"
-                onClick={() => setIsDrawerOpen(true)}
-                className="md:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
+                onClick={() => setIsSidebarOpen((prev) => !prev)}
+                aria-expanded={isSidebarOpen}
+                className="hidden md:inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 hover:border-blue-400 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0"
               >
-                <SlidersHorizontal className="size-3.5 text-primary" aria-hidden="true" />
+                {isSidebarOpen ? (
+                  <PanelLeftClose className="size-4 text-blue-600 dark:text-blue-400" />
+                ) : (
+                  <PanelLeftOpen className="size-4 text-blue-600 dark:text-blue-400" />
+                )}
                 <span>{t("products.filter")}</span>
                 {activeChips.length > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold tabular-nums">
                     {activeChips.length}
                   </span>
                 )}
               </button>
 
-              <div className="flex items-center gap-2">
-                <ArrowUpDown
-                  className="size-3.5 text-slate-400 hidden sm:block shrink-0"
-                  aria-hidden="true"
+              {/* Search Input (300ms debounce) */}
+              <div className="relative flex-1 min-w-0">
+                {searchInput.trim() !== (filters.q || "") || isPlaceholderData ? (
+                  <Loader2
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-blue-600 animate-spin pointer-events-none"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Search
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                )}
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder={t("products.searchPlaceholder")}
+                  aria-label={t("products.searchPlaceholder")}
+                  className="w-full h-10 pl-10 pr-9 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-blue-500 transition-colors"
                 />
-                <select
-                  aria-label={t("products.sortBy")}
-                  value={filters.sort || "newest"}
-                  onChange={(e) => handleUpdateFilters({ sort: e.target.value })}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-800 dark:text-slate-100 outline-none focus:border-primary cursor-pointer"
+                {searchInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput("");
+                      handleUpdateFilters({ q: "" });
+                    }}
+                    aria-label={t("products.clearSearch")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 size-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              {/* Mobile Drawer Trigger + Sort */}
+              <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsDrawerOpen(true)}
+                  className="md:hidden inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer"
                 >
-                  {SORT_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {t(`products.sortOptions.${opt}`)}
-                    </option>
-                  ))}
-                </select>
+                  <SlidersHorizontal className="size-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  <span>{t("products.filter")}</span>
+                  {activeChips.length > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold tabular-nums">
+                      {activeChips.length}
+                    </span>
+                  )}
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  <ArrowUpDown
+                    className="size-3.5 text-slate-400 hidden sm:block shrink-0"
+                    aria-hidden="true"
+                  />
+                  <select
+                    aria-label={t("products.sortBy")}
+                    value={filters.sort || "newest"}
+                    onChange={(e) => handleUpdateFilters({ sort: e.target.value })}
+                    className="h-10 px-3 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:border-blue-500 cursor-pointer dark:[color-scheme:dark]"
+                  >
+                    {SORT_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {t(`products.sortOptions.${opt}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* 1-Tap System-Wide Price Presets */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {PRICE_PRESETS.map((preset) => {
-              const isSelected =
-                String(filters.minPrice || "") === preset.minPrice &&
-                String(filters.maxPrice || "") === preset.maxPrice;
-              return (
-                <button
-                  key={preset.key}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() =>
-                    handleUpdateFilters(
+            {/* Row 2: Quick Filter Chips (Flash Sale, In Stock, Price Presets) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <button
+                type="button"
+                aria-pressed={isFlashSale}
+                onClick={() => handleUpdateFilters({ isFlashSale: isFlashSale ? "" : "true" })}
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                  isFlashSale
+                    ? "bg-amber-50 dark:bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300"
+                    : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-amber-400"
+                }`}
+              >
+                <Zap className="size-3.5 text-amber-500" />
+                <span>{t("products.flashSaleChip")}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={isInStock}
+                onClick={() => handleUpdateFilters({ inStock: isInStock ? "" : "true" })}
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                  isInStock
+                    ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                    : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-400"
+                }`}
+              >
+                <PackageCheck className="size-3.5 text-emerald-500" />
+                <span>{t("products.inStockChip")}</span>
+              </button>
+
+              <span className="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0" aria-hidden="true" />
+
+              {UNIFIED_PRICE_PRESETS.map((preset) => {
+                const isSelected =
+                  String(filters.minPrice || "") === preset.minPrice &&
+                  String(filters.maxPrice || "") === preset.maxPrice;
+                return (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      handleUpdateFilters(
+                        isSelected
+                          ? { minPrice: "", maxPrice: "" }
+                          : { minPrice: preset.minPrice, maxPrice: preset.maxPrice },
+                      )
+                    }
+                    className={`h-8 px-3 rounded-lg border text-xs font-medium tabular-nums transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                       isSelected
-                        ? { minPrice: "", maxPrice: "" }
-                        : { minPrice: preset.minPrice, maxPrice: preset.maxPrice }
-                    )
-                  }
-                  className={`px-2.5 py-1 rounded-[var(--radius-sm)] border text-xs font-mono font-semibold tabular-nums transition-colors cursor-pointer ${
-                    isSelected
-                      ? "border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]"
-                      : "border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
+                        ? "bg-blue-600 border-blue-600 text-white font-semibold"
+                        : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Active Filter Chips & Result Count */}
@@ -351,7 +420,7 @@ const AllProducts = () => {
               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 {activeChips.length > 0 && (
                   <>
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">
                       {t("products.activeFilters")}
                     </span>
                     {activeChips.map((chip) => (
@@ -359,7 +428,7 @@ const AllProducts = () => {
                         key={chip.id}
                         type="button"
                         onClick={chip.onRemove}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary dark:text-blue-400 border border-primary/20 text-xs font-semibold hover:bg-primary/15 transition-colors cursor-pointer max-w-full"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-500/25 transition-colors cursor-pointer max-w-full"
                       >
                         <span className="truncate">{chip.label}</span>
                         <X className="size-3 shrink-0" aria-hidden="true" />
@@ -380,12 +449,12 @@ const AllProducts = () => {
               {!loading && !error && (
                 <div className="flex items-center gap-2 shrink-0">
                   {isFiltering && (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400">
                       <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
                       <span>{t("products.searching")}</span>
                     </span>
                   )}
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                     {t("products.resultsCount", {
                       count: products.length,
                       total,
@@ -398,7 +467,7 @@ const AllProducts = () => {
 
           {/* Product Grid / States */}
           {loading ? (
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+            <div className={`grid ${gridColsClass} gap-3 sm:gap-4`}>
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductCardSkeleton key={`catalog-skeleton-${i}`} />
               ))}
@@ -430,13 +499,13 @@ const AllProducts = () => {
                 <div
                   role="progressbar"
                   aria-label={t("products.searching")}
-                  className="h-0.5 w-full bg-slate-200 dark:bg-dark-border overflow-hidden rounded-full"
+                  className="h-0.5 w-full bg-slate-200 dark:bg-slate-800 overflow-hidden rounded-full"
                 >
-                  <div className="h-full w-1/3 bg-primary animate-pulse rounded-full" />
+                  <div className="h-full w-1/3 bg-blue-600 animate-pulse rounded-full" />
                 </div>
               )}
               <div
-                className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 transition-opacity duration-200 ${
+                className={`grid ${gridColsClass} gap-3 sm:gap-4 transition-opacity duration-200 ${
                   isFiltering ? "opacity-60 pointer-events-none" : "opacity-100"
                 }`}
               >
@@ -456,19 +525,17 @@ const AllProducts = () => {
         </div>
       </div>
 
-      {/* Mobile Filter Drawer (< 768px) */}
+      {/* Staged Mobile Filter Drawer (< 768px) */}
       <FilterSlideDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        activeCount={activeChips.length}
         filters={filters}
+        totalItems={total}
         categories={categories}
         brands={brands}
         attributes={attributes}
         onUpdateFilters={handleUpdateFilters}
         onClearFilters={handleClearFilters}
-        onToggleMultiValue={handleToggleMultiValue}
-        isValueSelected={isValueSelected}
       />
     </div>
   );

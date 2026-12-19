@@ -293,8 +293,8 @@ const CartPage = () => {
               </div>
 
               {/* Voucher Area */}
-              <div className="bg-white/80 dark:bg-dark-surface/80 backdrop-blur-md rounded-[32px] p-8 shadow-sm border border-slate-100 dark:border-dark-border">
-                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-6">
+              <div className="bg-white dark:bg-[#111c33] rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200/80 dark:border-slate-700/70">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight mb-4">
                   {t("checkout:cart.vouchersTitle")}
                 </h3>
                 <VoucherSelector
@@ -306,7 +306,7 @@ const CartPage = () => {
               </div>
             </div>
 
-            <aside className="lg:col-span-4 sticky top-10">
+            <aside className="lg:col-span-4 sticky top-20">
               <OrderSummary
                 items={cartItems.filter((i) => selectedItems.includes(i.id))}
                 subtotal={subtotal}
@@ -317,6 +317,29 @@ const CartPage = () => {
             </aside>
           </div>
         )}
+
+      {/* Sticky Mobile Checkout Bar */}
+      {cartItems.length > 0 && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#111c33]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-700/80 px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {t("checkout:cartSummary.subtotalItems", { count: selectedItems.length })}
+            </p>
+            <p className="text-base font-bold text-blue-600 dark:text-blue-400 tabular-nums truncate">
+              {subtotal.toLocaleString("vi-VN")}₫
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={selectedItems.length === 0 || isValidating}
+            onClick={handleCheckOut}
+            className="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <span>{t("checkout:cartSummary.proceedCheckout")}</span>
+            <ArrowRight className="size-4" />
+          </button>
+        </div>
+      )}
       <ConfirmDialog
         isOpen={Boolean(itemToRemove)}
         onClose={() => setItemToRemove(null)}

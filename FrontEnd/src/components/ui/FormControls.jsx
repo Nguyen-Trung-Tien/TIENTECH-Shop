@@ -81,6 +81,7 @@ export const DualRangeSlider = ({
   step = 1,
   value = [min, max],
   onValueChange,
+  onValueCommit,
   className = "",
   "aria-label": ariaLabel,
 }) => {
@@ -93,6 +94,7 @@ export const DualRangeSlider = ({
     step={step}
     value={value}
     onValueChange={onValueChange}
+    onValueCommit={onValueCommit}
     aria-label={resolvedAriaLabel}
     className={cn("relative flex w-full touch-none select-none items-center py-2", className)}
   >

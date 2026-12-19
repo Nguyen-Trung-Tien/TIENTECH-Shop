@@ -67,16 +67,16 @@ const ChangePasswordTab = () => {
   ];
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-2xl p-5 sm:p-6 md:p-8 border border-surface-200 dark:border-dark-border">
-      <div className="flex items-center gap-3 pb-4 mb-6 border-b border-surface-200 dark:border-dark-border">
-        <div className="size-10 rounded-xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center shrink-0">
+    <div className="bg-white dark:bg-[#111c33] rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700/70 shadow-xs">
+      <div className="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="size-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
           <KeyRound className="size-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base sm:text-lg font-bold text-surface-900 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
             {t("common:account.password")}
           </h2>
-          <p className="text-xs text-surface-500 dark:text-dark-text-secondary">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Cập nhật mật khẩu định kỳ để bảo vệ tài khoản của bạn.
           </p>
         </div>
@@ -106,6 +106,7 @@ const ChangePasswordTab = () => {
           <Button
             type="submit"
             variant="primary"
+            className="h-10 px-5 rounded-xl font-semibold bg-blue-600 hover:bg-blue-700"
             loading={busy}
             disabled={busy}
             loadingText={t("common:actions.saving")}

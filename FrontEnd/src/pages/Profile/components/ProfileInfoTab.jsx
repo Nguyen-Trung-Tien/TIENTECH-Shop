@@ -8,13 +8,13 @@ import { PROFILE_FORM_FIELDS } from "./profileConstants";
 const FieldIcon = ({ iconType }) => {
   switch (iconType) {
     case "mail":
-      return <Mail className="size-4.5" />;
+      return <Mail className="size-4" />;
     case "phone":
-      return <Phone className="size-4.5" />;
+      return <Phone className="size-4" />;
     case "map":
-      return <MapPin className="size-4.5" />;
+      return <MapPin className="size-4" />;
     default:
-      return <User className="size-4.5" />;
+      return <User className="size-4" />;
   }
 };
 
@@ -33,138 +33,138 @@ const ProfileInfoTab = ({
   return (
     <Motion.div
       key="info"
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.2 }}
-      className="bg-white dark:bg-dark-surface rounded-2xl p-5 sm:p-6 md:p-8 border border-slate-200/80 dark:border-dark-border shadow-soft"
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.18 }}
+      className="bg-white dark:bg-[#111c33] rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-xs overflow-hidden"
     >
-      <div className="flex items-center justify-between mb-6 sm:mb-8 pb-4 sm:pb-6 border-b border-slate-100 dark:border-dark-border">
-        <div>
-          <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-            {t("profilePage.infoDetailsTitle")}
-          </h3>
-          <p className="text-xs text-slate-400 dark:text-dark-text-secondary font-medium mt-0.5">
-            {t("profilePage.infoDetailsSub")}
-          </p>
+      <div className="p-5 sm:p-6 space-y-6">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+              {t("profilePage.infoDetailsTitle")}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              {t("profilePage.infoDetailsSub")}
+            </p>
+          </div>
+
+          {isEditing && (
+            <span className="px-2.5 py-1 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-xs font-semibold rounded-full shrink-0">
+              {t("profilePage.editingBadge")}
+            </span>
+          )}
         </div>
 
-        {isEditing && (
-          <span className="px-3 py-1 bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800 text-[10px] font-black uppercase tracking-widest rounded-full animate-pulse">
-            {t("profilePage.editingBadge")}
-          </span>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        {PROFILE_FORM_FIELDS.map((field) => (
-          <div
-            key={field.name}
-            className={`${field.colSpan ? "md:col-span-2" : ""} space-y-1.5`}
-          >
-            <label className="text-[10px] sm:text-[11px] font-black text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest ml-1">
-              {field.label}
-            </label>
-            <div className="relative group">
-              <div
-                className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${
-                  isEditing ? "text-primary" : "text-slate-400 dark:text-slate-600"
-                }`}
-              >
-                <FieldIcon iconType={field.iconType} />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          {PROFILE_FORM_FIELDS.map((field) => (
+            <div
+              key={field.name}
+              className={`${field.colSpan ? "md:col-span-2" : ""} space-y-1.5`}
+            >
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {field.label}
+              </label>
+              <div className="relative">
+                <span
+                  className={`absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${
+                    isEditing
+                      ? "text-blue-600 dark:text-blue-400"
+                      : "text-slate-400 dark:text-slate-500"
+                  }`}
+                >
+                  <FieldIcon iconType={field.iconType} />
+                </span>
+                <input
+                  type={field.type || "text"}
+                  name={field.name}
+                  value={formData[field.name] || ""}
+                  onChange={onChange}
+                  disabled={!isEditing}
+                  placeholder={field.placeholder}
+                  className={`w-full h-11 pl-10 pr-3.5 rounded-xl text-sm font-medium outline-none transition-all border ${
+                    isEditing
+                      ? "bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-slate-900 dark:text-white"
+                      : "bg-slate-50 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-not-allowed"
+                  }`}
+                />
               </div>
-              <input
-                type={field.type || "text"}
-                name={field.name}
-                value={formData[field.name] || ""}
-                onChange={onChange}
-                disabled={!isEditing}
-                placeholder={field.placeholder}
-                className={`w-full h-13 pl-12 pr-4 bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-2xl text-sm font-bold outline-none transition-all ${
-                  isEditing
-                    ? "bg-white dark:bg-dark-surface border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10 text-slate-900 dark:text-white"
-                    : "border-transparent text-slate-700 dark:text-slate-300 cursor-not-allowed"
-                }`}
-              />
+            </div>
+          ))}
+        </div>
+
+        {/* Email Notification Preference */}
+        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <span
+              className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${
+                receiveEmail
+                  ? "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400"
+                  : "bg-slate-200 dark:bg-slate-800 text-slate-400"
+              }`}
+            >
+              <Mail className="size-4.5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                {t("profilePage.emailNotifTitle")}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 break-words [overflow-wrap:anywhere]">
+                {receiveEmail
+                  ? t("profilePage.emailNotifOnDesc")
+                  : t("profilePage.emailNotifOffDesc")}
+              </p>
             </div>
           </div>
-        ))}
-      </div>
-
-      <div className="mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-dark-bg/60 border border-slate-200/60 dark:border-dark-border flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div
-            className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${
-              receiveEmail
-                ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
-                : "bg-slate-200 dark:bg-slate-800 text-slate-400"
-            }`}
+          <button
+            type="button"
+            onClick={onToggleEmailNotification}
+            disabled={emailToggleLoading}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
+              receiveEmail ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-700"
+            } ${emailToggleLoading ? "opacity-60 cursor-wait" : ""}`}
+            aria-label={t("profilePage.emailToggleAria")}
           >
-            <Mail className="size-4.5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-slate-800 dark:text-white">
-              {t("profilePage.emailNotifTitle")}
-            </p>
-            <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary break-words [overflow-wrap:anywhere]">
-              {receiveEmail
-                ? t("profilePage.emailNotifOnDesc")
-                : t("profilePage.emailNotifOffDesc")}
-            </p>
-          </div>
+            <Motion.span
+              animate={{ x: receiveEmail ? 20 : 0 }}
+              transition={{ type: "spring", stiffness: 500, damping: 32 }}
+              className="pointer-events-none flex size-6 items-center justify-center rounded-full bg-white shadow-xs"
+            >
+              {emailToggleLoading ? (
+                <div className="size-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+              ) : receiveEmail ? (
+                <Check className="size-3 text-blue-600 stroke-[3]" />
+              ) : (
+                <X className="size-3 text-slate-400 stroke-[2.5]" />
+              )}
+            </Motion.span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onToggleEmailNotification}
-          disabled={emailToggleLoading}
-          className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full p-1 transition-colors duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/40 ${
-            receiveEmail
-              ? "bg-primary shadow-md shadow-primary/25"
-              : "bg-slate-300 dark:bg-slate-700"
-          } ${emailToggleLoading ? "opacity-60 cursor-wait" : ""}`}
-          aria-label={t("profilePage.emailToggleAria")}
-        >
-          <Motion.span
-            animate={{ x: receiveEmail ? 24 : 0 }}
-            transition={{ type: "spring", stiffness: 500, damping: 30 }}
-            className="pointer-events-none flex size-6 items-center justify-center rounded-full bg-white shadow-md"
-          >
-            {emailToggleLoading ? (
-              <div className="size-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            ) : receiveEmail ? (
-              <Check className="size-3.5 text-primary stroke-[3]" />
-            ) : (
-              <X className="size-3 text-slate-400 stroke-[2.5]" />
-            )}
-          </Motion.span>
-        </button>
       </div>
 
+      {/* Sticky Save / Cancel Action Bar */}
       {isEditing && (
-        <Motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-8 pt-6 border-t border-slate-100 dark:border-dark-border flex justify-end gap-3"
-        >
+        <div className="sticky bottom-0 px-5 sm:px-6 py-3.5 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-700/70 flex items-center justify-end gap-2.5">
           <Button
             variant="secondary"
-            size="lg"
-            className="min-h-[44px]"
+            size="sm"
+            className="h-10 px-4 rounded-xl font-semibold"
             onClick={onCancelEdit}
           >
             {t("profilePage.cancelBtn")}
           </Button>
           <Button
             variant="primary"
-            size="lg"
-            className="shadow-xl shadow-primary/20 min-h-[44px]"
+            size="sm"
+            className="h-10 px-5 rounded-xl font-semibold bg-blue-600 hover:bg-blue-700"
             icon={Save}
             loading={loading}
             onClick={onSave}
           >
             {t("profilePage.saveChangesBtn")}
           </Button>
-        </Motion.div>
+        </div>
       )}
     </Motion.div>
   );
