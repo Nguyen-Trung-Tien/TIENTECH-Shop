@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Search, X, CheckCircle2, Clock, XCircle, ArrowLeftRight } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import AppPagination from "../../../components/Pagination/Pagination";
+
+const PAGE_SIZE = 10;
 import {
   getAdminTradeInRequestsApi,
   updateAdminTradeInQuoteApi,
@@ -21,6 +24,7 @@ const TradeInManage = () => {
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
   const [offerPrice, setOfferPrice] = useState("");
   const [nextStatus, setNextStatus] = useState("quoted");
@@ -45,6 +49,8 @@ const TradeInManage = () => {
       String(item.customerPhone || "").toLowerCase().includes(q)
     );
   });
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const pagedRows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminTradeInQuoteApi(id, payload),
@@ -154,7 +160,7 @@ const TradeInManage = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--adm-border)]">
-                {filteredRows.map((item) => {
+                {pagedRows.map((item) => {
                   const meta = STATUS_META[item.status] || STATUS_META.pending;
                   return (
                     <tr key={item.id} className="hover:bg-[var(--adm-surface-2)]/40 transition-colors">
@@ -204,6 +210,15 @@ const TradeInManage = () => {
             </table>
           </div>
         )}
+        <div className="pb-4">
+          <AppPagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            loading={isLoading}
+            className="flex items-center justify-center gap-2 mt-4"
+          />
+        </div>
       </div>
 
       {selected && (

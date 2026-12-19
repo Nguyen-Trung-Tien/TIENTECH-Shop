@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import AppPagination from "../../../components/Pagination/Pagination";
 import {
   getAdminWarrantiesApi,
   registerAdminWarrantyApi,
@@ -199,31 +200,15 @@ const WarrantyManage = () => {
             </table>
           </div>
         )}
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--adm-border)] text-xs text-[var(--adm-text-2)]">
-            <span>
-              Trang {pagination.page} / {pagination.totalPages}
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer"
-              >
-                Trước
-              </button>
-              <button
-                type="button"
-                disabled={page >= pagination.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer"
-              >
-                Sau
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="pb-4">
+          <AppPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={setPage}
+            loading={isLoading}
+            className="flex items-center justify-center gap-2 mt-4"
+          />
+        </div>
       </div>
 
       {registerOpen && (
