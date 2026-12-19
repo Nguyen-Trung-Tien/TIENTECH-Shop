@@ -94,8 +94,8 @@ jobs:
 
       - name: Feature & Security Regression Gate
         run: |
-          npm --prefix BackEnd exec jest tests/unit/accountAppeal.test.js tests/unit/orderReturnWindow.test.js tests/unit/voucherTargetedVisibility.test.js tests/unit/migrationsOrder.test.js
-          npm --prefix FrontEnd run test -- src/tests/accountSupport.test.jsx src/tests/contactManage.test.jsx src/tests/phase3FrontendArch.test.jsx src/tests/orderReturnWindow.test.jsx src/tests/voucherManageVisibility.test.jsx src/tests/ui3ProductDetail.test.jsx
+          npm --prefix BackEnd exec jest tests/unit/accountAppeal.test.js tests/unit/orderReturnWindow.test.js tests/unit/voucherTargetedVisibility.test.js tests/unit/migrationsOrder.test.js tests/unit/phase1AdminModules.test.js
+          npm --prefix FrontEnd run test -- src/tests/accountSupport.test.jsx src/tests/contactManage.test.jsx src/tests/phase3FrontendArch.test.jsx src/tests/orderReturnWindow.test.jsx src/tests/voucherManageVisibility.test.jsx src/tests/ui3ProductDetail.test.jsx src/tests/newFeaturesPages.test.jsx
 
       - name: Frontend - Lint, Typecheck, i18n Check, Test & Build
         working-directory: ./FrontEnd

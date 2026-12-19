@@ -40,6 +40,11 @@ const FAQPage = lazy(() => import("../pages/SupportPage/FAQPage"));
 const WarrantyLookupPage = lazy(() => import("../features/warranty/WarrantyLookupPage"));
 const TradeInPage = lazy(() => import("../features/trade-in/TradeInPage"));
 const CustomerHubPage = lazy(() => import("../features/account/CustomerHubPage"));
+const FlashSalePage = lazy(() => import("../features/flash-sale/FlashSalePage"));
+const LoyaltyPage = lazy(() => import("../features/loyalty/LoyaltyPage"));
+const PCBuilderPage = lazy(() => import("../features/pc-builder/PCBuilderPage"));
+const TechHubPage = lazy(() => import("../features/tech-hub/TechHubPage"));
+const ArticleDetailPage = lazy(() => import("../features/tech-hub/ArticleDetailPage"));
 const WarrantyPage = lazy(() => import("../pages/SupportPage/WarrantyPage"));
 const ShippingPage = lazy(() => import("../pages/SupportPage/ShippingPage"));
 const PaymentPage = lazy(() => import("../pages/SupportPage/PaymentPage"));
@@ -275,6 +280,46 @@ const UserRoutes = () => {
         element={
           <LayoutComponent isShowHeader={true} isShowFooter={true}>
             <ProductListPage />
+          </LayoutComponent>
+        }
+      />
+      <Route
+        path="flash-sale"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <FlashSalePage />
+          </LayoutComponent>
+        }
+      />
+      <Route
+        path="loyalty"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <LoyaltyPage />
+          </LayoutComponent>
+        }
+      />
+      <Route
+        path="pc-builder"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <PCBuilderPage />
+          </LayoutComponent>
+        }
+      />
+      <Route
+        path="tech-hub"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <TechHubPage />
+          </LayoutComponent>
+        }
+      />
+      <Route
+        path="tech-hub/:slug"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <ArticleDetailPage />
           </LayoutComponent>
         }
       />
