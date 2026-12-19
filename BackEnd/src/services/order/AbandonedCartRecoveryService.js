@@ -98,6 +98,69 @@ class AbandonedCartRecoveryService {
 
     return { sentCount, scanned: carts.length };
   }
+
+  async sendReminderForCart(cartId, io = null) {
+    const cart = await db.Cart.findByPk(cartId, {
+      include: [
+        {
+          model: db.CartItem,
+          as: "cartItems",
+          include: [{ model: db.Product, as: "product", attributes: ["id", "name", "slug"] }],
+        },
+        {
+          model: db.User,
+          as: "user",
+          attributes: ["id", "email", "username", "receiveEmail"],
+        },
+      ],
+    });
+    if (!cart || !cart.user) {
+      return { errCode: 1, statusCode: 404, errMessage: "CART_NOT_FOUND" };
+    }
+    const items = cart.cartItems || [];
+    if (items.length === 0) {
+      return { errCode: 1, statusCode: 400, errMessage: "CART_EMPTY" };
+    }
+
+    const firstItemName = items[0]?.product?.name || "sản phẩm công nghệ";
+    const title = "Bạn quên hoàn tất giỏ hàng tại TIENTECH!";
+    const message = `Giỏ hàng của bạn vẫn còn ${items.length} sản phẩm (gồm ${firstItemName}). Hoàn tất đặt hàng ngay để không bỏ lỡ ưu đãi!`;
+
+    const lastLog = await db.AbandonedCartLog.findOne({
+      where: { cartId: cart.id },
+      order: [["reminderStage", "DESC"]],
+    });
+    const nextStage = (lastLog?.reminderStage || 0) + 1;
+
+    await db.AbandonedCartLog.create({
+      cartId: cart.id,
+      userId: cart.user.id,
+      reminderStage: nextStage,
+      sentAt: new Date(),
+    });
+
+    await NotificationService.createNotification(
+      {
+        userId: cart.user.id,
+        title,
+        message,
+        type: "promotion",
+        link: "/cart",
+      },
+      null,
+      io,
+    ).catch(() => {});
+
+    if (cart.user.receiveEmail && cart.user.email) {
+      sendEmailAsync({
+        to: cart.user.email,
+        subject: `[TIENTECH] ${title}`,
+        html: `<p>Xin chào <strong>${cart.user.username || "Quý khách"}</strong>,</p><p>${message}</p>`,
+      }).catch(() => {});
+    }
+
+    return { errCode: 0, data: { cartId: cart.id, userId: cart.user.id, reminderStage: nextStage } };
+  }
 }
 
 module.exports = new AbandonedCartRecoveryService();

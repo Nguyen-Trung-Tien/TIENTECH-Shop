@@ -1,12 +1,39 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, ShoppingCart, CheckCircle2, Clock } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw, ShoppingCart, CheckCircle2, Clock, Send, BellRing } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { getAdminAbandonedCartsApi } from "../../../api/phase1AdminApi";
+import AppPagination from "../../../components/Pagination/Pagination";
+import {
+  getAdminAbandonedCartsApi,
+  runAdminAbandonedCartRemindersApi,
+  sendAdminCartReminderApi,
+} from "../../../api/phase1AdminApi";
+import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
 const AbandonedCartsPage = () => {
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
+
+  const runRemindersMutation = useMutation({
+    mutationFn: () => runAdminAbandonedCartRemindersApi(),
+    onSuccess: (res) => {
+      const sent = res?.data?.sentCount ?? 0;
+      const scanned = res?.data?.scanned ?? 0;
+      showSuccessToast(`Đã quét ${scanned} giỏ hàng bỏ quên, gửi ${sent} nhắc nhở.`);
+      queryClient.invalidateQueries({ queryKey: ["admin-abandoned-carts"] });
+    },
+    onError: () => showErrorToast("Không thể gửi nhắc nhở giỏ hàng lúc này."),
+  });
+
+  const remindOneMutation = useMutation({
+    mutationFn: (cartId) => sendAdminCartReminderApi(cartId),
+    onSuccess: () => {
+      showSuccessToast("Đã gửi thông báo nhắc nhở cho khách hàng!");
+      queryClient.invalidateQueries({ queryKey: ["admin-abandoned-carts"] });
+    },
+    onError: () => showErrorToast("Không thể gửi nhắc nhở cho giỏ hàng này."),
+  });
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-abandoned-carts", statusFilter, page],
@@ -29,14 +56,25 @@ const AbandonedCartsPage = () => {
       title="Giỏ hàng bỏ quên"
       subtitle="Theo dõi hiệu quả nhắc giỏ hàng và tỷ lệ thu hồi đơn hàng."
       actions={
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
-        >
-          <RefreshCw className="size-4" />
-          Làm mới
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={runRemindersMutation.isPending}
+            onClick={() => runRemindersMutation.mutate()}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          >
+            <BellRing className="size-4" />
+            {runRemindersMutation.isPending ? "Đang gửi..." : "Gửi nhắc nhở ngay"}
+          </button>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+          >
+            <RefreshCw className="size-4" />
+            Làm mới
+          </button>
+        </div>
       }
       stats={
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -106,6 +144,7 @@ const AbandonedCartsPage = () => {
                   <th className="py-3 px-4">Giai đoạn nhắc</th>
                   <th className="py-3 px-4">Thời gian gửi</th>
                   <th className="py-3 px-4">Trạng thái</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--adm-border)]">
@@ -133,21 +172,34 @@ const AbandonedCartsPage = () => {
                         </span>
                       )}
                     </td>
+                    <td className="py-3 px-4 text-right">
+                      {!row.recoveredOrderId && (
+                        <button
+                          type="button"
+                          disabled={remindOneMutation.isPending}
+                          onClick={() => remindOneMutation.mutate(row.cartId)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 disabled:opacity-40 cursor-pointer"
+                        >
+                          <Send className="size-3" />
+                          Nhắc lại
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--adm-border)] text-xs text-[var(--adm-text-2)]">
-            <span>Trang {pagination.page} / {pagination.totalPages}</span>
-            <div className="flex gap-2">
-              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer">Trước</button>
-              <button type="button" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer">Sau</button>
-            </div>
-          </div>
-        )}
+        <div className="pb-4">
+          <AppPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={setPage}
+            loading={isLoading}
+            className="flex items-center justify-center gap-2 mt-4"
+          />
+        </div>
       </div>
     </AdminPageShell>
   );

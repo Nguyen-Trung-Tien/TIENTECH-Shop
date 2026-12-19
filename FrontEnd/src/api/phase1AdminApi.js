@@ -31,3 +31,9 @@ export const getAdminAuditLogsApi = (params = {}) =>
 // Abandoned Carts Admin
 export const getAdminAbandonedCartsApi = (params = {}) =>
   axiosClient.get("/admin/abandoned-carts", { params });
+
+export const runAdminAbandonedCartRemindersApi = () =>
+  axiosClient.post("/admin/abandoned-carts/send-reminders");
+
+export const sendAdminCartReminderApi = (cartId) =>
+  axiosClient.post(`/admin/abandoned-carts/${cartId}/remind`);
