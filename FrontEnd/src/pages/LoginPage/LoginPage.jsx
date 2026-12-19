@@ -263,6 +263,7 @@ const LoginPage = () => {
               onChange={(e) => setTwoFactorCode(e.target.value)}
               placeholder={t("auth:login.twoFactorPlaceholder")}
               icon={KeyRound}
+              className="h-11 rounded-lg bg-slate-50/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-indigo-600/15"
               required
             />
             <button
@@ -271,7 +272,7 @@ const LoginPage = () => {
                 setTwoFactorState({ required: false, tempToken: "" });
                 setTwoFactorCode("");
               }}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-indigo-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
               {t("auth:login.backToLogin")}
             </button>
@@ -282,30 +283,30 @@ const LoginPage = () => {
               loading={busy}
               disabled={busy}
               loadingText={t("auth:login.submitting")}
-              className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold"
+              className="w-full h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold shadow-sm"
             >
               {t("auth:login.verify2fa")}
             </Button>
           </form>
         ) : (
           <div className="space-y-5">
-            {/* Instant Social Sign-In First (Modern Clerk / Stripe flow) */}
+            {/* Instant Social Sign-In First (Flat Linear / Vercel flow) */}
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-[0.99]"
+              className="w-full h-11 px-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer active:scale-[0.99]"
             >
               <FcGoogle size={18} />
               <span>{t("auth:login.googleSignIn")}</span>
             </button>
 
-            {/* Clean Divider */}
+            {/* Hairline Divider matching flat surface */}
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-200/80 dark:border-slate-700/80" />
+                <div className="w-full border-t border-slate-200 dark:border-slate-800" />
               </div>
               <div className="relative flex justify-center">
-                <span className="px-3 bg-white dark:bg-[#0f172a] text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                <span className="px-3 bg-white dark:bg-[#070b14] text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   {t("auth:login.orContinueWith")}
                 </span>
               </div>
@@ -315,7 +316,7 @@ const LoginPage = () => {
               {loginIssue && (
                 <div
                   role="alert"
-                  className={`rounded-xl border p-3.5 text-xs space-y-2.5 ${
+                  className={`rounded-lg border p-3.5 text-xs space-y-2.5 ${
                     loginIssue.type === "ACCOUNT_LOCKED"
                       ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 text-rose-800 dark:text-rose-200"
                       : "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-200"
@@ -387,6 +388,7 @@ const LoginPage = () => {
                 placeholder={t("auth:login.emailPlaceholder")}
                 autoComplete="email"
                 icon={FiMail}
+                className="h-11 rounded-lg bg-slate-50/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-indigo-600/15"
                 error={errors.email?.message}
                 required
                 {...register("email")}
@@ -399,6 +401,7 @@ const LoginPage = () => {
                 placeholder={t("auth:login.passwordPlaceholder")}
                 autoComplete="current-password"
                 icon={FiLock}
+                className="h-11 rounded-lg bg-slate-50/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-indigo-600/15"
                 error={errors.password?.message}
                 required
                 {...register("password")}
@@ -414,7 +417,7 @@ const LoginPage = () => {
                       onChange={(e) => setValue("rememberMe", e.target.checked)}
                       className="peer sr-only"
                     />
-                    <div className="size-4 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-900 peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-colors" />
+                    <div className="size-4 border border-slate-300 dark:border-slate-700 rounded-[4px] bg-white dark:bg-slate-900 peer-checked:bg-indigo-600 peer-checked:border-indigo-600 dark:peer-checked:bg-blue-500 dark:peer-checked:border-blue-500 transition-colors" />
                     <FiCheck className="absolute size-3 text-white opacity-0 peer-checked:opacity-100 transition-opacity" strokeWidth={3} />
                   </div>
                   <span className="text-xs font-medium text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
@@ -425,7 +428,7 @@ const LoginPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(true)}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 hover:underline transition-colors cursor-pointer"
+                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-blue-400 dark:hover:text-blue-300 hover:underline transition-colors cursor-pointer"
                 >
                   {t("auth:login.forgotPassword")}
                 </button>
@@ -438,7 +441,7 @@ const LoginPage = () => {
                 loading={busy}
                 disabled={busy}
                 loadingText={t("auth:login.submitting")}
-                className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-sm flex items-center justify-center gap-2 group"
+                className="w-full h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm group"
               >
                 <span>{t("auth:login.submit")}</span>
                 {!busy && (
@@ -449,12 +452,12 @@ const LoginPage = () => {
           </div>
         )}
 
-        <div className="mt-6 space-y-2.5 text-center">
+        <div className="mt-7 pt-5 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5 text-center">
           <p className="text-slate-500 dark:text-slate-400 text-xs">
             {t("auth:login.noAccount")}{" "}
             <Link
               to="/register"
-              className="text-blue-600 dark:text-blue-400 font-semibold hover:underline underline-offset-4"
+              className="text-indigo-600 dark:text-blue-400 font-semibold hover:underline underline-offset-4"
             >
               {t("auth:login.registerNow")}
             </Link>

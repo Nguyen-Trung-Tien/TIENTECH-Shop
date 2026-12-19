@@ -1,9 +1,6 @@
 import {
   ArrowLeft as FiArrowLeft,
   Shield as FiShield,
-  Cpu,
-  ShieldCheck,
-  Zap,
   Lock,
   Activity,
   Sun,
@@ -42,113 +39,142 @@ const AuthShell = ({
   const isAdmin = variant === "admin";
 
   /* =========================================================================
-   * VARIANT: STOREFRONT — Full-Bleed Architectural Split-Screen (Light/Dark)
+   * VARIANT: STOREFRONT — Minimalist Editorial Split-Screen (Linear / Vercel)
    * ========================================================================= */
   if (isStorefrontSplit) {
     return (
-      <div className="min-h-dvh w-full bg-slate-50 dark:bg-[#060913] text-slate-900 dark:text-slate-100 grid grid-cols-1 lg:grid-cols-12 overflow-x-clip">
-        {/* Left Brand Showcase Rail (Desktop) */}
-        <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden flex-col justify-between p-10 xl:p-14 border-r border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-br from-white via-slate-50 to-blue-50/60 dark:from-[#060913] dark:via-[#080d1a] dark:to-[#0b1326]">
-          {/* Adaptive Architectural Grid */}
+      <div className="min-h-dvh w-full bg-white dark:bg-[#070b14] text-slate-900 dark:text-slate-100 grid grid-cols-1 lg:grid-cols-12 overflow-x-clip">
+        {/* Left Editorial Visual Panel (Desktop) */}
+        <aside className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden flex-col justify-between p-10 xl:p-14 border-r border-slate-200/80 dark:border-slate-800/80 bg-[#f7f9fc] dark:bg-[#050811]">
+          {/* Swiss Technical Coordinate Grid */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.04)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(148,163,184,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.055)_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:radial-gradient(ellipse_85%_85%_at_35%_40%,#000_55%,transparent_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.045)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(148,163,184,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.055)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_90%_80%_at_35%_40%,#000_45%,transparent_100%)]"
           />
 
-          {/* Soft Ambient Glow Orbs */}
+          {/* Indigo–Electric Blue Ambient Mesh */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 -left-24 size-[460px] rounded-full bg-blue-500/12 dark:bg-blue-500/15 blur-3xl"
+            className="pointer-events-none absolute -top-32 -left-28 size-[520px] rounded-full bg-indigo-500/12 dark:bg-indigo-500/18 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 right-0 size-[380px] rounded-full bg-indigo-500/10 dark:bg-indigo-500/12 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/3 size-[260px] rounded-full bg-emerald-500/5 dark:bg-emerald-500/8 blur-3xl"
+            className="pointer-events-none absolute bottom-[-120px] right-[-60px] size-[480px] rounded-full bg-blue-500/12 dark:bg-blue-500/16 blur-3xl"
           />
 
-          {/* Top Brand Identity */}
+          {/* Lightweight Abstract Tech SVG (Concentric Signals & Circuit Coordinates) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 800 800"
+            fill="none"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-75 dark:opacity-55"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <linearGradient id="authArcGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.45" />
+                <stop offset="50%" stopColor="#2563eb" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="authBeamGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#4f46e5" stopOpacity="0" />
+                <stop offset="50%" stopColor="#3b82f6" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            {/* Concentric precision rings */}
+            <circle cx="560" cy="260" r="140" stroke="url(#authArcGrad)" strokeWidth="1" />
+            <circle cx="560" cy="260" r="240" stroke="url(#authArcGrad)" strokeWidth="1" strokeDasharray="4 8" />
+            <circle cx="560" cy="260" r="350" stroke="url(#authArcGrad)" strokeWidth="1" />
+
+            {/* Diagonal signal vectors */}
+            <path d="M-40 520 L280 200 L560 200 L840 40" stroke="url(#authBeamGrad)" strokeWidth="1.25" />
+            <path d="M40 660 L340 360 L660 360 L860 160" stroke="url(#authBeamGrad)" strokeWidth="1" opacity="0.65" />
+
+            {/* Coordinate nodes */}
+            <g className="motion-safe:animate-pulse">
+              <circle cx="560" cy="260" r="4" fill="#4f46e5" fillOpacity="0.85" />
+              <circle cx="560" cy="260" r="12" stroke="#4f46e5" strokeOpacity="0.3" strokeWidth="1" />
+              <circle cx="280" cy="200" r="3" fill="#2563eb" fillOpacity="0.7" />
+              <circle cx="340" cy="360" r="3" fill="#6366f1" fillOpacity="0.7" />
+            </g>
+
+            {/* Fine tick crosshair */}
+            <line x1="560" y1="220" x2="560" y2="300" stroke="#4f46e5" strokeOpacity="0.2" strokeWidth="1" />
+            <line x1="520" y1="260" x2="600" y2="260" stroke="#4f46e5" strokeOpacity="0.2" strokeWidth="1" />
+          </svg>
+
+          {/* Top Bar: Brand + Minimal Live Indicator */}
           <div className="relative z-10 flex items-center justify-between gap-4">
             <Logo size="lg" />
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/70 text-[11px] font-mono font-medium text-slate-600 dark:text-slate-300 backdrop-blur-sm">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center gap-2 text-[11px] font-mono font-medium tracking-wider uppercase text-slate-500 dark:text-slate-400">
+              <span className="size-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
               <span>{t("auth:showcase.storefrontMetric1Value")} · 2FA</span>
             </span>
           </div>
 
-          {/* Center Editorial Content + 3 Horizontal Feature Cards */}
-          <div className="relative z-10 max-w-xl space-y-6 my-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200/70 dark:border-blue-500/25 text-[11px] font-semibold tracking-wide text-blue-700 dark:text-blue-300">
-              <span className="size-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
-              <span>{t("auth:showcase.storefrontEyebrow")}</span>
-            </div>
+          {/* Center-Bottom Editorial Typography + Hairline Metric Strip */}
+          <div className="relative z-10 max-w-xl space-y-8 my-auto pt-12">
+            <div className="space-y-4">
+              <p className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-blue-400">
+                <span className="h-px w-6 bg-indigo-600/60 dark:bg-blue-400/60" aria-hidden="true" />
+                <span>{t("auth:showcase.storefrontEyebrow")}</span>
+              </p>
 
-            <div className="space-y-3">
-              <h2 className="text-3xl xl:text-[40px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+              <h2 className="text-3xl xl:text-[44px] font-bold tracking-[-0.03em] text-slate-900 dark:text-white leading-[1.08]">
                 {t("auth:showcase.storefrontTitle")}
               </h2>
-              <p className="text-sm xl:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg">
+
+              <p className="text-sm xl:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed max-w-md">
                 {t("auth:showcase.storefrontDesc")}
               </p>
             </div>
 
-            {/* 3 Crisp Horizontal Perk Cards */}
-            <div className="grid grid-cols-3 gap-3 pt-2">
-              <div className="rounded-xl p-4 bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-slate-800/90 backdrop-blur-sm shadow-xs hover:border-blue-300/70 dark:hover:border-blue-500/40 transition-colors space-y-2">
-                <div className="size-8 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                  <ShieldCheck className="size-4" aria-hidden="true" />
-                </div>
-                <p className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
-                  {t("auth:showcase.storefrontF2Title")}
+            {/* Minimal Hairline Metric Strip (No Boxy Cards) */}
+            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-slate-200/90 dark:border-slate-800/90">
+              <div className="min-w-0 space-y-1">
+                <p className="text-lg xl:text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                  {t("auth:showcase.storefrontMetric1Value")}
                 </p>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  {t("auth:showcase.storefrontMetric1Value")} Secure
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                  {t("auth:showcase.storefrontMetric1Label")}
                 </p>
               </div>
-
-              <div className="rounded-xl p-4 bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-slate-800/90 backdrop-blur-sm shadow-xs hover:border-emerald-300/70 dark:hover:border-emerald-500/40 transition-colors space-y-2">
-                <div className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                  <Zap className="size-4" aria-hidden="true" />
-                </div>
-                <p className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
-                  {t("auth:showcase.storefrontF3Title")}
+              <div className="min-w-0 space-y-1">
+                <p className="text-lg xl:text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                  {t("auth:showcase.storefrontMetric2Value")}
                 </p>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  {t("auth:showcase.storefrontMetric2Value")} Express
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                  {t("auth:showcase.storefrontMetric2Label")}
                 </p>
               </div>
-
-              <div className="rounded-xl p-4 bg-white/85 dark:bg-slate-900/65 border border-slate-200/80 dark:border-slate-800/90 backdrop-blur-sm shadow-xs hover:border-indigo-300/70 dark:hover:border-indigo-500/40 transition-colors space-y-2">
-                <div className="size-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                  <Cpu className="size-4" aria-hidden="true" />
-                </div>
-                <p className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
+              <div className="min-w-0 space-y-1">
+                <p className="text-lg xl:text-xl font-bold font-mono tabular-nums text-indigo-600 dark:text-blue-400">
+                  AI
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                   {t("auth:showcase.storefrontF1Title")}
-                </p>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  AI Powered
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Bottom Minimal Metadata Bar */}
-          <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-200/60 dark:border-slate-800/70">
+          {/* Bottom Hairline Metadata */}
+          <div className="relative z-10 flex items-center justify-between text-[11px] font-mono tracking-wider text-slate-400 dark:text-slate-500 pt-5 border-t border-slate-200/70 dark:border-slate-800/70">
             <span>TIENTECH-SHOP</span>
             <span>TLS 1.3 · 2FA READY</span>
           </div>
-        </div>
+        </aside>
 
-        {/* Right Authentication Surface */}
-        <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between p-5 sm:p-8 xl:p-10 bg-white/60 dark:bg-[#0b1120] relative">
-          {/* Top Utility Strip */}
-          <div className="w-full max-w-[420px] mx-auto flex items-center justify-between gap-3 mb-6 lg:mb-0">
+        {/* Right Flat Authentication Surface */}
+        <main className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between px-5 py-6 sm:px-10 sm:py-8 xl:px-12 bg-white dark:bg-[#070b14] min-w-0">
+          {/* Top Utility Bar */}
+          <div className="w-full max-w-[400px] mx-auto flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => navigate(backTo)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               <FiArrowLeft className="size-3.5" aria-hidden="true" />
               <span>{resolvedBackLabel}</span>
@@ -161,7 +187,7 @@ const AuthShell = ({
                 onClick={toggleTheme}
                 aria-label={t("common:theme.toggle")}
                 title={theme === "light" ? t("common:theme.dark") : t("common:theme.light")}
-                className="size-9 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="size-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 flex items-center justify-center transition-colors cursor-pointer"
               >
                 {theme === "light" ? (
                   <Moon className="size-4" aria-hidden="true" />
@@ -172,88 +198,87 @@ const AuthShell = ({
             </div>
           </div>
 
-          {/* Centered Sleek Form Card */}
-          <div className="w-full max-w-[420px] mx-auto my-auto py-4">
-            <div className="lg:hidden flex justify-center mb-5">
+          {/* Flat Form Container (No Heavy Card Box) */}
+          <div className="w-full max-w-[400px] mx-auto my-auto py-8 sm:py-10 min-w-0">
+            <div className="lg:hidden mb-6">
               <Logo size="lg" />
             </div>
 
-            <div className="rounded-2xl bg-white/95 dark:bg-[#0f172a]/90 border border-slate-200/80 dark:border-slate-800/90 shadow-[0_12px_40px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.45)] p-6 sm:p-7 space-y-5 backdrop-blur-sm">
-              {/* Animated Segmented Login / Register Switcher */}
-              {activeAuthTab && (
-                <div
-                  role="tablist"
-                  aria-label="Auth mode"
-                  className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60"
-                >
-                  {[
-                    { id: "login", label: t("auth:showcase.tabLogin"), path: "/login" },
-                    { id: "register", label: t("auth:showcase.tabRegister"), path: "/register" },
-                  ].map((tab) => {
-                    const isActive = activeAuthTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => !isActive && navigate(tab.path)}
-                        className={`relative h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                          isActive
-                            ? "text-white"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                        }`}
-                      >
-                        {isActive && (
-                          <Motion.span
-                            layoutId="storefrontAuthTabPill"
-                            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-lg bg-blue-600 shadow-xs shadow-blue-600/25"
-                          />
-                        )}
-                        <span className="relative z-10">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Card Header */}
-              <div className="space-y-1">
-                {badge && (
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] font-mono text-blue-600 dark:text-blue-400">
-                    <FiShield className="size-3" aria-hidden="true" />
-                    <span>{badge}</span>
-                  </span>
-                )}
-                <h1 className="text-xl sm:text-[22px] font-bold tracking-tight text-slate-900 dark:text-white">
-                  {title}
-                </h1>
-                {subtitle && (
-                  <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                    {subtitle}
-                  </p>
-                )}
-              </div>
-
-              {/* Animated Form Body */}
-              <Motion.div
-                key={activeAuthTab || "auth-body"}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                className="min-w-0"
+            {/* Underline Sliding Tab Switcher */}
+            {activeAuthTab && (
+              <div
+                role="tablist"
+                aria-label="Auth mode"
+                className="flex items-center gap-6 border-b border-slate-200 dark:border-slate-800 mb-7"
               >
-                {children}
-              </Motion.div>
+                {[
+                  { id: "login", label: t("auth:showcase.tabLogin"), path: "/login" },
+                  { id: "register", label: t("auth:showcase.tabRegister"), path: "/register" },
+                ].map((tab) => {
+                  const isActive = activeAuthTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => !isActive && navigate(tab.path)}
+                      className={`relative pb-3 text-sm font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? "text-slate-900 dark:text-white"
+                          : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {isActive && (
+                        <Motion.span
+                          layoutId="storefrontAuthUnderline"
+                          transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                          className="absolute inset-x-0 -bottom-px h-[2px] bg-indigo-600 dark:bg-blue-400"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Header Copy */}
+            <div className="space-y-1.5 mb-6">
+              {badge && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] font-mono text-indigo-600 dark:text-blue-400">
+                  <FiShield className="size-3" aria-hidden="true" />
+                  <span>{badge}</span>
+                </span>
+              )}
+              <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-900 dark:text-white">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {subtitle}
+                </p>
+              )}
             </div>
+
+            {/* Animated Form Body */}
+            <Motion.div
+              key={activeAuthTab || "auth-body"}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="min-w-0"
+            >
+              {children}
+            </Motion.div>
           </div>
 
-          {/* Bottom Spacer / Mobile Metadata */}
-          <div className="w-full max-w-[420px] mx-auto pt-4 lg:pt-0 text-center text-[11px] font-mono text-slate-400 dark:text-slate-500 lg:invisible">
-            TIENTECH-SHOP · TLS 1.3
+          {/* Bottom Minimal Footer */}
+          <div className="w-full max-w-[400px] mx-auto pt-4 flex items-center justify-between text-[11px] font-mono text-slate-400 dark:text-slate-500 lg:invisible">
+            <span>TIENTECH-SHOP</span>
+            <span>TLS 1.3 · 2FA</span>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
