@@ -6,10 +6,8 @@ import {
   Zap,
   Lock,
   Activity,
-  Terminal,
   Sun,
   Moon,
-  Sparkles,
 } from "lucide-react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
@@ -45,7 +43,7 @@ const AuthShell = ({
 
   return (
     <div
-      className={`relative min-h-dvh [.flex-1>&]:min-h-0 flex-1 w-full flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 overflow-y-auto overflow-x-clip ${
+      className={`relative min-h-dvh [.flex-1>&]:min-h-0 flex-1 w-full flex flex-col items-center justify-center p-3 sm:p-4 lg:p-5 overflow-x-clip ${
         isAdmin
           ? "bg-[#060913] text-slate-100"
           : "bg-[var(--surface-0)] text-[var(--text-primary)]"
@@ -72,7 +70,7 @@ const AuthShell = ({
       />
 
       {/* Top-Right Utility Toolbar (Language + Theme) */}
-      <div className="relative z-20 w-full max-w-5xl flex items-center justify-end gap-2 mb-3 sm:mb-4">
+      <div className="relative z-20 w-full max-w-5xl flex items-center justify-end gap-2 mb-2 lg:mb-0 lg:fixed lg:top-4 lg:right-5 lg:w-auto">
         <LanguageSwitcher compact />
         <button
           type="button"
@@ -106,7 +104,7 @@ const AuthShell = ({
         >
           {/* Left Bento Showcase / Command-Center Panel (Desktop) */}
           <div
-            className={`hidden lg:flex lg:col-span-6 flex-col justify-between p-7 xl:p-9 border-r relative overflow-hidden ${
+            className={`hidden lg:flex lg:col-span-6 flex-col justify-between p-6 xl:p-7 border-r relative overflow-hidden ${
               isAdmin
                 ? "bg-gradient-to-br from-[#060a14] via-[#0b1220] to-emerald-950/40 border-slate-800 text-white"
                 : "bg-gradient-to-br from-slate-950 via-[#0f172a] to-blue-950 border-[var(--border-subtle)] text-white"
@@ -120,18 +118,14 @@ const AuthShell = ({
             />
 
             {isAdmin ? (
-              /* Admin Command-Center Bento */
+              /* Admin Console Showcase */
               <div className="relative z-10 flex flex-col justify-between h-full gap-5">
                 <div className="flex items-center justify-between gap-3">
                   <Logo size="lg" variant="light" />
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    {t("auth:showcase.adminStatusPill")}
-                  </span>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400">
                     {t("auth:showcase.adminEyebrow")}
                   </p>
                   <h2 className="text-2xl xl:text-[26px] font-extrabold tracking-tight leading-snug text-white">
@@ -142,18 +136,13 @@ const AuthShell = ({
                   </p>
                 </div>
 
-                {/* Admin Bento Grid */}
+                {/* Admin Feature Bento Grid */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="col-span-2 p-4 rounded-xl bg-white/[0.04] border border-emerald-500/20 backdrop-blur-xs space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
-                        <Lock className="size-4 text-emerald-400" aria-hidden="true" />
-                        {t("auth:showcase.adminF1Title")}
-                      </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300">
-                        {t("auth:showcase.adminMatrixBadge")}
-                      </span>
-                    </div>
+                  <div className="col-span-2 p-4 rounded-xl bg-white/[0.04] border border-emerald-500/20 backdrop-blur-xs space-y-1.5">
+                    <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                      <Lock className="size-4 text-emerald-400" aria-hidden="true" />
+                      {t("auth:showcase.adminF1Title")}
+                    </span>
                     <p className="text-[11px] text-slate-300/90 leading-relaxed">
                       {t("auth:showcase.adminF1Desc")}
                     </p>
@@ -161,14 +150,11 @@ const AuthShell = ({
 
                   <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-mono font-extrabold tabular-nums text-emerald-400">
-                        {t("auth:showcase.adminGuardValue")}
-                      </span>
-                      <FiShield className="size-4 text-emerald-400/80" aria-hidden="true" />
+                      <p className="text-xs font-bold text-white">
+                        {t("auth:showcase.adminGuardLabel")}
+                      </p>
+                      <FiShield className="size-4 text-emerald-400/80 shrink-0" aria-hidden="true" />
                     </div>
-                    <p className="text-xs font-bold text-white">
-                      {t("auth:showcase.adminGuardLabel")}
-                    </p>
                     <p className="text-[11px] text-slate-400 leading-snug">
                       {t("auth:showcase.adminF3Desc")}
                     </p>
@@ -176,14 +162,11 @@ const AuthShell = ({
 
                   <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-mono font-extrabold tabular-nums text-cyan-400">
-                        {t("auth:showcase.adminAuditValue")}
-                      </span>
-                      <Terminal className="size-4 text-cyan-400/80" aria-hidden="true" />
+                      <p className="text-xs font-bold text-white">
+                        {t("auth:showcase.adminAuditLabel")}
+                      </p>
+                      <Activity className="size-4 text-cyan-400/80 shrink-0" aria-hidden="true" />
                     </div>
-                    <p className="text-xs font-bold text-white">
-                      {t("auth:showcase.adminAuditLabel")}
-                    </p>
                     <p className="text-[11px] text-slate-400 leading-snug">
                       {t("auth:showcase.adminF2Desc")}
                     </p>
@@ -195,14 +178,10 @@ const AuthShell = ({
               <div className="relative z-10 flex flex-col justify-between h-full gap-5">
                 <div className="flex items-center justify-between gap-3">
                   <Logo size="lg" variant="light" />
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest bg-blue-500/15 text-sky-300 border border-blue-400/30">
-                    <Sparkles className="size-3" aria-hidden="true" />
-                    AI • TECH
-                  </span>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-sky-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-400">
                     {t("auth:showcase.storefrontEyebrow")}
                   </p>
                   <h2 className="text-2xl xl:text-[26px] font-extrabold tracking-tight leading-snug text-white">
@@ -266,7 +245,7 @@ const AuthShell = ({
 
           {/* Right Form Panel */}
           <div
-            className={`lg:col-span-6 p-5 sm:p-8 xl:p-9 flex flex-col justify-center min-w-0 ${
+            className={`lg:col-span-6 p-5 sm:p-6 lg:p-7 flex flex-col justify-center min-w-0 ${
               isAdmin
                 ? "bg-white dark:bg-dark-surface text-slate-900 dark:text-white"
                 : "bg-[var(--surface-1)]"
@@ -278,7 +257,7 @@ const AuthShell = ({
                 <div
                   role="tablist"
                   aria-label="Auth mode"
-                  className="grid grid-cols-2 gap-1 p-1 mb-5 rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)]"
+                  className="grid grid-cols-2 gap-1 p-1 mb-4 rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)]"
                 >
                   <button
                     type="button"
@@ -309,13 +288,13 @@ const AuthShell = ({
                 </div>
               )}
 
-              <div className="flex flex-col items-center lg:items-start text-center lg:text-left mb-5">
-                <div className="lg:hidden mb-4">
+              <div className="flex flex-col items-center lg:items-start text-center lg:text-left mb-4">
+                <div className="lg:hidden mb-3">
                   <Logo size="lg" />
                 </div>
                 {badge && (
                   <div
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider mb-3 border ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider mb-2 border ${
                       isAdmin
                         ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
                         : "bg-primary/10 text-primary dark:text-primary-light border-primary/20"
@@ -337,7 +316,7 @@ const AuthShell = ({
 
               {children}
 
-              <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] text-center lg:text-left">
+              <div className="mt-4 pt-3.5 border-t border-[var(--border-subtle)] text-center lg:text-left">
                 <button
                   type="button"
                   onClick={() => navigate(backTo)}

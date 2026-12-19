@@ -113,7 +113,6 @@
 
   html {
     @apply scroll-smooth antialiased overflow-x-clip max-w-full;
-    scrollbar-gutter: stable;
     font-size: 14px;
     font-family: var(--font-sans);
   }
