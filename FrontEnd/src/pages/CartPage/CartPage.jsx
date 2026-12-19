@@ -1,4 +1,4 @@
-import { ArrowLeft as FiArrowLeft, ArrowRight, ShoppingBag as FiShoppingBag, ChevronRight as FiChevronRight } from "lucide-react";
+import { ArrowLeft as FiArrowLeft, ArrowRight, ShoppingBag as FiShoppingBag, ChevronRight as FiChevronRight, Trash2 } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -11,7 +11,7 @@ import VoucherSelector from "../../components/Cart/VoucherSelector";
 import { applyVoucher, removeVoucher } from "../../redux/cartSlice";
 import { setCartCheckout } from "../../redux/checkoutSlice";
 import { validateCart } from "../../api/cartApi";
-import { showErrorToast, showWarningToast, showInfoToast } from "../../utils/toastHelper";
+import { showErrorToast, showWarningToast, showInfoToast, showSuccessToast } from "../../utils/toastHelper";
 import { useSystemSettings } from "../../context/useSystemSettings";
 import { useTranslation } from "react-i18next";
 import { AlertBanner, PageShell, EmptyState, ErrorState } from "../../components/ui";
@@ -43,6 +43,7 @@ const CartPage = () => {
   const [isValidating, setIsValidating] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [itemToRemove, setItemToRemove] = useState(null);
+  const [bulkRemoveOpen, setBulkRemoveOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
 
   const {
@@ -109,6 +110,28 @@ const CartPage = () => {
       setItemToRemove(null);
     } catch {
       // Error handled in useCart
+    } finally {
+      setRemoving(false);
+    }
+  };
+
+  const handleConfirmBulkRemove = async () => {
+    if (selectedItems.length === 0) return;
+    const ids = [...selectedItems];
+    setRemoving(true);
+    try {
+      const results = await Promise.allSettled(ids.map((id) => handleRemoveItem(id)));
+      const removedIds = ids.filter((_, idx) => results[idx].status === "fulfilled");
+      const failedCount = ids.length - removedIds.length;
+      setSelectedItems((prev) => prev.filter((id) => !removedIds.includes(id)));
+      setBulkRemoveOpen(false);
+      if (removedIds.length > 0 && failedCount === 0) {
+        showSuccessToast(`Đã xóa ${removedIds.length} sản phẩm khỏi giỏ hàng.`);
+      } else if (removedIds.length > 0) {
+        showWarningToast(`Đã xóa ${removedIds.length}/${ids.length} sản phẩm. Một số mục chưa xóa được.`);
+      } else {
+        showErrorToast("Không thể xóa các sản phẩm đã chọn.");
+      }
     } finally {
       setRemoving(false);
     }
@@ -274,9 +297,22 @@ const CartPage = () => {
                       {t("checkout:cart.selectAll", { count: cartItems.length })}
                     </label>
                   </div>
-                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full">
-                    {t("checkout:cart.authenticBadge")}
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {selectedItems.length > 0 && (
+                      <button
+                        type="button"
+                        disabled={removing}
+                        onClick={() => setBulkRemoveOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 disabled:opacity-40 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                        <span>Xóa đã chọn ({selectedItems.length})</span>
+                      </button>
+                    )}
+                    <span className="hidden sm:inline-flex text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full">
+                      {t("checkout:cart.authenticBadge")}
+                    </span>
+                  </div>
                 </div>
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {cartItems.map((item) => (
@@ -349,6 +385,16 @@ const CartPage = () => {
           name: itemToRemove?.product?.name || "",
         })}
         confirmText={t("checkout:cart.removeConfirmButton")}
+        variant="danger"
+        loading={removing}
+      />
+      <ConfirmDialog
+        isOpen={bulkRemoveOpen}
+        onClose={() => setBulkRemoveOpen(false)}
+        onConfirm={handleConfirmBulkRemove}
+        title="Xóa nhiều sản phẩm"
+        message={`Bạn có chắc muốn xóa ${selectedItems.length} sản phẩm đã chọn khỏi giỏ hàng?`}
+        confirmText={`Xóa ${selectedItems.length} sản phẩm`}
         variant="danger"
         loading={removing}
       />
