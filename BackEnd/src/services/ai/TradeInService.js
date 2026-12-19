@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const db = require("../../models");
+const NotificationService = require("../notification/NotificationService");
 const { generateContentWithFallback } = require("../../config/gemini");
 const { stripHtmlServer } = require("../../utils/htmlSanitizer");
 
@@ -76,7 +77,7 @@ Trả về JSON thuần theo cấu trúc:
     }
   }
 
-  async createRequest(userId, payload) {
+  async createRequest(userId, payload, io = null) {
     const cleanNotes = stripHtmlServer(payload.conditionNotes || "");
     const assessment = await this.estimateWithAI({
       ...payload,
@@ -102,6 +103,19 @@ Trả về JSON thuần theo cấu trúc:
       targetProductId: payload.targetProductId || null,
       status: "pending",
     });
+
+    NotificationService.createNotification(
+      {
+        userId: null,
+        title: "Yêu cầu thu cũ đổi mới mới",
+        message: `${record.customerName} vừa gửi yêu cầu thu cũ ${record.deviceModel} (mã ${record.requestCode}).`,
+        type: "system",
+        link: "/admin/trade-in",
+        metadata: { tradeInId: record.id, requestCode: record.requestCode },
+      },
+      null,
+      io,
+    ).catch(() => {});
 
     return {
       errCode: 0,
@@ -141,7 +155,7 @@ Trả về JSON thuần theo cấu trúc:
     };
   }
 
-  async updateRequestQuote(id, { status, finalOfferPrice }) {
+  async updateRequestQuote(id, { status, finalOfferPrice }, io = null) {
     const record = await db.TradeInRequest.findByPk(id);
     if (!record) {
       return { errCode: 1, statusCode: 404, errMessage: "Không tìm thấy yêu cầu thu cũ." };
@@ -150,6 +164,29 @@ Trả về JSON thuần theo cấu trúc:
       status: status || record.status,
       finalOfferPrice: finalOfferPrice !== undefined ? finalOfferPrice : record.finalOfferPrice,
     });
+    if (record.userId) {
+      NotificationService.createNotification(
+        {
+          userId: record.userId,
+          title: "Cập nhật thẩm định thu cũ đổi mới",
+          message: `Yêu cầu ${record.requestCode} (${record.deviceModel}) đã cập nhật trạng thái "${status || record.status}"${
+            finalOfferPrice !== undefined && finalOfferPrice !== null
+              ? ` với giá thu đề xuất ${Number(finalOfferPrice).toLocaleString("vi-VN")}đ.`
+              : "."
+          }`,
+          type: "system",
+          link: "/trade-in",
+          metadata: {
+            tradeInId: record.id,
+            requestCode: record.requestCode,
+            status: status || record.status,
+            finalOfferPrice: finalOfferPrice ?? record.finalOfferPrice,
+          },
+        },
+        null,
+        io,
+      ).catch(() => {});
+    }
     return { errCode: 0, errMessage: "Đã cập nhật thẩm định thu cũ.", data: record };
   }
 }

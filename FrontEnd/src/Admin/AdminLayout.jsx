@@ -1,6 +1,7 @@
-import React, { useState, useCallback, useEffect, useMemo, Suspense } from "react";
+import React, { useState, useCallback, useMemo, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getAdminCounters } from "../api/adminApi";
 import { BrandLoader } from "../components/Loading";
@@ -17,10 +18,25 @@ const AdminLayout = () => {
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [counters, setCounters] = useState({
+
+  const isAdminUser = Boolean(user && ["admin", "root"].includes(user.role));
+
+  const { data: counters = {
     cancelRequestedCount: 0,
     returnRequestedCount: 0,
     lowStockCount: 0,
+  } } = useQuery({
+    queryKey: ["admin", "counters"],
+    queryFn: async () => {
+      const res = await getAdminCounters();
+      return res?.errCode === 0 && res.data
+        ? res.data
+        : { cancelRequestedCount: 0, returnRequestedCount: 0, lowStockCount: 0 };
+    },
+    enabled: isAdminUser,
+    refetchInterval: 60000,
+    refetchIntervalInBackground: false,
+    staleTime: 30000,
   });
 
   const domains = useMemo(() => getAdminDomains(t), [t]);
@@ -28,33 +44,6 @@ const AdminLayout = () => {
     () => findActiveDomain(domains, location.pathname, location.search),
     [domains, location.pathname, location.search],
   );
-
-  useEffect(() => {
-    const fetchCounters = async () => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      try {
-        const res = await getAdminCounters();
-        if (res?.errCode === 0 && res.data) {
-          setCounters(res.data);
-        }
-      } catch {
-        // non-blocking counter badge fetch
-      }
-    };
-
-    if (user && ["admin", "root"].includes(user.role)) {
-      fetchCounters();
-      const interval = setInterval(fetchCounters, 40000);
-      const onVisibility = () => {
-        if (!document.hidden) fetchCounters();
-      };
-      document.addEventListener("visibilitychange", onVisibility);
-      return () => {
-        clearInterval(interval);
-        document.removeEventListener("visibilitychange", onVisibility);
-      };
-    }
-  }, [user]);
 
   const handleToggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {

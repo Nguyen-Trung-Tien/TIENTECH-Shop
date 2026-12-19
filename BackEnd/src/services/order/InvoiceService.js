@@ -1,6 +1,7 @@
 const db = require("../../models");
+const NotificationService = require("../notification/NotificationService");
 
-const requestInvoice = async (userId, payload) => {
+const requestInvoice = async (userId, payload, io = null) => {
   const order = await db.Order.findByPk(payload.orderId);
   if (!order) return { errCode: 1, statusCode: 404, errMessage: "ORDER_NOT_FOUND" };
   if (String(order.userId) !== String(userId)) {
@@ -20,6 +21,18 @@ const requestInvoice = async (userId, payload) => {
       status: "requested",
       rejectReason: null,
     });
+    NotificationService.createNotification(
+      {
+        userId: null,
+        title: "Yêu cầu xuất hóa đơn VAT cập nhật",
+        message: `Đơn #${order.orderCode || order.id} vừa cập nhật yêu cầu hóa đơn (${payload.companyName} - MST ${payload.taxCode}).`,
+        type: "order",
+        link: "/admin/invoices",
+        metadata: { orderId: order.id, invoiceId: existing.id },
+      },
+      null,
+      io,
+    ).catch(() => {});
     return { errCode: 0, data: existing };
   }
 
@@ -31,6 +44,18 @@ const requestInvoice = async (userId, payload) => {
     invoiceEmail: payload.invoiceEmail,
     status: "requested",
   });
+  NotificationService.createNotification(
+    {
+      userId: null,
+      title: "Yêu cầu xuất hóa đơn VAT mới",
+      message: `Khách hàng yêu cầu hóa đơn cho đơn #${order.orderCode || order.id} (${payload.companyName} - MST ${payload.taxCode}).`,
+      type: "order",
+      link: "/admin/invoices",
+      metadata: { orderId: order.id, invoiceId: created.id },
+    },
+    null,
+    io,
+  ).catch(() => {});
   return { errCode: 0, statusCode: 201, data: created };
 };
 
@@ -85,7 +110,7 @@ const ALLOWED_INVOICE_TRANSITIONS = {
   issued: new Set([]),
 };
 
-const updateInvoiceStatus = async (id, { status, invoiceUrl, rejectReason }) => {
+const updateInvoiceStatus = async (id, { status, invoiceUrl, rejectReason }, io = null) => {
   const invoice = await db.OrderInvoice.findByPk(id);
   if (!invoice) return { errCode: 1, statusCode: 404, errMessage: "INVOICE_NOT_FOUND" };
 
@@ -106,6 +131,30 @@ const updateInvoiceStatus = async (id, { status, invoiceUrl, rejectReason }) => 
     rejectReason: status === "rejected" ? rejectReason || null : null,
     issuedAt: status === "issued" ? new Date() : invoice.issuedAt,
   });
+
+  const order = await db.Order.findByPk(invoice.orderId, {
+    attributes: ["id", "userId", "orderCode"],
+  }).catch(() => null);
+  if (order?.userId && (status === "issued" || status === "rejected")) {
+    NotificationService.createNotification(
+      {
+        userId: order.userId,
+        title:
+          status === "issued"
+            ? "Hóa đơn VAT đã được phát hành"
+            : "Yêu cầu hóa đơn VAT bị từ chối",
+        message:
+          status === "issued"
+            ? `Hóa đơn điện tử cho đơn #${order.orderCode || order.id} đã sẵn sàng để tải về.`
+            : `Yêu cầu hóa đơn cho đơn #${order.orderCode || order.id} bị từ chối${rejectReason ? `: ${rejectReason}` : "."}`,
+        type: "order",
+        link: `/orders-detail/${order.id}`,
+        metadata: { orderId: order.id, invoiceId: invoice.id, status },
+      },
+      null,
+      io,
+    ).catch(() => {});
+  }
 
   return { errCode: 0, data: invoice };
 };

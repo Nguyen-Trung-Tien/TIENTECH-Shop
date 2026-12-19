@@ -21,7 +21,8 @@ const handleGetMyWarranties = async (req, res) => {
 
 const handleRegisterWarranty = async (req, res) => {
   try {
-    const result = await WarrantyService.registerWarranty(req.body);
+    const io = req.app?.get?.("io") || null;
+    const result = await WarrantyService.registerWarranty(req.body, io);
     return handleResponse(res, result, result.errCode === 0 ? 201 : 400);
   } catch (e) {
     return handleError(res, e, "handleRegisterWarranty");
@@ -39,7 +40,8 @@ const handleGetAllWarranties = async (req, res) => {
 
 const handleUpdateWarrantyClaim = async (req, res) => {
   try {
-    const result = await WarrantyService.addWarrantyClaim(req.params.id, req.body, req.user.id);
+    const io = req.app?.get?.("io") || null;
+    const result = await WarrantyService.addWarrantyClaim(req.params.id, req.body, req.user.id, io);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "handleUpdateWarrantyClaim");
@@ -48,7 +50,8 @@ const handleUpdateWarrantyClaim = async (req, res) => {
 
 const handleRequestWarrantyClaim = async (req, res) => {
   try {
-    const result = await WarrantyService.requestCustomerClaim(req.params.id, req.body, req.user.id);
+    const io = req.app?.get?.("io") || null;
+    const result = await WarrantyService.requestCustomerClaim(req.params.id, req.body, req.user.id, io);
     return handleResponse(res, result, result.statusCode || 200);
   } catch (e) {
     return handleError(res, e, "handleRequestWarrantyClaim");

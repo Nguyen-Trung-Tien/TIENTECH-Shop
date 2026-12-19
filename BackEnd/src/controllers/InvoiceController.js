@@ -3,7 +3,8 @@ const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleRequestInvoice = async (req, res) => {
   try {
-    const result = await InvoiceService.requestInvoice(req.user.id, req.body);
+    const io = req.app?.get?.("io") || null;
+    const result = await InvoiceService.requestInvoice(req.user.id, req.body, io);
     return handleResponse(res, result, result.statusCode || 200);
   } catch (e) {
     return handleError(res, e, "InvoiceController.handleRequestInvoice");
@@ -30,7 +31,8 @@ const handleListAdminInvoices = async (req, res) => {
 
 const handleIssueInvoice = async (req, res) => {
   try {
-    const result = await InvoiceService.updateInvoiceStatus(req.params.id, req.body);
+    const io = req.app?.get?.("io") || null;
+    const result = await InvoiceService.updateInvoiceStatus(req.params.id, req.body, io);
     return handleResponse(res, result, result.statusCode || 200);
   } catch (e) {
     return handleError(res, e, "InvoiceController.handleIssueInvoice");

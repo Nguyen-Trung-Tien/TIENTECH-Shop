@@ -12,7 +12,8 @@ const handleEstimateTradeIn = async (req, res) => {
 
 const handleCreateTradeInRequest = async (req, res) => {
   try {
-    const result = await TradeInService.createRequest(req.user?.id || null, req.body);
+    const io = req.app?.get?.("io") || null;
+    const result = await TradeInService.createRequest(req.user?.id || null, req.body, io);
     return handleResponse(res, result, 201);
   } catch (e) {
     return handleError(res, e, "handleCreateTradeInRequest");
@@ -39,7 +40,8 @@ const handleGetAllTradeInRequests = async (req, res) => {
 
 const handleUpdateTradeInQuote = async (req, res) => {
   try {
-    const result = await TradeInService.updateRequestQuote(req.params.id, req.body);
+    const io = req.app?.get?.("io") || null;
+    const result = await TradeInService.updateRequestQuote(req.params.id, req.body, io);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "handleUpdateTradeInQuote");

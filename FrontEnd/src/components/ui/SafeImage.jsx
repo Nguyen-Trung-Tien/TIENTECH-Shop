@@ -11,9 +11,12 @@ export const SafeImage = ({
   className = "",
   wrapperClassName = "",
   loading = "lazy",
+  decoding = "async",
+  fetchPriority,
   ...props
 }) => {
-  const [status, setStatus] = useState(src ? "loading" : "error");
+  const [state, setState] = useState({ src, status: src ? "loading" : "error" });
+  const status = state.src !== src ? (src ? "loading" : "error") : state.status;
 
   return (
     <div className={cn("relative overflow-hidden bg-[var(--surface-2)]", wrapperClassName)}>
@@ -32,8 +35,10 @@ export const SafeImage = ({
           src={src}
           alt={alt}
           loading={loading}
-          onLoad={() => setStatus("loaded")}
-          onError={() => setStatus("error")}
+          decoding={decoding}
+          fetchPriority={fetchPriority}
+          onLoad={() => setState({ src, status: "loaded" })}
+          onError={() => setState({ src, status: "error" })}
           className={cn(
             "h-full w-full object-cover transition-opacity duration-200",
             status === "loaded" ? "opacity-100" : "opacity-0",

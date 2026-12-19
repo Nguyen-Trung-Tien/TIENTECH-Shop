@@ -1,5 +1,6 @@
 const logger = require("../../utils/logger");
 const db = require("../../models");
+const NotificationService = require("../notification/NotificationService");
 
 const getRepliesByReview = async (reviewId) => {
   try {
@@ -22,7 +23,7 @@ const getRepliesByReview = async (reviewId) => {
   }
 };
 
-const createReply = async (data) => {
+const createReply = async (data, io = null) => {
   try {
     const newReply = await db.ReviewReply.create({
       reviewId: data.reviewId,
@@ -39,6 +40,28 @@ const createReply = async (data) => {
         },
       ],
     });
+
+    const review = await db.Review.findByPk(data.reviewId, {
+      attributes: ["id", "userId", "productId"],
+      include: [{ model: db.Product, as: "product", attributes: ["slug", "name"] }],
+    }).catch(() => null);
+
+    if (review?.userId && String(review.userId) !== String(data.userId)) {
+      const replierName = replyWithUser?.user?.username || "Người dùng";
+      const productSlug = review.product?.slug;
+      NotificationService.createNotification(
+        {
+          userId: review.userId,
+          title: "Phản hồi mới cho đánh giá của bạn",
+          message: `${replierName} vừa trả lời bình luận của bạn${review.product?.name ? ` về ${review.product.name}` : ""}.`,
+          type: "system",
+          link: productSlug ? `/product-detail/${productSlug}` : "/products",
+          metadata: { reviewId: data.reviewId, replyId: newReply.id },
+        },
+        null,
+        io,
+      ).catch(() => {});
+    }
 
     return { errCode: 0, data: replyWithUser };
   } catch (err) {

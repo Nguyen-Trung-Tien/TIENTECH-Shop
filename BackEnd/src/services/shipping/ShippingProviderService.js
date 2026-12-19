@@ -1,5 +1,33 @@
 const crypto = require("crypto");
 const db = require("../../models");
+const NotificationService = require("../notification/NotificationService");
+
+const SHIPPING_NOTIFY_LABELS = {
+  delivering: {
+    title: "Đơn hàng đang trên đường giao",
+    body: (code) => `Đơn hàng #${code} đang được giao đến bạn. Vui lòng giữ liên lạc điện thoại.`,
+  },
+  delivered: {
+    title: "Giao hàng thành công",
+    body: (code) => `Đơn hàng #${code} đã được giao thành công. Cảm ơn bạn đã mua sắm tại TIENTECH Shop!`,
+  },
+  delivery_fail: {
+    title: "Giao hàng không thành công",
+    body: (code) => `Đơn vị vận chuyển chưa thể giao đơn #${code}. Vui lòng kiểm tra thông tin liên hệ.`,
+  },
+  returning: {
+    title: "Đơn hàng đang hoàn về",
+    body: (code) => `Đơn hàng #${code} đang trong quá trình hoàn về kho.`,
+  },
+  returned: {
+    title: "Đơn hàng đã hoàn về kho",
+    body: (code) => `Đơn hàng #${code} đã được hoàn trả về kho TIENTECH Shop.`,
+  },
+  cancelled: {
+    title: "Vận đơn đã bị hủy",
+    body: (code) => `Vận đơn của đơn hàng #${code} đã được hủy.`,
+  },
+};
 
 const ALLOWED_SHIPPING_STATUSES = new Set([
   "ready_to_pick",
@@ -131,7 +159,7 @@ const calculateFee = ({ provider = "ghn", province = "", weightGrams = 1000, ord
   };
 };
 
-const createShipment = async (orderId, { provider = "ghn" } = {}) => {
+const createShipment = async (orderId, { provider = "ghn" } = {}, io = null) => {
   const order = await db.Order.findByPk(orderId);
   if (!order) return { errCode: 1, statusCode: 404, errMessage: "ORDER_NOT_FOUND" };
 
@@ -149,6 +177,21 @@ const createShipment = async (orderId, { provider = "ghn" } = {}) => {
     shippingMeta: { createdAt: new Date().toISOString(), mode: "sandbox" },
   });
 
+  if (order.userId) {
+    NotificationService.createNotification(
+      {
+        userId: order.userId,
+        title: "Đơn hàng đã tạo vận đơn",
+        message: `Đơn #${order.orderCode || order.id} đã bàn giao cho ${safeProvider.toUpperCase()}. Mã vận đơn: ${trackingCode}.`,
+        type: "order",
+        link: `/orders-detail/${order.id}`,
+        metadata: { orderId: order.id, trackingCode, provider: safeProvider },
+      },
+      null,
+      io,
+    ).catch(() => {});
+  }
+
   return {
     errCode: 0,
     data: {
@@ -161,7 +204,7 @@ const createShipment = async (orderId, { provider = "ghn" } = {}) => {
   };
 };
 
-const handleWebhook = async (provider, payload = {}, headers = {}) => {
+const handleWebhook = async (provider, payload = {}, headers = {}, io = null) => {
   const safeProvider = String(provider || "").toLowerCase();
   if (!["ghn", "ghtk"].includes(safeProvider)) {
     return { errCode: 1, statusCode: 400, errMessage: "INVALID_SHIPPING_PROVIDER" };
@@ -201,6 +244,24 @@ const handleWebhook = async (provider, payload = {}, headers = {}) => {
       lastRawStatus: rawStatus,
     },
   });
+
+  const notifyTemplate = SHIPPING_NOTIFY_LABELS[nextStatus];
+  if (order.userId && notifyTemplate) {
+    const codeLabel = order.orderCode || order.id;
+    NotificationService.createNotification(
+      {
+        userId: order.userId,
+        title: notifyTemplate.title,
+        message: notifyTemplate.body(codeLabel),
+        type: "order",
+        link: `/orders-detail/${order.id}`,
+        metadata: { orderId: order.id, trackingCode, shippingStatus: nextStatus },
+      },
+      null,
+      io,
+    ).catch(() => {});
+  }
+
   return { errCode: 0, data: { orderId: order.id, trackingCode, shippingStatus: nextStatus } };
 };
 

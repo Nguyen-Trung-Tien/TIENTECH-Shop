@@ -17,6 +17,7 @@ import { m as Motion } from "framer-motion";
 import { getOrderById } from "../../api/orderApi";
 import { queryKeys } from "../../features/shared/queries/queryKeys";
 import { formatCurrency } from "../../utils/format";
+import SuccessBurst from "../../components/ui/SuccessBurst";
 
 const CheckoutSuccess = () => {
   const { t } = useTranslation("checkout");
@@ -77,14 +78,17 @@ const CheckoutSuccess = () => {
         transition={{ duration: 0.35 }}
         className="relative z-10 w-full max-w-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 text-center"
       >
-        <Motion.div
-          initial={{ scale: 0, rotate: -35 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.1 }}
-          className="size-18 bg-gradient-to-tr from-emerald-600 to-teal-400 rounded-2xl flex items-center justify-center text-white mx-auto mb-5 shadow-xl shadow-emerald-500/25"
-        >
-          <FiCheckCircle className="size-7" />
-        </Motion.div>
+        <div className="relative mx-auto mb-5 w-fit">
+          <SuccessBurst active />
+          <Motion.div
+            initial={{ scale: 0, rotate: -35 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.1 }}
+            className="size-18 bg-gradient-to-tr from-emerald-600 to-teal-400 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-500/25 relative z-10"
+          >
+            <FiCheckCircle className="size-7" />
+          </Motion.div>
+        </div>
 
         <div className="space-y-1.5 mb-3">
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">

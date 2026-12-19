@@ -18,7 +18,8 @@ const handleCreateReply = async (req, res) => {
       userId: req.user.id,
       comment: req.body.comment,
     };
-    const result = await ReviewReplyService.createReply(data);
+    const io = req.app?.get?.("io") || null;
+    const result = await ReviewReplyService.createReply(data, io);
     return handleResponse(res, result, 201);
   } catch (e) {
     return handleError(res, e, "handleCreateReply");

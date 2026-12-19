@@ -128,6 +128,9 @@ const HeroSection = ({ homeData, loading = false }) => {
                   <img
                     src={flagship?.image || "/images/no-image.png"}
                     alt={flagship?.name || t("home.bento.fallbackName")}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                     className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
                   />
                 </Link>

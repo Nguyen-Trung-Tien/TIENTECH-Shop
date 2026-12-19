@@ -1,11 +1,14 @@
 import { Wrench as FiTool, RefreshCw as FiRefreshCw, PhoneCall as FiPhoneCall, Mail as FiMail } from "lucide-react";
 import React, { lazy, Suspense } from "react";
 import Header from "../HeaderComponent/Header";
+import AnnouncementBar from "../HeaderComponent/AnnouncementBar";
 import CartReminderBanner from "../Cart/CartReminderBanner";
 import Footer from "../FooterComponent/Footer";
 import MobileBottomNav from "./MobileBottomNav";
 import FloatingCompareBar from "../../features/compare/components/FloatingCompareBar";
 import CartDrawer from "../Cart/CartDrawer";
+import BackToTopButton from "../ui/BackToTopButton";
+import CookieConsentBanner from "../ui/CookieConsentBanner";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useSystemSettings } from "../../context/useSystemSettings";
@@ -97,6 +100,7 @@ const LayoutComponent = ({
 
   return (
     <div className={`flex flex-col min-h-[100dvh] bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary ${hasMobileBottomNav ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
+      {isShowHeader && <AnnouncementBar />}
       {isShowHeader && <Header />}
       {isShowHeader && <CartReminderBanner />}
       
@@ -120,6 +124,8 @@ const LayoutComponent = ({
         </Suspense>
       )}
       {isShowHeader && <MobileBottomNav />}
+      <BackToTopButton />
+      <CookieConsentBanner />
       <CartDrawer />
     </div>
   );

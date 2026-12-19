@@ -31,7 +31,8 @@ const handleListRewards = async (req, res) => {
 
 const handleRedeem = async (req, res) => {
   try {
-    const result = await LoyaltyService.redeemReward(req.user.id, req.body.rewardId);
+    const io = req.app?.get?.("io") || null;
+    const result = await LoyaltyService.redeemReward(req.user.id, req.body.rewardId, io);
     return handleResponse(res, result, result.statusCode || 200);
   } catch (e) {
     return handleError(res, e, "LoyaltyController.handleRedeem");
@@ -67,7 +68,8 @@ const handleDeleteReward = async (req, res) => {
 
 const handleAdjustPoints = async (req, res) => {
   try {
-    const result = await LoyaltyService.adjustUserPoints(req.body, req.user.id);
+    const io = req.app?.get?.("io") || null;
+    const result = await LoyaltyService.adjustUserPoints(req.body, req.user.id, io);
     return handleResponse(res, result, result.statusCode || 200);
   } catch (e) {
     return handleError(res, e, "LoyaltyController.handleAdjustPoints");

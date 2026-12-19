@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const db = require("../../models");
 const { calculateRankFromPoints } = require("../../utils/loyaltyHelper");
+const NotificationService = require("../notification/NotificationService");
 
 const RANK_THRESHOLDS = [
   { rank: "Bronze", minPoints: 0 },
@@ -67,7 +68,7 @@ const listRewards = async ({ includeInactive = false } = {}) => {
   return { errCode: 0, data: items };
 };
 
-const redeemReward = async (userId, rewardId) => {
+const redeemReward = async (userId, rewardId, io = null) => {
   const t = await db.sequelize.transaction();
   try {
     const user = await db.User.findByPk(userId, { transaction: t, lock: t.LOCK.UPDATE });
@@ -149,6 +150,20 @@ const redeemReward = async (userId, rewardId) => {
     );
 
     await t.commit();
+    NotificationService.createNotification(
+      {
+        userId: user.id,
+        title: "Đổi thưởng thành công",
+        message: issuedVoucherCode
+          ? `Bạn đã đổi "${reward.title}" (-${Number(reward.pointsCost)} điểm). Mã voucher riêng của bạn: ${issuedVoucherCode}.`
+          : `Bạn đã đổi "${reward.title}" (-${Number(reward.pointsCost)} điểm). Số dư còn ${balanceAfter} điểm.`,
+        type: "promotion",
+        link: "/loyalty",
+        metadata: { rewardId: reward.id, voucherCode: issuedVoucherCode, balanceAfter },
+      },
+      null,
+      io,
+    ).catch(() => {});
     return {
       errCode: 0,
       data: {
@@ -197,7 +212,7 @@ const deleteReward = async (id) => {
   return { errCode: 0, data: { id: item.id } };
 };
 
-const adjustUserPoints = async ({ userId, points, reason }, adminId) => {
+const adjustUserPoints = async ({ userId, points, reason }, adminId, io = null) => {
   const t = await db.sequelize.transaction();
   try {
     const user = await db.User.findByPk(userId, { transaction: t, lock: t.LOCK.UPDATE });
@@ -239,6 +254,22 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId) => {
     }
 
     await t.commit();
+    const rankChanged = previousRank.toLowerCase() !== nextRank.toLowerCase();
+    const signLabel = delta >= 0 ? `+${delta}` : `${delta}`;
+    NotificationService.createNotification(
+      {
+        userId: user.id,
+        title: rankChanged ? `Cập nhật hạng thành viên: ${nextRank}` : "Biến động điểm Loyalty",
+        message: rankChanged
+          ? `Điểm của bạn thay đổi ${signLabel} điểm (số dư: ${balanceAfter}). Hạng hiện tại: ${nextRank}.`
+          : `Tài khoản của bạn vừa được điều chỉnh ${signLabel} điểm. Số dư hiện tại: ${balanceAfter} điểm.`,
+        type: "promotion",
+        link: "/loyalty",
+        metadata: { delta, balanceAfter, previousRank, nextRank, reason: reason || null },
+      },
+      null,
+      io,
+    ).catch(() => {});
     return { errCode: 0, data: { transaction: tx, balanceAfter, rank: nextRank } };
   } catch (error) {
     await t.rollback();

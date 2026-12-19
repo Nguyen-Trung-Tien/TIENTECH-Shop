@@ -1,4 +1,5 @@
 const db = require("../../models");
+const NotificationService = require("../notification/NotificationService");
 
 const maskPhone = (phone) => {
   if (!phone || phone.length < 4) return "***";
@@ -29,7 +30,7 @@ const PRODUCT_INCLUDE = {
 };
 
 class WarrantyService {
-  async registerWarranty({ orderItemId, serialOrImei, warrantyMonths = 12 }) {
+  async registerWarranty({ orderItemId, serialOrImei, warrantyMonths = 12 }, io = null) {
     const cleanSerial = String(serialOrImei || "").trim().toUpperCase();
     if (!cleanSerial) {
       return { errCode: 1, statusCode: 400, errMessage: "Mã IMEI / Serial không hợp lệ." };
@@ -69,6 +70,21 @@ class WarrantyService {
         },
       ],
     });
+
+    if (record.userId) {
+      NotificationService.createNotification(
+        {
+          userId: record.userId,
+          title: "Bảo hành điện tử đã kích hoạt",
+          message: `Sản phẩm Serial/IMEI ${cleanSerial} đã được kích hoạt bảo hành ${Number(warrantyMonths || 12)} tháng (đến ${expiresAt.toISOString().slice(0, 10)}).`,
+          type: "order",
+          link: "/warranty-lookup",
+          metadata: { warrantyId: record.id, serialOrImei: cleanSerial, orderId: record.orderId },
+        },
+        null,
+        io,
+      ).catch(() => {});
+    }
 
     return { errCode: 0, errMessage: "Đã kích hoạt bảo hành điện tử.", data: record };
   }
@@ -166,7 +182,7 @@ class WarrantyService {
     };
   }
 
-  async addWarrantyClaim(id, { status, note }, adminId) {
+  async addWarrantyClaim(id, { status, note }, adminId, io = null) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {
       return { errCode: 1, statusCode: 404, errMessage: "Không tìm thấy phiếu bảo hành." };
@@ -185,10 +201,25 @@ class WarrantyService {
       claimHistory: history,
     });
 
+    if (record.userId) {
+      NotificationService.createNotification(
+        {
+          userId: record.userId,
+          title: "Cập nhật trạng thái bảo hành",
+          message: `Phiếu bảo hành ${record.serialOrImei} đã chuyển sang "${status || record.status}"${note ? `: ${String(note).trim()}` : "."}`,
+          type: "order",
+          link: "/warranty-lookup",
+          metadata: { warrantyId: record.id, serialOrImei: record.serialOrImei, status: status || record.status },
+        },
+        null,
+        io,
+      ).catch(() => {});
+    }
+
     return { errCode: 0, errMessage: "Đã cập nhật trạng thái bảo hành.", data: record };
   }
 
-  async requestCustomerClaim(id, { note, issueImages = [] }, userId) {
+  async requestCustomerClaim(id, { note, issueImages = [] }, userId, io = null) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {
       return { errCode: 2, statusCode: 404, errMessage: "WARRANTY_NOT_FOUND" };
@@ -211,6 +242,18 @@ class WarrantyService {
     });
 
     await record.update({ status: "in_repair", claimHistory: history });
+    NotificationService.createNotification(
+      {
+        userId: null,
+        title: "Yêu cầu bảo hành mới",
+        message: `Khách hàng vừa gửi yêu cầu bảo hành cho Serial/IMEI ${record.serialOrImei}${note ? `: ${String(note).trim()}` : "."}`,
+        type: "order",
+        link: "/admin/warranties",
+        metadata: { warrantyId: record.id, serialOrImei: record.serialOrImei, customerId: userId },
+      },
+      null,
+      io,
+    ).catch(() => {});
     return { errCode: 0, data: record };
   }
 }

@@ -22,14 +22,42 @@ const CountdownBox = ({ value, label }) => (
   </div>
 );
 
-const FlashSalePage = () => {
-  const [filterTab, setFilterTab] = useState("active");
+const FlashSaleCountdown = ({ nearestEndTime }) => {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
+    if (!nearestEndTime) return undefined;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [nearestEndTime]);
+
+  if (!nearestEndTime) {
+    return (
+      <div className="px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur-sm text-sm font-semibold">
+        Xem tất cả ưu đãi đang có
+      </div>
+    );
+  }
+
+  const remainingMs = Math.max(0, nearestEndTime - now);
+  const hours = Math.floor(remainingMs / (1000 * 60 * 60));
+  const minutes = Math.floor((remainingMs / (1000 * 60)) % 60);
+  const seconds = Math.floor((remainingMs / 1000) % 60);
+
+  return (
+    <div className="flex items-center gap-2">
+      <CountdownBox value={hours} label="Giờ" />
+      <span className="text-xl font-black">:</span>
+      <CountdownBox value={minutes} label="Phút" />
+      <span className="text-xl font-black">:</span>
+      <CountdownBox value={seconds} label="Giây" />
+    </div>
+  );
+};
+
+const FlashSalePage = () => {
+  const [filterTab, setFilterTab] = useState("active");
+  const snapshotNow = useMemo(() => Date.now(), []);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["flash-sale-products"],
@@ -54,12 +82,12 @@ const FlashSalePage = () => {
     allFlashProducts.forEach((p) => {
       if (isFlashSaleActive(p)) {
         active.push(p);
-      } else if (p.flashSaleStart && new Date(p.flashSaleStart).getTime() > now) {
+      } else if (p.flashSaleStart && new Date(p.flashSaleStart).getTime() > snapshotNow) {
         upcoming.push(p);
       }
     });
     return { activeList: active, upcomingList: upcoming };
-  }, [allFlashProducts, now]);
+  }, [allFlashProducts, snapshotNow]);
 
   const displayedProducts = useMemo(() => {
     if (filterTab === "active") return activeList;
@@ -70,14 +98,9 @@ const FlashSalePage = () => {
   const nearestEndTime = useMemo(() => {
     const ends = activeList
       .map((p) => (p.flashSaleEnd ? new Date(p.flashSaleEnd).getTime() : 0))
-      .filter((t) => t > now);
+      .filter((t) => t > snapshotNow);
     return ends.length > 0 ? Math.min(...ends) : null;
-  }, [activeList, now]);
-
-  const remainingMs = nearestEndTime ? Math.max(0, nearestEndTime - now) : 0;
-  const hours = Math.floor(remainingMs / (1000 * 60 * 60));
-  const minutes = Math.floor((remainingMs / (1000 * 60)) % 60);
-  const seconds = Math.floor((remainingMs / 1000) % 60);
+  }, [activeList, snapshotNow]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
@@ -102,19 +125,7 @@ const FlashSalePage = () => {
               <Clock className="size-3.5" />
               {nearestEndTime ? "Kết thúc sau" : "Khung giờ tiếp theo"}
             </span>
-            {nearestEndTime ? (
-              <div className="flex items-center gap-2">
-                <CountdownBox value={hours} label="Giờ" />
-                <span className="text-xl font-black">:</span>
-                <CountdownBox value={minutes} label="Phút" />
-                <span className="text-xl font-black">:</span>
-                <CountdownBox value={seconds} label="Giây" />
-              </div>
-            ) : (
-              <div className="px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur-sm text-sm font-semibold">
-                Xem tất cả ưu đãi đang có
-              </div>
-            )}
+            <FlashSaleCountdown nearestEndTime={nearestEndTime} />
           </div>
         </div>
       </section>
