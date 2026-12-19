@@ -138,7 +138,7 @@ const PCBuilderPage = () => {
         base = matched;
       } else {
         fallback = true;
-        base = catalog;
+        base = [];
       }
     }
     const q = search.trim().toLowerCase();
@@ -452,7 +452,7 @@ const PCBuilderPage = () => {
               </label>
               {usedSlotFallback && !showAllInPicker && (
                 <p className="text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
-                  Kho hiện chưa có linh kiện khớp nhóm <strong>{pickerSlot.keyword.toUpperCase()}</strong> nên đang hiển thị tạm toàn bộ sản phẩm để bạn chọn.
+                  Kho hiện chưa có linh kiện nhóm <strong>{pickerSlot.keyword.toUpperCase()}</strong>. Hãy tick “Hiển thị tất cả sản phẩm” nếu bạn muốn ghép combo thủ công từ sản phẩm khác.
                 </p>
               )}
             </div>
@@ -476,9 +476,22 @@ const PCBuilderPage = () => {
                   </button>
                 </div>
               ) : filteredProducts.length === 0 ? (
-                <p className="text-sm text-center text-slate-500 py-8">
-                  Không tìm thấy sản phẩm phù hợp.
-                </p>
+                <div className="py-10 text-center space-y-2">
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    {usedSlotFallback && !showAllInPicker
+                      ? `Chưa có dữ liệu linh kiện nhóm ${pickerSlot.keyword.toUpperCase()} trong kho`
+                      : "Không tìm thấy sản phẩm phù hợp."}
+                  </p>
+                  {usedSlotFallback && !showAllInPicker && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllInPicker(true)}
+                      className="mt-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                      Hiển thị tất cả sản phẩm để ghép combo
+                    </button>
+                  )}
+                </div>
               ) : (
                 filteredProducts.slice(0, 40).map((product) => {
                   const thumb = getProductThumb(product);
