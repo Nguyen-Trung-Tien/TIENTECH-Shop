@@ -79,6 +79,7 @@ class AbandonedCartRecoveryService {
             type: "promotion",
             link: "/cart",
           },
+          null,
           io
         ).catch(() => {});
 

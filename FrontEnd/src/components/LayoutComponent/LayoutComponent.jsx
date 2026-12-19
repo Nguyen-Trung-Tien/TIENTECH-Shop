@@ -1,6 +1,7 @@
 import { Wrench as FiTool, RefreshCw as FiRefreshCw, PhoneCall as FiPhoneCall, Mail as FiMail } from "lucide-react";
 import React, { lazy, Suspense } from "react";
 import Header from "../HeaderComponent/Header";
+import CartReminderBanner from "../Cart/CartReminderBanner";
 import Footer from "../FooterComponent/Footer";
 import MobileBottomNav from "./MobileBottomNav";
 import FloatingCompareBar from "../../features/compare/components/FloatingCompareBar";
@@ -97,6 +98,7 @@ const LayoutComponent = ({
   return (
     <div className={`flex flex-col min-h-[100dvh] bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary ${hasMobileBottomNav ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
       {isShowHeader && <Header />}
+      {isShowHeader && <CartReminderBanner />}
       
       <main
         id="main-content"
