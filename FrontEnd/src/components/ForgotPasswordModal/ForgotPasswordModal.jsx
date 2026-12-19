@@ -251,7 +251,7 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
           </span>
         </div>
       }
-      size="md"
+      size="lg"
       showClose={true}
       loading={loading}
       loadingMessage={t("forgotPasswordModal.loadingMessage")}
@@ -260,7 +260,7 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
       <div
         role="tablist"
         aria-label={t("forgotPasswordModal.step1Title")}
-        className="grid grid-cols-3 gap-1 p-1 mb-5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60"
+        className="grid grid-cols-3 gap-1 p-1 mb-4 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -273,9 +273,9 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
               aria-selected={isActive}
               disabled={loading}
               onClick={() => setActiveTab(tab.id)}
-              className={`h-9 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+              className={`h-8.5 px-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 isActive
-                  ? "bg-white dark:bg-[#111c33] text-blue-600 dark:text-blue-400 shadow-sm"
+                  ? "bg-white dark:bg-[#111c33] text-indigo-600 dark:text-blue-400 shadow-sm"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
@@ -286,19 +286,19 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
         })}
       </div>
 
-      <div className="min-h-[210px]">
+      <div className="min-w-0">
         <AnimatePresence mode="wait">
           <Motion.div
             key={`${activeTab}-${activeTab === "email" ? step : "main"}`}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.16 }}
           >
             {/* TAB 1: EMAIL OTP + MAGIC LINK */}
             {activeTab === "email" && step === 1 && (
-              <div className="space-y-4">
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="space-y-3">
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t("forgotPasswordModal.step1Desc")}
                 </p>
                 <div className="space-y-1.5">
@@ -306,20 +306,20 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
                     {t("forgotPasswordModal.emailLabel")}
                   </label>
                   <div className="relative group">
-                    <Mail className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+                    <Mail className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 dark:group-focus-within:text-blue-400 transition-colors" />
                     <input
                       type="email"
                       placeholder="name@example.com"
                       autoComplete="email"
-                      className="w-full h-11 pl-10 pr-4 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+                      className="w-full h-10 pl-10 pr-4 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20">
-                  <CheckCircle2 className="size-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <p className="text-xs text-blue-900 dark:text-blue-200 leading-relaxed">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-lg bg-indigo-50/70 dark:bg-blue-500/10 border border-indigo-100 dark:border-blue-500/20">
+                  <CheckCircle2 className="size-4 text-indigo-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                  <p className="text-xs text-indigo-900 dark:text-blue-200 leading-snug">
                     {t("forgotPasswordModal.magicLinkHint")}
                   </p>
                 </div>
@@ -327,18 +327,18 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
             )}
 
             {activeTab === "email" && step === 2 && (
-              <div className="space-y-4">
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="space-y-3">
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t("forgotPasswordModal.step2DescPrefix")}{" "}
-                  <strong className="text-blue-600 dark:text-blue-400 font-semibold">
+                  <strong className="text-indigo-600 dark:text-blue-400 font-semibold">
                     {email}
                   </strong>
                   . {t("forgotPasswordModal.step2DescSuffix")}
                 </p>
 
-                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70">
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70">
                   <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-                    <Clock className="size-3.5 text-blue-600 dark:text-blue-400" />
+                    <Clock className="size-3.5 text-indigo-600 dark:text-blue-400" />
                     <span className={expirySeconds === 0 ? "text-rose-600 dark:text-rose-400 font-semibold" : "tabular-nums"}>
                       {expirySeconds > 0
                         ? t("forgotPasswordModal.expiryLabel", {
@@ -351,7 +351,7 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
                     type="button"
                     disabled={loading || resendSeconds > 0}
                     onClick={handleSendEmail}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-blue-400 hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     <RefreshCw className={`size-3 ${loading ? "animate-spin" : ""}`} />
                     {resendSeconds > 0
@@ -365,10 +365,10 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
                     {t("forgotPasswordModal.otpLabel")}
                   </label>
                   <div className="relative group">
-                    <ShieldCheck className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+                    <ShieldCheck className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 dark:group-focus-within:text-blue-400 transition-colors" />
                     <input
                       placeholder={t("forgotPasswordModal.otpPlaceholder")}
-                      className="w-full h-11 pl-10 pr-4 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono tracking-wide text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-sans focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+                      className="w-full h-10 pl-10 pr-4 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono tracking-wide text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-sans focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
                       value={token}
                       onChange={(e) => setToken(e.target.value.trim())}
                     />
@@ -378,77 +378,89 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
             )}
 
             {activeTab === "email" && step === 3 && (
-              <div className="space-y-4">
-                <p className="text-sm text-slate-600 dark:text-slate-300">
+              <div className="space-y-3">
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300">
                   {t("forgotPasswordModal.step3Desc")}
                 </p>
-                <div className="space-y-3">
-                  <div>
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <PasswordField
                       label={t("forgotPasswordModal.newPasswordLabel")}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
+                      autoComplete="new-password"
                     />
-                    <PasswordStrengthMeter password={newPassword} />
+                    <PasswordField
+                      label={t("forgotPasswordModal.confirmPasswordLabel")}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
+                    />
                   </div>
-                  <PasswordField
-                    label={t("forgotPasswordModal.confirmPasswordLabel")}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
+                  <PasswordStrengthMeter password={newPassword} />
                 </div>
               </div>
             )}
 
-            {/* TAB 2: 2FA BACKUP RECOVERY CODE */}
+            {/* TAB 2: 2FA BACKUP RECOVERY CODE (Compact 2-column grid — 0 scroll) */}
             {activeTab === "backup" && (
-              <div className="space-y-3.5">
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="space-y-3">
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-snug">
                   {t("forgotPasswordModal.backupDesc")}
                 </p>
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {t("forgotPasswordModal.emailLabel")}
-                  </label>
-                  <div className="relative group">
-                    <Mail className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
-                    <input
-                      type="email"
-                      placeholder="name@example.com"
-                      className="w-full h-11 pl-10 pr-4 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
-                      value={backupEmail}
-                      onChange={(e) => setBackupEmail(e.target.value)}
-                    />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      {t("forgotPasswordModal.emailLabel")}
+                    </label>
+                    <div className="relative group">
+                      <Mail className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 dark:group-focus-within:text-blue-400 transition-colors" />
+                      <input
+                        type="email"
+                        name="backup-email"
+                        autoComplete="email"
+                        placeholder="name@example.com"
+                        className="w-full h-10 pl-10 pr-3.5 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
+                        value={backupEmail}
+                        onChange={(e) => setBackupEmail(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      {t("forgotPasswordModal.backupCodeLabel")}
+                    </label>
+                    <div className="relative group">
+                      <Lock className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 dark:group-focus-within:text-blue-400 transition-colors" />
+                      <input
+                        name="backup-code"
+                        autoComplete="one-time-code"
+                        placeholder={t("forgotPasswordModal.backupCodePlaceholder")}
+                        className="w-full h-10 pl-10 pr-3.5 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono uppercase tracking-widest text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
+                        value={backupCode}
+                        onChange={(e) => setBackupCode(e.target.value)}
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {t("forgotPasswordModal.backupCodeLabel")}
-                  </label>
-                  <div className="relative group">
-                    <Lock className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
-                    <input
-                      placeholder={t("forgotPasswordModal.backupCodePlaceholder")}
-                      className="w-full h-11 pl-10 pr-4 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono uppercase tracking-widest text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
-                      value={backupCode}
-                      onChange={(e) => setBackupCode(e.target.value)}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <PasswordField
+                      label={t("forgotPasswordModal.newPasswordLabel")}
+                      value={backupNewPassword}
+                      onChange={(e) => setBackupNewPassword(e.target.value)}
+                      autoComplete="new-password"
+                    />
+                    <PasswordField
+                      label={t("forgotPasswordModal.confirmPasswordLabel")}
+                      value={backupConfirmPassword}
+                      onChange={(e) => setBackupConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
                     />
                   </div>
-                </div>
-                <div>
-                  <PasswordField
-                    label={t("forgotPasswordModal.newPasswordLabel")}
-                    value={backupNewPassword}
-                    onChange={(e) => setBackupNewPassword(e.target.value)}
-                  />
                   <PasswordStrengthMeter password={backupNewPassword} />
                 </div>
-                <PasswordField
-                  label={t("forgotPasswordModal.confirmPasswordLabel")}
-                  value={backupConfirmPassword}
-                  onChange={(e) => setBackupConfirmPassword(e.target.value)}
-                />
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                   {t("forgotPasswordModal.backupSingleUseNote")}
                 </p>
               </div>
@@ -456,53 +468,55 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
 
             {/* TAB 3: OTHER FALLBACKS (GOOGLE & ADMIN SUPPORT) */}
             {activeTab === "other" && (
-              <div className="space-y-3">
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="space-y-2.5">
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-snug">
                   {t("forgotPasswordModal.otherDesc")}
                 </p>
 
-                <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
-                  <div>
-                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-                      {t("forgotPasswordModal.googleShortcutTitle")}
-                    </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-                      {t("forgotPasswordModal.googleShortcutDesc")}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleGoogleShortcut}
-                    className="w-full h-11 px-4 rounded-xl bg-white dark:bg-[#111c33] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-800 dark:text-white flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
-                  >
-                    <FcGoogle size={18} />
-                    <span>{t("forgotPasswordModal.googleShortcutBtn")}</span>
-                  </button>
-                </div>
-
-                {typeof onOpenAccountSupport === "function" && (
-                  <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
                     <div>
-                      <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {t("forgotPasswordModal.adminSupportTitle")}
+                      <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                        {t("forgotPasswordModal.googleShortcutTitle")}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-                        {t("forgotPasswordModal.adminSupportDesc")}
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                        {t("forgotPasswordModal.googleShortcutDesc")}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        handleClose();
-                        onOpenAccountSupport();
-                      }}
-                      className="w-full h-11 px-4 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-sm font-semibold text-white dark:text-slate-900 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      onClick={handleGoogleShortcut}
+                      className="w-full h-10 px-3 rounded-lg bg-white dark:bg-[#111c33] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Headphones className="size-4" />
-                      <span>{t("forgotPasswordModal.adminSupportBtn")}</span>
+                      <FcGoogle size={16} />
+                      <span>{t("forgotPasswordModal.googleShortcutBtn")}</span>
                     </button>
                   </div>
-                )}
+
+                  {typeof onOpenAccountSupport === "function" && (
+                    <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+                      <div>
+                        <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                          {t("forgotPasswordModal.adminSupportTitle")}
+                        </h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                          {t("forgotPasswordModal.adminSupportDesc")}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleClose();
+                          onOpenAccountSupport();
+                        }}
+                        className="w-full h-10 px-3 rounded-lg bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-xs font-semibold text-white dark:text-slate-900 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <Headphones className="size-3.5" />
+                        <span>{t("forgotPasswordModal.adminSupportBtn")}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </Motion.div>
@@ -511,13 +525,13 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
 
       {/* Footer Actions for Email OTP & 2FA Backup Code tabs */}
       {activeTab !== "other" && (
-        <div className="flex gap-3 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex gap-3 mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800">
           {activeTab === "email" && step > 1 && (
             <button
               type="button"
               disabled={loading}
               onClick={() => setStep(step - 1)}
-              className="flex-1 h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              className="flex-1 h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
             >
               <ArrowLeft className="size-4" />
               <span>{t("forgotPasswordModal.backBtn")}</span>
@@ -536,7 +550,7 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
                     ? handleVerifyToken
                     : handleResetPassword
             }
-            className="flex-[2] h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99]"
+            className="flex-[2] h-10 px-5 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99]"
           >
             {loading ? (
               <>
@@ -559,18 +573,19 @@ const ForgotPasswordModal = ({ show, onClose, onOpenAccountSupport }) => {
   );
 };
 
-const PasswordField = ({ label, value, onChange }) => {
+const PasswordField = ({ label, value, onChange, autoComplete }) => {
   const [show, setShow] = useState(false);
   return (
-    <div className="space-y-1.5">
-      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+    <div className="space-y-1.5 min-w-0">
+      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
         {label}
       </label>
       <div className="relative group">
-        <KeyRound className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+        <KeyRound className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 dark:group-focus-within:text-blue-400 transition-colors" />
         <input
           type={show ? "text" : "password"}
-          className="w-full h-11 pl-10 pr-11 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-all"
+          autoComplete={autoComplete}
+          className="w-full h-10 pl-10 pr-10 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
           value={value}
           onChange={onChange}
           placeholder="••••••••"
@@ -579,9 +594,9 @@ const PasswordField = ({ label, value, onChange }) => {
           type="button"
           onClick={() => setShow(!show)}
           aria-label={label}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
         >
-          {show ? <EyeOff size={17} /> : <Eye size={17} />}
+          {show ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </div>
     </div>
