@@ -13,6 +13,11 @@ import {
   Mail,
   MessageCircle,
   Settings2,
+  ArrowLeftRight,
+  ShieldCheck,
+  Boxes,
+  ShieldAlert,
+  ShoppingCart,
 } from "lucide-react";
 
 /**
@@ -101,6 +106,11 @@ export const getAdminDomains = (t) => [
         label: t("sidebar.items.brands"),
         icon: Tag,
       },
+      {
+        to: "/admin/inventory",
+        label: "Kho & Biến động",
+        icon: Boxes,
+      },
     ],
   },
   {
@@ -108,6 +118,7 @@ export const getAdminDomains = (t) => [
     label: t("sidebar.sections.customers"),
     icon: Users,
     defaultTo: "/admin/users",
+    badgeKeys: ["pendingTradeInsCount", "inRepairWarrantiesCount", "abandonedCartsCount"],
     items: [
       {
         to: "/admin/users",
@@ -118,6 +129,27 @@ export const getAdminDomains = (t) => [
         to: "/admin/vouchers",
         label: t("sidebar.items.vouchers"),
         icon: TicketPercent,
+      },
+      {
+        to: "/admin/abandoned-carts",
+        label: "Giỏ hàng bỏ quên",
+        icon: ShoppingCart,
+        badgeKey: "abandonedCartsCount",
+        badgeTone: "amber",
+      },
+      {
+        to: "/admin/trade-in",
+        label: "Thu cũ đổi mới",
+        icon: ArrowLeftRight,
+        badgeKey: "pendingTradeInsCount",
+        badgeTone: "amber",
+      },
+      {
+        to: "/admin/warranties",
+        label: "Bảo hành điện tử",
+        icon: ShieldCheck,
+        badgeKey: "inRepairWarrantiesCount",
+        badgeTone: "rose",
       },
       {
         to: "/admin/reviews",
@@ -142,6 +174,11 @@ export const getAdminDomains = (t) => [
     icon: Settings2,
     defaultTo: "/admin/settings",
     items: [
+      {
+        to: "/admin/audit-logs",
+        label: "Nhật ký bảo mật",
+        icon: ShieldAlert,
+      },
       {
         to: "/admin/settings",
         label: t("sidebar.items.settings"),

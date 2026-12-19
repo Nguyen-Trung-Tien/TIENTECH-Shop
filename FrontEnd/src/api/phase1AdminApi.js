@@ -1,0 +1,33 @@
+import axiosClient from "../utils/axiosClient";
+
+// Trade-In Admin
+export const getAdminTradeInRequestsApi = (params = {}) =>
+  axiosClient.get("/trade-in/admin/all", { params });
+
+export const updateAdminTradeInQuoteApi = (id, payload) =>
+  axiosClient.put(`/trade-in/admin/${id}`, payload);
+
+// Warranty Admin
+export const getAdminWarrantiesApi = (params = {}) =>
+  axiosClient.get("/warranty/admin/all", { params });
+
+export const registerAdminWarrantyApi = (payload) =>
+  axiosClient.post("/warranty/register", payload);
+
+export const updateAdminWarrantyClaimApi = (id, payload) =>
+  axiosClient.put(`/warranty/${id}/claim`, payload);
+
+// Inventory Logs Admin
+export const getAdminInventoryLogsApi = (params = {}) =>
+  axiosClient.get("/admin/inventory-logs", { params });
+
+export const adjustAdminInventoryStockApi = (payload) =>
+  axiosClient.post("/admin/inventory-logs/adjust", payload);
+
+// Audit Logs Admin
+export const getAdminAuditLogsApi = (params = {}) =>
+  axiosClient.get("/admin/audit-logs", { params });
+
+// Abandoned Carts Admin
+export const getAdminAbandonedCartsApi = (params = {}) =>
+  axiosClient.get("/admin/abandoned-carts", { params });

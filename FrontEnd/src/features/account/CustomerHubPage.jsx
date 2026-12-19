@@ -1,0 +1,314 @@
+import React, { useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  ShieldCheck,
+  ArrowLeftRight,
+  Bell,
+  Ticket,
+  Trash2,
+  ExternalLink,
+  RefreshCw,
+} from "lucide-react";
+import axiosClient from "../../utils/axiosClient";
+import { formatCurrency as formatPrice } from "../../utils/format";
+import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
+
+const TABS = [
+  { id: "warranties", label: "Bảo hành của tôi", icon: ShieldCheck },
+  { id: "trade-in", label: "Yêu cầu Thu cũ", icon: ArrowLeftRight },
+  { id: "alerts", label: "Cảnh báo Giá & Hàng", icon: Bell },
+  { id: "tickets", label: "Hỗ trợ & Tickets", icon: Ticket },
+];
+
+const WARRANTY_STATUS = {
+  active: { label: "Còn hạn", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  in_repair: { label: "Đang bảo hành", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  replaced: { label: "Đã đổi máy", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  expired: { label: "Hết hạn", cls: "bg-slate-500/15 text-slate-600 dark:text-slate-400" },
+  void: { label: "Từ chối BH", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+};
+
+const TRADE_IN_STATUS = {
+  pending: { label: "Chờ báo giá", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  quoted: { label: "Đã báo giá", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  accepted: { label: "Đã chốt", cls: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" },
+  completed: { label: "Hoàn tất", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  rejected: { label: "Từ chối", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+};
+
+const CustomerHubPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryClient = useQueryClient();
+
+  const activeTab = useMemo(() => {
+    const tab = searchParams.get("tab");
+    return TABS.some((t) => t.id === tab) ? tab : "warranties";
+  }, [searchParams]);
+
+  const setTab = (id) => setSearchParams({ tab: id });
+
+  const warrantiesQuery = useQuery({
+    queryKey: ["my-warranties"],
+    enabled: activeTab === "warranties",
+    queryFn: async () => {
+      const res = await axiosClient.get("/warranty/my-warranties");
+      return res?.data ?? res ?? [];
+    },
+  });
+
+  const tradeInQuery = useQuery({
+    queryKey: ["my-trade-in-requests"],
+    enabled: activeTab === "trade-in",
+    queryFn: async () => {
+      const res = await axiosClient.get("/trade-in/my-requests");
+      return res?.data ?? res ?? [];
+    },
+  });
+
+  const alertsQuery = useQuery({
+    queryKey: ["my-product-alerts"],
+    enabled: activeTab === "alerts",
+    queryFn: async () => {
+      const res = await axiosClient.get("/alerts/my-alerts");
+      return res?.data ?? res ?? [];
+    },
+  });
+
+  const deleteAlertMutation = useMutation({
+    mutationFn: (id) => axiosClient.delete(`/alerts/${id}`),
+    onSuccess: () => {
+      showSuccessToast("Đã hủy theo dõi cảnh báo.");
+      queryClient.invalidateQueries({ queryKey: ["my-product-alerts"] });
+    },
+    onError: () => {
+      showErrorToast("Không thể hủy cảnh báo lúc này.");
+    },
+  });
+
+  const warranties = Array.isArray(warrantiesQuery.data) ? warrantiesQuery.data : [];
+  const tradeIns = Array.isArray(tradeInQuery.data) ? tradeInQuery.data : [];
+  const alerts = Array.isArray(alertsQuery.data) ? alertsQuery.data : [];
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Trung tâm Quyền lợi & Dịch vụ
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Quản lý bảo hành điện tử, yêu cầu thu cũ đổi mới, cảnh báo giá và hỗ trợ tại một nơi.
+          </p>
+        </div>
+        <Link
+          to="/profile"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Về hồ sơ cá nhân
+          <ExternalLink className="size-4" />
+        </Link>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setTab(tab.id)}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                isActive
+                  ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <Icon className="size-4" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Content */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 min-h-[320px]">
+        {activeTab === "warranties" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Thiết bị bảo hành của bạn</h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => warrantiesQuery.refetch()}
+                  className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                  aria-label="Làm mới bảo hành"
+                >
+                  <RefreshCw className="size-4" />
+                </button>
+                <Link
+                  to="/warranty"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700"
+                >
+                  Tra cứu IMEI
+                </Link>
+              </div>
+            </div>
+            {warrantiesQuery.isLoading ? (
+              <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+            ) : warrantiesQuery.isError ? (
+              <p className="text-sm text-rose-500 py-8 text-center">Không thể tải danh sách bảo hành.</p>
+            ) : warranties.length === 0 ? (
+              <div className="py-12 text-center space-y-2">
+                <ShieldCheck className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
+                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa có thiết bị bảo hành điện tử nào.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {warranties.map((w) => {
+                  const meta = WARRANTY_STATUS[w.status] || WARRANTY_STATUS.active;
+                  return (
+                    <div key={w.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 dark:text-white truncate">{w.product?.name || "Sản phẩm"}</p>
+                          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">IMEI/Serial: {w.serialOrImei}</p>
+                        </div>
+                        <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{meta.label}</span>
+                      </div>
+                      <div className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+                        <span>Đơn: {w.order?.orderCode || `#${w.orderId}`}</span>
+                        <span>Hết hạn: {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString("vi-VN") : "—"}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "trade-in" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Lịch sử Thu cũ đổi mới</h2>
+              <Link
+                to="/trade-in"
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700"
+              >
+                Tạo yêu cầu mới
+              </Link>
+            </div>
+            {tradeInQuery.isLoading ? (
+              <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+            ) : tradeInQuery.isError ? (
+              <p className="text-sm text-rose-500 py-8 text-center">Không thể tải yêu cầu thu cũ.</p>
+            ) : tradeIns.length === 0 ? (
+              <div className="py-12 text-center space-y-2">
+                <ArrowLeftRight className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
+                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa gửi yêu cầu thu cũ đổi mới nào.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {tradeIns.map((item) => {
+                  const meta = TRADE_IN_STATUS[item.status] || TRADE_IN_STATUS.pending;
+                  return (
+                    <div key={item.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <p className="font-semibold text-slate-900 dark:text-white">{item.deviceModel}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {item.deviceCategory} • Tình trạng: {item.conditionGrade}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="text-right">
+                          <p className="text-[11px] text-slate-500">Giá đề xuất</p>
+                          <p className="text-sm font-bold text-blue-600 dark:text-blue-400">
+                            {item.finalOfferPrice != null ? formatPrice(item.finalOfferPrice) : "Đang thẩm định"}
+                          </p>
+                        </div>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{meta.label}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "alerts" && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Cảnh báo Giá & Có hàng lại</h2>
+            {alertsQuery.isLoading ? (
+              <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+            ) : alertsQuery.isError ? (
+              <p className="text-sm text-rose-500 py-8 text-center">Không thể tải danh sách cảnh báo.</p>
+            ) : alerts.length === 0 ? (
+              <div className="py-12 text-center space-y-2">
+                <Bell className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
+                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa đăng ký nhận cảnh báo sản phẩm nào.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {alerts.map((alert) => (
+                  <div key={alert.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 dark:text-white truncate">
+                        {alert.product?.name || `Sản phẩm #${alert.productId}`}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {alert.alertType === "price_drop"
+                          ? `Báo khi giảm giá${alert.targetPrice ? ` dưới ${formatPrice(alert.targetPrice)}` : ""}`
+                          : "Báo khi có hàng lại"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={deleteAlertMutation.isPending}
+                      onClick={() => deleteAlertMutation.mutate(alert.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 cursor-pointer"
+                    >
+                      <Trash2 className="size-3.5" />
+                      Hủy
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "tickets" && (
+          <div className="py-8 text-center space-y-4">
+            <Ticket className="size-10 mx-auto text-blue-600 dark:text-blue-400" />
+            <div className="space-y-1">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Phiếu hỗ trợ & Chăm sóc khách hàng</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                Xem lịch sử yêu cầu hỗ trợ kỹ thuật, khiếu nại đơn hàng hoặc gửi yêu cầu mới tới đội ngũ TienTech.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                to="/support-tickets"
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700"
+              >
+                Mở trang Phiếu hỗ trợ
+              </Link>
+              <Link
+                to="/contact"
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                Gửi liên hệ mới
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CustomerHubPage;

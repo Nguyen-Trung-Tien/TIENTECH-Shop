@@ -39,6 +39,7 @@ const SupportHub = lazy(() => import("../pages/SupportPage/SupportHub"));
 const FAQPage = lazy(() => import("../pages/SupportPage/FAQPage"));
 const WarrantyLookupPage = lazy(() => import("../features/warranty/WarrantyLookupPage"));
 const TradeInPage = lazy(() => import("../features/trade-in/TradeInPage"));
+const CustomerHubPage = lazy(() => import("../features/account/CustomerHubPage"));
 const WarrantyPage = lazy(() => import("../pages/SupportPage/WarrantyPage"));
 const ShippingPage = lazy(() => import("../pages/SupportPage/ShippingPage"));
 const PaymentPage = lazy(() => import("../pages/SupportPage/PaymentPage"));
@@ -192,6 +193,14 @@ const UserRoutes = () => {
           element={
             <LayoutComponent isShowHeader={true} isShowFooter={true}>
               <Profile />
+            </LayoutComponent>
+          }
+        />
+        <Route
+          path="my-hub"
+          element={
+            <LayoutComponent isShowHeader={true} isShowFooter={true}>
+              <CustomerHubPage />
             </LayoutComponent>
           }
         />

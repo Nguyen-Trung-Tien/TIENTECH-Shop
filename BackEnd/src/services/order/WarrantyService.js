@@ -103,6 +103,45 @@ class WarrantyService {
     return { errCode: 0, data: records };
   }
 
+  async getAllWarranties({ page = 1, limit = 20, status, search } = {}) {
+    const safePage = Math.max(1, parseInt(page, 10) || 1);
+    const safeLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const offset = (safePage - 1) * safeLimit;
+    const { Op } = require("sequelize");
+
+    const where = {};
+    if (status && status !== "all") {
+      where.status = status;
+    }
+    if (search && String(search).trim()) {
+      where.serialOrImei = { [Op.like]: `%${String(search).trim().toUpperCase()}%` };
+    }
+
+    const { rows, count } = await db.WarrantyRecord.findAndCountAll({
+      where,
+      limit: safeLimit,
+      offset,
+      order: [["createdAt", "DESC"]],
+      include: [
+        { model: db.Product, as: "product", attributes: ["id", "name", "slug", "image"] },
+        { model: db.Order, as: "order", attributes: ["id", "orderCode", "receiverName", "receiverPhone"] },
+      ],
+    });
+
+    return {
+      errCode: 0,
+      data: {
+        items: rows,
+        pagination: {
+          page: safePage,
+          limit: safeLimit,
+          totalItems: count,
+          totalPages: Math.max(1, Math.ceil(count / safeLimit)),
+        },
+      },
+    };
+  }
+
   async addWarrantyClaim(id, { status, note }, adminId) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {

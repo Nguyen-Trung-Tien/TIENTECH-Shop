@@ -24,6 +24,9 @@ const AlertRouter = require("./AlertRouter");
 const WarrantyRouter = require("./WarrantyRouter");
 const TradeInRouter = require("./TradeInRouter");
 const LiveChatRouter = require("./LiveChatRouter");
+const InventoryLogRouter = require("./InventoryLogRouter");
+const AuditLogRouter = require("./AuditLogRouter");
+const AbandonedCartRouter = require("./AbandonedCartRouter");
 
 const routes = (app) => {
   app.use("/api/v1/user", UserRouter);
@@ -52,6 +55,9 @@ const routes = (app) => {
   app.use("/api/v1/warranty", WarrantyRouter);
   app.use("/api/v1/trade-in", TradeInRouter);
   app.use("/api/v1/live-chat", LiveChatRouter);
+  app.use("/api/v1/admin/inventory-logs", InventoryLogRouter);
+  app.use("/api/v1/admin/audit-logs", AuditLogRouter);
+  app.use("/api/v1/admin/abandoned-carts", AbandonedCartRouter);
 };
 module.exports = routes;
 

@@ -28,6 +28,15 @@ const handleRegisterWarranty = async (req, res) => {
   }
 };
 
+const handleGetAllWarranties = async (req, res) => {
+  try {
+    const result = await WarrantyService.getAllWarranties(req.query);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "handleGetAllWarranties");
+  }
+};
+
 const handleUpdateWarrantyClaim = async (req, res) => {
   try {
     const result = await WarrantyService.addWarrantyClaim(req.params.id, req.body, req.user.id);
@@ -40,6 +49,7 @@ const handleUpdateWarrantyClaim = async (req, res) => {
 module.exports = {
   handleLookupWarranty,
   handleGetMyWarranties,
+  handleGetAllWarranties,
   handleRegisterWarranty,
   handleUpdateWarrantyClaim,
 };

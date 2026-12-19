@@ -26,6 +26,7 @@ const updateWarrantySchema = z.object({
 
 router.get("/lookup/:serial", generalLimiter, WarrantyController.handleLookupWarranty);
 router.get("/my-warranties", authenticateToken, WarrantyController.handleGetMyWarranties);
+router.get("/admin/all", authenticateToken, authorizeRole(["admin"]), WarrantyController.handleGetAllWarranties);
 router.post("/register", authenticateToken, authorizeRole(["admin"]), validate(registerWarrantySchema), WarrantyController.handleRegisterWarranty);
 router.put("/:id/claim", authenticateToken, authorizeRole(["admin"]), validate(updateWarrantySchema), WarrantyController.handleUpdateWarrantyClaim);
 

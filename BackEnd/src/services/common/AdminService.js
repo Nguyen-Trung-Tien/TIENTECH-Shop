@@ -363,12 +363,18 @@ const getAdminCounters = async () => {
       distinct: true,
     });
 
-    const lowStockCount = await db.Product.count({
-      where: {
-        isActive: true,
-        totalStock: { [Op.lte]: 5 },
-      },
-    });
+    const [lowStockCount, pendingTradeInsCount, inRepairWarrantiesCount, abandonedCartsCount] =
+      await Promise.all([
+        db.Product.count({
+          where: {
+            isActive: true,
+            totalStock: { [Op.lte]: 5 },
+          },
+        }),
+        db.TradeInRequest.count({ where: { status: "pending" } }),
+        db.WarrantyRecord.count({ where: { status: "in_repair" } }),
+        db.AbandonedCartLog.count({ where: { recoveredOrderId: null } }),
+      ]);
 
     const result = {
       errCode: 0,
@@ -376,6 +382,9 @@ const getAdminCounters = async () => {
         cancelRequestedCount,
         returnRequestedCount,
         lowStockCount,
+        pendingTradeInsCount,
+        inRepairWarrantiesCount,
+        abandonedCartsCount,
       },
     };
 

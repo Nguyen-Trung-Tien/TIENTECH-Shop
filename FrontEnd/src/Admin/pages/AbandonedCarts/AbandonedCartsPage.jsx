@@ -1,0 +1,156 @@
+import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { RefreshCw, ShoppingCart, CheckCircle2, Clock } from "lucide-react";
+import AdminPageShell from "../../components/AdminPageShell";
+import { getAdminAbandonedCartsApi } from "../../../api/phase1AdminApi";
+
+const AbandonedCartsPage = () => {
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["admin-abandoned-carts", statusFilter, page],
+    queryFn: async () => {
+      const res = await getAdminAbandonedCartsApi({
+        page,
+        limit: 20,
+        status: statusFilter === "all" ? undefined : statusFilter,
+      });
+      return res?.data ?? res;
+    },
+  });
+
+  const items = data?.items || [];
+  const summary = data?.summary || { totalCount: 0, recoveredCount: 0, pendingCount: 0, recoveryRate: 0 };
+  const pagination = data?.pagination || { page: 1, totalPages: 1 };
+
+  return (
+    <AdminPageShell
+      title="Giỏ hàng bỏ quên"
+      subtitle="Theo dõi hiệu quả nhắc giỏ hàng và tỷ lệ thu hồi đơn hàng."
+      actions={
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+        >
+          <RefreshCw className="size-4" />
+          Làm mới
+        </button>
+      }
+      stats={
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: "Tổng lần nhắc", value: summary.totalCount },
+            { label: "Đang chờ quay lại", value: summary.pendingCount },
+            { label: "Đã thu hồi đơn", value: summary.recoveredCount },
+            { label: "Tỷ lệ thu hồi", value: `${summary.recoveryRate}%` },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="p-4 rounded-xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)]"
+            >
+              <p className="text-xs text-[var(--adm-text-3)] font-medium">{stat.label}</p>
+              <p className="text-2xl font-bold text-[var(--adm-text-1)] mt-1 tabular-nums">{stat.value}</p>
+            </div>
+          ))}
+        </div>
+      }
+      filters={
+        <div className="flex gap-1.5 bg-[var(--adm-surface-1)] p-3 rounded-xl border border-[var(--adm-border)]">
+          {[
+            { k: "all", label: "Tất cả" },
+            { k: "pending", label: "Chưa mua" },
+            { k: "recovered", label: "Đã thu hồi" },
+          ].map((s) => (
+            <button
+              key={s.k}
+              type="button"
+              onClick={() => {
+                setStatusFilter(s.k);
+                setPage(1);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                statusFilter === s.k
+                  ? "bg-[var(--adm-accent-solid)] text-white"
+                  : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)]"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+        {isLoading ? (
+          <div className="p-8 space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-12 rounded-lg bg-[var(--adm-surface-2)] animate-pulse" />
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="p-10 text-center text-sm text-rose-500">Không thể tải dữ liệu giỏ hàng bỏ quên.</div>
+        ) : items.length === 0 ? (
+          <div className="p-12 text-center space-y-2">
+            <ShoppingCart className="size-9 mx-auto text-[var(--adm-text-3)]" />
+            <p className="text-sm text-[var(--adm-text-2)]">Chưa có lịch sử nhắc giỏ hàng nào.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
+                  <th className="py-3 px-4">Khách hàng</th>
+                  <th className="py-3 px-4">Giỏ hàng</th>
+                  <th className="py-3 px-4">Giai đoạn nhắc</th>
+                  <th className="py-3 px-4">Thời gian gửi</th>
+                  <th className="py-3 px-4">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--adm-border)]">
+                {items.map((row) => (
+                  <tr key={row.id} className="hover:bg-[var(--adm-surface-2)]/40">
+                    <td className="py-3 px-4">
+                      <div className="font-medium text-[var(--adm-text-1)]">{row.user?.username || `User #${row.userId}`}</div>
+                      <div className="text-xs text-[var(--adm-text-3)]">{row.user?.email || "—"}</div>
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs text-[var(--adm-text-2)]">#{row.cartId}</td>
+                    <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">Lần {row.reminderStage}</td>
+                    <td className="py-3 px-4 text-xs text-[var(--adm-text-3)]">
+                      {row.sentAt ? new Date(row.sentAt).toLocaleString("vi-VN") : "—"}
+                    </td>
+                    <td className="py-3 px-4">
+                      {row.recoveredOrderId ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="size-3" />
+                          Đã mua (#{row.recoveredOrderId})
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                          <Clock className="size-3" />
+                          Đang chờ
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--adm-border)] text-xs text-[var(--adm-text-2)]">
+            <span>Trang {pagination.page} / {pagination.totalPages}</span>
+            <div className="flex gap-2">
+              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer">Trước</button>
+              <button type="button" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer">Sau</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </AdminPageShell>
+  );
+};
+
+export default AbandonedCartsPage;

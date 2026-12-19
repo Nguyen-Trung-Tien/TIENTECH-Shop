@@ -1,0 +1,344 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench } from "lucide-react";
+import AdminPageShell from "../../components/AdminPageShell";
+import {
+  getAdminWarrantiesApi,
+  registerAdminWarrantyApi,
+  updateAdminWarrantyClaimApi,
+} from "../../../api/phase1AdminApi";
+import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
+
+const STATUS_META = {
+  active: { label: "Còn hạn", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  in_repair: { label: "Đang bảo hành", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  replaced: { label: "Đã đổi máy", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  expired: { label: "Hết hạn", cls: "bg-slate-500/15 text-slate-600 dark:text-slate-400" },
+  void: { label: "Từ chối BH", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+};
+
+const WarrantyManage = () => {
+  const queryClient = useQueryClient();
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [regForm, setRegForm] = useState({ orderItemId: "", serialOrImei: "", warrantyMonths: 12 });
+
+  const [claimTarget, setClaimTarget] = useState(null);
+  const [claimForm, setClaimForm] = useState({ status: "in_repair", note: "" });
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["admin-warranties", statusFilter, search, page],
+    queryFn: async () => {
+      const res = await getAdminWarrantiesApi({
+        page,
+        limit: 20,
+        status: statusFilter === "all" ? undefined : statusFilter,
+        search: search.trim() || undefined,
+      });
+      return res?.data ?? res;
+    },
+  });
+
+  const items = data?.items || [];
+  const pagination = data?.pagination || { page: 1, totalPages: 1 };
+
+  const registerMutation = useMutation({
+    mutationFn: registerAdminWarrantyApi,
+    onSuccess: () => {
+      showSuccessToast("Đã kích hoạt bảo hành điện tử.");
+      queryClient.invalidateQueries({ queryKey: ["admin-warranties"] });
+      setRegisterOpen(false);
+      setRegForm({ orderItemId: "", serialOrImei: "", warrantyMonths: 12 });
+    },
+    onError: (err) => {
+      showErrorToast(err?.response?.data?.errMessage || "Không thể kích hoạt bảo hành.");
+    },
+  });
+
+  const claimMutation = useMutation({
+    mutationFn: ({ id, payload }) => updateAdminWarrantyClaimApi(id, payload),
+    onSuccess: () => {
+      showSuccessToast("Đã cập nhật trạng thái bảo hành.");
+      queryClient.invalidateQueries({ queryKey: ["admin-warranties"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-counters"] });
+      setClaimTarget(null);
+    },
+    onError: (err) => {
+      showErrorToast(err?.response?.data?.errMessage || "Không thể cập nhật phiếu bảo hành.");
+    },
+  });
+
+  return (
+    <AdminPageShell
+      title="Quản lý Bảo hành điện tử"
+      subtitle="Kích hoạt IMEI/Serial và theo dõi lịch sử sửa chữa, đổi trả bảo hành."
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+          >
+            <RefreshCw className="size-4" />
+            Làm mới
+          </button>
+          <button
+            type="button"
+            onClick={() => setRegisterOpen(true)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] cursor-pointer"
+          >
+            <Plus className="size-4" />
+            Kích hoạt mới
+          </button>
+        </>
+      }
+      filters={
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
+          <div className="flex flex-wrap gap-1.5">
+            {["all", "active", "in_repair", "replaced", "expired", "void"].map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(k);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  statusFilter === k
+                    ? "bg-[var(--adm-accent-solid)] text-white"
+                    : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
+                }`}
+              >
+                {k === "all" ? "Tất cả" : STATUS_META[k]?.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-text-3)]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Tìm mã IMEI / Serial..."
+              className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+        </div>
+      }
+    >
+      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+        {isLoading ? (
+          <div className="p-8 space-y-3">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-12 rounded-lg bg-[var(--adm-surface-2)] animate-pulse" />
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="p-10 text-center text-sm text-rose-500">Không thể tải dữ liệu bảo hành.</div>
+        ) : items.length === 0 ? (
+          <div className="p-12 text-center space-y-2">
+            <ShieldCheck className="size-9 mx-auto text-[var(--adm-text-3)]" />
+            <p className="text-sm text-[var(--adm-text-2)]">Chưa có phiếu bảo hành nào.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
+                  <th className="py-3 px-4">IMEI / Serial</th>
+                  <th className="py-3 px-4">Sản phẩm</th>
+                  <th className="py-3 px-4">Đơn hàng</th>
+                  <th className="py-3 px-4">Hết hạn</th>
+                  <th className="py-3 px-4">Trạng thái</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--adm-border)]">
+                {items.map((w) => {
+                  const meta = STATUS_META[w.status] || STATUS_META.active;
+                  return (
+                    <tr key={w.id} className="hover:bg-[var(--adm-surface-2)]/40">
+                      <td className="py-3 px-4 font-mono text-xs font-bold text-[var(--adm-text-1)]">
+                        {w.serialOrImei}
+                      </td>
+                      <td className="py-3 px-4 text-[var(--adm-text-1)]">{w.product?.name || "—"}</td>
+                      <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">
+                        {w.order?.orderCode || `#${w.orderId}`}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">
+                        {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString("vi-VN") : "—"}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>
+                          {meta.label}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setClaimTarget(w);
+                            setClaimForm({ status: w.status, note: "" });
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] hover:bg-[var(--adm-accent-solid)] hover:text-white cursor-pointer"
+                        >
+                          <Wrench className="size-3" />
+                          Xử lý
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--adm-border)] text-xs text-[var(--adm-text-2)]">
+            <span>
+              Trang {pagination.page} / {pagination.totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer"
+              >
+                Trước
+              </button>
+              <button
+                type="button"
+                disabled={page >= pagination.totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                className="px-3 py-1 rounded border border-[var(--adm-border)] disabled:opacity-40 cursor-pointer"
+              >
+                Sau
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {registerOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[var(--adm-text-1)]">Kích hoạt bảo hành mới</h2>
+              <button type="button" onClick={() => setRegisterOpen(false)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer">
+                <X className="size-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                registerMutation.mutate({
+                  orderItemId: Number(regForm.orderItemId),
+                  serialOrImei: regForm.serialOrImei.trim(),
+                  warrantyMonths: Number(regForm.warrantyMonths || 12),
+                });
+              }}
+              className="space-y-3"
+            >
+              <input
+                type="number"
+                required
+                min={1}
+                placeholder="ID sản phẩm trong đơn hàng (orderItemId)"
+                value={regForm.orderItemId}
+                onChange={(e) => setRegForm((s) => ({ ...s, orderItemId: e.target.value }))}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+              <input
+                type="text"
+                required
+                minLength={4}
+                placeholder="Mã IMEI / Serial"
+                value={regForm.serialOrImei}
+                onChange={(e) => setRegForm((s) => ({ ...s, serialOrImei: e.target.value }))}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+              <input
+                type="number"
+                min={1}
+                max={60}
+                placeholder="Số tháng bảo hành"
+                value={regForm.warrantyMonths}
+                onChange={(e) => setRegForm((s) => ({ ...s, warrantyMonths: e.target.value }))}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setRegisterOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] cursor-pointer">
+                  Hủy
+                </button>
+                <button type="submit" disabled={registerMutation.isPending} className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white cursor-pointer">
+                  {registerMutation.isPending ? "Đang lưu..." : "Kích hoạt"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {claimTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--adm-text-1)]">Cập nhật bảo hành</h2>
+                <p className="text-xs font-mono text-[var(--adm-text-3)]">{claimTarget.serialOrImei}</p>
+              </div>
+              <button type="button" onClick={() => setClaimTarget(null)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer">
+                <X className="size-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                claimMutation.mutate({ id: claimTarget.id, payload: claimForm });
+              }}
+              className="space-y-3"
+            >
+              <select
+                value={claimForm.status}
+                onChange={(e) => setClaimForm((s) => ({ ...s, status: e.target.value }))}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              >
+                {Object.entries(STATUS_META).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                rows={3}
+                required
+                minLength={2}
+                placeholder="Ghi chú xử lý kỹ thuật..."
+                value={claimForm.note}
+                onChange={(e) => setClaimForm((s) => ({ ...s, note: e.target.value }))}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setClaimTarget(null)} className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] cursor-pointer">
+                  Hủy
+                </button>
+                <button type="submit" disabled={claimMutation.isPending} className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white cursor-pointer">
+                  {claimMutation.isPending ? "Đang lưu..." : "Lưu cập nhật"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </AdminPageShell>
+  );
+};
+
+export default WarrantyManage;

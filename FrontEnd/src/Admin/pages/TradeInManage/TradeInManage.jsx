@@ -1,0 +1,290 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw, Search, X, CheckCircle2, Clock, XCircle, ArrowLeftRight } from "lucide-react";
+import AdminPageShell from "../../components/AdminPageShell";
+import {
+  getAdminTradeInRequestsApi,
+  updateAdminTradeInQuoteApi,
+} from "../../../api/phase1AdminApi";
+import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
+import { formatCurrency as formatPrice } from "../../../utils/format";
+
+const STATUS_META = {
+  pending: { label: "Chờ báo giá", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  quoted: { label: "Đã báo giá", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  accepted: { label: "Khách đã chốt", cls: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" },
+  completed: { label: "Hoàn tất", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  rejected: { label: "Từ chối", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+};
+
+const TradeInManage = () => {
+  const queryClient = useQueryClient();
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [offerPrice, setOfferPrice] = useState("");
+  const [nextStatus, setNextStatus] = useState("quoted");
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["admin-trade-in", statusFilter],
+    queryFn: async () => {
+      const res = await getAdminTradeInRequestsApi({
+        status: statusFilter === "all" ? undefined : statusFilter,
+      });
+      return res?.data ?? res;
+    },
+  });
+
+  const rows = Array.isArray(data) ? data : data?.items || [];
+  const filteredRows = rows.filter((item) => {
+    if (!search.trim()) return true;
+    const q = search.trim().toLowerCase();
+    return (
+      String(item.deviceModel || "").toLowerCase().includes(q) ||
+      String(item.customerName || "").toLowerCase().includes(q) ||
+      String(item.customerPhone || "").toLowerCase().includes(q)
+    );
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }) => updateAdminTradeInQuoteApi(id, payload),
+    onSuccess: () => {
+      showSuccessToast("Đã cập nhật báo giá thu cũ đổi mới.");
+      queryClient.invalidateQueries({ queryKey: ["admin-trade-in"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-counters"] });
+      setSelected(null);
+    },
+    onError: (err) => {
+      showErrorToast(err?.response?.data?.errMessage || "Không thể cập nhật yêu cầu.");
+    },
+  });
+
+  const openQuoteModal = (item) => {
+    setSelected(item);
+    setOfferPrice(item.finalOfferPrice ?? item.aiEstimatedMax ?? "");
+    setNextStatus(item.status === "pending" ? "quoted" : item.status);
+  };
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    if (!selected) return;
+    updateMutation.mutate({
+      id: selected.id,
+      payload: {
+        status: nextStatus,
+        finalOfferPrice: offerPrice === "" ? null : Number(offerPrice),
+      },
+    });
+  };
+
+  return (
+    <AdminPageShell
+      title="Quản lý Thu cũ đổi mới"
+      subtitle="Tiếp nhận, thẩm định và cập nhật báo giá máy cũ từ khách hàng."
+      actions={
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] transition-colors cursor-pointer"
+        >
+          <RefreshCw className="size-4" />
+          Làm mới
+        </button>
+      }
+      filters={
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
+          <div className="flex flex-wrap gap-1.5">
+            {["all", "pending", "quoted", "accepted", "completed", "rejected"].map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setStatusFilter(key)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  statusFilter === key
+                    ? "bg-[var(--adm-accent-solid)] text-white"
+                    : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
+                }`}
+              >
+                {key === "all" ? "Tất cả" : STATUS_META[key]?.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-text-3)]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm tên máy, khách hàng..."
+              className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] focus:outline-none focus:ring-2 focus:ring-[var(--adm-accent)]"
+            />
+          </div>
+        </div>
+      }
+    >
+      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+        {isLoading ? (
+          <div className="p-8 space-y-3">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-12 rounded-lg bg-[var(--adm-surface-2)] animate-pulse" />
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="p-10 text-center space-y-2">
+            <XCircle className="size-8 mx-auto text-rose-500" />
+            <p className="text-sm font-medium text-[var(--adm-text-1)]">Không thể tải danh sách thu cũ.</p>
+          </div>
+        ) : filteredRows.length === 0 ? (
+          <div className="p-12 text-center space-y-2">
+            <ArrowLeftRight className="size-9 mx-auto text-[var(--adm-text-3)]" />
+            <p className="text-sm font-medium text-[var(--adm-text-2)]">Chưa có yêu cầu thu cũ nào.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
+                  <th className="py-3 px-4">Khách hàng</th>
+                  <th className="py-3 px-4">Thiết bị</th>
+                  <th className="py-3 px-4">Tình trạng</th>
+                  <th className="py-3 px-4">Ước tính AI</th>
+                  <th className="py-3 px-4">Giá chốt</th>
+                  <th className="py-3 px-4">Trạng thái</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--adm-border)]">
+                {filteredRows.map((item) => {
+                  const meta = STATUS_META[item.status] || STATUS_META.pending;
+                  return (
+                    <tr key={item.id} className="hover:bg-[var(--adm-surface-2)]/40 transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-[var(--adm-text-1)]">{item.customerName}</div>
+                        <div className="text-xs text-[var(--adm-text-3)]">{item.customerPhone}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-[var(--adm-text-1)]">{item.deviceModel}</div>
+                        <div className="text-xs text-[var(--adm-text-3)]">
+                          {item.deviceCategory}
+                          {item.storageCapacity ? ` • ${item.storageCapacity}` : ""}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">{item.conditionGrade}</td>
+                      <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">
+                        {item.aiEstimatedMin || item.aiEstimatedMax
+                          ? `${formatPrice(item.aiEstimatedMin || 0)} – ${formatPrice(item.aiEstimatedMax || 0)}`
+                          : "—"}
+                      </td>
+                      <td className="py-3 px-4 font-semibold text-[var(--adm-accent)]">
+                        {item.finalOfferPrice != null ? formatPrice(item.finalOfferPrice) : "Chưa chốt"}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>
+                          {item.status === "completed" ? (
+                            <CheckCircle2 className="size-3" />
+                          ) : (
+                            <Clock className="size-3" />
+                          )}
+                          {meta.label}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => openQuoteModal(item)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] hover:bg-[var(--adm-accent-solid)] hover:text-white transition-colors cursor-pointer"
+                        >
+                          Báo giá
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {selected && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] shadow-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--adm-text-1)]">Cập nhật báo giá</h2>
+                <p className="text-xs text-[var(--adm-text-3)] mt-0.5">
+                  {selected.deviceModel} — {selected.customerName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] text-[var(--adm-text-3)] cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {selected.conditionNotes && (
+              <div className="p-3 rounded-lg bg-[var(--adm-surface-2)] text-xs text-[var(--adm-text-2)]">
+                <span className="font-semibold text-[var(--adm-text-1)]">Ghi chú tình trạng: </span>
+                {selected.conditionNotes}
+              </div>
+            )}
+
+            <form onSubmit={handleSave} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1.5">
+                  Trạng thái
+                </label>
+                <select
+                  value={nextStatus}
+                  onChange={(e) => setNextStatus(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+                >
+                  {Object.entries(STATUS_META).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1.5">
+                  Giá đề xuất chính thức (VNĐ)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={10000}
+                  value={offerPrice}
+                  onChange={(e) => setOfferPrice(e.target.value)}
+                  placeholder="Nhập số tiền..."
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={updateMutation.isPending}
+                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] disabled:opacity-50 cursor-pointer"
+                >
+                  {updateMutation.isPending ? "Đang lưu..." : "Lưu báo giá"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </AdminPageShell>
+  );
+};
+
+export default TradeInManage;
