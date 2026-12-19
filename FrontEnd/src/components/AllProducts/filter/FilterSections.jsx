@@ -223,7 +223,7 @@ const FilterSections = ({
       {/* Technical Specs */}
       {attributes.length > 0 && (
         <FilterAccordion
-          title={t("products.specs")}
+          title={t("products.technicalSpecs")}
           icon={SlidersHorizontal}
           defaultOpen={false}
         >
