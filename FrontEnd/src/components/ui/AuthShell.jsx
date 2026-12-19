@@ -9,7 +9,7 @@ import {
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { m as Motion } from "framer-motion";
+import { m as Motion, AnimatePresence } from "framer-motion";
 import Logo from "./Logo";
 import LanguageSwitcher from "../shared/LanguageSwitcher";
 import { useOptionalTheme } from "../../context/useTheme";
@@ -42,32 +42,53 @@ const AuthShell = ({
    * VARIANT: STOREFRONT — Minimalist Editorial Split-Screen (Linear / Vercel)
    * ========================================================================= */
   if (isStorefrontSplit) {
+    const isRegisterTab = activeAuthTab === "register";
+    const slideDir = isRegisterTab ? 1 : -1;
+
     return (
-      <div className="min-h-dvh w-full bg-white dark:bg-[#070b14] text-slate-900 dark:text-slate-100 grid grid-cols-1 lg:grid-cols-12 overflow-x-clip">
+      <div className="min-h-dvh lg:h-dvh lg:overflow-hidden w-full bg-white dark:bg-[#070b14] text-slate-900 dark:text-slate-100 grid grid-cols-1 lg:grid-cols-12 overflow-x-clip">
         {/* Left Editorial Visual Panel (Desktop) */}
-        <aside className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden flex-col justify-between p-10 xl:p-14 border-r border-slate-200/80 dark:border-slate-800/80 bg-[#f7f9fc] dark:bg-[#050811]">
+        <aside className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden flex-col justify-between p-8 xl:p-11 border-r border-slate-200/80 dark:border-slate-800/80 bg-[#f7f9fc] dark:bg-[#050811]">
           {/* Swiss Technical Coordinate Grid */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.045)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(148,163,184,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.055)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_90%_80%_at_35%_40%,#000_45%,transparent_100%)]"
           />
 
-          {/* Indigo–Electric Blue Ambient Mesh */}
-          <div
+          {/* Indigo–Electric Blue Ambient Mesh (Smooth drift on tab switch) */}
+          <Motion.div
             aria-hidden="true"
+            animate={{
+              x: isRegisterTab ? 48 : 0,
+              y: isRegisterTab ? 24 : 0,
+              scale: isRegisterTab ? 1.08 : 1,
+            }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute -top-32 -left-28 size-[520px] rounded-full bg-indigo-500/12 dark:bg-indigo-500/18 blur-3xl"
           />
-          <div
+          <Motion.div
             aria-hidden="true"
+            animate={{
+              x: isRegisterTab ? -40 : 0,
+              y: isRegisterTab ? -28 : 0,
+              scale: isRegisterTab ? 1.06 : 1,
+            }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute bottom-[-120px] right-[-60px] size-[480px] rounded-full bg-blue-500/12 dark:bg-blue-500/16 blur-3xl"
           />
 
-          {/* Lightweight Abstract Tech SVG (Concentric Signals & Circuit Coordinates) */}
-          <svg
+          {/* Lightweight Abstract Tech SVG (Parallax reacts to Login / Register switch) */}
+          <Motion.svg
             aria-hidden="true"
             viewBox="0 0 800 800"
             fill="none"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-75 dark:opacity-55"
+            animate={{
+              x: isRegisterTab ? -22 : 0,
+              y: isRegisterTab ? 14 : 0,
+              rotate: isRegisterTab ? 6 : 0,
+            }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-75 dark:opacity-55 will-change-transform"
             preserveAspectRatio="xMidYMid slice"
           >
             <defs>
@@ -103,7 +124,7 @@ const AuthShell = ({
             {/* Fine tick crosshair */}
             <line x1="560" y1="220" x2="560" y2="300" stroke="#4f46e5" strokeOpacity="0.2" strokeWidth="1" />
             <line x1="520" y1="260" x2="600" y2="260" stroke="#4f46e5" strokeOpacity="0.2" strokeWidth="1" />
-          </svg>
+          </Motion.svg>
 
           {/* Top Bar: Brand + Minimal Live Indicator */}
           <div className="relative z-10 flex items-center justify-between gap-4">
@@ -115,14 +136,14 @@ const AuthShell = ({
           </div>
 
           {/* Center-Bottom Editorial Typography + Hairline Metric Strip */}
-          <div className="relative z-10 max-w-xl space-y-8 my-auto pt-12">
-            <div className="space-y-4">
+          <div className="relative z-10 max-w-xl space-y-6 my-auto py-4">
+            <div className="space-y-3">
               <p className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-blue-400">
                 <span className="h-px w-6 bg-indigo-600/60 dark:bg-blue-400/60" aria-hidden="true" />
                 <span>{t("auth:showcase.storefrontEyebrow")}</span>
               </p>
 
-              <h2 className="text-3xl xl:text-[44px] font-bold tracking-[-0.03em] text-slate-900 dark:text-white leading-[1.08]">
+              <h2 className="text-3xl xl:text-[42px] font-bold tracking-[-0.03em] text-slate-900 dark:text-white leading-[1.08]">
                 {t("auth:showcase.storefrontTitle")}
               </h2>
 
@@ -132,7 +153,7 @@ const AuthShell = ({
             </div>
 
             {/* Minimal Hairline Metric Strip (No Boxy Cards) */}
-            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-slate-200/90 dark:border-slate-800/90">
+            <div className="grid grid-cols-3 gap-6 pt-5 border-t border-slate-200/90 dark:border-slate-800/90">
               <div className="min-w-0 space-y-1">
                 <p className="text-lg xl:text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
                   {t("auth:showcase.storefrontMetric1Value")}
@@ -161,16 +182,16 @@ const AuthShell = ({
           </div>
 
           {/* Bottom Hairline Metadata */}
-          <div className="relative z-10 flex items-center justify-between text-[11px] font-mono tracking-wider text-slate-400 dark:text-slate-500 pt-5 border-t border-slate-200/70 dark:border-slate-800/70">
+          <div className="relative z-10 flex items-center justify-between text-[11px] font-mono tracking-wider text-slate-400 dark:text-slate-500 pt-4 border-t border-slate-200/70 dark:border-slate-800/70">
             <span>TIENTECH-SHOP</span>
             <span>TLS 1.3 · 2FA READY</span>
           </div>
         </aside>
 
         {/* Right Flat Authentication Surface */}
-        <main className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between px-5 py-6 sm:px-10 sm:py-8 xl:px-12 bg-white dark:bg-[#070b14] min-w-0">
+        <main className="lg:col-span-6 xl:col-span-5 lg:h-dvh lg:overflow-y-auto flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-5 xl:px-10 bg-white dark:bg-[#070b14] min-w-0">
           {/* Top Utility Bar */}
-          <div className="w-full max-w-[400px] mx-auto flex items-center justify-between gap-3">
+          <div className="w-full max-w-[420px] mx-auto flex items-center justify-between gap-3 shrink-0">
             <button
               type="button"
               onClick={() => navigate(backTo)}
@@ -187,7 +208,7 @@ const AuthShell = ({
                 onClick={toggleTheme}
                 aria-label={t("common:theme.toggle")}
                 title={theme === "light" ? t("common:theme.dark") : t("common:theme.light")}
-                className="size-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+                className="size-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 flex items-center justify-center transition-colors cursor-pointer"
               >
                 {theme === "light" ? (
                   <Moon className="size-4" aria-hidden="true" />
@@ -199,9 +220,9 @@ const AuthShell = ({
           </div>
 
           {/* Flat Form Container (No Heavy Card Box) */}
-          <div className="w-full max-w-[400px] mx-auto my-auto py-8 sm:py-10 min-w-0">
-            <div className="lg:hidden mb-6">
-              <Logo size="lg" />
+          <div className="w-full max-w-[420px] mx-auto my-auto py-3 sm:py-4 min-w-0">
+            <div className="lg:hidden mb-4">
+              <Logo size="md" />
             </div>
 
             {/* Underline Sliding Tab Switcher */}
@@ -209,7 +230,7 @@ const AuthShell = ({
               <div
                 role="tablist"
                 aria-label="Auth mode"
-                className="flex items-center gap-6 border-b border-slate-200 dark:border-slate-800 mb-7"
+                className="flex items-center gap-6 border-b border-slate-200 dark:border-slate-800 mb-4 sm:mb-5"
               >
                 {[
                   { id: "login", label: t("auth:showcase.tabLogin"), path: "/login" },
@@ -223,7 +244,7 @@ const AuthShell = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => !isActive && navigate(tab.path)}
-                      className={`relative pb-3 text-sm font-semibold transition-colors cursor-pointer ${
+                      className={`relative pb-2.5 text-sm font-semibold transition-colors cursor-pointer ${
                         isActive
                           ? "text-slate-900 dark:text-white"
                           : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
@@ -233,8 +254,8 @@ const AuthShell = ({
                       {isActive && (
                         <Motion.span
                           layoutId="storefrontAuthUnderline"
-                          transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                          className="absolute inset-x-0 -bottom-px h-[2px] bg-indigo-600 dark:bg-blue-400"
+                          transition={{ type: "spring", stiffness: 500, damping: 38, mass: 0.8 }}
+                          className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-indigo-600 dark:bg-blue-400 shadow-[0_1px_10px_rgba(79,70,229,0.5)] dark:shadow-[0_1px_10px_rgba(96,165,250,0.55)]"
                         />
                       )}
                     </button>
@@ -243,41 +264,47 @@ const AuthShell = ({
               </div>
             )}
 
-            {/* Header Copy */}
-            <div className="space-y-1.5 mb-6">
-              {badge && (
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] font-mono text-indigo-600 dark:text-blue-400">
-                  <FiShield className="size-3" aria-hidden="true" />
-                  <span>{badge}</span>
-                </span>
-              )}
-              <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-900 dark:text-white">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {subtitle}
-                </p>
-              )}
-            </div>
+            {/* Animated Header & Form Body (Directional slide + fade + blur) */}
+            <div className="overflow-x-clip">
+              <AnimatePresence mode="wait" initial={false}>
+                <Motion.div
+                  key={activeAuthTab || "auth-body"}
+                  initial={{ opacity: 0, x: slideDir * 22, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, x: slideDir * -18, filter: "blur(3px)" }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="min-w-0 will-change-transform"
+                >
+                  {/* Header Copy */}
+                  <div className="space-y-1 mb-4">
+                    {badge && (
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] font-mono text-indigo-600 dark:text-blue-400">
+                        <FiShield className="size-3" aria-hidden="true" />
+                        <span>{badge}</span>
+                      </span>
+                    )}
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-slate-900 dark:text-white">
+                      {title}
+                    </h1>
+                    {subtitle && (
+                      <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-snug">
+                        {subtitle}
+                      </p>
+                    )}
+                  </div>
 
-            {/* Animated Form Body */}
-            <Motion.div
-              key={activeAuthTab || "auth-body"}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              className="min-w-0"
-            >
-              {children}
-            </Motion.div>
+                  {children}
+                </Motion.div>
+              </AnimatePresence>
+            </div>
           </div>
 
-          {/* Bottom Minimal Footer */}
-          <div className="w-full max-w-[400px] mx-auto pt-4 flex items-center justify-between text-[11px] font-mono text-slate-400 dark:text-slate-500 lg:invisible">
+          {/* Bottom Minimal Footer (Mobile only so desktop takes 0 extra height) */}
+          <div className="w-full max-w-[420px] mx-auto pt-3 flex items-center justify-between text-[11px] font-mono text-slate-400 dark:text-slate-500 lg:hidden">
             <span>TIENTECH-SHOP</span>
             <span>TLS 1.3 · 2FA</span>
           </div>
+          <div className="hidden lg:block h-1 shrink-0" aria-hidden="true" />
         </main>
       </div>
     );

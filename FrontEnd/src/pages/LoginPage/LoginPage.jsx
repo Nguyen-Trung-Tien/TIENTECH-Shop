@@ -289,12 +289,12 @@ const LoginPage = () => {
             </Button>
           </form>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-3.5">
             {/* Instant Social Sign-In First (Flat Linear / Vercel flow) */}
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              className="w-full h-11 px-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer active:scale-[0.99]"
+              className="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-100 text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer active:scale-[0.99]"
             >
               <FcGoogle size={18} />
               <span>{t("auth:login.googleSignIn")}</span>
@@ -312,7 +312,7 @@ const LoginPage = () => {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmitLogin)} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmitLogin)} noValidate className="space-y-3">
               {loginIssue && (
                 <div
                   role="alert"
@@ -388,7 +388,7 @@ const LoginPage = () => {
                 placeholder={t("auth:login.emailPlaceholder")}
                 autoComplete="email"
                 icon={FiMail}
-                className="h-11 rounded-lg bg-slate-50/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-indigo-600/15"
+                className="h-10 rounded-lg bg-slate-50/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-indigo-600/15"
                 error={errors.email?.message}
                 required
                 {...register("email")}
@@ -401,7 +401,7 @@ const LoginPage = () => {
                 placeholder={t("auth:login.passwordPlaceholder")}
                 autoComplete="current-password"
                 icon={FiLock}
-                className="h-11 rounded-lg bg-slate-50/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-indigo-600/15"
+                className="h-10 rounded-lg bg-slate-50/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-blue-400 focus:ring-indigo-600/15"
                 error={errors.password?.message}
                 required
                 {...register("password")}
@@ -441,7 +441,7 @@ const LoginPage = () => {
                 loading={busy}
                 disabled={busy}
                 loadingText={t("auth:login.submitting")}
-                className="w-full h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm group"
+                className="w-full h-10 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm group"
               >
                 <span>{t("auth:login.submit")}</span>
                 {!busy && (
@@ -452,7 +452,7 @@ const LoginPage = () => {
           </div>
         )}
 
-        <div className="mt-7 pt-5 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5 text-center">
+        <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2 text-center">
           <p className="text-slate-500 dark:text-slate-400 text-xs">
             {t("auth:login.noAccount")}{" "}
             <Link
