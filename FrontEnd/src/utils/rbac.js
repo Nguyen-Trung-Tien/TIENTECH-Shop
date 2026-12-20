@@ -141,7 +141,20 @@ export const hasPermission = (role, permission) => {
   return perms.includes(permission);
 };
 
+export const hasAnyPermission = (role, permissions = []) => {
+  if (!Array.isArray(permissions) || permissions.length === 0) return false;
+  return permissions.some((p) => hasPermission(role, p));
+};
+
 export const isAdminRole = (role) => {
   const key = String(role || "").toLowerCase();
   return key === ROLES.ADMIN || key === ROLES.ROOT;
+};
+
+export const isStaffRole = (role) => {
+  const key = String(role || "").toLowerCase();
+  return (
+    key !== ROLES.CUSTOMER &&
+    Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, key)
+  );
 };

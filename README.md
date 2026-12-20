@@ -21,11 +21,11 @@
 
   <p>
     <img src="https://img.shields.io/badge/Models-40-blue?style=flat-square" alt="40 Models" />
-    <img src="https://img.shields.io/badge/Migrations-53_Append--Only-indigo?style=flat-square" alt="53 Migrations" />
+    <img src="https://img.shields.io/badge/Migrations-54_Append--Only-indigo?style=flat-square" alt="54 Migrations" />
     <img src="https://img.shields.io/badge/Services-72-teal?style=flat-square" alt="72 Services" />
-    <img src="https://img.shields.io/badge/BE_Tests-49_files-success?style=flat-square" alt="BE Tests" />
-    <img src="https://img.shields.io/badge/FE_Tests-43_files_(195_tests)-success?style=flat-square" alt="FE Tests" />
-    <img src="https://img.shields.io/badge/i18n-vi%2Fen_(7_namespaces)-orange?style=flat-square" alt="i18n" />
+    <img src="https://img.shields.io/badge/BE_Tests-52_files-success?style=flat-square" alt="BE Tests" />
+    <img src="https://img.shields.io/badge/FE_Tests-44_files_(200_tests)-success?style=flat-square" alt="FE Tests" />
+    <img src="https://img.shields.io/badge/i18n-vi%2Fen_(8_namespaces)-orange?style=flat-square" alt="i18n" />
   </p>
 
   <p>
@@ -64,14 +64,14 @@
 
 ## Quy mô mã nguồn hiện tại
 
-Số liệu quét trực tiếp từ repository (HEAD `ce2ec07`):
+Số liệu quét trực tiếp từ repository (HEAD `0c240cb`):
 
 | Thành phần | Backend (`BackEnd/`) | Frontend (`FrontEnd/`) |
 | :--- | :--- | :--- |
 | **Modules chính** | `36` route files · `33` controllers · `72` services | `27` storefront/auth pages · `23` Admin pages · `15` feature folders |
-| **Dữ liệu & Lịch trình** | `40` Sequelize models · `53` append-only migrations · `3` cron jobs | `7` i18n namespaces đồng bộ (`vi/` & `en/`) |
+| **Dữ liệu & Lịch trình** | `40` Sequelize models · `54` append-only migrations · `3` cron jobs | `8` i18n namespaces đồng bộ (`vi/` & `en/`, gồm `features.json`) |
 | **Bảo mật & Middleware** | `8` middlewares (Auth Fail-Closed `503`, RBAC, IDOR, Zod, Idempotency, Rate Limit, Cache-Control, Pagination) | `0` emoji (100% `lucide-react`) · Strict Light/Dark tokens · Anti-Scroll Admin |
-| **Kiểm thử tự động** | `49` Jest test files (`unit` + `integration`) | `43` Vitest test files (`195` tests passed) |
+| **Kiểm thử tự động** | `52` Jest test files (`unit` + `integration`) | `44` Vitest test files (`200` tests passed) |
 
 ---
 
@@ -87,13 +87,13 @@ Số liệu quét trực tiếp từ repository (HEAD `ce2ec07`):
   - **Bảo hành điện tử** (`/warranty-lookup`): tra cứu theo Serial/IMEI, gửi yêu cầu bảo hành (`WarrantyClaimModal`).
   - **Thu cũ đổi mới** (`/trade-in`): ước tính giá nhanh bằng AI & theo dõi thẩm định.
   - **Tech Hub CMS** (`/tech-hub`): bài viết công nghệ có Redis cache, buffered `viewCount`, `Cache-Control` và SEO `/sitemap.xml` + `/robots.txt`.
-  - **Hỗ trợ:** Live Chat real-time (Socket.IO), Support Tickets, Customer Hub (`/my-hub`), thông báo real-time & email.
+  - **Hỗ trợ & Bảo mật tài khoản:** Live Chat real-time (Socket.IO), Support Tickets, Customer Hub (`/my-hub` kèm **Smart Next-Step Banner** & tab **Thiết bị đăng nhập `userSession`** thu hồi phiên lạ), gợi ý điểm Loyalty/Voucher (`SmartSuggestionCard`) trong Giỏ hàng, thông báo real-time & email.
 
 ### Dành cho Quản trị viên (Admin Portal — `23` trang)
-- **Dashboard & Phân tích:** Bento KPIs, `AIInsightsWidget`, `RevenueForecastWidget`, biểu đồ doanh thu (`Recharts`), `AdminSearch` (`Ctrl + K`), badge đếm realtime bằng TanStack Query (`AdminLayout`).
-- **Vận hành & Đơn hàng:** `OrderManage`, `PaymentPage`, `InvoiceManage`, `InventoryManage`, `AbandonedCartsPage`, vận chuyển GHN/GHTK (kèm webhook xác thực HMAC-SHA256).
-- **Danh mục & Khuyến mãi:** `ProductManage` (biến thể ma trận + Flash Sale), `Categories`, `BrandManage`, `AttributeManage`, `VoucherManage`, `LoyaltyManage`, `ArticleManage`.
-- **CSKH & Quản trị hệ thống:** `UserManage` (Bulk actions & Audit logs), `ReviewPage`, `ContactManage`, `LiveChatConsole`, `TradeInManage`, `WarrantyManage`, `AuditLogManage`, `SystemSettingsPage`.
+- **Dashboard & Phân tích:** Bento KPIs, **`SmartActionStrip`** (engine gợi ý hành động ưu tiên `critical → warning → opportunity` + đồng bộ AI Vector trực tiếp), `AIInsightsWidget` (gắn lối tắt tạo nhanh Voucher/Nhập kho), `RevenueForecastWidget`, biểu đồ doanh thu (`Recharts`), `AdminSearch` & **`CommandPaletteModal` (`Ctrl + K`)** có nhóm **Quick Create** / **Smart Actions**, badge đếm realtime bằng TanStack Query (`AdminLayout`).
+- **Vận hành & Đơn hàng:** `OrderManage`, `PaymentPage`, `InvoiceManage`, `InventoryManage` (hỗ trợ `?action=restock`), `AbandonedCartsPage` (nút **Tạo Voucher cứu giỏ**), vận chuyển GHN/GHTK (kèm webhook xác thực HMAC-SHA256).
+- **Danh mục & Khuyến mãi:** `ProductManage` (biến thể ma trận + Flash Sale), `Categories`, `BrandManage`, `AttributeManage`, `VoucherManage` (hỗ trợ `?preset=recovery`), `LoyaltyManage`, `ArticleManage`.
+- **CSKH & Quản trị hệ thống:** `UserManage` (Bulk actions & Audit logs), `ReviewPage`, `ContactManage`, `LiveChatConsole`, `TradeInManage`, `WarrantyManage` (hỗ trợ `?action=create`), `AuditLogManage`, `SystemSettingsPage` (kèm **`VectorIndexCard`** theo dõi & sync/reload AI Embeddings).
 
 ---
 
@@ -175,14 +175,16 @@ graph TD
 
 ```text
 TIENTECH-Shop/
-├── .github/workflows/       # GitHub Pure CI/CD & React Doctor
+├── .github/
+│   ├── dependabot.yml       # Cập nhật npm (root/BE/FE) & GitHub Actions hàng tuần
+│   └── workflows/           # GitHub Pure CI/CD, Security Scan (Trivy) & React Doctor
 ├── BackEnd/
 │   ├── src/
 │   │   ├── config/          # DB pool, Redis (singleflight/hash), Cloudinary, Passport, Zod env
 │   │   ├── controllers/     # 33 Controllers (Envelope JSON + Socket.IO io wiring)
 │   │   ├── cron/            # 3 Cron jobs (order, inventory, alert)
 │   │   ├── middleware/      # 8 Middlewares (auth, RBAC, IDOR, idempotency, rateLimiter, cache, zod)
-│   │   ├── migrations/      # 53 Append-Only MySQL Migrations
+│   │   ├── migrations/      # 54 Append-Only MySQL Migrations
 │   │   ├── models/          # 40 Sequelize Models
 │   │   ├── repositories/    # ProductRepository
 │   │   ├── routes/          # 36 Express 5 Routers (gồm SeoRouter /sitemap.xml, /robots.txt)
@@ -190,7 +192,7 @@ TIENTECH-Shop/
 │   │   ├── services/        # 72 Services (ai, catalog, chat, common, compare, content, marketing, notification, order, product, shipping, system, user)
 │   │   ├── utils/           # Helpers (AppError, jwtHelper, logger, priceHelper, loyaltyHelper...)
 │   │   └── validators/      # Zod 4 schemas
-│   └── tests/               # 49 Jest test files (unit + integration)
+│   └── tests/               # 52 Jest test files (unit + integration)
 │
 ├── FrontEnd/
 │   ├── src/
@@ -201,12 +203,12 @@ TIENTECH-Shop/
 │   │   │   ├── shared/      # Shared widgets, hooks, SharePopover, ConfirmDialog, DataTable
 │   │   │   └── ...          # Header, Footer, Cart, Order, ProductCard (QuickViewModal), ChatBot...
 │   │   ├── features/        # 15 feature-sliced modules (compare, loyalty, flash-sale, pc-builder, tech-hub, trade-in, warranty, live-chat...)
-│   │   ├── locales/         # i18n JSON (vi/ & en/ — 7 namespaces)
+│   │   ├── locales/         # i18n JSON (vi/ & en/ — 8 namespaces gồm features.json)
 │   │   ├── pages/           # 27 Storefront & Auth pages
 │   │   ├── redux/           # Client UI state (user, cart, checkout)
 │   │   ├── routes/          # UserRoutes & AdminRoutes (lazy loaded)
 │   │   ├── styles/          # tokens.css, admin-tokens.css, motion.js
-│   │   └── tests/           # 43 Vitest test files (195 tests)
+│   │   └── tests/           # 44 Vitest test files (200 tests)
 │   └── vite.config.js       # Vite 7 + manualChunks code splitting
 │
 ├── deploy/local/            # Kubernetes manifests (MySQL, Redis, BE, FE)
@@ -272,15 +274,21 @@ npm run dev:frontend
 
 ## CI/CD & Quality Gates
 
-Pipeline GitHub Actions (`.github/workflows/github_only_cicd.yml`) chạy trên MySQL 8.0 + Redis 7 services:
+Hệ thống gồm 3 GitHub Actions workflows + Dependabot:
 
-1. **Migration Append-Only Gate** (`scripts/migration-gate.js`)
-2. **Security Audit** (`npm audit --audit-level=moderate`)
-3. **Backend** — idempotency migrate ×2, ESLint, Jest test suite
-4. **Feature & Security Regression Gate** (bao gồm `tests/unit/auditFixes.test.js`)
-5. **New Modules Smoke Check** (CMS, Loyalty, Shipping `verifyWebhookSignature`, Invoice, SEO, Redis helpers)
-6. **Frontend** — ESLint, `tsc --noEmit`, `i18n:check`, Vitest (`43` files / `195` tests), `vite build`
-7. **Docker Dry-Run / GHCR Push & GitHub Pages Deploy**
+1. **`.github/workflows/github_only_cicd.yml`** (chạy trên MySQL 8.0 + Redis 7 services):
+   - **Migration Append-Only Gate** (`scripts/migration-gate.js`)
+   - **Security Audit** (`npm audit --audit-level=moderate`)
+   - **Backend** — idempotency migrate ×2, ESLint, Jest test suite (`52` files)
+   - **Feature & Security Regression Gate** (gồm `auditFixes.test.js` & `smartSuggestionsAndI18n.test.js`)
+   - **New Modules Smoke Check** (CMS, Loyalty, Shipping `verifyWebhookSignature`, Invoice, SEO, Redis helpers)
+   - **Frontend** — ESLint, `tsc --noEmit`, `i18n:check` (`8` namespaces), Vitest (`44` files / `200` tests), `vite build`
+   - **Docker Dry-Run / GHCR Push & GitHub Pages Deploy**
+2. **`.github/workflows/security-scan.yml`** (PR/push + lịch `0 3 * * 1`):
+   - `trivy-fs-scan`: quét `vuln,secret,misconfig` (`CRITICAL,HIGH`, report-only)
+   - `workflow-and-i18n-guard`: kiểm tra nhanh `check-i18n.js` & `migration-gate.js`
+3. **`.github/workflows/react-doctor.yml`**: phân tích chất lượng, bảo mật & hiệu năng React.
+4. **`.github/dependabot.yml`**: tự động tạo PR cập nhật hàng tuần (gom nhóm) cho root, `BackEnd`, `FrontEnd` và `github-actions`.
 
 Chạy toàn bộ kiểm tra local trước khi tạo PR:
 

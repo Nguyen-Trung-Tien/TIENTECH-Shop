@@ -1,7 +1,9 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { isAdminRole, hasPermission } from "../../../utils/rbac";
 import {
   Sparkles,
   ArrowRight,
@@ -55,6 +57,8 @@ const PRIORITY_STYLES = {
 const SmartActionStrip = ({ dashboardData = {}, counters = {} }) => {
   const { t } = useTranslation("features");
   const queryClient = useQueryClient();
+  const user = useSelector((state) => state.user.user);
+  const canManageVector = isAdminRole(user?.role);
 
   const { data: vectorRes } = useQuery({
     queryKey: ["admin-vector-status"],
@@ -62,6 +66,7 @@ const SmartActionStrip = ({ dashboardData = {}, counters = {} }) => {
       const res = await getVectorStatusApi();
       return res?.data ?? res ?? null;
     },
+    enabled: canManageVector,
     staleTime: 60_000,
     retry: 1,
   });
@@ -79,16 +84,32 @@ const SmartActionStrip = ({ dashboardData = {}, counters = {} }) => {
     },
   });
 
-  const suggestions = useMemo(
-    () =>
-      buildAdminSmartSuggestions({
-        dashboardData,
-        counters,
-        vectorStatus,
-        maxItems: 6,
-      }),
-    [dashboardData, counters, vectorStatus],
-  );
+  const suggestions = useMemo(() => {
+    const raw = buildAdminSmartSuggestions({
+      dashboardData,
+      counters,
+      vectorStatus: canManageVector ? vectorStatus : null,
+      maxItems: 10,
+    });
+    const permByAction = {
+      cancelOrders: "orders:read",
+      returnOrders: "orders:read",
+      lowStock: "inventory:read",
+      abandonedCarts: "vouchers:read",
+      pendingTradeIns: "trade_in:read",
+      inRepairWarranties: "warranty:read",
+      createVoucher: "vouchers:read",
+      createArticle: "articles:manage",
+      viewForecast: "revenue:view",
+    };
+    return raw
+      .filter((item) => {
+        if (item.type === "syncVector") return canManageVector;
+        const perm = permByAction[item.id];
+        return !perm || hasPermission(user?.role, perm);
+      })
+      .slice(0, 6);
+  }, [dashboardData, counters, vectorStatus, canManageVector, user?.role]);
 
   return (
     <section className="adm-panel p-4 sm:p-5 space-y-3 min-w-0">

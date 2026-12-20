@@ -24,9 +24,11 @@ import {
   ReceiptText,
 } from "lucide-react";
 
+import { hasPermission, hasAnyPermission } from "../../utils/rbac";
+
 /**
  * Single Source of Truth for the Dual-Pane Admin Console navigation.
- * Shared by AdminRail, AdminSubNav, AdminTopbar, and CommandPaletteModal.
+ * Shared by AdminRail, AdminSubNav, AdminTopbar, Sidebar, and CommandPaletteModal.
  */
 export const getAdminDomains = (t) => [
   {
@@ -39,16 +41,19 @@ export const getAdminDomains = (t) => [
         to: "/admin/dashboard",
         label: t("sidebar.items.dashboard"),
         icon: LayoutDashboard,
+        permission: "dashboard:view",
       },
       {
         to: "/admin/revenue",
         label: t("sidebar.items.revenue"),
         icon: BarChart3,
+        permission: "revenue:view",
       },
       {
         to: "/admin/search",
         label: t("header.routes./admin/search"),
         icon: Search,
+        permission: "dashboard:view",
       },
     ],
   },
@@ -64,6 +69,7 @@ export const getAdminDomains = (t) => [
         label: t("sidebar.items.allOrders"),
         icon: ShoppingBag,
         exactNoTab: true,
+        permission: "orders:read",
       },
       {
         to: "/admin/orders?tab=cancel_requested",
@@ -71,6 +77,7 @@ export const getAdminDomains = (t) => [
         icon: ShoppingBag,
         badgeKey: "cancelRequestedCount",
         badgeTone: "rose",
+        permission: "orders:read",
       },
       {
         to: "/admin/orders?tab=return_requested",
@@ -78,16 +85,19 @@ export const getAdminDomains = (t) => [
         icon: ShoppingBag,
         badgeKey: "returnRequestedCount",
         badgeTone: "amber",
+        permission: "orders:read",
       },
       {
         to: "/admin/invoices",
         label: t("sidebar.items.invoices"),
         icon: ReceiptText,
+        permission: "invoices:read",
       },
       {
         to: "/admin/payment",
         label: t("sidebar.items.payment"),
         icon: CreditCard,
+        permission: "payments:read",
       },
     ],
   },
@@ -104,31 +114,37 @@ export const getAdminDomains = (t) => [
         icon: Package,
         badgeKey: "lowStockCount",
         badgeTone: "amber",
+        permission: "products:read",
       },
       {
         to: "/admin/categories",
         label: t("sidebar.items.categories"),
         icon: Layers,
+        permission: "categories:manage",
       },
       {
         to: "/admin/brands",
         label: t("sidebar.items.brands"),
         icon: Tag,
+        permission: "brands:manage",
       },
       {
         to: "/admin/attributes",
         label: t("sidebar.items.attributes"),
         icon: SlidersHorizontal,
+        permission: "attributes:manage",
       },
       {
         to: "/admin/inventory",
         label: t("sidebar.items.inventory"),
         icon: Boxes,
+        permission: "inventory:read",
       },
       {
         to: "/admin/articles",
         label: t("sidebar.items.articles"),
         icon: FileText,
+        permission: "articles:manage",
       },
     ],
   },
@@ -143,16 +159,19 @@ export const getAdminDomains = (t) => [
         to: "/admin/users",
         label: t("sidebar.items.users"),
         icon: Users,
+        permission: "users:read",
       },
       {
         to: "/admin/vouchers",
         label: t("sidebar.items.vouchers"),
         icon: TicketPercent,
+        permission: "vouchers:read",
       },
       {
         to: "/admin/loyalty",
         label: t("sidebar.items.loyalty"),
         icon: Award,
+        permission: "loyalty:manage",
       },
       {
         to: "/admin/abandoned-carts",
@@ -160,6 +179,7 @@ export const getAdminDomains = (t) => [
         icon: ShoppingCart,
         badgeKey: "abandonedCartsCount",
         badgeTone: "amber",
+        permission: "abandoned_carts:manage",
       },
       {
         to: "/admin/trade-in",
@@ -167,6 +187,7 @@ export const getAdminDomains = (t) => [
         icon: ArrowLeftRight,
         badgeKey: "pendingTradeInsCount",
         badgeTone: "amber",
+        permission: "trade_in:read",
       },
       {
         to: "/admin/warranties",
@@ -174,21 +195,25 @@ export const getAdminDomains = (t) => [
         icon: ShieldCheck,
         badgeKey: "inRepairWarrantiesCount",
         badgeTone: "rose",
+        permission: "warranty:read",
       },
       {
         to: "/admin/reviews",
         label: t("sidebar.items.reviews"),
         icon: MessageSquare,
+        permission: "reviews:read",
       },
       {
         to: "/admin/contacts",
         label: t("sidebar.items.contacts"),
         icon: Mail,
+        permission: "tickets:manage",
       },
       {
         to: "/admin/live-chat",
         label: t("sidebar.items.liveChat"),
         icon: MessageCircle,
+        permission: "live_chat:manage",
       },
     ],
   },
@@ -202,15 +227,29 @@ export const getAdminDomains = (t) => [
         to: "/admin/audit-logs",
         label: t("sidebar.items.auditLogs"),
         icon: ShieldAlert,
+        permission: "audit_logs:view",
       },
       {
         to: "/admin/settings",
         label: t("sidebar.items.settings"),
         icon: Settings2,
+        permission: "settings:manage",
       },
     ],
   },
 ];
+
+export const filterAdminDomainsByRole = (domains, role) =>
+  (domains || [])
+    .map((domain) => ({
+      ...domain,
+      items: (domain.items || []).filter((item) => {
+        if (!item.permission && !item.permissions) return true;
+        if (item.permissions) return hasAnyPermission(role, item.permissions);
+        return hasPermission(role, item.permission);
+      }),
+    }))
+    .filter((domain) => domain.items.length > 0);
 
 export const isAdminNavItemActive = (item, pathname, search) => {
   const fullPath = `${pathname}${search || ""}`;

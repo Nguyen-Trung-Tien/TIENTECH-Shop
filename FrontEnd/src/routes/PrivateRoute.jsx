@@ -4,26 +4,35 @@ import { useSelector } from "react-redux";
 import BrandLoader from "../components/Loading/BrandLoader";
 import ForbiddenPage from "../pages/Forbidden/ForbiddenPage";
 import { showErrorToast } from "../utils/toastHelper";
+import { isStaffRole, hasPermission, hasAnyPermission } from "../utils/rbac";
 
-const PrivateRoute = ({ requiredRole }) => {
+const PrivateRoute = ({ requiredRole, requiredPermission }) => {
   const { user, isAuthenticated, isInitializing } = useSelector(
     (state) => state.user,
   );
   const location = useLocation();
 
-  const allowedRoles = Array.isArray(requiredRole)
-    ? requiredRole
-    : requiredRole === "admin"
-      ? ["admin", "root"]
-      : requiredRole
-        ? [requiredRole]
-        : null;
+  const roleAllowed = (() => {
+    if (!requiredRole) return true;
+    if (requiredRole === "admin") {
+      return isStaffRole(user?.role);
+    }
+    const allowedRoles = Array.isArray(requiredRole)
+      ? requiredRole
+      : [requiredRole];
+    return allowedRoles.includes(user?.role);
+  })();
+
+  const permissionAllowed = (() => {
+    if (!requiredPermission) return true;
+    if (Array.isArray(requiredPermission)) {
+      return hasAnyPermission(user?.role, requiredPermission);
+    }
+    return hasPermission(user?.role, requiredPermission);
+  })();
 
   const isForbidden =
-    !isInitializing &&
-    isAuthenticated &&
-    allowedRoles &&
-    !allowedRoles.includes(user?.role);
+    !isInitializing && isAuthenticated && (!roleAllowed || !permissionAllowed);
 
   useEffect(() => {
     if (isForbidden) {

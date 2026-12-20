@@ -29,18 +29,23 @@ import {
 import { showInfoToast, showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import debounce from "../../../utils/debounce";
 import { formatCurrency } from "../../../utils/format";
-import { getAdminDomains } from "../../config/adminNavigation";
+import { getAdminDomains, filterAdminDomainsByRole } from "../../config/adminNavigation";
+import { useSelector } from "react-redux";
 
 const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
   const { t, i18n } = useTranslation(["common", "admin"]);
   const navigate = useNavigate();
+  const user = useSelector((state) => state.user.user);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState({ products: [], orders: [], users: [] });
   const [isLoading, setIsLoading] = useState(false);
 
   const navItems = useMemo(() => {
-    const domains = getAdminDomains((key) => t(`admin:${key}`));
+    const domains = filterAdminDomainsByRole(
+      getAdminDomains((key) => t(`admin:${key}`)),
+      user?.role,
+    );
     return domains.flatMap((d) =>
       d.items.map((item) => ({
         key: `${d.id}-${item.to}`,
@@ -50,7 +55,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
         icon: item.icon,
       })),
     );
-  }, [t]);
+  }, [t, user?.role]);
 
   useEffect(() => {
     if (!isOpen) return;

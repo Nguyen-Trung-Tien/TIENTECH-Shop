@@ -4,7 +4,9 @@ const AdminController = require("../controllers/AdminController");
 const {
   authenticateToken,
   authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const {
@@ -16,35 +18,35 @@ const {
 router.get(
   "/dashboard",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.DASHBOARD_VIEW),
   AdminController.getDashboard
 );
 
 router.get(
   "/counters",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.DASHBOARD_VIEW),
   AdminController.getAdminCounters
 );
 
 router.get(
   "/export-revenue",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.REVENUE_VIEW),
   AdminController.handleExportRevenue
 );
 
 router.get(
   "/ai-insights",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.DASHBOARD_VIEW),
   AdminController.handleAIInsights
 );
 
 router.post(
   "/generate-description",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   adminMutationLimiter,
   validate(generateDescriptionSchema),
   AdminController.handleGenerateDescription
@@ -53,14 +55,14 @@ router.post(
 router.get(
   "/revenue-forecast",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.REVENUE_VIEW),
   AdminController.handleRevenueForecast
 );
 
 router.get(
   "/global-search",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.DASHBOARD_VIEW),
   AdminController.handleGlobalSearch
 );
 

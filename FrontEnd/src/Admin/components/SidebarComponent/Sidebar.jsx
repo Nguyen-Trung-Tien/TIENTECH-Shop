@@ -8,7 +8,7 @@ import { logoutUserApi } from "../../../api/userApi";
 import { removeUser } from "../../../redux/userSlice";
 import { clearCart } from "../../../redux/cartSlice";
 import { showSuccessToast } from "../../../utils/toastHelper";
-import { getAdminDomains, isAdminNavItemActive } from "../../config/adminNavigation";
+import { getAdminDomains, filterAdminDomainsByRole, isAdminNavItemActive } from "../../config/adminNavigation";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import MediaThumb from "../MediaThumb";
 
@@ -27,11 +27,14 @@ const badgeToneClass = (tone, active) => {
 
 const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, counters = {} }) => {
   const { t } = useTranslation("admin");
-  const domains = useMemo(() => getAdminDomains(t), [t]);
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.user);
+  const domains = useMemo(
+    () => filterAdminDomainsByRole(getAdminDomains(t), user?.role),
+    [t, user?.role],
+  );
 
   const [loggingOut, setLoggingOut] = useState(false);
   const prevPathRef = useRef(`${location.pathname}${location.search}`);

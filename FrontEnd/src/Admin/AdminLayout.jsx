@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { getAdminCounters } from "../api/adminApi";
 import { BrandLoader } from "../components/Loading";
 import { useTheme } from "../context/useTheme";
-import { getAdminDomains, findActiveDomain } from "./config/adminNavigation";
+import { getAdminDomains, findActiveDomain, filterAdminDomainsByRole } from "./config/adminNavigation";
+import { isStaffRole } from "../utils/rbac";
 import Sidebar from "./components/SidebarComponent/Sidebar";
 import AdminTopbar from "./components/Shell/AdminTopbar";
 
@@ -19,7 +20,7 @@ const AdminLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isAdminUser = Boolean(user && ["admin", "root"].includes(user.role));
+  const isStaffUser = Boolean(user && isStaffRole(user.role));
 
   const { data: counters = {
     cancelRequestedCount: 0,
@@ -33,13 +34,16 @@ const AdminLayout = () => {
         ? res.data
         : { cancelRequestedCount: 0, returnRequestedCount: 0, lowStockCount: 0 };
     },
-    enabled: isAdminUser,
+    enabled: isStaffUser,
     refetchInterval: 60000,
     refetchIntervalInBackground: false,
     staleTime: 30000,
   });
 
-  const domains = useMemo(() => getAdminDomains(t), [t]);
+  const domains = useMemo(
+    () => filterAdminDomainsByRole(getAdminDomains(t), user?.role),
+    [t, user?.role],
+  );
   const activeDomain = useMemo(
     () => findActiveDomain(domains, location.pathname, location.search),
     [domains, location.pathname, location.search],

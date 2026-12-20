@@ -18,6 +18,7 @@ import { setUser } from "../../../redux/userSlice";
 import { Button, Input } from "../../../components/ui";
 import ForgotPasswordModal from "../../../components/ForgotPasswordModal/ForgotPasswordModal";
 import { appConfig } from "../../../config/runtimeConfig";
+import { isStaffRole } from "../../../utils/rbac";
 
 const AdminLogin = () => {
   const [rememberMe, setRememberMe] = useState(() => {
@@ -69,7 +70,7 @@ const AdminLogin = () => {
         ? await verify2faLoginApi(twoFactorState.tempToken, twoFactorCode.trim())
         : await loginUser(email, password);
       if (res.errCode === 0 && res.data?.requires2FA) {
-        if (!["admin", "root"].includes(res.data.user?.role)) {
+        if (!isStaffRole(res.data.user?.role)) {
           showErrorToast(t("auth:adminLogin.notAdmin"));
           return;
         }
@@ -79,7 +80,7 @@ const AdminLogin = () => {
       }
       if (res.errCode === 0 && res.data) {
         const { user } = res.data;
-        if (!["admin", "root"].includes(user.role)) {
+        if (!isStaffRole(user?.role)) {
           showErrorToast(t("auth:adminLogin.notAdmin"));
           setLoading(false);
           return;
