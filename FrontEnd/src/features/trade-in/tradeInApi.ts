@@ -9,6 +9,13 @@ export interface TradeInEstimateResult {
   source: "ai" | "heuristic";
 }
 
+export interface TradeInTargetProduct {
+  id: number;
+  name: string;
+  slug: string;
+  basePrice?: number;
+}
+
 export interface TradeInRequestItem {
   id: number;
   requestCode: string;
@@ -21,6 +28,10 @@ export interface TradeInRequestItem {
   estimatedMinPrice: number;
   estimatedMaxPrice: number;
   finalOfferPrice?: number | null;
+  aiAssessment?: TradeInEstimateResult | null;
+  targetProductId?: number | null;
+  targetProduct?: TradeInTargetProduct | null;
+  estimatedUpgradeDelta?: number | null;
   status: string;
   createdAt: string;
 }
@@ -41,6 +52,7 @@ export const createTradeInRequestApi = (payload: {
   storageCapacity?: string;
   conditionGrade: ConditionGrade;
   conditionNotes?: string;
+  targetProductId?: number | null;
 }) => axiosClient.post("/trade-in/request", payload);
 
 export const getMyTradeInRequestsApi = () => axiosClient.get("/trade-in/my-requests");

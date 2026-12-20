@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Search, X, CheckCircle2, Clock, XCircle, ArrowLeftRight } from "lucide-react";
+import { RefreshCw, Search, X, CheckCircle2, Clock, XCircle, ArrowLeftRight, Sparkles } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
 
@@ -67,7 +67,9 @@ const TradeInManage = () => {
 
   const openQuoteModal = (item) => {
     setSelected(item);
-    setOfferPrice(item.finalOfferPrice ?? item.aiEstimatedMax ?? "");
+    setOfferPrice(
+      item.finalOfferPrice ?? item.estimatedMaxPrice ?? item.aiEstimatedMax ?? ""
+    );
     setNextStatus(item.status === "pending" ? "quoted" : item.status);
   };
 
@@ -177,8 +179,8 @@ const TradeInManage = () => {
                       </td>
                       <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">{item.conditionGrade}</td>
                       <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">
-                        {item.aiEstimatedMin || item.aiEstimatedMax
-                          ? `${formatPrice(item.aiEstimatedMin || 0)} – ${formatPrice(item.aiEstimatedMax || 0)}`
+                        {item.estimatedMinPrice || item.estimatedMaxPrice || item.aiEstimatedMin || item.aiEstimatedMax
+                          ? `${formatPrice(item.estimatedMinPrice ?? item.aiEstimatedMin ?? 0)} – ${formatPrice(item.estimatedMaxPrice ?? item.aiEstimatedMax ?? 0)}`
                           : "—"}
                       </td>
                       <td className="py-3 px-4 font-semibold text-[var(--adm-accent)]">
@@ -244,6 +246,35 @@ const TradeInManage = () => {
               <div className="p-3 rounded-lg bg-[var(--adm-surface-2)] text-xs text-[var(--adm-text-2)]">
                 <span className="font-semibold text-[var(--adm-text-1)]">Ghi chú tình trạng: </span>
                 {selected.conditionNotes}
+              </div>
+            )}
+
+            {selected.aiAssessment?.reasoning && (
+              <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-xs text-[var(--adm-text-2)] space-y-1">
+                <div className="flex items-center gap-1.5 font-semibold text-indigo-600 dark:text-indigo-300">
+                  <Sparkles className="size-3.5 shrink-0" />
+                  <span>Báo cáo thẩm định AI</span>
+                </div>
+                <p className="leading-relaxed break-words">{selected.aiAssessment.reasoning}</p>
+              </div>
+            )}
+
+            {selected.targetProduct && (
+              <div className="p-3 rounded-lg bg-[var(--adm-surface-2)] text-xs flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[var(--adm-text-3)] block">Sản phẩm lên đời</span>
+                  <span className="font-semibold text-[var(--adm-text-1)] truncate block">
+                    {selected.targetProduct.name}
+                  </span>
+                </div>
+                {selected.estimatedUpgradeDelta != null && (
+                  <div className="text-right shrink-0">
+                    <span className="text-[var(--adm-text-3)] block">Bù thêm dự kiến</span>
+                    <span className="font-bold text-[var(--adm-accent)]">
+                      {formatPrice(selected.estimatedUpgradeDelta)}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 

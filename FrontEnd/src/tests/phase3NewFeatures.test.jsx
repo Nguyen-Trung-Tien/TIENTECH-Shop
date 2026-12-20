@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProductAlertButton from "../features/alerts/components/ProductAlertButton";
 import WarrantyLookupPage from "../features/warranty/WarrantyLookupPage";
 import TradeInPage from "../features/trade-in/TradeInPage";
@@ -30,10 +31,15 @@ describe("Phase 3 New Features UI", () => {
   });
 
   it("renders TradeInPage AI estimation form", () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     render(
-      <MemoryRouter>
-        <TradeInPage />
-      </MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <TradeInPage />
+        </MemoryRouter>
+      </QueryClientProvider>
     );
     expect(screen.getByText("Thu cũ đổi mới thông minh")).toBeInTheDocument();
     const input = screen.getByPlaceholderText(/iPhone 15 Pro Max/i);

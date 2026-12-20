@@ -22,6 +22,7 @@ import {
   createHandoffApi,
   getLiveChatMessagesApi,
   sendLiveChatMessageApi,
+  uploadLiveChatAttachmentApi,
   closeLiveChatSessionApi,
 } from "../../features/live-chat/liveChatApi";
 import { getSocket } from "../../utils/socket";
@@ -47,21 +48,23 @@ const readStoredLiveSession = () => {
 
 const mapServerMessageToBubble = (m, t) => {
   const time = m.createdAt ? new Date(m.createdAt) : new Date();
+  const attachments = Array.isArray(m.attachments) ? m.attachments : [];
   if (m.senderRole === "user") {
-    return { role: "user", content: m.content, time, recommendedProducts: [] };
+    return { role: "user", content: m.content, time, attachments, recommendedProducts: [] };
   }
   if (m.senderRole === "agent") {
     return {
       role: "assistant",
       content: t("chatbot.agentPrefix", { content: m.content }),
       time,
+      attachments,
       recommendedProducts: [],
     };
   }
   if (m.senderRole === "system") {
-    return { role: "assistant", content: `_${m.content}_`, time, recommendedProducts: [] };
+    return { role: "assistant", content: `_${m.content}_`, time, attachments: [], recommendedProducts: [] };
   }
-  return { role: "assistant", content: m.content, time, recommendedProducts: [] };
+  return { role: "assistant", content: m.content, time, attachments, recommendedProducts: [] };
 };
 
 const ChatBot = () => {
@@ -177,7 +180,16 @@ const ChatBot = () => {
       if (!msg || msg.sessionId !== liveSession.id) return;
       if (msg.senderRole === "agent") {
         setAgentJoined(true);
-        addMessage("assistant", t("chatbot.agentPrefix", { content: msg.content }));
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: t("chatbot.agentPrefix", { content: msg.content }),
+            time: msg.createdAt ? new Date(msg.createdAt) : new Date(),
+            attachments: Array.isArray(msg.attachments) ? msg.attachments : [],
+            recommendedProducts: [],
+          },
+        ]);
       } else if (msg.senderRole === "system") {
         if (String(msg.content || "").toLowerCase().includes("tham gia")) {
           setAgentJoined(true);
@@ -255,13 +267,36 @@ const ChatBot = () => {
   };
 
   const handleUnifiedSend = async (e) => {
-    if (liveSession && input.trim()) {
+    if (liveSession && (input.trim() || attachedImage)) {
       e?.preventDefault?.();
       const text = input.trim();
+      const fileToUpload = attachedImage;
       setInput("");
-      addMessage("user", text);
+      setAttachedImage(null);
       try {
-        await sendLiveChatMessageApi(liveSession.id, text, liveSession.guestToken);
+        let uploadedAttachments = [];
+        if (fileToUpload) {
+          const uploadRes = await uploadLiveChatAttachmentApi(fileToUpload);
+          if (uploadRes?.errCode === 0 && uploadRes.data) {
+            uploadedAttachments = [uploadRes.data];
+          }
+        }
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "user",
+            content: text || "[Hình ảnh đính kèm]",
+            time: new Date(),
+            attachments: uploadedAttachments,
+            recommendedProducts: [],
+          },
+        ]);
+        await sendLiveChatMessageApi(
+          liveSession.id,
+          text,
+          liveSession.guestToken,
+          uploadedAttachments,
+        );
       } catch (err) {
         showErrorToast(err, t("chatbot.liveSendErrorToast"));
       }

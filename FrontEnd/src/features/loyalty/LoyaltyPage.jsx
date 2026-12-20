@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Lock,
   History,
+  AlertTriangle,
 } from "lucide-react";
 import {
   LOYALTY_TIERS,
@@ -106,6 +107,8 @@ const LoyaltyPage = () => {
   });
 
   const userPoints = Number(summaryQuery.data?.points ?? user?.points ?? 0);
+  const expiringPoints = Number(summaryQuery.data?.expiringPoints ?? 0);
+  const expiringCutoffDays = Number(summaryQuery.data?.expiringCutoffDays ?? 30);
   const progress = getTierProgress(userPoints, summaryQuery.data?.rank || user?.rank);
   const rewards = Array.isArray(rewardsQuery.data) ? rewardsQuery.data : [];
   const historyItems = Array.isArray(historyQuery.data?.items) ? historyQuery.data.items : [];
@@ -342,6 +345,14 @@ const LoyaltyPage = () => {
             <History className="size-5 text-blue-600 dark:text-blue-400" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Lịch sử điểm gần đây</h2>
           </div>
+          {expiringPoints > 0 && (
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
+              <AlertTriangle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                Bạn có <strong>{expiringPoints.toLocaleString("vi-VN")} điểm</strong> sắp hết hạn trong vòng {expiringCutoffDays} ngày tới.
+              </span>
+            </div>
+          )}
           {!user ? (
             <p className="text-sm text-slate-500 py-6 text-center">Đăng nhập để xem lịch sử cộng / trừ điểm.</p>
           ) : historyQuery.isLoading ? (
@@ -355,7 +366,14 @@ const LoyaltyPage = () => {
               {historyItems.map((tx) => (
                 <div key={tx.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3 text-sm">
                   <div className="min-w-0">
-                    <p className="font-medium text-slate-800 dark:text-slate-200 truncate">{tx.description || tx.type}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium text-slate-800 dark:text-slate-200 truncate">{tx.description || tx.type}</p>
+                      {tx.type === "expire" && (
+                        <span className="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[10px] font-bold uppercase shrink-0">
+                          Hết hạn
+                        </span>
+                      )}
+                    </div>
                     <p className="text-[11px] text-slate-400">
                       {new Date(tx.createdAt).toLocaleDateString("vi-VN")}
                     </p>

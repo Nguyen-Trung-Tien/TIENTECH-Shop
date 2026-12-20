@@ -124,13 +124,27 @@ Trả về JSON thuần theo cấu trúc:
     };
   }
 
+  attachUpgradeDelta(row) {
+    const plain = typeof row.get === "function" ? row.get({ plain: true }) : { ...row };
+    const targetPrice = plain.targetProduct?.basePrice ? Number(plain.targetProduct.basePrice) : null;
+    const creditValue =
+      plain.finalOfferPrice !== null && plain.finalOfferPrice !== undefined
+        ? Number(plain.finalOfferPrice)
+        : Number(plain.estimatedMaxPrice || 0);
+    return {
+      ...plain,
+      estimatedUpgradeDelta:
+        targetPrice !== null ? Math.max(0, targetPrice - creditValue) : null,
+    };
+  }
+
   async getMyRequests(userId) {
     const rows = await db.TradeInRequest.findAll({
       where: { userId },
       order: [["createdAt", "DESC"]],
       include: [{ model: db.Product, as: "targetProduct", attributes: ["id", "name", "slug", "basePrice"] }],
     });
-    return { errCode: 0, data: rows };
+    return { errCode: 0, data: rows.map((r) => this.attachUpgradeDelta(r)) };
   }
 
   async getAllRequests({ page = 1, limit = 20, status } = {}) {
@@ -142,11 +156,11 @@ Trả về JSON thuần theo cấu trúc:
       limit: Math.min(100, Number(limit)),
       offset,
       order: [["createdAt", "DESC"]],
-      include: [{ model: db.Product, as: "targetProduct", attributes: ["id", "name", "slug"] }],
+      include: [{ model: db.Product, as: "targetProduct", attributes: ["id", "name", "slug", "basePrice"] }],
     });
     return {
       errCode: 0,
-      data: rows,
+      data: rows.map((r) => this.attachUpgradeDelta(r)),
       pagination: {
         totalItems: count,
         currentPage: Number(page),

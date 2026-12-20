@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Clock, CheckCircle2, Cpu, ArrowRight } from "lucide-react";
+import { ArrowLeft, Clock, CheckCircle2, Cpu, ArrowRight, Eye } from "lucide-react";
 import { getArticleBySlugApi } from "./articleApi";
 import { TECH_ARTICLES } from "./techArticles";
 import SeoHead from "../../components/shared/SeoHead";
@@ -94,6 +94,12 @@ const ArticleDetailPage = () => {
             <Clock className="size-3.5" />
             {article.readTime}
           </span>
+          {Number(article.viewCount) > 0 && (
+            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 tabular-nums">
+              <Eye className="size-3.5" />
+              {Number(article.viewCount).toLocaleString("vi-VN")} lượt xem
+            </span>
+          )}
           <span className="text-slate-400">
             {new Date(article.publishedAt).toLocaleDateString("vi-VN")}
           </span>

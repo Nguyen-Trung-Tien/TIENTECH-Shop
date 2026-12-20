@@ -4,6 +4,26 @@ const db = require("../../models");
 const { stripHtmlServer } = require("../../utils/htmlSanitizer");
 const { getPagination, getPagingData } = require("../../utils/paginationHelper");
 const NotificationService = require("../notification/NotificationService");
+const MediaService = require("../common/MediaService");
+
+const MAX_ATTACHMENTS_PER_MESSAGE = 3;
+const ALLOWED_ATTACHMENT_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+const sanitizeAttachments = (raw) => {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, MAX_ATTACHMENTS_PER_MESSAGE)
+    .filter((item) => item && typeof item.url === "string" && /^https?:\/\//i.test(item.url.trim()))
+    .map((item) => ({
+      url: String(item.url).trim().slice(0, 500),
+      publicId: item.publicId ? String(item.publicId).slice(0, 255) : null,
+      mimeType: ALLOWED_ATTACHMENT_MIMES.has(String(item.mimeType || "").toLowerCase())
+        ? String(item.mimeType).toLowerCase()
+        : "image/jpeg",
+      fileName: stripHtmlServer(String(item.fileName || "attachment")).slice(0, 120),
+      size: Number.isFinite(Number(item.size)) ? Math.max(0, Number(item.size)) : 0,
+    }));
+};
 
 class LiveChatService {
   async createHandoffSession({ userId = null, customerName = "Khách hàng", aiContextSummary = "", initialHistory = [] }, io = null) {
@@ -205,18 +225,43 @@ class LiveChatService {
     return { errCode: 0, data: { session, messages } };
   }
 
-  async sendMessage({ sessionId, senderRole, senderId = null, guestToken = null, content, isAdmin = false }, io = null) {
-    const cleanContent = stripHtmlServer(String(content || "")).trim();
-    if (!cleanContent) {
-      return { errCode: 1, statusCode: 400, errMessage: "Nội dung tin nhắn không được để trống." };
+  async uploadAttachment(file) {
+    if (!file || !file.buffer) {
+      return { errCode: 1, statusCode: 400, errMessage: "ATTACHMENT_REQUIRED" };
+    }
+    const mimeType = String(file.mimetype || "").toLowerCase();
+    if (!ALLOWED_ATTACHMENT_MIMES.has(mimeType)) {
+      return { errCode: 1, statusCode: 400, errMessage: "INVALID_FILE_TYPE" };
+    }
+    const uploaded = await MediaService.uploadValidatedImage(file, "live-chat");
+    if (uploaded.errCode !== 0) {
+      return { errCode: uploaded.errCode, statusCode: 400, errMessage: "INVALID_FILE_TYPE" };
+    }
+    return {
+      errCode: 0,
+      data: {
+        url: uploaded.data.imageUrl,
+        publicId: uploaded.data.publicId,
+        mimeType,
+        fileName: stripHtmlServer(String(file.originalname || "image")).slice(0, 120),
+        size: Number(file.size || file.buffer.length || 0),
+      },
+    };
+  }
+
+  async sendMessage({ sessionId, senderRole, senderId = null, guestToken = null, content, attachments = [], isAdmin = false }, io = null) {
+    const cleanContent = stripHtmlServer(String(content || "")).trim().slice(0, 2000);
+    const safeAttachments = sanitizeAttachments(attachments);
+    if (!cleanContent && safeAttachments.length === 0) {
+      return { errCode: 1, statusCode: 400, errMessage: "MESSAGE_CONTENT_OR_ATTACHMENT_REQUIRED" };
     }
 
     const session = await db.ChatSession.findByPk(sessionId);
     if (!session) {
-      return { errCode: 2, statusCode: 404, errMessage: "Không tìm thấy phiên chat." };
+      return { errCode: 2, statusCode: 404, errMessage: "CHAT_SESSION_NOT_FOUND" };
     }
     if (session.status === "closed") {
-      return { errCode: 3, statusCode: 400, errMessage: "Phiên chat đã kết thúc." };
+      return { errCode: 3, statusCode: 400, errMessage: "CHAT_SESSION_CLOSED" };
     }
 
     const isOwner =
@@ -224,14 +269,15 @@ class LiveChatService {
       (guestToken && session.guestToken && session.guestToken === guestToken);
 
     if (!isAdmin && !isOwner) {
-      return { errCode: 403, statusCode: 403, errMessage: "Không có quyền gửi tin nhắn vào phiên này." };
+      return { errCode: 403, statusCode: 403, errMessage: "FORBIDDEN" };
     }
 
     const msg = await db.ChatMessage.create({
       sessionId: session.id,
       senderRole: isAdmin ? "agent" : senderRole || "user",
       senderId,
-      content: cleanContent,
+      content: cleanContent || "[Hình ảnh đính kèm]",
+      attachments: safeAttachments.length > 0 ? safeAttachments : null,
       isRead: false,
     });
 

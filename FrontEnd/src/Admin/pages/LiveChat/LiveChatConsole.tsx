@@ -2,17 +2,19 @@ import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2, Bot, Sparkles, ArrowLeft } from "lucide-react";
+import { MessageSquare, Send, UserCheck, XCircle, RefreshCw, Trash2, Loader2, Bot, Sparkles, ArrowLeft, Paperclip, X } from "lucide-react";
 import {
   listLiveChatSessionsApi,
   assignLiveChatSessionApi,
   getLiveChatMessagesApi,
   sendLiveChatMessageApi,
+  uploadLiveChatAttachmentApi,
   closeLiveChatSessionApi,
   deleteLiveChatSessionApi,
   bulkDeleteLiveChatSessionsApi,
   LiveChatSessionItem,
   LiveChatMessageItem,
+  LiveChatAttachmentItem,
 } from "../../../features/live-chat/liveChatApi";
 import { queryKeys } from "../../../features/shared/queries/queryKeys";
 import { Button, Input } from "../../../components/ui";
@@ -77,6 +79,9 @@ export const LiveChatConsole: React.FC = () => {
   const [deletingId, setDeletingId] = useState<string>("");
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [sending, setSending] = useState(false);
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
+  const [pendingAttachments, setPendingAttachments] = useState<LiveChatAttachmentItem[]>([]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const {
@@ -214,17 +219,50 @@ export const LiveChatConsole: React.FC = () => {
     }
   };
 
+  const handleAttachmentChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (pendingAttachments.length >= 3) {
+      showErrorToast("Tối đa 3 ảnh mỗi tin nhắn.");
+      return;
+    }
+    setUploadingAttachment(true);
+    try {
+      const res = (await uploadLiveChatAttachmentApi(file)) as unknown as {
+        errCode?: number;
+        data?: LiveChatAttachmentItem;
+        errMessage?: string;
+      };
+      if (res?.errCode === 0 && res.data) {
+        setPendingAttachments((prev) => [...prev, res.data!]);
+      } else {
+        showErrorToast(res?.errMessage || "Tải ảnh thất bại.");
+      }
+    } catch (err) {
+      showErrorToast(err, "Tải ảnh thất bại.");
+    } finally {
+      setUploadingAttachment(false);
+    }
+  };
+
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedId || !reply.trim() || sending) return;
+    if (!selectedId || (!reply.trim() && pendingAttachments.length === 0) || sending) return;
     setSending(true);
     try {
-      const res = (await sendLiveChatMessageApi(selectedId, reply.trim())) as unknown as {
+      const res = (await sendLiveChatMessageApi(
+        selectedId,
+        reply.trim(),
+        null,
+        pendingAttachments
+      )) as unknown as {
         errCode?: number;
         data?: LiveChatMessageItem;
       };
       if (res?.errCode === 0 && res.data) {
         setReply("");
+        setPendingAttachments([]);
         if (!getSocket()) {
           queryClient.setQueryData(
             queryKeys.liveChat.messages(selectedId),
@@ -715,6 +753,25 @@ export const LiveChatConsole: React.FC = () => {
                           }`}
                         >
                           {m.content}
+                          {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {m.attachments.map((att, idx) => (
+                                <a
+                                  key={`${att.url}-${idx}`}
+                                  href={att.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="block rounded-lg overflow-hidden border border-white/20"
+                                >
+                                  <img
+                                    src={att.url}
+                                    alt={att.fileName || "attachment"}
+                                    className="w-28 h-28 object-cover"
+                                  />
+                                </a>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
@@ -728,18 +785,53 @@ export const LiveChatConsole: React.FC = () => {
                   {t("liveChatUi.sessionClosedNotice")}
                 </div>
               ) : (
-                <form onSubmit={handleSendReply} className="p-3 border-t border-slate-100 dark:border-dark-border flex gap-2">
-                  <div className="flex-1 min-w-0">
-                    <Input
-                      value={reply}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReply(e.target.value)}
-                      placeholder={t("liveChatUi.replyPlaceholder")}
+                <div className="border-t border-slate-100 dark:border-dark-border">
+                  {pendingAttachments.length > 0 && (
+                    <div className="px-3 pt-2.5 flex flex-wrap gap-2">
+                      {pendingAttachments.map((att, idx) => (
+                        <div key={`${att.url}-${idx}`} className="relative size-14 rounded-lg overflow-hidden border border-slate-200 dark:border-dark-border">
+                          <img src={att.url} alt={att.fileName} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setPendingAttachments((prev) => prev.filter((_, i) => i !== idx))}
+                            aria-label="Xóa ảnh đính kèm"
+                            className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-slate-900/75 text-white hover:bg-rose-600 cursor-pointer"
+                          >
+                            <X className="size-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <form onSubmit={handleSendReply} className="p-3 flex gap-2 items-center">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={handleAttachmentChange}
                     />
-                  </div>
-                  <Button type="submit" variant="primary" icon={Send} loading={sending}>
-                    Gửi
-                  </Button>
-                </form>
+                    <button
+                      type="button"
+                      disabled={uploadingAttachment || pendingAttachments.length >= 3}
+                      onClick={() => fileInputRef.current?.click()}
+                      aria-label="Đính kèm ảnh"
+                      className="p-2 rounded-xl border border-slate-200 dark:border-dark-border text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-surface disabled:opacity-40 cursor-pointer shrink-0"
+                    >
+                      {uploadingAttachment ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <Input
+                        value={reply}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReply(e.target.value)}
+                        placeholder={t("liveChatUi.replyPlaceholder")}
+                      />
+                    </div>
+                    <Button type="submit" variant="primary" icon={Send} loading={sending}>
+                      Gửi
+                    </Button>
+                  </form>
+                </div>
               )}
             </>
           ) : (

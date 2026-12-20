@@ -6,6 +6,7 @@ const { authenticateToken, optionalAuthenticateToken, authorizeRole } = require(
 const { validate } = require("../middleware/zodMiddleware");
 const { sessionIdParamSchema } = require("../validators/common.validator");
 const { generalLimiter } = require("../middleware/rateLimiter");
+const upload = require("./multer");
 
 const handoffSchema = z.object({
   body: z.object({
@@ -23,12 +24,26 @@ const handoffSchema = z.object({
   }),
 });
 
+const attachmentSchema = z.object({
+  url: z.string().url().max(500),
+  publicId: z.string().max(255).optional().nullable(),
+  mimeType: z.string().max(64).optional(),
+  fileName: z.string().max(120).optional(),
+  size: z.number().nonnegative().optional(),
+});
+
 const sendMessageSchema = z.object({
   params: sessionIdParamSchema.shape.params,
-  body: z.object({
-    content: z.string().trim().min(1, "Vui lòng nhập nội dung tin nhắn.").max(2000),
-    guestToken: z.string().optional().nullable(),
-  }),
+  body: z
+    .object({
+      content: z.string().trim().max(2000).optional().default(""),
+      attachments: z.array(attachmentSchema).max(3).optional().default([]),
+      guestToken: z.string().optional().nullable(),
+    })
+    .refine(
+      (data) => Boolean((data.content && data.content.length > 0) || (data.attachments && data.attachments.length > 0)),
+      { message: "MESSAGE_CONTENT_OR_ATTACHMENT_REQUIRED" }
+    ),
 });
 
 const bulkDeleteSchema = z.object({
@@ -38,6 +53,7 @@ const bulkDeleteSchema = z.object({
 });
 
 router.post("/handoff", optionalAuthenticateToken, generalLimiter, validate(handoffSchema), LiveChatController.handleCreateHandoff);
+router.post("/attachments", optionalAuthenticateToken, generalLimiter, upload.single("file"), LiveChatController.handleUploadAttachment);
 router.get("/admin/sessions", authenticateToken, authorizeRole(["admin"]), LiveChatController.handleListSessions);
 router.post("/admin/bulk-delete", authenticateToken, authorizeRole(["admin"]), validate(bulkDeleteSchema), LiveChatController.handleBulkDeleteSessions);
 router.post("/:sessionId/assign", authenticateToken, authorizeRole(["admin"]), validate(sessionIdParamSchema), LiveChatController.handleAssignSession);

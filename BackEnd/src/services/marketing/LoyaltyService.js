@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { Op } = require("sequelize");
 const db = require("../../models");
 const { calculateRankFromPoints } = require("../../utils/loyaltyHelper");
 const NotificationService = require("../notification/NotificationService");
@@ -21,6 +22,7 @@ const getLoyaltySummary = async (userId) => {
   );
   const nextTier = RANK_THRESHOLDS[Math.min(RANK_THRESHOLDS.length - 1, Math.max(0, currentIdx + 1))];
   const isMaxTier = currentIdx >= RANK_THRESHOLDS.length - 1;
+  const expiring = await getExpiringPointsPreview(userId, 30);
 
   return {
     errCode: 0,
@@ -30,8 +32,121 @@ const getLoyaltySummary = async (userId) => {
       nextRank: isMaxTier ? null : nextTier.rank,
       pointsToNextRank: isMaxTier ? 0 : Math.max(0, nextTier.minPoints - points),
       tiers: RANK_THRESHOLDS,
+      expiringPoints: expiring.expiringPoints,
+      expiringCutoffDays: expiring.daysAhead,
     },
   };
+};
+
+const computeFifoExpirablePoints = async (userId, cutoffDate, transaction = null) => {
+  const txOpts = transaction ? { transaction } : {};
+  const [earnedBefore, redeemedOrExpiredTotal] = await Promise.all([
+    db.LoyaltyTransaction.sum("points", {
+      where: {
+        userId,
+        type: "earn",
+        points: { [Op.gt]: 0 },
+        createdAt: { [Op.lte]: cutoffDate },
+      },
+      ...txOpts,
+    }),
+    db.LoyaltyTransaction.sum("points", {
+      where: {
+        userId,
+        type: { [Op.in]: ["redeem", "expire"] },
+        points: { [Op.lt]: 0 },
+      },
+      ...txOpts,
+    }),
+  ]);
+  const grossEarnedBefore = Math.max(0, Number(earnedBefore || 0));
+  const consumed = Math.abs(Number(redeemedOrExpiredTotal || 0));
+  return Math.max(0, grossEarnedBefore - consumed);
+};
+
+const getExpiringPointsPreview = async (userId, daysAhead = 30, retentionMonths = 12) => {
+  const user = await db.User.findByPk(userId, { attributes: ["id", "points"] });
+  if (!user || Number(user.points || 0) <= 0) {
+    return { expiringPoints: 0, daysAhead };
+  }
+  const cutoffDate = new Date();
+  cutoffDate.setMonth(cutoffDate.getMonth() - retentionMonths);
+  cutoffDate.setDate(cutoffDate.getDate() + daysAhead);
+  const rawExpirable = await computeFifoExpirablePoints(userId, cutoffDate);
+  const expiringPoints = Math.min(Number(user.points || 0), rawExpirable);
+  return { expiringPoints, daysAhead };
+};
+
+const expireOldPoints = async (io = null, retentionMonths = 12) => {
+  const cutoffDate = new Date();
+  cutoffDate.setMonth(cutoffDate.getMonth() - retentionMonths);
+
+  const candidateUsers = await db.LoyaltyTransaction.findAll({
+    attributes: [[db.sequelize.fn("DISTINCT", db.sequelize.col("userId")), "userId"]],
+    where: {
+      type: "earn",
+      points: { [Op.gt]: 0 },
+      createdAt: { [Op.lte]: cutoffDate },
+    },
+    raw: true,
+  });
+
+  let processedCount = 0;
+  let totalPointsExpired = 0;
+
+  for (const row of candidateUsers) {
+    const userId = row.userId;
+    const t = await db.sequelize.transaction();
+    try {
+      const user = await db.User.findByPk(userId, { transaction: t, lock: t.LOCK.UPDATE });
+      if (!user || Number(user.points || 0) <= 0) {
+        await t.rollback();
+        continue;
+      }
+      const rawExpirable = await computeFifoExpirablePoints(userId, cutoffDate, t);
+      const currentPoints = Number(user.points || 0);
+      const expireAmount = Math.min(currentPoints, rawExpirable);
+      if (expireAmount <= 0) {
+        await t.rollback();
+        continue;
+      }
+
+      const balanceAfter = Math.max(0, currentPoints - expireAmount);
+      const nextRank = calculateRankFromPoints(balanceAfter);
+      await user.update({ points: balanceAfter, rank: nextRank }, { transaction: t });
+      await db.LoyaltyTransaction.create(
+        {
+          userId: user.id,
+          type: "expire",
+          points: -expireAmount,
+          balanceAfter,
+          description: `Điểm thưởng quá hạn (${retentionMonths} tháng)`,
+        },
+        { transaction: t },
+      );
+
+      await t.commit();
+      processedCount += 1;
+      totalPointsExpired += expireAmount;
+
+      NotificationService.createNotification(
+        {
+          userId: user.id,
+          title: "Điểm thưởng đã hết hạn",
+          message: `${expireAmount} điểm tích lũy quá ${retentionMonths} tháng đã hết hạn. Số dư hiện tại: ${balanceAfter} điểm.`,
+          type: "promotion",
+          link: "/loyalty",
+          metadata: { expireAmount, balanceAfter, retentionMonths },
+        },
+        null,
+        io,
+      ).catch(() => {});
+    } catch {
+      await t.rollback();
+    }
+  }
+
+  return { errCode: 0, data: { processedCount, totalPointsExpired } };
 };
 
 const getLoyaltyHistory = async (userId, { page = 1, limit = 20 } = {}) => {
@@ -286,4 +401,6 @@ module.exports = {
   updateReward,
   deleteReward,
   adjustUserPoints,
+  getExpiringPointsPreview,
+  expireOldPoints,
 };

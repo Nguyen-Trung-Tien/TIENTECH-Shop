@@ -11,6 +11,7 @@ const SystemSettingService = require("./services/system/SystemSettingService");
 const { initOrderCron } = require("./cron/orderCron");
 const { initInventoryCron } = require("./cron/inventoryCron");
 const { initAlertCron } = require("./cron/alertCron");
+const { initLifecycleCron } = require("./cron/lifecycleCron");
 const { verifyAccessToken } = require("./utils/jwtHelper");
 const {
   redisClient,
@@ -94,6 +95,7 @@ if (process.env.NODE_ENV !== "test") {
   orderCronTask = initOrderCron();
   inventoryCronTask = initInventoryCron();
   alertCronTask = initAlertCron(() => io);
+  initLifecycleCron(() => io);
 
   const flashSaleJob = async () => {
     const lockToken = await acquireCronLock("flash_sale_expiry", 55);

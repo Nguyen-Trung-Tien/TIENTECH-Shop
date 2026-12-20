@@ -182,22 +182,32 @@ class WarrantyService {
     };
   }
 
-  async addWarrantyClaim(id, { status, note }, adminId, io = null) {
+  async addWarrantyClaim(id, { status, note, replacementSerial }, adminId, io = null) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {
-      return { errCode: 1, statusCode: 404, errMessage: "Không tìm thấy phiếu bảo hành." };
+      return { errCode: 1, statusCode: 404, errMessage: "WARRANTY_NOT_FOUND" };
+    }
+
+    const cleanNote = String(note || "").trim();
+    const targetStatus = status || record.status;
+    if (targetStatus === "void" && !cleanNote) {
+      return { errCode: 1, statusCode: 400, errMessage: "WARRANTY_VOID_REASON_REQUIRED" };
     }
 
     const history = Array.isArray(record.claimHistory) ? [...record.claimHistory] : [];
-    history.push({
-      action: status || record.status,
-      note: String(note || "").trim(),
+    const entry = {
+      action: targetStatus,
+      note: cleanNote,
       adminId,
       at: new Date().toISOString(),
-    });
+    };
+    if (targetStatus === "replaced" && replacementSerial && String(replacementSerial).trim()) {
+      entry.replacementSerial = String(replacementSerial).trim().toUpperCase();
+    }
+    history.push(entry);
 
     await record.update({
-      status: status || record.status,
+      status: targetStatus,
       claimHistory: history,
     });
 
@@ -206,10 +216,10 @@ class WarrantyService {
         {
           userId: record.userId,
           title: "Cập nhật trạng thái bảo hành",
-          message: `Phiếu bảo hành ${record.serialOrImei} đã chuyển sang "${status || record.status}"${note ? `: ${String(note).trim()}` : "."}`,
+          message: `Phiếu bảo hành ${record.serialOrImei} đã chuyển sang "${targetStatus}"${cleanNote ? `: ${cleanNote}` : "."}`,
           type: "order",
           link: "/warranty-lookup",
-          metadata: { warrantyId: record.id, serialOrImei: record.serialOrImei, status: status || record.status },
+          metadata: { warrantyId: record.id, serialOrImei: record.serialOrImei, status: targetStatus },
         },
         null,
         io,
@@ -217,6 +227,47 @@ class WarrantyService {
     }
 
     return { errCode: 0, errMessage: "Đã cập nhật trạng thái bảo hành.", data: record };
+  }
+
+  async expireOutdatedRecords(io = null) {
+    const { Op } = require("sequelize");
+    const now = new Date();
+    const outdated = await db.WarrantyRecord.findAll({
+      where: {
+        status: "active",
+        endDate: { [Op.lt]: now },
+      },
+      limit: 500,
+    });
+
+    let expiredCount = 0;
+    for (const record of outdated) {
+      const history = Array.isArray(record.claimHistory) ? [...record.claimHistory] : [];
+      history.push({
+        action: "expired",
+        note: "Tự động chuyển trạng thái hết hạn bảo hành.",
+        at: now.toISOString(),
+      });
+      await record.update({ status: "expired", claimHistory: history });
+      expiredCount += 1;
+
+      if (record.userId) {
+        NotificationService.createNotification(
+          {
+            userId: record.userId,
+            title: "Phiếu bảo hành đã hết hạn",
+            message: `Phiếu bảo hành cho Serial/IMEI ${record.serialOrImei} đã hết hạn hiệu lực.`,
+            type: "order",
+            link: "/warranty-lookup",
+            metadata: { warrantyId: record.id, serialOrImei: record.serialOrImei, status: "expired" },
+          },
+          null,
+          io,
+        ).catch(() => {});
+      }
+    }
+
+    return { errCode: 0, data: { expiredCount } };
   }
 
   async requestCustomerClaim(id, { note, issueImages = [] }, userId, io = null) {

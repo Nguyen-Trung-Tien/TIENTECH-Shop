@@ -9,11 +9,20 @@ export interface LiveChatSessionItem {
   assignedAdminId?: number | null;
 }
 
+export interface LiveChatAttachmentItem {
+  url: string;
+  publicId?: string | null;
+  mimeType: string;
+  fileName: string;
+  size: number;
+}
+
 export interface LiveChatMessageItem {
   id: number;
   sessionId: string;
   senderRole: "user" | "ai" | "agent" | "system";
   content: string;
+  attachments?: LiveChatAttachmentItem[] | null;
   createdAt: string;
 }
 
@@ -40,14 +49,23 @@ export const getLiveChatMessagesApi = (sessionId: string, guestToken?: string | 
     headers: guestToken ? { "X-Chat-Guest-Token": guestToken } : undefined,
   });
 
+export const uploadLiveChatAttachmentApi = (file: File) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  return axiosClient.post("/live-chat/attachments", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+};
+
 export const sendLiveChatMessageApi = (
   sessionId: string,
   content: string,
-  guestToken?: string | null
+  guestToken?: string | null,
+  attachments: LiveChatAttachmentItem[] = []
 ) =>
   axiosClient.post(
     `/live-chat/${sessionId}/messages`,
-    { content, guestToken },
+    { content, guestToken, attachments },
     { headers: guestToken ? { "X-Chat-Guest-Token": guestToken } : undefined }
   );
 

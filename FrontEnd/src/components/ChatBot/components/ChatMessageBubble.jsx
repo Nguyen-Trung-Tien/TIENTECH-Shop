@@ -43,6 +43,26 @@ const ChatMessageBubble = ({ msg, index, copiedIdx, onCopy }) => {
           >
             <FormattedText text={msg.content} />
 
+            {Array.isArray(msg.attachments) && msg.attachments.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {msg.attachments.map((att, attIdx) => (
+                  <a
+                    key={`${att.url}-${attIdx}`}
+                    href={att.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-lg overflow-hidden border border-white/25"
+                  >
+                    <img
+                      src={att.url}
+                      alt={att.fileName || "attachment"}
+                      className="w-28 h-28 object-cover"
+                    />
+                  </a>
+                ))}
+              </div>
+            )}
+
             {msg.role === "assistant" && (
               <button
                 type="button"

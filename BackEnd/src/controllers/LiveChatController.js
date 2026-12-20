@@ -57,6 +57,15 @@ const handleGetMessages = async (req, res) => {
   }
 };
 
+const handleUploadAttachment = async (req, res) => {
+  try {
+    const result = await LiveChatService.uploadAttachment(req.file);
+    return handleResponse(res, result, 201);
+  } catch (e) {
+    return handleError(res, e, "handleUploadAttachment");
+  }
+};
+
 const handleSendMessage = async (req, res) => {
   try {
     const io = req.app.get("io");
@@ -68,6 +77,7 @@ const handleSendMessage = async (req, res) => {
         senderId: req.user?.id || null,
         guestToken: req.headers["x-chat-guest-token"] || req.body.guestToken || null,
         content: req.body.content,
+        attachments: req.body.attachments || [],
         isAdmin,
       },
       io
@@ -122,6 +132,7 @@ module.exports = {
   handleListSessions,
   handleAssignSession,
   handleGetMessages,
+  handleUploadAttachment,
   handleSendMessage,
   handleCloseSession,
   handleDeleteSession,

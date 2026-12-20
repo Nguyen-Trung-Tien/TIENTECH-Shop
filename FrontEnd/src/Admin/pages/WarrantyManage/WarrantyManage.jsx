@@ -28,7 +28,7 @@ const WarrantyManage = () => {
   const [regForm, setRegForm] = useState({ orderItemId: "", serialOrImei: "", warrantyMonths: 12 });
 
   const [claimTarget, setClaimTarget] = useState(null);
-  const [claimForm, setClaimForm] = useState({ status: "in_repair", note: "" });
+  const [claimForm, setClaimForm] = useState({ status: "in_repair", note: "", replacementSerial: "" });
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-warranties", statusFilter, search, page],
@@ -185,7 +185,7 @@ const WarrantyManage = () => {
                           type="button"
                           onClick={() => {
                             setClaimTarget(w);
-                            setClaimForm({ status: w.status, note: "" });
+                            setClaimForm({ status: w.status, note: "", replacementSerial: "" });
                           }}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] hover:bg-[var(--adm-accent-solid)] hover:text-white cursor-pointer"
                         >
@@ -301,11 +301,24 @@ const WarrantyManage = () => {
                   </option>
                 ))}
               </select>
+              {claimForm.status === "replaced" && (
+                <input
+                  type="text"
+                  placeholder="Mã IMEI / Serial máy đổi mới (tùy chọn)"
+                  value={claimForm.replacementSerial}
+                  onChange={(e) => setClaimForm((s) => ({ ...s, replacementSerial: e.target.value }))}
+                  className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+                />
+              )}
               <textarea
                 rows={3}
                 required
                 minLength={2}
-                placeholder="Ghi chú xử lý kỹ thuật..."
+                placeholder={
+                  claimForm.status === "void"
+                    ? "Bắt buộc nhập lý do từ chối bảo hành..."
+                    : "Ghi chú xử lý kỹ thuật..."
+                }
                 value={claimForm.note}
                 onChange={(e) => setClaimForm((s) => ({ ...s, note: e.target.value }))}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
