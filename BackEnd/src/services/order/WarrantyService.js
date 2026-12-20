@@ -235,7 +235,7 @@ class WarrantyService {
     const outdated = await db.WarrantyRecord.findAll({
       where: {
         status: "active",
-        endDate: { [Op.lt]: now },
+        expiresAt: { [Op.lt]: now },
       },
       limit: 500,
     });

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { FileText, Plus, Pencil, Trash2, RefreshCw, X } from "lucide-react";
+import { FileText, Plus, Pencil, Trash2, RefreshCw, X, Search, Eye } from "lucide-react";
+import AdminPageShell from "../../components/AdminPageShell";
 import {
   listAdminArticlesApi,
   createArticleApi,
@@ -30,6 +31,8 @@ const ArticleManage = () => {
   const [form, setForm] = useState(EMPTY_FORM);
   const [modalOpen, setModalOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-articles", page],
@@ -43,6 +46,17 @@ const ArticleManage = () => {
   });
 
   const articles = Array.isArray(data?.items) ? data.items : [];
+  const filteredArticles = articles.filter((a) => {
+    if (statusFilter !== "all" && a.status !== statusFilter) return false;
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      return (
+        String(a.title || "").toLowerCase().includes(q) ||
+        String(a.slug || "").toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
   const totalPages = Math.max(1, Number(data?.pagination?.totalPages) || 1);
 
   const saveMutation = useMutation({
@@ -84,20 +98,18 @@ const ArticleManage = () => {
   };
 
   return (
-    <div className="space-y-6 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FileText className="size-6 text-blue-600 dark:text-blue-400" />
-            {t("articles.title", "Quản lý Tech Hub / Bài viết")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t("articles.subtitle", "Đăng tải tin tức công nghệ, hướng dẫn chọn mua và tối ưu SEO.")}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => refetch()} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+    <AdminPageShell
+      title={t("articles.title", "Quản lý Tech Hub / Bài viết")}
+      subtitle={t("articles.subtitle", "Đăng tải tin tức công nghệ, hướng dẫn chọn mua, theo dõi lượt xem và tối ưu SEO.")}
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+          >
             <RefreshCw className="size-4" />
+            Làm mới
           </button>
           <button
             type="button"
@@ -106,54 +118,103 @@ const ArticleManage = () => {
               setForm(EMPTY_FORM);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] cursor-pointer"
           >
             <Plus className="size-4" />
             {t("articles.createBtn", "Tạo bài viết")}
           </button>
+        </>
+      }
+      filters={
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
+          <div className="flex gap-1.5">
+            {[
+              { k: "all", label: "Tất cả" },
+              { k: "published", label: "Đã xuất bản" },
+              { k: "draft", label: "Bản nháp" },
+            ].map((s) => (
+              <button
+                key={s.k}
+                type="button"
+                onClick={() => setStatusFilter(s.k)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  statusFilter === s.k
+                    ? "bg-[var(--adm-accent-solid)] text-white"
+                    : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-text-3)]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm tiêu đề hoặc slug..."
+              className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
         </div>
-      </div>
-
+      }
+    >
+      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
       {isLoading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
+        <div className="p-6 space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-14 rounded-xl bg-[var(--adm-surface-2)] animate-pulse" />)}</div>
       ) : isError ? (
-        <div className="rounded-2xl border border-rose-200 dark:border-rose-900/50 p-8 text-center space-y-3">
+        <div className="p-8 text-center space-y-3">
           <p className="text-sm text-rose-500">{t("articles.loadError", "Không thể tải danh sách bài viết.")}</p>
-          <button type="button" onClick={() => refetch()} className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer">
+          <button type="button" onClick={() => refetch()} className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--adm-accent-solid)] text-white cursor-pointer">
             {t("articles.retry", "Thử lại")}
           </button>
         </div>
-      ) : articles.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center">
-          <FileText className="size-10 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
-          <p className="text-sm text-slate-500">{t("articles.empty", "Chưa có bài viết nào.")}</p>
+      ) : filteredArticles.length === 0 ? (
+        <div className="p-12 text-center space-y-2">
+          <FileText className="size-10 mx-auto text-[var(--adm-text-3)]" />
+          <p className="text-sm text-[var(--adm-text-2)]">{t("articles.empty", "Chưa có bài viết nào.")}</p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left border-collapse">
+            <thead className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
               <tr>
                 <th className="px-4 py-3">{t("articles.colTitle", "Tiêu đề")}</th>
                 <th className="px-4 py-3">{t("articles.colCategory", "Danh mục")}</th>
+                <th className="px-4 py-3">Lượt xem</th>
+                <th className="px-4 py-3">Xuất bản</th>
                 <th className="px-4 py-3">{t("articles.colStatus", "Trạng thái")}</th>
                 <th className="px-4 py-3 text-right">{t("articles.colActions", "Thao tác")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {articles.map((a) => (
-                <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{a.title}</td>
-                  <td className="px-4 py-3 text-slate-500">{a.category}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${a.status === "published" ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/15 text-amber-600 dark:text-amber-400"}`}>
-                      {a.status}
+            <tbody className="divide-y divide-[var(--adm-border)]">
+              {filteredArticles.map((a) => (
+                <tr key={a.id} className="hover:bg-[var(--adm-surface-2)]/40">
+                  <td className="px-4 py-3 font-medium text-[var(--adm-text-1)]">
+                    <p className="font-semibold">{a.title}</p>
+                    <p className="text-[11px] font-mono text-[var(--adm-text-3)]">{a.slug}</p>
+                  </td>
+                  <td className="px-4 py-3 text-[var(--adm-text-2)]">{a.category}</td>
+                  <td className="px-4 py-3 text-xs text-[var(--adm-text-2)] tabular-nums">
+                    <span className="inline-flex items-center gap-1">
+                      <Eye className="size-3.5 text-[var(--adm-text-3)]" />
+                      {Number(a.viewCount || 0).toLocaleString("vi-VN")}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2">
-                    <button type="button" onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                  <td className="px-4 py-3 text-xs text-[var(--adm-text-3)] whitespace-nowrap">
+                    {a.publishedAt ? new Date(a.publishedAt).toLocaleDateString("vi-VN") : "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${a.status === "published" ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/15 text-amber-600 dark:text-amber-400"}`}>
+                      {a.status === "published" ? "Đã xuất bản" : "Bản nháp"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                    <button type="button" onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer" aria-label="Chỉnh sửa bài viết">
                       <Pencil className="size-4 text-blue-600" />
                     </button>
-                    <button type="button" onClick={() => deleteMutation.mutate(a.id)} className="p-1.5 rounded-lg hover:bg-rose-500/10 cursor-pointer">
+                    <button type="button" onClick={() => deleteMutation.mutate(a.id)} className="p-1.5 rounded-lg hover:bg-rose-500/10 cursor-pointer" aria-label="Xóa bài viết">
                       <Trash2 className="size-4 text-rose-600" />
                     </button>
                   </td>
@@ -163,14 +224,16 @@ const ArticleManage = () => {
           </table>
         </div>
       )}
-
-      <AppPagination
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-        loading={isLoading}
-        className="flex items-center justify-center gap-2 mt-4"
-      />
+      <div className="pb-4">
+        <AppPagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          loading={isLoading}
+          className="flex items-center justify-center gap-2 mt-4"
+        />
+      </div>
+      </div>
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -240,7 +303,7 @@ const ArticleManage = () => {
           </div>
         </div>
       )}
-    </div>
+    </AdminPageShell>
   );
 };
 

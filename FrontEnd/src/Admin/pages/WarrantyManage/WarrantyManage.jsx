@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench } from "lucide-react";
+import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench, History } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
 import {
@@ -29,6 +29,7 @@ const WarrantyManage = () => {
 
   const [claimTarget, setClaimTarget] = useState(null);
   const [claimForm, setClaimForm] = useState({ status: "in_repair", note: "", replacementSerial: "" });
+  const [historyTarget, setHistoryTarget] = useState(null);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-warranties", statusFilter, search, page],
@@ -180,7 +181,15 @@ const WarrantyManage = () => {
                           {meta.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setHistoryTarget(w)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+                        >
+                          <History className="size-3" />
+                          Lịch sử
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
@@ -332,6 +341,52 @@ const WarrantyManage = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {historyTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--adm-text-1)]">Lịch sử bảo hành</h2>
+                <p className="text-xs font-mono text-[var(--adm-text-3)]">{historyTarget.serialOrImei}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHistoryTarget(null)}
+                className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            {Array.isArray(historyTarget.claimHistory) && historyTarget.claimHistory.length > 0 ? (
+              <div className="space-y-3">
+                {historyTarget.claimHistory.map((entry, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold uppercase text-[var(--adm-text-1)]">{entry.action || "UPDATE"}</span>
+                      <span className="text-[var(--adm-text-3)]">
+                        {entry.at ? new Date(entry.at).toLocaleString("vi-VN") : "—"}
+                      </span>
+                    </div>
+                    {entry.note && <p className="text-[var(--adm-text-2)] break-words">{entry.note}</p>}
+                    {entry.replacementSerial && (
+                      <p className="font-mono text-[var(--adm-accent)]">
+                        Serial đổi mới: {entry.replacementSerial}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-[var(--adm-text-2)] text-center py-6">
+                Chưa có lịch sử xử lý bảo hành nào.
+              </p>
+            )}
           </div>
         </div>
       )}

@@ -81,6 +81,20 @@ describe("Unused model features integration", () => {
         }),
       );
     });
+
+    it("queries expiresAt (not endDate) in expireOutdatedRecords", async () => {
+      const findAllSpy = jest.spyOn(db.WarrantyRecord, "findAll").mockResolvedValue([]);
+      const res = await WarrantyService.expireOutdatedRecords(null);
+      expect(res.errCode).toBe(0);
+      expect(findAllSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: "active",
+            expiresAt: expect.any(Object),
+          }),
+        }),
+      );
+    });
   });
 
   describe("LiveChatService attachments", () => {

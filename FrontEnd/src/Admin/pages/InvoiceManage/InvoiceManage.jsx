@@ -1,16 +1,28 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ReceiptText, RefreshCw, CheckCircle2, XCircle } from "lucide-react";
+import { ReceiptText, RefreshCw, CheckCircle2, XCircle, X, ExternalLink, Calendar } from "lucide-react";
+import AdminPageShell from "../../components/AdminPageShell";
 import { listAdminInvoicesApi, issueInvoiceApi } from "../../../api/invoiceApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
+
+const STATUS_META = {
+  requested: { label: "Chờ xuất", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  issued: { label: "Đã xuất", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  rejected: { label: "Từ chối", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+};
 
 const InvoiceManage = () => {
   const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
+
+  const [actionTarget, setActionTarget] = useState(null);
+  const [actionStatus, setActionStatus] = useState("issued");
+  const [invoiceUrl, setInvoiceUrl] = useState("");
+  const [rejectReason, setRejectReason] = useState("");
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-invoices", statusFilter, page],
@@ -27,111 +39,300 @@ const InvoiceManage = () => {
   const totalPages = Math.max(1, Number(data?.pagination?.totalPages) || 1);
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, status }) => issueInvoiceApi(id, { status }),
+    mutationFn: ({ id, payload }) => issueInvoiceApi(id, payload),
     onSuccess: () => {
       showSuccessToast(t("invoices.updateSuccess", "Đã cập nhật trạng thái hóa đơn VAT."));
       queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+      setActionTarget(null);
+      setInvoiceUrl("");
+      setRejectReason("");
     },
-    onError: () => showErrorToast(t("invoices.updateError", "Không thể cập nhật hóa đơn.")),
+    onError: (err) =>
+      showErrorToast(err, t("invoices.updateError", "Không thể cập nhật hóa đơn.")),
   });
 
+  const openActionModal = (inv, nextStatus) => {
+    setActionTarget(inv);
+    setActionStatus(nextStatus);
+    setInvoiceUrl(inv.invoiceUrl || "");
+    setRejectReason(inv.rejectReason || "");
+  };
+
+  const handleSubmitAction = (e) => {
+    e.preventDefault();
+    if (!actionTarget) return;
+    if (actionStatus === "rejected" && !rejectReason.trim()) {
+      showErrorToast("Vui lòng nhập lý do từ chối xuất hóa đơn.");
+      return;
+    }
+    updateMutation.mutate({
+      id: actionTarget.id,
+      payload: {
+        status: actionStatus,
+        invoiceUrl: actionStatus === "issued" ? invoiceUrl.trim() || null : null,
+        rejectReason: actionStatus === "rejected" ? rejectReason.trim() : null,
+      },
+    });
+  };
+
   return (
-    <div className="space-y-6 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <ReceiptText className="size-6 text-blue-600 dark:text-blue-400" />
-            {t("invoices.title", "Quản lý hóa đơn VAT")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t("invoices.subtitle", "Duyệt yêu cầu xuất hóa đơn điện tử cho đơn hàng doanh nghiệp.")}
-          </p>
+    <AdminPageShell
+      title={t("invoices.title", "Quản lý hóa đơn VAT")}
+      subtitle={t("invoices.subtitle", "Duyệt yêu cầu xuất hóa đơn điện tử, gắn link PDF và ghi nhận lý do từ chối cho đơn hàng doanh nghiệp.")}
+      actions={
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+        >
+          <RefreshCw className="size-4" />
+          Làm mới
+        </button>
+      }
+      filters={
+        <div className="flex flex-wrap gap-1.5 bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
+          {[
+            { k: "all", label: t("invoices.all", "Tất cả") },
+            { k: "requested", label: t("invoices.requested", "Chờ xuất") },
+            { k: "issued", label: t("invoices.issued", "Đã xuất") },
+            { k: "rejected", label: t("invoices.rejected", "Từ chối") },
+          ].map((s) => (
+            <button
+              key={s.k}
+              type="button"
+              onClick={() => {
+                setStatusFilter(s.k);
+                setPage(1);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                statusFilter === s.k
+                  ? "bg-[var(--adm-accent-solid)] text-white"
+                  : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
         </div>
-        <div className="flex items-center gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
-          >
-            <option value="all">{t("invoices.all", "Tất cả")}</option>
-            <option value="requested">{t("invoices.requested", "Chờ xuất")}</option>
-            <option value="issued">{t("invoices.issued", "Đã xuất")}</option>
-            <option value="rejected">{t("invoices.rejected", "Từ chối")}</option>
-          </select>
-          <button type="button" onClick={() => refetch()} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
-            <RefreshCw className="size-4" />
-          </button>
+      }
+    >
+      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+        {isLoading ? (
+          <div className="p-6 space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-16 rounded-xl bg-[var(--adm-surface-2)] animate-pulse" />
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="p-8 text-center space-y-3">
+            <p className="text-sm text-rose-500">{t("invoices.loadError", "Không thể tải danh sách hóa đơn.")}</p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--adm-accent-solid)] text-white cursor-pointer"
+            >
+              {t("attributes.retry", "Thử lại")}
+            </button>
+          </div>
+        ) : invoices.length === 0 ? (
+          <div className="p-12 text-center space-y-2">
+            <ReceiptText className="size-10 mx-auto text-[var(--adm-text-3)]" />
+            <p className="text-sm text-[var(--adm-text-2)]">{t("invoices.empty", "Chưa có yêu cầu xuất hóa đơn VAT nào.")}</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
+                  <th className="px-4 py-3">{t("invoices.colOrder", "Đơn hàng")}</th>
+                  <th className="px-4 py-3">{t("invoices.colCompany", "Công ty / MST / Địa chỉ")}</th>
+                  <th className="px-4 py-3">{t("invoices.colEmail", "Email")}</th>
+                  <th className="px-4 py-3">{t("invoices.colStatus", "Trạng thái")}</th>
+                  <th className="px-4 py-3">Ngày phát hành / Ghi chú</th>
+                  <th className="px-4 py-3 text-right">{t("invoices.colActions", "Thao tác")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--adm-border)]">
+                {invoices.map((inv) => {
+                  const meta = STATUS_META[inv.status] || STATUS_META.requested;
+                  return (
+                    <tr key={inv.id} className="hover:bg-[var(--adm-surface-2)]/40">
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--adm-text-1)] whitespace-nowrap">
+                        {inv.order?.orderCode || `#${inv.orderId}`}
+                      </td>
+                      <td className="px-4 py-3 min-w-[200px]">
+                        <p className="font-semibold text-[var(--adm-text-1)]">{inv.companyName}</p>
+                        <p className="text-xs font-mono text-[var(--adm-text-3)]">MST: {inv.taxCode}</p>
+                        {inv.companyAddress && (
+                          <p className="text-xs text-[var(--adm-text-2)] mt-0.5 break-words">{inv.companyAddress}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[var(--adm-text-2)]">{inv.invoiceEmail}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.cls}`}>
+                          {meta.label}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[var(--adm-text-2)] max-w-[220px]">
+                        {inv.status === "issued" && (
+                          <div className="space-y-1">
+                            {inv.issuedAt && (
+                              <span className="inline-flex items-center gap-1 text-[var(--adm-text-3)]">
+                                <Calendar className="size-3" />
+                                {new Date(inv.issuedAt).toLocaleString("vi-VN")}
+                              </span>
+                            )}
+                            {inv.invoiceUrl && (
+                              <a
+                                href={inv.invoiceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[var(--adm-accent)] hover:underline font-semibold"
+                              >
+                                Xem PDF <ExternalLink className="size-3" />
+                              </a>
+                            )}
+                          </div>
+                        )}
+                        {inv.status === "rejected" && inv.rejectReason && (
+                          <p className="text-rose-600 dark:text-rose-400 break-words">{inv.rejectReason}</p>
+                        )}
+                        {inv.status === "requested" && <span className="text-[var(--adm-text-3)]">Đang chờ duyệt</span>}
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                        {inv.status === "requested" ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openActionModal(inv, "issued")}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 cursor-pointer"
+                            >
+                              <CheckCircle2 className="size-3.5" />
+                              Xuất
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openActionModal(inv, "rejected")}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 cursor-pointer"
+                            >
+                              <XCircle className="size-3.5" />
+                              Từ chối
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openActionModal(inv, inv.status)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+                          >
+                            Cập nhật
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="pb-4">
+          <AppPagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            loading={isLoading}
+            className="flex items-center justify-center gap-2 mt-4"
+          />
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
-      ) : isError ? (
-        <div className="rounded-2xl border border-rose-200 p-8 text-center space-y-3">
-          <p className="text-sm text-rose-500">{t("invoices.loadError", "Không thể tải danh sách hóa đơn.")}</p>
-          <button type="button" onClick={() => refetch()} className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer">{t("attributes.retry", "Thử lại")}</button>
-        </div>
-      ) : invoices.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center">
-          <ReceiptText className="size-10 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
-          <p className="text-sm text-slate-500">{t("invoices.empty", "Chưa có yêu cầu xuất hóa đơn VAT nào.")}</p>
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-3">{t("invoices.colOrder", "Đơn hàng")}</th>
-                <th className="px-4 py-3">{t("invoices.colCompany", "Công ty / MST")}</th>
-                <th className="px-4 py-3">{t("invoices.colEmail", "Email")}</th>
-                <th className="px-4 py-3">{t("invoices.colStatus", "Trạng thái")}</th>
-                <th className="px-4 py-3 text-right">{t("invoices.colActions", "Thao tác")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {invoices.map((inv) => (
-                <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3 font-mono text-xs">{inv.order?.orderCode || `#${inv.orderId}`}</td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-slate-900 dark:text-white">{inv.companyName}</p>
-                    <p className="text-xs font-mono text-slate-500">{inv.taxCode}</p>
-                  </td>
-                  <td className="px-4 py-3 text-slate-500">{inv.invoiceEmail}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${inv.status === "issued" ? "bg-emerald-500/15 text-emerald-600" : inv.status === "rejected" ? "bg-rose-500/15 text-rose-600" : "bg-amber-500/15 text-amber-600"}`}>
-                      {inv.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right space-x-2">
-                    {inv.status === "requested" && (
-                      <>
-                        <button type="button" onClick={() => updateMutation.mutate({ id: inv.id, status: "issued" })} className="p-1.5 rounded-lg hover:bg-emerald-500/10 text-emerald-600 cursor-pointer" title="Mark issued">
-                          <CheckCircle2 className="size-4" />
-                        </button>
-                        <button type="button" onClick={() => updateMutation.mutate({ id: inv.id, status: "rejected" })} className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 cursor-pointer" title="Reject">
-                          <XCircle className="size-4" />
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {actionTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--adm-text-1)]">
+                  {actionStatus === "issued" ? "Phát hành hóa đơn VAT" : "Từ chối yêu cầu hóa đơn"}
+                </h2>
+                <p className="text-xs text-[var(--adm-text-3)] mt-0.5">
+                  {actionTarget.companyName} • MST: {actionTarget.taxCode}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActionTarget(null)}
+                className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitAction} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+                  Trạng thái xử lý
+                </label>
+                <select
+                  value={actionStatus}
+                  onChange={(e) => setActionStatus(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+                >
+                  <option value="issued">Đã xuất hóa đơn</option>
+                  <option value="rejected">Từ chối xuất</option>
+                </select>
+              </div>
+
+              {actionStatus === "issued" ? (
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+                    Đường dẫn file PDF hóa đơn (tùy chọn)
+                  </label>
+                  <input
+                    type="url"
+                    value={invoiceUrl}
+                    onChange={(e) => setInvoiceUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+                    Lý do từ chối <span className="text-rose-500">*</span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={rejectReason}
+                    onChange={(e) => setRejectReason(e.target.value)}
+                    placeholder="Ví dụ: Mã số thuế chưa chính xác hoặc thiếu địa chỉ..."
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+                  />
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setActionTarget(null)}
+                  className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={updateMutation.isPending}
+                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white disabled:opacity-50 cursor-pointer"
+                >
+                  {updateMutation.isPending ? "Đang lưu..." : "Xác nhận"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
-
-      <AppPagination
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-        loading={isLoading}
-        className="flex items-center justify-center gap-2 mt-4"
-      />
-    </div>
+    </AdminPageShell>
   );
 };
 

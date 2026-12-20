@@ -361,7 +361,7 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId, io = null) 
           action: "LOYALTY_ADJUST_POINTS",
           previousState: { points: previousPoints, rank: previousRank },
           newState: { points: balanceAfter, rank: nextRank },
-          status: "success",
+          status: "SUCCESS",
           reason: reason || null,
         },
         { transaction: t },

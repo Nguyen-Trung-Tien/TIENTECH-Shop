@@ -127,12 +127,12 @@ const AuditLogManage = () => {
                         <td className="py-3 px-4">
                           <span
                             className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
-                              log.status === "SUCCESS"
+                              String(log.status || "").toUpperCase() === "SUCCESS"
                                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                                 : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                             }`}
                           >
-                            {log.status}
+                            {String(log.status || "").toUpperCase()}
                           </span>
                         </td>
                         <td className="py-3 px-4 font-mono text-xs text-[var(--adm-text-3)]">
@@ -151,7 +151,23 @@ const AuditLogManage = () => {
                       </tr>
                       {isOpen && (
                         <tr className="bg-[var(--adm-surface-2)]/40">
-                          <td colSpan={6} className="p-4">
+                          <td colSpan={6} className="p-4 space-y-3">
+                            {(log.reason || log.userAgent) && (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                {log.reason && (
+                                  <div className="p-2.5 rounded-lg bg-[var(--adm-surface-1)] border border-[var(--adm-border)]">
+                                    <span className="font-semibold text-[var(--adm-text-2)]">Lý do: </span>
+                                    <span className="text-[var(--adm-text-1)] break-words">{log.reason}</span>
+                                  </div>
+                                )}
+                                {log.userAgent && (
+                                  <div className="p-2.5 rounded-lg bg-[var(--adm-surface-1)] border border-[var(--adm-border)]">
+                                    <span className="font-semibold text-[var(--adm-text-2)]">Thiết bị / User-Agent: </span>
+                                    <span className="font-mono text-[11px] text-[var(--adm-text-3)] break-all">{log.userAgent}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                               <div className="p-3 rounded-lg bg-[var(--adm-surface-1)] border border-[var(--adm-border)] overflow-x-auto">
                                 <div className="font-semibold text-[var(--adm-text-2)] mb-1">Previous State</div>
