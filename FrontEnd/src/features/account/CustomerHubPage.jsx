@@ -12,13 +12,13 @@ import {
   ExternalLink,
   RefreshCw,
   Wrench,
-  X,
   Package,
   Star,
   MonitorSmartphone,
   Award,
   Sparkles,
 } from "lucide-react";
+import { Modal, Button } from "../../components/ui";
 import ActiveSessionsTab from "./components/ActiveSessionsTab";
 import { getMyWarrantiesApi, requestWarrantyClaimApi } from "../warranty/warrantyApi";
 import { getMyTradeInRequestsApi } from "../trade-in/tradeInApi";
@@ -524,70 +524,52 @@ const CustomerHubPage = () => {
         {activeTab === "sessions" && <ActiveSessionsTab />}
       </div>
 
-      {claimTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Gửi yêu cầu bảo hành
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
-                  {claimTarget.serialOrImei}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setClaimTarget(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (claimNote.trim().length < 5) {
-                  showErrorToast("Vui lòng mô tả lỗi tối thiểu 5 ký tự.");
-                  return;
-                }
-                claimMutation.mutate({ id: claimTarget.id, note: claimNote.trim() });
-              }}
-              className="space-y-4"
-            >
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                  Mô tả tình trạng lỗi
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={claimNote}
-                  onChange={(e) => setClaimNote(e.target.value)}
-                  placeholder="Ví dụ: Màn hình nhấp nháy khi bật độ sáng tối đa, không lên nguồn..."
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setClaimTarget(null)}
-                  className="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={claimMutation.isPending}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
-                >
-                  Gửi yêu cầu
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={Boolean(claimTarget)}
+        onClose={() => setClaimTarget(null)}
+        title={t("warrantyClaim.title")}
+        subtitle={claimTarget?.serialOrImei}
+        size="md"
+        loading={claimMutation.isPending}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setClaimTarget(null)}>
+              {t("warrantyClaim.cancel")}
+            </Button>
+            <Button type="submit" form="customer-hub-claim-form" loading={claimMutation.isPending}>
+              {t("warrantyClaim.submit")}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="customer-hub-claim-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!claimTarget) return;
+            if (claimNote.trim().length < 5) {
+              showErrorToast("Vui lòng mô tả lỗi tối thiểu 5 ký tự.");
+              return;
+            }
+            claimMutation.mutate({ id: claimTarget.id, note: claimNote.trim() });
+          }}
+          className="space-y-4"
+        >
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              {t("warrantyClaim.noteLabel")}
+            </label>
+            <textarea
+              required
+              rows={4}
+              value={claimNote}
+              onChange={(e) => setClaimNote(e.target.value)}
+              placeholder={t("warrantyClaim.notePlaceholder")}
+              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+            />
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 };

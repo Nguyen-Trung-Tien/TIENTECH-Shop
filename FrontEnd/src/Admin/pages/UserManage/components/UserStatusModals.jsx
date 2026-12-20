@@ -68,7 +68,7 @@ const UserStatusModals = ({
           <div className="flex items-center justify-end gap-2.5">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={statusProcessing}
               onClick={onCloseStatusModal}
             >
@@ -88,7 +88,7 @@ const UserStatusModals = ({
         }
       >
         <div className="space-y-4">
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[var(--adm-text-2)] leading-relaxed">
             {targetNextStatus === "active"
               ? t("usersUi.activateDesc")
               : t("usersUi.suspendDesc")}
@@ -97,7 +97,7 @@ const UserStatusModals = ({
           <div>
             <label
               htmlFor="status-reason-input"
-              className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5"
+              className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1.5"
             >
               {t("usersUi.reasonLabel")}
             </label>
@@ -145,7 +145,7 @@ const UserStatusModals = ({
           <div className="flex items-center justify-end gap-2.5">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={bulkProcessing}
               onClick={onCloseBulkModal}
             >
@@ -165,14 +165,14 @@ const UserStatusModals = ({
         }
       >
         <div className="space-y-4">
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[var(--adm-text-2)] leading-relaxed">
             {t("usersUi.bulkDesc")}
           </p>
 
           <div>
             <label
               htmlFor="bulk-reason-input"
-              className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5"
+              className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1.5"
             >
               {t("usersUi.bulkReasonLabel")}
             </label>

@@ -17,10 +17,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   Search,
-  X,
   ExternalLink,
   ShoppingCart,
 } from "lucide-react";
+import { Modal } from "../../components/ui";
 import { getAllProductApi, getProductByIdApi } from "../../api/productApi";
 import { addCart } from "../../api/cartApi";
 import SafeImage from "../../components/ui/SafeImage";
@@ -412,26 +412,17 @@ const PCBuilderPage = () => {
       </div>
 
       {/* Picker Modal */}
-      {pickerSlot && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[85dvh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Chọn {pickerSlot.label}
-                </h3>
-                <p className="text-xs text-slate-500">Chọn từ danh mục sản phẩm hiện có của TienTech</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPickerSlot(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-2">
+      <Modal
+        isOpen={Boolean(pickerSlot)}
+        onClose={() => setPickerSlot(null)}
+        title={pickerSlot ? `Chọn ${pickerSlot.label}` : ""}
+        subtitle="Chọn từ danh mục sản phẩm hiện có của TienTech"
+        size="2xl"
+        bodyClassName="!p-0 flex flex-col"
+      >
+        {pickerSlot && (
+          <>
+            <div className="p-4 border-b border-[var(--border-subtle)] space-y-2 shrink-0">
               <div className="relative">
                 <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
@@ -527,9 +518,9 @@ const PCBuilderPage = () => {
                 })
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 };

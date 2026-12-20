@@ -105,6 +105,7 @@
 @layer base {
   *, ::before, ::after {
     box-sizing: border-box;
+    border-color: var(--border-subtle);
     overflow-wrap: break-word;
   }
 
@@ -222,10 +223,26 @@
     @apply w-full min-h-[44px] px-4 border rounded-2xl text-sm font-medium outline-none transition-all duration-200;
   }
 
-  /* Accessible focus-visible ring */
-  input:focus-visible,
+  /* Unified blue focus ring for all form inputs (replaces harsh browser black/double outline) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus-visible,
+  select:focus,
   select:focus-visible,
-  textarea:focus-visible,
+  textarea:focus,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  }
+
+  input[aria-invalid="true"]:focus,
+  select[aria-invalid="true"]:focus,
+  textarea[aria-invalid="true"]:focus {
+    border-color: var(--semantic-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--semantic-danger) 16%, transparent);
+  }
+
+  /* Accessible focus-visible ring for interactive buttons */
   button:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;

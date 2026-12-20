@@ -3,8 +3,9 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tansta
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
-import { Award, Plus, Pencil, Trash2, RefreshCw, X, SlidersHorizontal, Ticket } from "lucide-react";
+import { Award, Plus, Pencil, Trash2, RefreshCw, SlidersHorizontal, Ticket } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { Modal, Button } from "../../../components/ui";
 import { useDialog } from "../../../context/useDialog";
 import {
   listLoyaltyRewardsApi,
@@ -275,201 +276,173 @@ const LoyaltyManage = () => {
         className="flex items-center justify-center gap-2 mt-4"
       />
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[var(--adm-text-1)]">
-                {editingId ? "Chỉnh sửa phần thưởng" : t("loyalty.addBtn", "Thêm quà")}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                saveMutation.mutate();
-              }}
-              className="space-y-3"
-            >
-              <div>
-                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                  Tên phần thưởng <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  required
-                  placeholder="Ví dụ: Voucher giảm 100.000đ"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                  Mô tả chi tiết
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Điều kiện áp dụng, hạn sử dụng..."
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                    Số điểm đổi <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    value={form.pointsCost}
-                    onChange={(e) => setForm({ ...form, pointsCost: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                    Số lượng tồn <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    required
-                    type="number"
-                    min="0"
-                    value={form.stock}
-                    onChange={(e) => setForm({ ...form, stock: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                  ID Voucher liên kết (tùy chọn)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="Để trống nếu là quà tặng không kèm mã"
-                  value={form.voucherId}
-                  onChange={(e) => setForm({ ...form, voucherId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                />
-              </div>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--adm-text-2)] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={Boolean(form.isActive)}
-                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                />
-                Hiển thị và cho phép thành viên đổi thưởng
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingId ? "Chỉnh sửa phần thưởng" : t("loyalty.addBtn", "Thêm quà")}
+        size="md"
+        loading={saveMutation.isPending}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
+              {t("attributes.cancel", "Hủy")}
+            </Button>
+            <Button type="submit" form="loyalty-reward-form" loading={saveMutation.isPending}>
+              {t("attributes.save", "Lưu")}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="loyalty-reward-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveMutation.mutate();
+          }}
+          className="space-y-3"
+        >
+          <div>
+            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              Tên phần thưởng <span className="text-rose-500">*</span>
+            </label>
+            <input
+              required
+              placeholder="Ví dụ: Voucher giảm 100.000đ"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              Mô tả chi tiết
+            </label>
+            <textarea
+              rows={2}
+              placeholder="Điều kiện áp dụng, hạn sử dụng..."
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+                Số điểm đổi <span className="text-rose-500">*</span>
               </label>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] cursor-pointer"
-                >
-                  {t("attributes.cancel", "Hủy")}
-                </button>
-                <button
-                  type="submit"
-                  disabled={saveMutation.isPending}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white disabled:opacity-50 cursor-pointer"
-                >
-                  {saveMutation.isPending ? "Đang lưu..." : t("attributes.save", "Lưu")}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {adjustOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[var(--adm-text-1)]">Điều chỉnh điểm thành viên</h3>
-              <button
-                type="button"
-                onClick={() => setAdjustOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
+              <input
+                required
+                type="number"
+                min="1"
+                value={form.pointsCost}
+                onChange={(e) => setForm({ ...form, pointsCost: e.target.value })}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
             </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                adjustMutation.mutate();
-              }}
-              className="space-y-3"
-            >
-              <div>
-                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                  User ID thành viên <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  placeholder="Ví dụ: 12"
-                  value={adjustForm.userId}
-                  onChange={(e) => setAdjustForm((s) => ({ ...s, userId: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                  Số điểm cộng / trừ <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  required
-                  type="number"
-                  placeholder="Ví dụ: 200 hoặc -50"
-                  value={adjustForm.points}
-                  onChange={(e) => setAdjustForm((s) => ({ ...s, points: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                  Lý do điều chỉnh
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Ví dụ: Bồi hoàn sự cố đơn hàng #ORD..."
-                  value={adjustForm.reason}
-                  onChange={(e) => setAdjustForm((s) => ({ ...s, reason: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setAdjustOpen(false)}
-                  className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={adjustMutation.isPending}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white disabled:opacity-50 cursor-pointer"
-                >
-                  {adjustMutation.isPending ? "Đang xử lý..." : "Áp dụng"}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+                Số lượng tồn <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                type="number"
+                min="0"
+                value={form.stock}
+                onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+            </div>
           </div>
-        </div>
-      )}
+          <div>
+            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              ID Voucher liên kết (tùy chọn)
+            </label>
+            <input
+              type="number"
+              min="1"
+              placeholder="Để trống nếu là quà tặng không kèm mã"
+              value={form.voucherId}
+              onChange={(e) => setForm({ ...form, voucherId: e.target.value })}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--adm-text-2)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(form.isActive)}
+              onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+            />
+            Hiển thị và cho phép thành viên đổi thưởng
+          </label>
+        </form>
+      </Modal>
+
+      <Modal
+        isOpen={adjustOpen}
+        onClose={() => setAdjustOpen(false)}
+        title="Điều chỉnh điểm thành viên"
+        size="md"
+        loading={adjustMutation.isPending}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setAdjustOpen(false)}>
+              {t("attributes.cancel", "Hủy")}
+            </Button>
+            <Button type="submit" form="loyalty-adjust-form" loading={adjustMutation.isPending}>
+              Áp dụng
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="loyalty-adjust-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            adjustMutation.mutate();
+          }}
+          className="space-y-3"
+        >
+          <div>
+            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              User ID thành viên <span className="text-rose-500">*</span>
+            </label>
+            <input
+              required
+              type="number"
+              min="1"
+              placeholder="Ví dụ: 12"
+              value={adjustForm.userId}
+              onChange={(e) => setAdjustForm((s) => ({ ...s, userId: e.target.value }))}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              Số điểm cộng / trừ <span className="text-rose-500">*</span>
+            </label>
+            <input
+              required
+              type="number"
+              placeholder="Ví dụ: 200 hoặc -50"
+              value={adjustForm.points}
+              onChange={(e) => setAdjustForm((s) => ({ ...s, points: e.target.value }))}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              Lý do điều chỉnh
+            </label>
+            <textarea
+              rows={2}
+              placeholder="Ví dụ: Bồi hoàn sự cố đơn hàng #ORD..."
+              value={adjustForm.reason}
+              onChange={(e) => setAdjustForm((s) => ({ ...s, reason: e.target.value }))}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+        </form>
+      </Modal>
     </AdminPageShell>
   );
 };

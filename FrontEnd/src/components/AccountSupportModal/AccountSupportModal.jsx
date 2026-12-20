@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import {
-  X,
   ShieldAlert,
   UserCheck,
   CheckCircle2,
@@ -15,7 +14,7 @@ import {
 } from "lucide-react";
 import { submitContactApi } from "../../api/contactApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
-import { Button } from "../ui";
+import { Modal, Button } from "../ui";
 
 const AccountSupportModal = ({
   show,
@@ -73,8 +72,6 @@ const AccountSupportModal = ({
     }
   }, [show, defaultEmail, defaultType, reset]);
 
-  if (!show) return null;
-
   const onSubmit = async (values) => {
     try {
       const res = await submitContactApi(values);
@@ -100,42 +97,43 @@ const AccountSupportModal = ({
     }
   };
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="account-support-modal-title"
-    >
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border shadow-2xl p-6 space-y-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="size-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <ShieldAlert className="size-5" />
-            </div>
-            <div className="min-w-0">
-              <h2
-                id="account-support-modal-title"
-                className="text-lg font-extrabold text-slate-900 dark:text-white leading-snug"
-              >
-                {t("auth:accountSupport.title")}
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-dark-text-secondary mt-0.5">
-                {t("auth:accountSupport.subtitle")}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("auth:accountSupport.close")}
-            className="size-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-dark-bg flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
+  const isDone = Boolean(submittedTicket || alreadyPendingTicket);
 
-        {submittedTicket || alreadyPendingTicket ? (
+  return (
+    <Modal
+      isOpen={show}
+      onClose={onClose}
+      title={t("auth:accountSupport.title")}
+      subtitle={t("auth:accountSupport.subtitle")}
+      size="lg"
+      loading={isSubmitting}
+      footer={
+        isDone ? (
+          <Button type="button" variant="primary" onClick={onClose} className="w-full sm:w-auto">
+            {t("auth:accountSupport.close")}
+          </Button>
+        ) : (
+          <>
+            <Button type="button" variant="outline" onClick={onClose}>
+              {t("auth:accountSupport.close")}
+            </Button>
+            <Button
+              type="submit"
+              form="account-support-form"
+              variant="primary"
+              loading={isSubmitting}
+              disabled={isSubmitting}
+              icon={Send}
+            >
+              {isSubmitting
+                ? t("auth:accountSupport.submitting")
+                : t("auth:accountSupport.submit")}
+            </Button>
+          </>
+        )
+      }
+    >
+      {isDone ? (
           <div
             className={`rounded-xl border p-5 text-center space-y-3 ${
               alreadyPendingTicket
@@ -170,14 +168,9 @@ const AccountSupportModal = ({
                     ticketCode: submittedTicket.ticketCode || "TK",
                   })}
             </p>
-            <div className="pt-2">
-              <Button type="button" variant="primary" onClick={onClose} className="w-full">
-                {t("auth:accountSupport.close")}
-              </Button>
-            </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form id="account-support-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
                 {t("auth:accountSupport.typeLabel")}
@@ -271,26 +264,9 @@ const AccountSupportModal = ({
                 <p className="text-xs text-rose-500">{errors.message.message}</p>
               )}
             </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <Button type="button" variant="outline" onClick={onClose}>
-                {t("auth:accountSupport.close")}
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={isSubmitting}
-                icon={Send}
-              >
-                {isSubmitting
-                  ? t("auth:accountSupport.submitting")
-                  : t("auth:accountSupport.submit")}
-              </Button>
-            </div>
           </form>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 };
 
