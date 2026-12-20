@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { getMeApi } from "../../api/userApi";
 import { setUser } from "../../redux/userSlice";
+import { isStaffRole } from "../../utils/rbac";
 import BrandLoader from "../../components/Loading/BrandLoader";
 
 const LoginSuccess = () => {
@@ -34,8 +35,8 @@ const LoginSuccess = () => {
           };
           dispatch(setUser({ user: minimalUser }));
 
-          if (target === "admin" || ["admin", "root"].includes(user.role)) {
-            if (!["admin", "root"].includes(user.role)) {
+          if (target === "admin" || isStaffRole(user.role)) {
+            if (!isStaffRole(user.role)) {
               showErrorToast(t("loginSuccess.noAdminAccess"));
               navigate("/admin/login");
               return;

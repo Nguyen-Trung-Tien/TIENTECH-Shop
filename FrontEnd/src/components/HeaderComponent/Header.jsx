@@ -28,6 +28,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { isStaffRole } from "../../utils/rbac";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -409,7 +410,7 @@ function Header() {
                       </div>
 
                       <div className="space-y-1">
-                        {["admin", "root"].includes(user.role) && (
+                        {isStaffRole(user.role) && (
                           <Link
                             to="/admin/dashboard"
                             onClick={() => setIsUserMenuOpen(false)}

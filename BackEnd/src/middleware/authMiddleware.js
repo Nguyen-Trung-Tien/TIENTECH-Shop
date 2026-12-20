@@ -4,7 +4,7 @@ const { getCache } = require("../config/redis");
 const { getTokenBlacklistKey } = require("../services/user/AuthHelper");
 const { resolveUserStatus, isTokenVersionStale } = require("../utils/authTokenValidator");
 const { sendError } = require("../utils/controllerHelper");
-const { hasPermission, hasAnyPermission } = require("../config/rbac");
+const { hasPermission, hasAnyPermission, isStaffRole } = require("../config/rbac");
 
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -115,7 +115,8 @@ const authorizeRoles = (...roles) => {
     const userRole = req.user.role;
     const hasRole =
       (allowedRoles.length > 0 && allowedRoles.includes(userRole)) ||
-      (userRole === "root" && allowedRoles.includes("admin"));
+      (userRole === "root" && allowedRoles.includes("admin")) ||
+      (allowedRoles.includes("customer") && isStaffRole(userRole));
 
     if (!hasRole) {
       return sendError(res, "FORBIDDEN_ROLE", 403, [

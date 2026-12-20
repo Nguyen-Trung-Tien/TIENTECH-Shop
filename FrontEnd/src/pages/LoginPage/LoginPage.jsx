@@ -22,6 +22,7 @@ import {
   resendVerificationApi,
 } from "../../api/userApi";
 import { setUser } from "../../redux/userSlice";
+import { isStaffRole } from "../../utils/rbac";
 import ForgotPasswordModal from "../../components/ForgotPasswordModal/ForgotPasswordModal";
 import AccountSupportModal from "../../components/AccountSupportModal/AccountSupportModal";
 import { AuthShell, Button, Input } from "../../components/ui";
@@ -121,11 +122,9 @@ const LoginPage = () => {
     } catch {
       // Ignore storage error
     }
-    const isAdminRole = ["admin", "root"].includes(
-      String(user?.role || "").toLowerCase(),
-    );
+    const canAccessDashboard = isStaffRole(user?.role);
     showSuccessToast(res.errMessage, t("auth:login.success"));
-    if (isAdminRole) {
+    if (canAccessDashboard) {
       navigate("/admin/dashboard", { replace: true });
       return;
     }
