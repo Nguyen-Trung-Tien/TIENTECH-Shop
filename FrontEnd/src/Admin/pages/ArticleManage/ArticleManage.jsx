@@ -5,7 +5,8 @@ import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { FileText, Plus, Pencil, Trash2, RefreshCw, Search, Eye } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Modal } from "../../../components/ui";
+import { Modal, Button } from "../../../components/ui";
+import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import { useDialog } from "../../../context/useDialog";
 import {
   listAdminArticlesApi,
@@ -273,61 +274,104 @@ const ArticleManage = () => {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? t("articles.editTitle", "Chỉnh sửa bài viết") : t("articles.newTitle", "Tạo bài viết mới")}
+        subtitle="Quản lý bài viết tin tức, đánh giá và cẩm nang hiển thị trên Tech Hub."
         size="2xl"
         loading={saveMutation.isPending}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
+              {t("attributes.cancel", "Hủy")}
+            </Button>
+            <Button type="submit" form="article-manage-form" loading={saveMutation.isPending}>
+              {t("attributes.save", "Lưu")}
+            </Button>
+          </>
+        }
       >
         <form
+          id="article-manage-form"
           onSubmit={(e) => {
             e.preventDefault();
             saveMutation.mutate();
           }}
           className="space-y-3"
         >
-          <input
-            required
-            placeholder={t("articles.colTitle", "Tiêu đề")}
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <ModalGuideBanner>
+            Nên đặt tiêu đề ngắn gọn (50–70 ký tự) để tối ưu SEO. Chọn <strong>draft</strong> để lưu nháp, <strong>published</strong> để xuất bản ngay ra Tech Hub.
+          </ModalGuideBanner>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              {t("articles.colTitle", "Tiêu đề")} <span className="text-rose-500">*</span>
+            </label>
             <input
-              placeholder="slug"
-              value={form.slug}
-              onChange={(e) => setForm({ ...form, slug: e.target.value })}
-              className="px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+              required
+              minLength={5}
+              maxLength={200}
+              placeholder="VD: Top 5 laptop gaming đáng mua nhất 2026"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
-            <select
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-            >
-              <option value="draft">draft</option>
-              <option value="published">published</option>
-            </select>
+            <FieldMeta helperText="5–200 ký tự." value={form.title} minLength={5} maxLength={200} />
           </div>
-          <textarea
-            rows={2}
-            placeholder={t("articles.summary", "Tóm tắt ngắn...")}
-            value={form.summary}
-            onChange={(e) => setForm({ ...form, summary: e.target.value })}
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-          />
-          <textarea
-            required
-            rows={6}
-            placeholder={t("articles.content", "Nội dung bài viết...")}
-            value={form.content}
-            onChange={(e) => setForm({ ...form, content: e.target.value })}
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-          />
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 cursor-pointer">
-              {t("attributes.cancel", "Hủy")}
-            </button>
-            <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer">
-              {t("attributes.save", "Lưu")}
-            </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+                Slug URL (tùy chọn)
+              </label>
+              <input
+                placeholder="top-5-laptop-gaming-2026"
+                maxLength={200}
+                pattern="^[a-z0-9-]*$"
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+              <FieldMeta helperText="Chữ thường, số và dấu gạch ngang (-)." value={form.slug} maxLength={200} />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+                Trạng thái xuất bản
+              </label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
+              >
+                <option value="draft">Bản nháp (draft)</option>
+                <option value="published">Xuất bản (published)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Tóm tắt ngắn (SEO description)
+            </label>
+            <textarea
+              rows={2}
+              maxLength={500}
+              placeholder={t("articles.summary", "Tóm tắt nội dung chính hiển thị ngoài danh sách...")}
+              value={form.summary}
+              onChange={(e) => setForm({ ...form, summary: e.target.value })}
+              className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+            <FieldMeta helperText="Khuyến nghị 120–160 ký tự cho thẻ meta SEO." value={form.summary} maxLength={500} />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Nội dung bài viết <span className="text-rose-500">*</span>
+            </label>
+            <textarea
+              required
+              minLength={20}
+              maxLength={20000}
+              rows={6}
+              placeholder={t("articles.content", "Nhập nội dung chi tiết bài viết...")}
+              value={form.content}
+              onChange={(e) => setForm({ ...form, content: e.target.value })}
+              className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+            <FieldMeta helperText="Tối thiểu 20 ký tự." value={form.content} minLength={20} maxLength={20000} />
           </div>
         </form>
       </Modal>

@@ -7,6 +7,7 @@ import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { RefreshCw, Search, ShieldCheck, Plus, Wrench, History, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import { Modal, Button } from "../../../components/ui";
+import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { useDialog } from "../../../context/useDialog";
 import {
@@ -290,6 +291,7 @@ const WarrantyManage = () => {
         isOpen={registerOpen}
         onClose={() => setRegisterOpen(false)}
         title="Kích hoạt bảo hành mới"
+        subtitle="Gắn mã Serial/IMEI với sản phẩm trong đơn hàng để khách hàng tra cứu."
         size="md"
         loading={registerMutation.isPending}
         footer={
@@ -315,33 +317,54 @@ const WarrantyManage = () => {
           }}
           className="space-y-3"
         >
-          <input
-            type="number"
-            required
-            min={1}
-            placeholder="ID sản phẩm trong đơn hàng (orderItemId)"
-            value={regForm.orderItemId}
-            onChange={(e) => setRegForm((s) => ({ ...s, orderItemId: e.target.value }))}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-          />
-          <input
-            type="text"
-            required
-            minLength={4}
-            placeholder="Mã IMEI / Serial"
-            value={regForm.serialOrImei}
-            onChange={(e) => setRegForm((s) => ({ ...s, serialOrImei: e.target.value }))}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-          />
-          <input
-            type="number"
-            min={1}
-            max={60}
-            placeholder="Số tháng bảo hành"
-            value={regForm.warrantyMonths}
-            onChange={(e) => setRegForm((s) => ({ ...s, warrantyMonths: e.target.value }))}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-          />
+          <ModalGuideBanner>
+            Lấy <strong>orderItemId</strong> từ chi tiết đơn hàng đã giao. Mỗi mã Serial/IMEI phải duy nhất (4–120 ký tự).
+          </ModalGuideBanner>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              ID sản phẩm trong đơn hàng (orderItemId) <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="number"
+              required
+              min={1}
+              placeholder="VD: 1024"
+              value={regForm.orderItemId}
+              onChange={(e) => setRegForm((s) => ({ ...s, orderItemId: e.target.value }))}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Mã IMEI / Serial <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              minLength={4}
+              maxLength={120}
+              placeholder="VD: SN-2026-ABCDEF"
+              value={regForm.serialOrImei}
+              onChange={(e) => setRegForm((s) => ({ ...s, serialOrImei: e.target.value }))}
+              className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+            <FieldMeta helperText="4–120 ký tự." value={regForm.serialOrImei} minLength={4} maxLength={120} />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Thời hạn bảo hành (tháng) <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={60}
+              placeholder="12"
+              value={regForm.warrantyMonths}
+              onChange={(e) => setRegForm((s) => ({ ...s, warrantyMonths: e.target.value }))}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+            <FieldMeta helperText="Từ 1–60 tháng." />
+          </div>
         </form>
       </Modal>
 

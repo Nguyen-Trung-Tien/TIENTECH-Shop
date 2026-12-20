@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tansta
 import { RefreshCw, Search, Boxes, Plus, AlertTriangle } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import { Modal, Button } from "../../../components/ui";
+import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import AppPagination from "../../../components/Pagination/Pagination";
 import {
   getAdminInventoryLogsApi,
@@ -241,6 +242,7 @@ const InventoryManage = () => {
         isOpen={adjustOpen}
         onClose={() => setAdjustOpen(false)}
         title="Điều chỉnh tồn kho thủ công"
+        subtitle="Ghi nhận phiếu nhập/xuất/kiểm kê kho có lưu vết lịch sử."
         size="md"
         loading={adjustMutation.isPending}
         footer={
@@ -271,6 +273,9 @@ const InventoryManage = () => {
           }}
           className="space-y-3"
         >
+          <ModalGuideBanner>
+            Nhập số <strong>dương</strong> (VD: <code>+10</code>) để nhập thêm kho, hoặc số <strong>âm</strong> (VD: <code>-2</code>) để xuất giảm. Tồn kho sau điều chỉnh không được nhỏ hơn 0.
+          </ModalGuideBanner>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
               Sản phẩm <span className="text-rose-500">*</span>
@@ -340,11 +345,13 @@ const InventoryManage = () => {
               rows={2}
               required
               minLength={2}
+              maxLength={500}
               placeholder="VD: Nhập lô hàng mới / Kiểm kê điều chỉnh..."
               value={form.note}
               onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
+            <FieldMeta helperText="2–500 ký tự, phục vụ kiểm toán." value={form.note} minLength={2} maxLength={500} />
           </div>
         </form>
       </Modal>

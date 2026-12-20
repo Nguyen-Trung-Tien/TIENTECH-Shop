@@ -312,26 +312,85 @@ const VoucherManage = () => {
   ];
 
   const formFields = [
-    { name: "code", label: t("admin:vouchers.code"), placeholder: "SALE2026", required: true },
-    { name: "name", label: t("admin:vouchers.entity"), required: true },
+    {
+      name: "code",
+      label: t("admin:vouchers.code"),
+      placeholder: "SALE2026",
+      minLength: 3,
+      maxLength: 32,
+      pattern: "^[A-Z0-9_-]{3,32}$",
+      helperText: "3–32 ký tự IN HOA, số, gạch ngang hoặc gạch dưới (không dấu cách).",
+      required: true,
+    },
+    {
+      name: "name",
+      label: t("admin:vouchers.entity"),
+      placeholder: "VD: Giảm 10% đơn đầu tiên",
+      minLength: 2,
+      maxLength: 120,
+      required: true,
+    },
     {
       name: "type",
       label: t("admin:vouchers.discountType"),
       type: "select",
       options: [
-        { label: "%", value: "percentage" },
-        { label: "VND", value: "fixed" },
+        { label: "% (Phần trăm)", value: "percentage" },
+        { label: "VND (Số tiền cố định)", value: "fixed" },
       ],
+      helperText: "Chọn % để giới hạn mức giảm tối đa ở ô Max discount.",
       required: true,
     },
-    { name: "value", label: t("admin:vouchers.discountValue"), type: "number", required: true },
-    { name: "minOrderValue", label: t("admin:vouchers.minOrderValue"), type: "number", defaultValue: 0 },
-    { name: "maxDiscount", label: "Max discount", type: "number" },
-    { name: "maxUsage", label: t("admin:vouchers.usageLimit"), type: "number", defaultValue: 100 },
-    { name: "perUserUsage", label: "Per user", type: "number", defaultValue: 1 },
+    {
+      name: "value",
+      label: t("admin:vouchers.discountValue"),
+      type: "number",
+      min: 1,
+      step: 1,
+      helperText: "Nếu loại %, nhập từ 1–100. Nếu VND, nhập số tiền giảm.",
+      required: true,
+    },
+    {
+      name: "minOrderValue",
+      label: t("admin:vouchers.minOrderValue"),
+      type: "number",
+      min: 0,
+      defaultValue: 0,
+      helperText: "0 = không yêu cầu giá trị đơn tối thiểu.",
+    },
+    {
+      name: "maxDiscount",
+      label: "Giảm tối đa (Max discount)",
+      type: "number",
+      min: 0,
+      helperText: "Áp dụng cho voucher theo % (bỏ trống nếu không giới hạn).",
+    },
+    {
+      name: "maxUsage",
+      label: t("admin:vouchers.usageLimit"),
+      type: "number",
+      min: 1,
+      defaultValue: 100,
+      helperText: "Tổng số lượt sử dụng tối đa trên toàn hệ thống.",
+    },
+    {
+      name: "perUserUsage",
+      label: "Giới hạn / khách hàng",
+      type: "number",
+      min: 1,
+      defaultValue: 1,
+      helperText: "Mỗi tài khoản được áp dụng tối đa bao nhiêu lần.",
+    },
     { name: "startDate", label: t("admin:vouchers.startDate"), type: "date", required: true },
-    { name: "endDate", label: t("admin:vouchers.endDate"), type: "date", required: true },
-    { name: "description", label: t("admin:brands.description"), type: "textarea", fullWidth: true },
+    { name: "endDate", label: t("admin:vouchers.endDate"), type: "date", helperText: "Phải lớn hơn hoặc bằng ngày bắt đầu.", required: true },
+    {
+      name: "description",
+      label: t("admin:brands.description"),
+      type: "textarea",
+      maxLength: 500,
+      placeholder: "Điều kiện áp dụng, đối tượng khuyến mãi...",
+      fullWidth: true,
+    },
     { name: "isActive", label: t("admin:vouchers.status.active"), type: "checkbox" },
     { name: "isPublic", label: t("admin:vouchers.publicLabel"), type: "checkbox", defaultValue: true },
   ];
@@ -428,6 +487,7 @@ const VoucherManage = () => {
         show={showModal}
         onClose={handleCloseModal}
         title={t("admin:vouchers.entity")}
+        guideNote="Mẹo tạo nhanh: Mã voucher nên viết IN HOA không dấu (VD: FREESHIP50K). Voucher không tick Public sẽ chỉ dùng được khi gán riêng cho khách hàng."
         editingItem={editingVoucher}
         fields={formFields}
         onSave={onSave}

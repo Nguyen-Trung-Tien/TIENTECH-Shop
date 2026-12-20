@@ -6,6 +6,9 @@ import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { Award, Plus, Pencil, Trash2, RefreshCw, SlidersHorizontal, Ticket } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import { Modal, Button } from "../../../components/ui";
+import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
+import { voucherApi } from "../../../api/voucherApi";
+import { getAllUsersApi } from "../../../api/userApi";
 import { useDialog } from "../../../context/useDialog";
 import {
   listLoyaltyRewardsApi,
@@ -38,6 +41,31 @@ const LoyaltyManage = () => {
 
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [adjustForm, setAdjustForm] = useState({ userId: "", points: "", reason: "" });
+
+  const { data: voucherOptions = [], isLoading: loadingVouchers } = useQuery({
+    queryKey: ["admin-loyalty-voucher-options"],
+    enabled: modalOpen,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await voucherApi.getAll(1, 100);
+      const payload = res?.data ?? res;
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.vouchers)) return payload.vouchers;
+      if (Array.isArray(payload?.items)) return payload.items;
+      return [];
+    },
+  });
+
+  const { data: userOptions = [], isLoading: loadingUsers } = useQuery({
+    queryKey: ["admin-loyalty-user-options"],
+    enabled: adjustOpen,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await getAllUsersApi(1, 100);
+      const payload = res?.data ?? res;
+      return Array.isArray(payload) ? payload : [];
+    },
+  });
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-loyalty-rewards"],
@@ -280,6 +308,7 @@ const LoyaltyManage = () => {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? "Chỉnh sửa phần thưởng" : t("loyalty.addBtn", "Thêm quà")}
+        subtitle="Thiết lập quà đổi điểm Loyalty và tùy chọn gắn mã voucher tự động."
         size="md"
         loading={saveMutation.isPending}
         footer={
@@ -301,70 +330,88 @@ const LoyaltyManage = () => {
           }}
           className="space-y-3"
         >
+          <ModalGuideBanner>
+            Nếu liên kết với một <strong>Voucher</strong>, hệ thống sẽ tự sinh mã voucher cá nhân dùng 1 lần khi thành viên đổi thưởng.
+          </ModalGuideBanner>
           <div>
-            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
               Tên phần thưởng <span className="text-rose-500">*</span>
             </label>
             <input
               required
+              minLength={3}
+              maxLength={120}
               placeholder="Ví dụ: Voucher giảm 100.000đ"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
+            <FieldMeta helperText="3–120 ký tự." value={form.title} minLength={3} maxLength={120} />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
               Mô tả chi tiết
             </label>
             <textarea
               rows={2}
+              maxLength={500}
               placeholder="Điều kiện áp dụng, hạn sử dụng..."
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
+            <FieldMeta value={form.description} maxLength={500} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
                 Số điểm đổi <span className="text-rose-500">*</span>
               </label>
               <input
                 required
                 type="number"
-                min="1"
+                min={1}
+                max={1000000}
                 value={form.pointsCost}
                 onChange={(e) => setForm({ ...form, pointsCost: e.target.value })}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
               />
+              <FieldMeta helperText="Số nguyên ≥ 1." />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
                 Số lượng tồn <span className="text-rose-500">*</span>
               </label>
               <input
                 required
                 type="number"
-                min="0"
+                min={0}
+                max={100000}
                 value={form.stock}
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
               />
+              <FieldMeta helperText="0 = tạm hết quà." />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-              ID Voucher liên kết (tùy chọn)
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Voucher liên kết (tùy chọn)
             </label>
-            <input
-              type="number"
-              min="1"
-              placeholder="Để trống nếu là quà tặng không kèm mã"
+            <select
               value={form.voucherId}
               onChange={(e) => setForm({ ...form, voucherId: e.target.value })}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-            />
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
+            >
+              <option value="">
+                {loadingVouchers ? "Đang tải voucher..." : "Không liên kết voucher (quà tặng vật lý)"}
+              </option>
+              {voucherOptions.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.code} — {v.name} (#{v.id})
+                </option>
+              ))}
+            </select>
           </div>
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--adm-text-2)] cursor-pointer">
             <input
@@ -381,6 +428,7 @@ const LoyaltyManage = () => {
         isOpen={adjustOpen}
         onClose={() => setAdjustOpen(false)}
         title="Điều chỉnh điểm thành viên"
+        subtitle="Cộng hoặc trừ điểm Loyalty thủ công có lưu vết giao dịch."
         size="md"
         loading={adjustMutation.isPending}
         footer={
@@ -402,22 +450,31 @@ const LoyaltyManage = () => {
           }}
           className="space-y-3"
         >
+          <ModalGuideBanner>
+            Nhập số <strong>dương</strong> để cộng điểm (VD: <code>200</code>), số <strong>âm</strong> để trừ điểm (VD: <code>-50</code>). Hạng thành viên sẽ tự tính lại.
+          </ModalGuideBanner>
           <div>
-            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-              User ID thành viên <span className="text-rose-500">*</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Thành viên <span className="text-rose-500">*</span>
             </label>
-            <input
+            <select
               required
-              type="number"
-              min="1"
-              placeholder="Ví dụ: 12"
               value={adjustForm.userId}
               onChange={(e) => setAdjustForm((s) => ({ ...s, userId: e.target.value }))}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-            />
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
+            >
+              <option value="">
+                {loadingUsers ? "Đang tải danh sách thành viên..." : "-- Chọn thành viên --"}
+              </option>
+              {userOptions.map((u) => (
+                <option key={u.id} value={u.id}>
+                  #{u.id} — {u.username} ({u.email}) · {u.points ?? 0} điểm
+                </option>
+              ))}
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
               Số điểm cộng / trừ <span className="text-rose-500">*</span>
             </label>
             <input
@@ -430,16 +487,18 @@ const LoyaltyManage = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
               Lý do điều chỉnh
             </label>
             <textarea
               rows={2}
+              maxLength={300}
               placeholder="Ví dụ: Bồi hoàn sự cố đơn hàng #ORD..."
               value={adjustForm.reason}
               onChange={(e) => setAdjustForm((s) => ({ ...s, reason: e.target.value }))}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
+            <FieldMeta helperText="Tối đa 300 ký tự." value={adjustForm.reason} maxLength={300} />
           </div>
         </form>
       </Modal>

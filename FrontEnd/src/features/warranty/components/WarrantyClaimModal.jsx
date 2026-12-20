@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldAlert, Send } from "lucide-react";
 import Modal from "../../../components/ui/Modal";
+import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import { requestWarrantyClaimApi } from "../warrantyApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
@@ -43,6 +44,9 @@ export const WarrantyClaimModal = ({ open, onClose, warranty, onSubmitted }) => 
   return (
     <Modal isOpen={open} onClose={onClose} title={t("features:warrantyClaim.title")} size="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
+        <ModalGuideBanner>
+          Mô tả rõ hiện tượng lỗi, thời điểm xảy ra (10–500 ký tự) để kỹ thuật viên kiểm tra và phản hồi nhanh hơn.
+        </ModalGuideBanner>
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
           <ShieldAlert className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
@@ -61,11 +65,13 @@ export const WarrantyClaimModal = ({ open, onClose, warranty, onSubmitted }) => 
           </label>
           <textarea
             rows={4}
+            maxLength={500}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t("features:warrantyClaim.notePlaceholder")}
             className="w-full p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
           />
+          <FieldMeta helperText="Tối thiểu 10 ký tự." value={note} minLength={10} maxLength={500} />
         </div>
 
         {error && (

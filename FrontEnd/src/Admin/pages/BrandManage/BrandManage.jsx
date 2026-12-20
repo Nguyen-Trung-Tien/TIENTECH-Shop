@@ -80,9 +80,30 @@ const BrandManage = () => {
   ];
 
   const formFields = [
-    { name: "name", label: t("admin:brands.name"), placeholder: t("admin:brands.searchPlaceholder"), required: true },
-    { name: "description", label: t("admin:brands.description"), type: "textarea", fullWidth: true },
-    { name: "image", label: t("admin:brands.logo"), type: "image", fullWidth: true },
+    {
+      name: "name",
+      label: t("admin:brands.name"),
+      placeholder: "VD: Apple, ASUS, Logitech...",
+      minLength: 2,
+      maxLength: 100,
+      helperText: "2–100 ký tự. Slug URL sẽ tự động tạo từ tên thương hiệu.",
+      required: true,
+    },
+    {
+      name: "description",
+      label: t("admin:brands.description"),
+      type: "textarea",
+      maxLength: 500,
+      placeholder: "Giới thiệu ngắn về thương hiệu...",
+      fullWidth: true,
+    },
+    {
+      name: "image",
+      label: t("admin:brands.logo"),
+      type: "image",
+      placeholder: "Logo nền trong suốt (PNG, WEBP, JPG — khuyến nghị vuông, tối đa 5MB).",
+      fullWidth: true,
+    },
   ];
 
   const onSave = async (formData) => {
@@ -121,6 +142,7 @@ const BrandManage = () => {
         show={showModal}
         onClose={handleCloseModal}
         title={t("admin:brands.entity")}
+        guideNote="Logo thương hiệu sẽ hiển thị trên trang chủ và bộ lọc sản phẩm. Nên chọn ảnh PNG/WEBP sắc nét."
         editingItem={editingBrand}
         fields={formFields}
         onSave={onSave}

@@ -144,7 +144,12 @@ const adminUpdateUserSchema = z.object({
           "content",
         ])
         .optional(),
-      points: z.coerce.number().int().min(0).optional(),
+      points: z.coerce
+        .number()
+        .int("Điểm tích lũy phải là số nguyên")
+        .min(0, "Điểm tích lũy phải >= 0")
+        .max(10000000, "Điểm tích lũy tối đa 10.000.000")
+        .optional(),
       rank: z.enum(["Bronze", "Silver", "Gold", "Platinum"]).optional(),
       isActive: z.union([z.boolean(), z.string(), z.number()]).optional(),
     })

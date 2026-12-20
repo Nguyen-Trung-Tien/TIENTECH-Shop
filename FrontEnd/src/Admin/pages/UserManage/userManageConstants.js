@@ -40,6 +40,9 @@ export const getUserFormFields = (editUser) => [
     name: "username",
     label: i18n.t("admin:usersUi.form.username"),
     placeholder: i18n.t("admin:usersUi.form.usernamePlaceholder"),
+    minLength: 3,
+    maxLength: 50,
+    helperText: "Từ 3–50 ký tự, hiển thị trong hệ thống và đơn hàng.",
     required: true,
   },
   {
@@ -47,6 +50,8 @@ export const getUserFormFields = (editUser) => [
     label: "Email",
     type: "email",
     placeholder: "example@mail.com",
+    maxLength: 160,
+    helperText: "Email duy nhất dùng để đăng nhập & nhận thông báo.",
     required: true,
   },
   ...(!editUser
@@ -56,6 +61,9 @@ export const getUserFormFields = (editUser) => [
           label: i18n.t("admin:usersUi.form.password"),
           type: "password",
           placeholder: i18n.t("admin:usersUi.form.passwordPlaceholder"),
+          minLength: 6,
+          maxLength: 100,
+          helperText: "Tối thiểu 6 ký tự (nên gồm chữ hoa, số và ký tự đặc biệt).",
           required: true,
         },
       ]
@@ -64,6 +72,10 @@ export const getUserFormFields = (editUser) => [
     name: "phone",
     label: i18n.t("admin:usersUi.form.phone"),
     placeholder: i18n.t("admin:usersUi.form.phonePlaceholder"),
+    minLength: 9,
+    maxLength: 15,
+    pattern: "^[0-9+\\s-]{9,15}$",
+    helperText: "9–15 chữ số (VD: 0901234567).",
   },
   {
     name: "role",
@@ -84,6 +96,8 @@ export const getUserFormFields = (editUser) => [
     name: "address",
     label: i18n.t("admin:usersUi.form.address"),
     placeholder: i18n.t("admin:usersUi.form.addressPlaceholder"),
+    maxLength: 255,
+    helperText: "Tối đa 255 ký tự (số nhà, đường, quận/huyện, tỉnh/TP).",
     fullWidth: true,
   },
   ...(editUser
@@ -92,7 +106,11 @@ export const getUserFormFields = (editUser) => [
           name: "points",
           label: "Điểm tích lũy (Loyalty)",
           type: "number",
+          min: 0,
+          max: 10000000,
+          step: 1,
           placeholder: "0",
+          helperText: "Số nguyên ≥ 0.",
         },
         {
           name: "rank",

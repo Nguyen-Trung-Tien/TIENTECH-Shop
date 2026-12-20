@@ -15,6 +15,7 @@ import {
 import { submitContactApi } from "../../api/contactApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import { Modal, Button } from "../ui";
+import { ModalGuideBanner, FieldMeta } from "../shared/ModalFieldHelpers";
 
 const AccountSupportModal = ({
   show,
@@ -171,6 +172,9 @@ const AccountSupportModal = ({
           </div>
         ) : (
           <form id="account-support-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <ModalGuideBanner>
+              Vui lòng cung cấp đúng email đã đăng ký và mô tả rõ vấn đề (10–3000 ký tự) để đội ngũ CSKH phản hồi nhanh nhất.
+            </ModalGuideBanner>
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary">
                 {t("auth:accountSupport.typeLabel")}
@@ -256,9 +260,16 @@ const AccountSupportModal = ({
               </label>
               <textarea
                 rows={4}
+                maxLength={3000}
                 {...register("message")}
                 placeholder={t("auth:accountSupport.messagePlaceholder")}
                 className="w-full p-3 rounded-xl border border-slate-200 dark:border-dark-border bg-white dark:bg-dark-bg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
+              />
+              <FieldMeta
+                helperText="Tối thiểu 10 ký tự."
+                value={watch("message") || ""}
+                minLength={10}
+                maxLength={3000}
               />
               {errors.message && (
                 <p className="text-xs text-rose-500">{errors.message.message}</p>

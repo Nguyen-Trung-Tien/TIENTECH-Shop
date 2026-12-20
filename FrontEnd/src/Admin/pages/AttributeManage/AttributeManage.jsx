@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tansta
 import { useTranslation } from "react-i18next";
 import { Plus, Trash2, SlidersHorizontal, RefreshCw, X } from "lucide-react";
 import { Modal, Button } from "../../../components/ui";
+import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import {
   getAllAttributesApi,
   createAttributeApi,
@@ -279,6 +280,7 @@ const AttributeManage = () => {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         title={t("attributes.modalTitle", "Thêm thuộc tính mới")}
+        subtitle="Định nghĩa thông số kỹ thuật dùng cho bộ lọc và biến thể sản phẩm."
         size="md"
         loading={createMutation.isPending}
         footer={
@@ -309,30 +311,39 @@ const AttributeManage = () => {
           }}
           className="space-y-4"
         >
+          <ModalGuideBanner>
+            Sau khi tạo thuộc tính (VD: <strong>RAM</strong>, <strong>Màu sắc</strong>), bạn có thể thêm các giá trị con ngay ngoài bảng.
+          </ModalGuideBanner>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              {t("attributes.nameLabel", "Tên thuộc tính")}
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              {t("attributes.nameLabel", "Tên thuộc tính")} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
+              minLength={2}
+              maxLength={100}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="VD: Socket CPU"
-              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
+            <FieldMeta helperText="2–100 ký tự." value={name} minLength={2} maxLength={100} />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
               {t("attributes.codeLabel", "Mã (tùy chọn)")}
             </label>
             <input
               type="text"
+              maxLength={60}
+              pattern="^[a-z0-9_]*$"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="socket_cpu"
-              className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
+            <FieldMeta helperText="Chữ thường không dấu, số và dấu gạch dưới (_). Bỏ trống để tự sinh." value={code} maxLength={60} />
           </div>
         </form>
       </Modal>

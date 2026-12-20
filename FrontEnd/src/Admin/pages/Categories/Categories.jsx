@@ -85,15 +85,37 @@ const Categories = () => {
   }, [categories, editingCategory]);
 
   const formFields = [
-    { name: "name", label: t("admin:categories.name"), required: true },
+    {
+      name: "name",
+      label: t("admin:categories.name"),
+      placeholder: "VD: Laptop Gaming, Tai nghe...",
+      minLength: 2,
+      maxLength: 100,
+      helperText: "2–100 ký tự. Slug URL sẽ tự động tạo từ tên danh mục.",
+      required: true,
+    },
     {
       name: "parentId",
-      label: "Parent",
+      label: "Danh mục cha (tùy chọn)",
       type: "select",
       options: parentOptions,
+      helperText: "Để trống nếu đây là danh mục cấp 1.",
     },
-    { name: "description", label: t("admin:categories.description"), type: "textarea", fullWidth: true },
-    { name: "image", label: t("admin:categories.image"), type: "image", fullWidth: true },
+    {
+      name: "description",
+      label: t("admin:categories.description"),
+      type: "textarea",
+      maxLength: 500,
+      placeholder: "Mô tả ngắn giúp tối ưu SEO và bộ lọc...",
+      fullWidth: true,
+    },
+    {
+      name: "image",
+      label: t("admin:categories.image"),
+      type: "image",
+      placeholder: "Ảnh đại diện danh mục (PNG, WEBP, JPG — tối đa 5MB).",
+      fullWidth: true,
+    },
   ];
 
   const onSave = async (formData) => {
@@ -132,6 +154,7 @@ const Categories = () => {
         show={showModal}
         onClose={handleCloseModal}
         title={t("admin:categories.entity")}
+        guideNote="Chọn danh mục cha để phân cấp cây danh mục hiển thị trên menu cửa hàng."
         editingItem={editingCategory}
         fields={formFields}
         onSave={onSave}

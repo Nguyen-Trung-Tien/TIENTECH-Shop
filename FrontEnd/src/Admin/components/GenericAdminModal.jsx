@@ -2,6 +2,7 @@ import { Image as FiImage, SquarePen as FiEdit3, PlusCircle as FiPlusCircle, Upl
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FormModal, DirtyFormBanner } from "../../components/shared";
+import { ModalGuideBanner, FieldMeta } from "../../components/shared/ModalFieldHelpers";
 
 /**
  * Generic Modal for Add/Edit forms in Admin pages
@@ -12,6 +13,7 @@ const GenericAdminModal = ({
   onClose,
   title,
   subtitle,
+  guideNote,
   editingItem,
   fields = [],
   onSave,
@@ -121,8 +123,9 @@ const GenericAdminModal = ({
           : `Điền thông tin để tạo mới ${String(title || "").toLowerCase()}.`)
       }
     >
-      <div className="mb-4">
+      <div className="mb-4 space-y-2.5">
         <DirtyFormBanner visible={isDirty} saving={saving} />
+        {guideNote && <ModalGuideBanner>{guideNote}</ModalGuideBanner>}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {fields.map((field) => (
@@ -141,6 +144,8 @@ const GenericAdminModal = ({
                 value={formData[field.name] ?? ""}
                 onChange={handleChange}
                 placeholder={field.placeholder}
+                minLength={field.minLength}
+                maxLength={field.maxLength}
                 className={`${inputCls} p-3 min-h-[104px]`}
                 required={field.required}
               />
@@ -241,10 +246,22 @@ const GenericAdminModal = ({
                 value={formData[field.name] ?? ""}
                 onChange={handleChange}
                 placeholder={field.placeholder}
+                minLength={field.minLength}
+                maxLength={field.maxLength}
+                min={field.min}
+                max={field.max}
+                step={field.step}
+                pattern={field.pattern}
                 className={inputCls}
                 required={field.required}
               />
             )}
+            <FieldMeta
+              helperText={field.helperText}
+              value={formData[field.name] ?? ""}
+              minLength={field.minLength}
+              maxLength={field.showCounter !== false ? field.maxLength : undefined}
+            />
           </div>
         ))}
       </div>

@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Modal, Button } from "../../components/ui";
+import { ModalGuideBanner, FieldMeta } from "../../components/shared/ModalFieldHelpers";
 import ActiveSessionsTab from "./components/ActiveSessionsTab";
 import { getMyWarrantiesApi, requestWarrantyClaimApi } from "../warranty/warrantyApi";
 import { getMyTradeInRequestsApi } from "../trade-in/tradeInApi";
@@ -555,18 +556,24 @@ const CustomerHubPage = () => {
           }}
           className="space-y-4"
         >
+          <ModalGuideBanner>
+            Ghi rõ tình trạng lỗi (tối thiểu 5 ký tự, tối đa 500 ký tự) kèm thời điểm phát sinh lỗi để bộ phận kỹ thuật hỗ trợ nhanh chóng.
+          </ModalGuideBanner>
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              {t("warrantyClaim.noteLabel")}
+              {t("warrantyClaim.noteLabel")} <span className="text-rose-500">*</span>
             </label>
             <textarea
               required
+              minLength={5}
+              maxLength={500}
               rows={4}
               value={claimNote}
               onChange={(e) => setClaimNote(e.target.value)}
               placeholder={t("warrantyClaim.notePlaceholder")}
               className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
             />
+            <FieldMeta helperText="Tối thiểu 5 ký tự." value={claimNote} minLength={5} maxLength={500} />
           </div>
         </form>
       </Modal>
