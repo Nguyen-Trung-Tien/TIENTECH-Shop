@@ -4,6 +4,9 @@
    Light (#F5F7FB) & Deep Navy Dark (#0B1120) | Vibrant Blue -> Indigo Accent
    ========================================================================== */
 
+/* Define --adm-* tokens on :root as well so Radix Portals (Dialog, Popover, Tooltip)
+   mounted directly under <body> inherit identical Admin theme colors, borders & surfaces. */
+:root,
 [data-admin-theme] {
   color-scheme: light;
 
@@ -48,8 +51,10 @@
   --adm-shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
   --adm-shadow-panel: 0 12px 36px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--adm-border);
   --adm-shadow-accent: 0 6px 18px -6px rgba(37, 99, 235, 0.45);
+}
 
-  /* Shared UI Variable Mappings */
+[data-admin-theme] {
+  /* Shared UI Variable Mappings (scoped so Storefront tokens stay untouched) */
   --surface-0: var(--adm-surface-0);
   --surface-1: var(--adm-surface-1);
   --surface-2: var(--adm-surface-2);
@@ -75,6 +80,7 @@
   --color-dark-border: var(--adm-border);
 }
 
+:root.dark,
 :root.dark [data-admin-theme] {
   color-scheme: dark;
 
@@ -119,8 +125,10 @@
   --adm-shadow-card: 0 4px 20px -6px rgba(2, 6, 23, 0.55), 0 0 0 1px var(--adm-border);
   --adm-shadow-panel: 0 18px 48px -12px rgba(2, 6, 23, 0.72), 0 0 0 1px var(--adm-border-strong);
   --adm-shadow-accent: 0 8px 24px -6px rgba(59, 130, 246, 0.48);
+}
 
-  /* Shared UI Variable Mappings */
+:root.dark [data-admin-theme] {
+  /* Shared UI Variable Mappings (scoped so Storefront tokens stay untouched) */
   --surface-0: var(--adm-surface-0);
   --surface-1: var(--adm-surface-1);
   --surface-2: var(--adm-surface-2);
