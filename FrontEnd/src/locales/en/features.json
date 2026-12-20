@@ -1,0 +1,325 @@
+{
+  "adminSmart": {
+    "title": "Smart Actions & Quick-Create",
+    "subtitle": "Realtime suggestions from inventory, abandoned carts, orders & AI Vector Index",
+    "allClearTitle": "Everything is running smoothly",
+    "allClearDesc": "No urgent queue items. You can proactively create content or new promotions.",
+    "priority": {
+      "critical": "High priority",
+      "warning": "Action needed",
+      "opportunity": "Growth opportunity"
+    },
+    "actions": {
+      "cancelOrders": {
+        "title": "Review cancellation requests",
+        "desc": "{{count}} order(s) waiting for cancellation confirmation.",
+        "cta": "Handle now"
+      },
+      "returnOrders": {
+        "title": "Process return requests",
+        "desc": "{{count}} order(s) requesting return or exchange.",
+        "cta": "Review"
+      },
+      "lowStock": {
+        "title": "Low stock alert",
+        "desc": "{{count}} product(s)/variant(s) are running low on stock.",
+        "cta": "Create restock log"
+      },
+      "abandonedCarts": {
+        "title": "Recover abandoned carts",
+        "desc": "{{count}} unpaid cart(s) can be recovered.",
+        "cta": "Create recovery voucher"
+      },
+      "pendingTradeIns": {
+        "title": "Quote trade-in requests",
+        "desc": "{{count}} trade-in request(s) awaiting valuation.",
+        "cta": "Open quotes"
+      },
+      "inRepairWarranties": {
+        "title": "Update repair warranties",
+        "desc": "{{count}} device(s) currently under repair.",
+        "cta": "Update"
+      },
+      "missingEmbeddings": {
+        "title": "Sync AI Vector Index",
+        "desc": "{{count}} product(s) are missing semantic search embeddings.",
+        "cta": "Sync AI now"
+      },
+      "createVoucher": {
+        "title": "Create a new voucher campaign",
+        "desc": "Boost conversion for flagship products.",
+        "cta": "Create voucher"
+      },
+      "createArticle": {
+        "title": "Write a Tech Hub article",
+        "desc": "Drive organic traffic with reviews and buying guides.",
+        "cta": "Create article"
+      },
+      "viewForecast": {
+        "title": "View revenue forecast",
+        "desc": "Check trends to plan restocking ahead of time.",
+        "cta": "View report"
+      }
+    },
+    "vectorStatus": {
+      "syncing": "Syncing AI vectors...",
+      "syncSuccess": "Vector embeddings synced successfully!",
+      "syncError": "Failed to sync vector embeddings.",
+      "reloading": "Reloading Vector Index...",
+      "reloadSuccess": "Vector Index reloaded!",
+      "reloadError": "Failed to reload Vector Index.",
+      "title": "AI Vector Index Status",
+      "subtitle": "Powers semantic search & smart product recommendations",
+      "indexed": "Indexed",
+      "totalProducts": "Total products",
+      "missing": "Missing",
+      "syncBtn": "Sync Embeddings",
+      "reloadBtn": "Reload Index"
+    },
+    "quickCreate": {
+      "groupTitle": "Quick Create",
+      "smartGroupTitle": "Smart Actions",
+      "newProduct": "Create new product",
+      "newVoucher": "Create voucher",
+      "recoveryVoucher": "Create abandoned cart recovery voucher",
+      "newArticle": "Create Tech Hub article",
+      "newRestock": "Create inventory restock log",
+      "newWarranty": "Create warranty record",
+      "syncVector": "Sync AI Vector Embeddings",
+      "reloadVector": "Reload AI Vector Index"
+    }
+  },
+  "adminAbandonedCarts": {
+    "title": "Abandoned Carts",
+    "subtitle": "Track unpaid carts and send reminders to recover revenue.",
+    "refresh": "Refresh",
+    "createRecoveryVoucher": "Create Recovery Voucher",
+    "kpi": {
+      "total": "Total abandoned",
+      "reminded": "Reminded",
+      "potentialValue": "Potential value",
+      "conversion": "Pending reminder"
+    },
+    "filters": {
+      "all": "All",
+      "pending": "Pending",
+      "reminded": "Reminded"
+    },
+    "emptyTitle": "No abandoned carts",
+    "emptyDesc": "All active carts are healthy or already handled.",
+    "table": {
+      "customer": "Customer",
+      "items": "Items",
+      "value": "Total value",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "actions": {
+      "remind": "Send reminder",
+      "remindAll": "Remind all",
+      "delete": "Delete"
+    },
+    "status": {
+      "pending": "Pending",
+      "reminded": "Reminded",
+      "recovered": "Recovered"
+    },
+    "toasts": {
+      "remindSuccess": "Cart reminder sent!",
+      "remindError": "Could not send reminder.",
+      "deleteSuccess": "Abandoned cart record deleted.",
+      "deleteError": "Could not delete record."
+    }
+  },
+  "adminAuditLogs": {
+    "title": "Audit Logs",
+    "subtitle": "Monitor critical changes, admin actions, and system security events.",
+    "refresh": "Refresh",
+    "searchPlaceholder": "Search action, resource, IP...",
+    "allActions": "All actions",
+    "emptyTitle": "No audit logs yet",
+    "emptyDesc": "No log entries match the current filters.",
+    "table": {
+      "time": "Time",
+      "actor": "Actor",
+      "action": "Action",
+      "resource": "Resource",
+      "ip": "IP Address",
+      "details": "Details"
+    }
+  },
+  "adminInventory": {
+    "title": "Inventory Management",
+    "subtitle": "Track stock movements (import/export/adjustment) and create restock logs.",
+    "refresh": "Refresh",
+    "createLog": "Create stock log",
+    "modalTitle": "Create stock import / adjustment log",
+    "saveBtn": "Save log",
+    "cancelBtn": "Cancel",
+    "types": {
+      "all": "All types",
+      "import": "Import",
+      "export": "Export",
+      "adjustment": "Adjustment",
+      "return": "Return"
+    },
+    "emptyTitle": "No stock movements yet",
+    "emptyDesc": "Create your first import or adjustment log to start tracking.",
+    "toasts": {
+      "createSuccess": "Stock movement recorded!",
+      "createError": "Could not create stock log."
+    }
+  },
+  "adminTradeIn": {
+    "title": "Trade-In Management",
+    "subtitle": "Inspect device conditions, send quotes, and finalize trade-in requests.",
+    "refresh": "Refresh",
+    "emptyTitle": "No trade-in requests yet",
+    "emptyDesc": "New customer trade-in requests will appear here.",
+    "status": {
+      "all": "All",
+      "pending": "Pending quote",
+      "quoted": "Quoted",
+      "accepted": "Accepted",
+      "completed": "Completed",
+      "rejected": "Rejected"
+    },
+    "toasts": {
+      "updateSuccess": "Trade-in status updated!",
+      "updateError": "Could not update request."
+    }
+  },
+  "adminWarranty": {
+    "title": "Warranty & IMEI Management",
+    "subtitle": "Track warranty expiration, create records, and handle repairs/replacements.",
+    "refresh": "Refresh",
+    "createBtn": "Create warranty record",
+    "emptyTitle": "No warranty records yet",
+    "emptyDesc": "No warranty records match the current filter.",
+    "status": {
+      "all": "All",
+      "active": "Active",
+      "in_repair": "In repair",
+      "replaced": "Replaced",
+      "expired": "Expired",
+      "void": "Void"
+    },
+    "toasts": {
+      "createSuccess": "Warranty record created!",
+      "updateSuccess": "Warranty record updated!",
+      "error": "Warranty action failed."
+    }
+  },
+  "customerHub": {
+    "title": "Customer Hub",
+    "subtitle": "Manage active orders, warranties, trade-ins, price alerts & device security in one place.",
+    "tabs": {
+      "activeOrders": "Active Orders",
+      "warranties": "My Warranties",
+      "tradeIn": "Trade-In Requests",
+      "alerts": "Price & Stock Alerts",
+      "reviews": "My Reviews",
+      "tickets": "Support & Tickets",
+      "sessions": "Active Devices"
+    },
+    "warrantyStatus": {
+      "active": "Active",
+      "in_repair": "In repair",
+      "replaced": "Replaced",
+      "expired": "Expired",
+      "void": "Void"
+    },
+    "tradeInStatus": {
+      "pending": "Pending quote",
+      "quoted": "Quoted",
+      "accepted": "Accepted",
+      "completed": "Completed",
+      "rejected": "Rejected"
+    },
+    "smartBanner": {
+      "title": "Recommended next steps",
+      "trackOrder": "Track active order",
+      "lookupWarranty": "Lookup IMEI warranty",
+      "checkLoyalty": "View Loyalty rewards",
+      "startTradeIn": "Estimate trade-in value"
+    },
+    "sessions": {
+      "title": "Devices & Active Sessions",
+      "subtitle": "Review and manage devices currently signed into your account.",
+      "current": "Current device",
+      "revokeOthers": "Sign out all other devices",
+      "revoke": "Revoke",
+      "empty": "No other active sessions found.",
+      "lastActive": "Last active",
+      "ipLabel": "IP",
+      "revokeSuccess": "Session revoked!",
+      "revokeOthersSuccess": "Signed out from all other devices!",
+      "revokeError": "Could not revoke session."
+    }
+  },
+  "flashSale": {
+    "title": "Flash Sale",
+    "subtitle": "Limited-time deep discounts — grab yours before stock runs out.",
+    "emptyTitle": "No active Flash Sale right now",
+    "emptyDesc": "Check back soon or browse our bestselling products.",
+    "exploreProducts": "Explore products"
+  },
+  "loyalty": {
+    "title": "Loyalty Points & Rewards",
+    "subtitle": "Every order earns points redeemable for vouchers and exclusive tech gifts.",
+    "pointsBalance": "Available points",
+    "rewardsTab": "Rewards & Vouchers",
+    "historyTab": "Points History",
+    "redeemBtn": "Redeem",
+    "emptyRewards": "No rewards available right now.",
+    "emptyHistory": "You have no loyalty point transactions yet."
+  },
+  "pcBuilder": {
+    "title": "Smart PC Builder",
+    "subtitle": "Pick compatible parts, optimize performance, and add the full build to your cart.",
+    "totalEstimated": "Estimated total",
+    "addAllToCart": "Add build to cart",
+    "resetBuild": "Reset build",
+    "selectPart": "Select part"
+  },
+  "techHub": {
+    "title": "Tech Hub — News & Guides",
+    "subtitle": "In-depth reviews, setup tips, and buying guides from TienTech.",
+    "searchPlaceholder": "Search articles, tips, reviews...",
+    "emptyTitle": "No matching articles found",
+    "emptyDesc": "Try another keyword or return to all articles.",
+    "backToHub": "Back to Tech Hub",
+    "readMore": "Read more",
+    "views": "views"
+  },
+  "warrantyClaim": {
+    "title": "Submit warranty claim",
+    "noteLabel": "Issue description / device condition",
+    "notePlaceholder": "e.g., Screen lines, charging port not responding...",
+    "submit": "Submit claim",
+    "cancel": "Close",
+    "success": "Warranty claim submitted successfully!",
+    "error": "Could not submit warranty claim."
+  },
+  "supportTickets": {
+    "title": "My Support Tickets",
+    "subtitle": "Track responses from the TienTech customer care team.",
+    "createTicket": "New ticket",
+    "emptyTitle": "No support tickets yet",
+    "emptyDesc": "Need technical advice or order help? Send us a ticket."
+  },
+  "smartPrompts": {
+    "pdpBarTitle": "Smart shopping tools",
+    "compare": "Compare specs",
+    "priceAlert": "Price & stock alert",
+    "tradeIn": "Trade-in upgrade",
+    "pricePredict": "AI price forecast",
+    "cartLoyaltyHint": "This order earns approximately {{points}} Loyalty points.",
+    "cartVoucherHint": "Apply a voucher to save more on your order.",
+    "viewLoyalty": "View Loyalty rewards",
+    "viewPcBuilder": "Build a full PC",
+    "homeFallbackTitle": "Explore smart tools",
+    "homeFallbackSubtitle": "Shop faster with AI picks, PC Builder, and instant trade-in valuation."
+  }
+}

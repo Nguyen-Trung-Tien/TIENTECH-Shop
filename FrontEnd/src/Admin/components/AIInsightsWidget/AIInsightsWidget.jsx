@@ -112,10 +112,18 @@ const AIInsightsWidget = () => {
             ) : insights ? (
               <div className="p-4 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
                 <div className="space-y-3 min-w-0">
-                  <h4 className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
-                    <FiTrendingUp className="size-4 text-rose-500 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{t("aiInsights.promotionTitle")}</span>
-                  </h4>
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
+                      <FiTrendingUp className="size-4 text-rose-500 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{t("aiInsights.promotionTitle")}</span>
+                    </h4>
+                    <Link
+                      to="/admin/vouchers"
+                      className="text-[11px] font-semibold text-[var(--adm-accent)] hover:underline shrink-0"
+                    >
+                      + {t("admin:sidebar.items.vouchers")}
+                    </Link>
+                  </div>
                   <div className="bg-slate-50/80 dark:bg-dark-bg/50 rounded-2xl p-4 sm:p-5 border border-slate-200/60 dark:border-dark-border">
                     <ul className="space-y-3">
                       {insights.promotionSuggestions?.map((item, i) => (
@@ -132,10 +140,18 @@ const AIInsightsWidget = () => {
                 </div>
 
                 <div className="space-y-3 min-w-0">
-                  <h4 className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
-                    <FiShoppingBag className="size-4 text-sky-500 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{t("aiInsights.restockTitle")}</span>
-                  </h4>
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-dark-text-secondary uppercase tracking-wider">
+                      <FiShoppingBag className="size-4 text-sky-500 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{t("aiInsights.restockTitle")}</span>
+                    </h4>
+                    <Link
+                      to="/admin/inventory?action=restock"
+                      className="text-[11px] font-semibold text-[var(--adm-accent)] hover:underline shrink-0"
+                    >
+                      + {t("admin:sidebar.items.inventory")}
+                    </Link>
+                  </div>
                   <div className="bg-slate-50/80 dark:bg-dark-bg/50 rounded-2xl p-4 sm:p-5 border border-slate-200/60 dark:border-dark-border">
                     <ul className="space-y-3">
                       {insights.restockSuggestions?.map((item, i) => (

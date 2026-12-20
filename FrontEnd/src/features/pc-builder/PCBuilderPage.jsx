@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -43,6 +44,7 @@ const getProductThumb = (product) =>
   "";
 
 const PCBuilderPage = () => {
+  const { t } = useTranslation("features");
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
   const [selected, setSelected] = useState({});

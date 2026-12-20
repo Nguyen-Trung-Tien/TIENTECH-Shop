@@ -9,12 +9,23 @@ import {
   ShoppingBag,
   Package,
   User,
+  Plus,
+  TicketPercent,
+  Boxes,
+  ShieldCheck,
+  DatabaseZap,
+  RefreshCw,
 } from "lucide-react";
 import CommandPalette, {
   CommandGroup,
   CommandItem,
 } from "../../../components/ui/CommandPalette";
-import { globalSearchApi, exportRevenue } from "../../../api/adminApi";
+import {
+  globalSearchApi,
+  exportRevenue,
+  syncEmbeddings,
+  reloadVectorIndexApi,
+} from "../../../api/adminApi";
 import { showInfoToast, showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import debounce from "../../../utils/debounce";
 import { formatCurrency } from "../../../utils/format";
@@ -223,6 +234,99 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
             <span>{item.label}</span>
           </CommandItem>
         ))}
+      </CommandGroup>
+
+      <CommandGroup heading={t("features:adminSmart.quickCreate.groupTitle", "Quick Create")}>
+        <CommandItem
+          value="quick-create-product"
+          keywords={["new product", "create product", "tạo sản phẩm"]}
+          icon={Plus}
+          onSelect={() => runAndClose(() => navigate("/admin/products"))}
+        >
+          <span>{t("features:adminSmart.quickCreate.newProduct", "Tạo sản phẩm mới")}</span>
+        </CommandItem>
+        <CommandItem
+          value="quick-create-voucher"
+          keywords={["new voucher", "coupon", "tạo voucher", "mã giảm giá"]}
+          icon={TicketPercent}
+          onSelect={() => runAndClose(() => navigate("/admin/vouchers"))}
+        >
+          <span>{t("features:adminSmart.quickCreate.newVoucher", "Tạo mã giảm giá (Voucher)")}</span>
+        </CommandItem>
+        <CommandItem
+          value="quick-create-recovery-voucher"
+          keywords={["abandoned cart", "recovery", "cứu giỏ hàng"]}
+          icon={TicketPercent}
+          badge="Smart"
+          onSelect={() => runAndClose(() => navigate("/admin/vouchers?preset=recovery"))}
+        >
+          <span>{t("features:adminSmart.quickCreate.recoveryVoucher", "Tạo Voucher cứu giỏ hàng bỏ quên")}</span>
+        </CommandItem>
+        <CommandItem
+          value="quick-create-article"
+          keywords={["article", "blog", "tech hub", "bài viết"]}
+          icon={FileText}
+          onSelect={() => runAndClose(() => navigate("/admin/articles"))}
+        >
+          <span>{t("features:adminSmart.quickCreate.newArticle", "Tạo bài viết Tech Hub")}</span>
+        </CommandItem>
+        <CommandItem
+          value="quick-create-restock"
+          keywords={["inventory", "restock", "nhập kho"]}
+          icon={Boxes}
+          onSelect={() => runAndClose(() => navigate("/admin/inventory?action=restock"))}
+        >
+          <span>{t("features:adminSmart.quickCreate.newRestock", "Tạo phiếu nhập kho")}</span>
+        </CommandItem>
+        <CommandItem
+          value="quick-create-warranty"
+          keywords={["warranty", "imei", "bảo hành"]}
+          icon={ShieldCheck}
+          onSelect={() => runAndClose(() => navigate("/admin/warranties?action=create"))}
+        >
+          <span>{t("features:adminSmart.quickCreate.newWarranty", "Tạo phiếu bảo hành")}</span>
+        </CommandItem>
+      </CommandGroup>
+
+      <CommandGroup heading={t("features:adminSmart.quickCreate.smartGroupTitle", "Smart Actions")}>
+        <CommandItem
+          value="smart-sync-vector"
+          keywords={["ai", "vector", "embedding", "sync", "đồng bộ"]}
+          icon={DatabaseZap}
+          badge="AI"
+          onSelect={() =>
+            runAndClose(async () => {
+              showInfoToast(t("features:adminSmart.vectorStatus.syncing", "Đang đồng bộ Vector AI..."));
+              try {
+                await syncEmbeddings("missing");
+                showSuccessToast(t("features:adminSmart.vectorStatus.syncSuccess", "Đã đồng bộ Vector Embeddings!"));
+              } catch {
+                showErrorToast(t("features:adminSmart.vectorStatus.syncError", "Không thể đồng bộ Vector Embeddings."));
+              }
+            })
+          }
+        >
+          <span>{t("features:adminSmart.quickCreate.syncVector", "Đồng bộ Vector Embeddings AI")}</span>
+        </CommandItem>
+        <CommandItem
+          value="smart-reload-vector"
+          keywords={["ai", "vector", "reload", "index"]}
+          icon={RefreshCw}
+          badge="AI"
+          onSelect={() =>
+            runAndClose(async () => {
+              showInfoToast(t("features:adminSmart.vectorStatus.reloading", "Đang tải lại Vector Index..."));
+              try {
+                await reloadVectorIndexApi();
+                showSuccessToast(t("features:adminSmart.vectorStatus.reloadSuccess", "Đã tải lại Vector Index!"));
+              } catch {
+                showErrorToast(t("features:adminSmart.vectorStatus.reloadError", "Không thể tải lại Vector Index."));
+              }
+            })
+          }
+        >
+          <span>{t("features:adminSmart.quickCreate.reloadVector", "Tải lại AI Vector Index")}</span>
+        </CommandItem>
       </CommandGroup>
 
       <CommandGroup heading={t("commandPalette.groups.quickActions")}>

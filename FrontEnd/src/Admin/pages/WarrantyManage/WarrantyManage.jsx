@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
@@ -23,6 +25,8 @@ const STATUS_META = {
 };
 
 const WarrantyManage = () => {
+  const { t } = useTranslation(["features", "common"]);
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
@@ -30,6 +34,15 @@ const WarrantyManage = () => {
   const [page, setPage] = useState(1);
 
   const [registerOpen, setRegisterOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("action") === "create") {
+      setRegisterOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [regForm, setRegForm] = useState({ orderItemId: "", serialOrImei: "", warrantyMonths: 12 });
 
   const [claimTarget, setClaimTarget] = useState(null);
@@ -112,8 +125,8 @@ const WarrantyManage = () => {
 
   return (
     <AdminPageShell
-      title="Quản lý Bảo hành điện tử"
-      subtitle="Kích hoạt IMEI/Serial và theo dõi lịch sử sửa chữa, đổi trả bảo hành."
+      title={t("features:adminWarranty.title")}
+      subtitle={t("features:adminWarranty.subtitle")}
       actions={
         <>
           <button
@@ -123,7 +136,7 @@ const WarrantyManage = () => {
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? "Đang tải..." : "Làm mới"}
+            {isFetching ? t("common:loading", "Đang tải...") : t("features:adminWarranty.refresh")}
           </button>
           <button
             type="button"
@@ -131,7 +144,7 @@ const WarrantyManage = () => {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] cursor-pointer"
           >
             <Plus className="size-4" />
-            Kích hoạt mới
+            {t("features:adminWarranty.createBtn")}
           </button>
         </>
       }
@@ -152,7 +165,7 @@ const WarrantyManage = () => {
                     : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
                 }`}
               >
-                {k === "all" ? "Tất cả" : STATUS_META[k]?.label}
+                {t(`features:adminWarranty.status.${k}`, STATUS_META[k]?.label || k)}
               </button>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Search, Clock, ArrowRight, Cpu, Zap, ArrowLeftRight } from "lucide-react";
 import { listPublicArticlesApi } from "./articleApi";
@@ -10,6 +11,7 @@ import AppPagination from "../../components/Pagination/Pagination";
 const PAGE_SIZE = 6;
 
 const TechHubPage = () => {
+  const { t } = useTranslation("features");
   const [category, setCategory] = useState("Tất cả");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -58,8 +60,8 @@ const TechHubPage = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       <SeoHead
-        title="TienTech Tech Hub — Góc Công Nghệ, Cẩm Nang & Đánh Giá"
-        description="Tổng hợp kinh nghiệm chọn mua đồ công nghệ, mẹo sử dụng bền bỉ và so sánh chuyên sâu từ đội ngũ TienTech."
+        title={t("techHub.title")}
+        description={t("techHub.subtitle")}
       />
       {/* Hero */}
       <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-6 sm:p-10 space-y-4">
@@ -70,10 +72,10 @@ const TechHubPage = () => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              Góc Công Nghệ, Cẩm Nang & Đánh Giá
+              {t("techHub.title")}
             </h1>
             <p className="text-sm sm:text-base text-slate-300">
-              Tổng hợp kinh nghiệm chọn mua đồ công nghệ, mẹo sử dụng bền bỉ và so sánh chuyên sâu từ đội ngũ TienTech.
+              {t("techHub.subtitle")}
             </p>
           </div>
           <div className="relative w-full lg:w-72">
@@ -85,7 +87,7 @@ const TechHubPage = () => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Tìm bài viết, hướng dẫn..."
+              placeholder={t("techHub.searchPlaceholder")}
               className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>

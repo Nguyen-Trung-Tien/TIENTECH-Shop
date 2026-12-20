@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
-import { RefreshCw, ShoppingCart, CheckCircle2, Clock, Send, BellRing, Trash2 } from "lucide-react";
+import { RefreshCw, ShoppingCart, CheckCircle2, Clock, Send, BellRing, Trash2, TicketPercent } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { useDialog } from "../../../context/useDialog";
@@ -15,6 +17,7 @@ import {
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
 const AbandonedCartsPage = () => {
+  const { t } = useTranslation(["features", "common"]);
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
@@ -93,10 +96,17 @@ const AbandonedCartsPage = () => {
 
   return (
     <AdminPageShell
-      title="Giỏ hàng bỏ quên"
-      subtitle="Theo dõi hiệu quả nhắc giỏ hàng và tỷ lệ thu hồi đơn hàng."
+      title={t("features:adminAbandonedCarts.title")}
+      subtitle={t("features:adminAbandonedCarts.subtitle")}
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/admin/vouchers?preset=recovery"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-accent)] hover:bg-[var(--adm-surface-2)] transition-colors"
+          >
+            <TicketPercent className="size-4" />
+            {t("features:adminAbandonedCarts.createRecoveryVoucher")}
+          </Link>
           <button
             type="button"
             disabled={runRemindersMutation.isPending}
@@ -104,7 +114,9 @@ const AbandonedCartsPage = () => {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             <BellRing className="size-4" />
-            {runRemindersMutation.isPending ? "Đang gửi..." : "Gửi nhắc nhở ngay"}
+            {runRemindersMutation.isPending
+              ? t("common:loading", "Đang gửi...")
+              : t("features:adminAbandonedCarts.actions.remindAll")}
           </button>
           <button
             type="button"
@@ -113,17 +125,17 @@ const AbandonedCartsPage = () => {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? "Đang tải..." : "Làm mới"}
+            {isFetching ? t("common:loading", "Đang tải...") : t("features:adminAbandonedCarts.refresh")}
           </button>
         </div>
       }
       stats={
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { label: "Tổng lần nhắc", value: summary.totalCount },
-            { label: "Đang chờ quay lại", value: summary.pendingCount },
-            { label: "Đã thu hồi đơn", value: summary.recoveredCount },
-            { label: "Tỷ lệ thu hồi", value: `${summary.recoveryRate}%` },
+            { label: t("features:adminAbandonedCarts.kpi.total"), value: summary.totalCount },
+            { label: t("features:adminAbandonedCarts.kpi.conversion"), value: summary.pendingCount },
+            { label: t("features:adminAbandonedCarts.status.recovered"), value: summary.recoveredCount },
+            { label: t("features:adminAbandonedCarts.kpi.potentialValue"), value: `${summary.recoveryRate}%` },
           ].map((stat) => (
             <div
               key={stat.label}

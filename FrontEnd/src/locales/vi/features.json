@@ -1,0 +1,325 @@
+{
+  "adminSmart": {
+    "title": "Hành Động Thông Minh & Gợi Ý Tạo Nhanh",
+    "subtitle": "Tổng hợp realtime từ dữ liệu tồn kho, giỏ hàng bỏ quên, đơn hàng & AI Vector Index",
+    "allClearTitle": "Hệ thống đang vận hành ổn định",
+    "allClearDesc": "Không có tác vụ khẩn cấp. Bạn có thể chủ động tạo nội dung hoặc chương trình khuyến mãi mới.",
+    "priority": {
+      "critical": "Ưu tiên cao",
+      "warning": "Cần xử lý",
+      "opportunity": "Cơ hội tăng trưởng"
+    },
+    "actions": {
+      "cancelOrders": {
+        "title": "Duyệt yêu cầu hủy đơn",
+        "desc": "Có {{count}} đơn hàng đang chờ xác nhận hủy.",
+        "cta": "Xử lý ngay"
+      },
+      "returnOrders": {
+        "title": "Xử lý yêu cầu hoàn trả",
+        "desc": "Có {{count}} đơn hàng đang yêu cầu đổi/trả.",
+        "cta": "Kiểm tra"
+      },
+      "lowStock": {
+        "title": "Cảnh báo sắp hết hàng",
+        "desc": "{{count}} sản phẩm/biến thể có tồn kho thấp.",
+        "cta": "Tạo phiếu nhập kho"
+      },
+      "abandonedCarts": {
+        "title": "Cứu giỏ hàng bỏ quên",
+        "desc": "{{count}} giỏ hàng chưa thanh toán có thể thu hồi.",
+        "cta": "Tạo Voucher cứu giỏ"
+      },
+      "pendingTradeIns": {
+        "title": "Báo giá thu cũ đổi mới",
+        "desc": "{{count}} yêu cầu thu cũ đang chờ định giá.",
+        "cta": "Mở báo giá"
+      },
+      "inRepairWarranties": {
+        "title": "Cập nhật phiếu bảo hành",
+        "desc": "{{count}} thiết bị đang trong quá trình bảo hành.",
+        "cta": "Cập nhật"
+      },
+      "missingEmbeddings": {
+        "title": "Đồng bộ AI Vector Index",
+        "desc": "{{count}} sản phẩm chưa có embedding tìm kiếm ngữ nghĩa.",
+        "cta": "Đồng bộ AI ngay"
+      },
+      "createVoucher": {
+        "title": "Tạo chiến dịch Voucher mới",
+        "desc": "Thúc đẩy chuyển đổi cho nhóm sản phẩm chủ lực.",
+        "cta": "Tạo Voucher"
+      },
+      "createArticle": {
+        "title": "Viết bài tư vấn Tech Hub",
+        "desc": "Tăng lưu lượng tự nhiên bằng bài đánh giá & hướng dẫn chọn máy.",
+        "cta": "Tạo bài viết"
+      },
+      "viewForecast": {
+        "title": "Xem dự báo doanh thu",
+        "desc": "Đối chiếu xu hướng để lên kế hoạch nhập hàng sớm.",
+        "cta": "Xem báo cáo"
+      }
+    },
+    "vectorStatus": {
+      "syncing": "Đang đồng bộ Vector AI...",
+      "syncSuccess": "Đã đồng bộ Vector Embeddings thành công!",
+      "syncError": "Không thể đồng bộ Vector Embeddings.",
+      "reloading": "Đang tải lại Vector Index...",
+      "reloadSuccess": "Đã tải lại Vector Index!",
+      "reloadError": "Không thể tải lại Vector Index.",
+      "title": "Trạng thái AI Vector Index",
+      "subtitle": "Hỗ trợ tìm kiếm ngữ nghĩa & gợi ý sản phẩm thông minh",
+      "indexed": "Đã index",
+      "totalProducts": "Tổng sản phẩm",
+      "missing": "Chưa index",
+      "syncBtn": "Đồng bộ Embeddings",
+      "reloadBtn": "Tải lại Index"
+    },
+    "quickCreate": {
+      "groupTitle": "Tạo nhanh (Quick Create)",
+      "smartGroupTitle": "Hành động thông minh (Smart Actions)",
+      "newProduct": "Tạo sản phẩm mới",
+      "newVoucher": "Tạo mã giảm giá (Voucher)",
+      "recoveryVoucher": "Tạo Voucher cứu giỏ hàng bỏ quên",
+      "newArticle": "Tạo bài viết Tech Hub",
+      "newRestock": "Tạo phiếu nhập kho",
+      "newWarranty": "Tạo phiếu bảo hành",
+      "syncVector": "Đồng bộ Vector Embeddings AI",
+      "reloadVector": "Tải lại AI Vector Index"
+    }
+  },
+  "adminAbandonedCarts": {
+    "title": "Giỏ hàng bỏ quên",
+    "subtitle": "Theo dõi giỏ hàng chưa thanh toán và gửi nhắc nhở khôi phục doanh thu.",
+    "refresh": "Làm mới",
+    "createRecoveryVoucher": "Tạo Voucher cứu giỏ",
+    "kpi": {
+      "total": "Tổng giỏ bỏ quên",
+      "reminded": "Đã gửi nhắc nhở",
+      "potentialValue": "Giá trị tiềm năng",
+      "conversion": "Chưa nhắc nhở"
+    },
+    "filters": {
+      "all": "Tất cả",
+      "pending": "Chưa nhắc",
+      "reminded": "Đã nhắc"
+    },
+    "emptyTitle": "Không có giỏ hàng bỏ quên",
+    "emptyDesc": "Tất cả giỏ hàng đang hoạt động đều bình thường hoặc đã được xử lý.",
+    "table": {
+      "customer": "Khách hàng",
+      "items": "Sản phẩm",
+      "value": "Tổng giá trị",
+      "status": "Trạng thái",
+      "updated": "Cập nhật",
+      "actions": "Thao tác"
+    },
+    "actions": {
+      "remind": "Gửi nhắc",
+      "remindAll": "Nhắc hàng loạt",
+      "delete": "Xóa"
+    },
+    "status": {
+      "pending": "Chưa nhắc",
+      "reminded": "Đã nhắc",
+      "recovered": "Đã khôi phục"
+    },
+    "toasts": {
+      "remindSuccess": "Đã gửi nhắc nhở giỏ hàng!",
+      "remindError": "Không thể gửi nhắc nhở.",
+      "deleteSuccess": "Đã xóa bản ghi giỏ hàng bỏ quên.",
+      "deleteError": "Không thể xóa bản ghi."
+    }
+  },
+  "adminAuditLogs": {
+    "title": "Nhật ký kiểm toán (Audit Logs)",
+    "subtitle": "Theo dõi toàn bộ thay đổi quan trọng, thao tác quản trị và bảo mật hệ thống.",
+    "refresh": "Làm mới",
+    "searchPlaceholder": "Tìm hành động, tài nguyên, IP...",
+    "allActions": "Tất cả hành động",
+    "emptyTitle": "Chưa có nhật ký kiểm toán",
+    "emptyDesc": "Không tìm thấy bản ghi nào khớp với bộ lọc hiện tại.",
+    "table": {
+      "time": "Thời gian",
+      "actor": "Người thực hiện",
+      "action": "Hành động",
+      "resource": "Tài nguyên",
+      "ip": "Địa chỉ IP",
+      "details": "Chi tiết"
+    }
+  },
+  "adminInventory": {
+    "title": "Quản lý Kho hàng & Tồn kho",
+    "subtitle": "Theo dõi lịch sử biến động nhập/xuất/điều chỉnh và tạo phiếu nhập kho nhanh.",
+    "refresh": "Làm mới",
+    "createLog": "Tạo phiếu kho",
+    "modalTitle": "Tạo phiếu nhập / điều chỉnh kho",
+    "saveBtn": "Lưu phiếu kho",
+    "cancelBtn": "Hủy",
+    "types": {
+      "all": "Tất cả loại",
+      "import": "Nhập kho",
+      "export": "Xuất kho",
+      "adjustment": "Điều chỉnh",
+      "return": "Hoàn trả"
+    },
+    "emptyTitle": "Chưa có biến động kho",
+    "emptyDesc": "Tạo phiếu nhập hoặc điều chỉnh kho đầu tiên để bắt đầu theo dõi.",
+    "toasts": {
+      "createSuccess": "Đã ghi nhận phiếu biến động kho!",
+      "createError": "Không thể tạo phiếu kho."
+    }
+  },
+  "adminTradeIn": {
+    "title": "Quản lý Thu cũ đổi mới",
+    "subtitle": "Xem xét tình trạng máy, báo giá và chốt yêu cầu thu cũ từ khách hàng.",
+    "refresh": "Làm mới",
+    "emptyTitle": "Chưa có yêu cầu thu cũ",
+    "emptyDesc": "Các yêu cầu thu cũ mới từ khách hàng sẽ hiển thị tại đây.",
+    "status": {
+      "all": "Tất cả",
+      "pending": "Chờ báo giá",
+      "quoted": "Đã báo giá",
+      "accepted": "Đã chốt",
+      "completed": "Hoàn tất",
+      "rejected": "Từ chối"
+    },
+    "toasts": {
+      "updateSuccess": "Đã cập nhật trạng thái thu cũ!",
+      "updateError": "Không thể cập nhật yêu cầu."
+    }
+  },
+  "adminWarranty": {
+    "title": "Quản lý Bảo hành & IMEI",
+    "subtitle": "Theo dõi hạn bảo hành, tạo phiếu mới và xử lý yêu cầu sửa chữa/đổi máy.",
+    "refresh": "Làm mới",
+    "createBtn": "Tạo phiếu bảo hành",
+    "emptyTitle": "Chưa có hồ sơ bảo hành",
+    "emptyDesc": "Không tìm thấy hồ sơ bảo hành nào phù hợp với bộ lọc.",
+    "status": {
+      "all": "Tất cả",
+      "active": "Còn hạn",
+      "in_repair": "Đang bảo hành",
+      "replaced": "Đã đổi máy",
+      "expired": "Hết hạn",
+      "void": "Từ chối BH"
+    },
+    "toasts": {
+      "createSuccess": "Đã tạo phiếu bảo hành!",
+      "updateSuccess": "Đã cập nhật hồ sơ bảo hành!",
+      "error": "Thao tác bảo hành thất bại."
+    }
+  },
+  "customerHub": {
+    "title": "Trung Tâm Khách Hàng",
+    "subtitle": "Quản lý tập trung đơn hàng, bảo hành, thu cũ đổi mới, cảnh báo giá & bảo mật thiết bị.",
+    "tabs": {
+      "activeOrders": "Đơn đang xử lý",
+      "warranties": "Bảo hành của tôi",
+      "tradeIn": "Yêu cầu Thu cũ",
+      "alerts": "Cảnh báo Giá & Hàng",
+      "reviews": "Đánh giá của tôi",
+      "tickets": "Hỗ trợ & Tickets",
+      "sessions": "Thiết bị đăng nhập"
+    },
+    "warrantyStatus": {
+      "active": "Còn hạn",
+      "in_repair": "Đang bảo hành",
+      "replaced": "Đã đổi máy",
+      "expired": "Hết hạn",
+      "void": "Từ chối BH"
+    },
+    "tradeInStatus": {
+      "pending": "Chờ báo giá",
+      "quoted": "Đã báo giá",
+      "accepted": "Đã chốt",
+      "completed": "Hoàn tất",
+      "rejected": "Từ chối"
+    },
+    "smartBanner": {
+      "title": "Gợi ý dành cho bạn",
+      "trackOrder": "Theo dõi đơn đang giao",
+      "lookupWarranty": "Tra cứu bảo hành IMEI",
+      "checkLoyalty": "Xem điểm thưởng Loyalty",
+      "startTradeIn": "Định giá thu cũ đổi mới"
+    },
+    "sessions": {
+      "title": "Thiết bị & Phiên đăng nhập",
+      "subtitle": "Quản lý các thiết bị đang đăng nhập tài khoản của bạn để đảm bảo an toàn.",
+      "current": "Thiết bị hiện tại",
+      "revokeOthers": "Đăng xuất tất cả thiết bị khác",
+      "revoke": "Thu hồi",
+      "empty": "Chưa có phiên đăng nhập nào khác.",
+      "lastActive": "Hoạt động gần nhất",
+      "ipLabel": "IP",
+      "revokeSuccess": "Đã thu hồi phiên đăng nhập!",
+      "revokeOthersSuccess": "Đã đăng xuất khỏi tất cả thiết bị khác!",
+      "revokeError": "Không thể thu hồi phiên đăng nhập."
+    }
+  },
+  "flashSale": {
+    "title": "Flash Sale Giờ Vàng",
+    "subtitle": "Ưu đãi giảm sâu số lượng có hạn — chốt nhanh trước khi hết suất.",
+    "emptyTitle": "Chưa có chương trình Flash Sale đang diễn ra",
+    "emptyDesc": "Hãy quay lại sau hoặc khám phá sản phẩm bán chạy tại cửa hàng.",
+    "exploreProducts": "Khám phá sản phẩm"
+  },
+  "loyalty": {
+    "title": "Tích Điểm & Đổi Quà Loyalty",
+    "subtitle": "Mỗi đơn hàng đều tích điểm đổi voucher và quà tặng công nghệ độc quyền.",
+    "pointsBalance": "Điểm khả dụng",
+    "rewardsTab": "Quà & Voucher đổi điểm",
+    "historyTab": "Lịch sử điểm",
+    "redeemBtn": "Đổi ngay",
+    "emptyRewards": "Hiện chưa có phần thưởng nào khả dụng.",
+    "emptyHistory": "Bạn chưa có giao dịch điểm thưởng nào."
+  },
+  "pcBuilder": {
+    "title": "Build PC Thông Minh",
+    "subtitle": "Tự chọn linh kiện chuẩn tương thích, tối ưu hiệu năng và thêm trọn bộ vào giỏ hàng.",
+    "totalEstimated": "Tổng cấu hình dự kiến",
+    "addAllToCart": "Thêm trọn bộ vào giỏ",
+    "resetBuild": "Làm mới cấu hình",
+    "selectPart": "Chọn linh kiện"
+  },
+  "techHub": {
+    "title": "Góc Công Nghệ, Cẩm Nang & Đánh Giá",
+    "subtitle": "Bài đánh giá chuyên sâu, mẹo tối ưu thiết bị và cẩm nang chọn mua từ TienTech.",
+    "searchPlaceholder": "Tìm bài viết, thủ thuật, đánh giá...",
+    "emptyTitle": "Không tìm thấy bài viết",
+    "emptyDesc": "Thử từ khóa khác hoặc quay lại danh sách tất cả bài viết.",
+    "backToHub": "Quay lại Tech Hub",
+    "readMore": "Đọc tiếp",
+    "views": "lượt xem"
+  },
+  "warrantyClaim": {
+    "title": "Gửi yêu cầu bảo hành",
+    "noteLabel": "Mô tả lỗi / tình trạng thiết bị",
+    "notePlaceholder": "VD: Máy bị sọc màn hình, sạc không vào điện...",
+    "submit": "Gửi yêu cầu",
+    "cancel": "Đóng",
+    "success": "Đã gửi yêu cầu bảo hành thành công!",
+    "error": "Không thể gửi yêu cầu bảo hành."
+  },
+  "supportTickets": {
+    "title": "Yêu cầu hỗ trợ của tôi",
+    "subtitle": "Theo dõi tiến độ phản hồi từ đội ngũ chăm sóc khách hàng TienTech.",
+    "createTicket": "Gửi ticket mới",
+    "emptyTitle": "Bạn chưa có yêu cầu hỗ trợ nào",
+    "emptyDesc": "Nếu cần tư vấn kỹ thuật hoặc hỗ trợ đơn hàng, hãy gửi yêu cầu cho chúng tôi."
+  },
+  "smartPrompts": {
+    "pdpBarTitle": "Công cụ mua sắm thông minh",
+    "compare": "So sánh thông số",
+    "priceAlert": "Cảnh báo giá & hàng",
+    "tradeIn": "Thu cũ lên đời",
+    "pricePredict": "Dự đoán giá AI",
+    "cartLoyaltyHint": "Đơn hàng này ước tính giúp bạn tích thêm khoảng {{points}} điểm Loyalty.",
+    "cartVoucherHint": "Đừng quên áp dụng Voucher để tiết kiệm thêm cho đơn hàng của bạn.",
+    "viewLoyalty": "Xem ưu đãi Loyalty",
+    "viewPcBuilder": "Build PC trọn bộ",
+    "homeFallbackTitle": "Khám phá công cụ thông minh",
+    "homeFallbackSubtitle": "Tiết kiệm thời gian chọn mua với AI, Build PC và định giá thu cũ tự động."
+  }
+}

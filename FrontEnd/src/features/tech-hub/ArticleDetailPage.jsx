@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Clock, CheckCircle2, Cpu, ArrowRight, Eye } from "lucide-react";
 import { getArticleBySlugApi } from "./articleApi";
@@ -7,6 +8,7 @@ import { TECH_ARTICLES } from "./techArticles";
 import SeoHead from "../../components/shared/SeoHead";
 
 const ArticleDetailPage = () => {
+  const { t } = useTranslation("features");
   const { slug } = useParams();
 
   const fallbackArticle = useMemo(
@@ -50,14 +52,14 @@ const ArticleDetailPage = () => {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Không tìm thấy bài viết
+          {t("techHub.emptyTitle")}
         </h1>
         <Link
           to="/tech-hub"
           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700"
         >
           <ArrowLeft className="size-4" />
-          Quay lại Góc Công Nghệ
+          {t("techHub.backToHub")}
         </Link>
       </div>
     );

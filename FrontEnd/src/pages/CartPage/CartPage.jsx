@@ -14,6 +14,8 @@ import { validateCart } from "../../api/cartApi";
 import { showErrorToast, showWarningToast, showInfoToast, showSuccessToast } from "../../utils/toastHelper";
 import { useSystemSettings } from "../../context/useSystemSettings";
 import { useTranslation } from "react-i18next";
+import { Award } from "lucide-react";
+import SmartSuggestionCard from "../../components/shared/SmartSuggestionCard";
 import { AlertBanner, PageShell, EmptyState, ErrorState } from "../../components/ui";
 import { ConfirmDialog } from "../../components/shared";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
@@ -24,7 +26,7 @@ const CartPage = () => {
     description: "Quản lý sản phẩm đã chọn, áp dụng voucher và tiến hành thanh toán tại TIENTECH Shop.",
     canonicalPath: "/cart",
   });
-  const { t } = useTranslation(["checkout", "common"]);
+  const { t } = useTranslation(["checkout", "common", "features"]);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { freeshipMinOrder } = useSystemSettings();
@@ -273,6 +275,19 @@ const CartPage = () => {
                   );
                 })()}
               </div>
+
+              {subtotal > 0 && (
+                <SmartSuggestionCard
+                  icon={Award}
+                  tone="amber"
+                  title={t("features:smartPrompts.cartLoyaltyHint", {
+                    points: Math.max(1, Math.floor(subtotal / 10000)),
+                  })}
+                  description={t("features:smartPrompts.cartVoucherHint")}
+                  ctaLabel={t("features:smartPrompts.viewLoyalty")}
+                  ctaTo="/loyalty"
+                />
+              )}
 
               <div className="rounded-2xl bg-white dark:bg-dark-surface border border-slate-100 dark:border-slate-800 shadow-xs overflow-hidden">
                 <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 flex justify-between items-center">

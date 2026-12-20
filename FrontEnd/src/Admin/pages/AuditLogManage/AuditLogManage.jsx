@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { RefreshCw, Search, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
@@ -6,6 +7,7 @@ import AppPagination from "../../../components/Pagination/Pagination";
 import { getAdminAuditLogsApi } from "../../../api/phase1AdminApi";
 
 const AuditLogManage = () => {
+  const { t } = useTranslation(["features", "common"]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -30,8 +32,8 @@ const AuditLogManage = () => {
 
   return (
     <AdminPageShell
-      title="Nhật ký hệ thống & Bảo mật"
-      subtitle="Theo dõi các thao tác nhạy cảm của quản trị viên (chỉ đọc, phục vụ kiểm toán)."
+      title={t("features:adminAuditLogs.title")}
+      subtitle={t("features:adminAuditLogs.subtitle")}
       actions={
         <button
           type="button"
@@ -40,16 +42,16 @@ const AuditLogManage = () => {
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          {isFetching ? "Đang tải..." : "Làm mới"}
+          {isFetching ? t("common:loading", "Đang tải...") : t("features:adminAuditLogs.refresh")}
         </button>
       }
       filters={
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
           <div className="flex gap-1.5">
             {[
-              { k: "all", label: "Tất cả" },
-              { k: "SUCCESS", label: "Thành công" },
-              { k: "FAILED", label: "Thất bại" },
+              { k: "all", label: t("features:adminAuditLogs.allActions") },
+              { k: "SUCCESS", label: "SUCCESS" },
+              { k: "FAILED", label: "FAILED" },
             ].map((s) => (
               <button
                 key={s.k}
@@ -77,7 +79,7 @@ const AuditLogManage = () => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Tìm action, IP, lý do..."
+              placeholder={t("features:adminAuditLogs.searchPlaceholder")}
               className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
           </div>

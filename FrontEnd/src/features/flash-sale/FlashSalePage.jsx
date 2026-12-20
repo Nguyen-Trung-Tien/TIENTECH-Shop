@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Zap, Clock, Flame, ShoppingBag, RefreshCw, ArrowRight } from "lucide-react";
 import { getAllProductApi } from "../../api/productApi";
@@ -56,6 +57,7 @@ const FlashSaleCountdown = ({ nearestEndTime }) => {
 };
 
 const FlashSalePage = () => {
+  const { t } = useTranslation("features");
   const [filterTab, setFilterTab] = useState("active");
   const snapshotNow = useMemo(() => Date.now(), []);
 

@@ -54,7 +54,21 @@
       "viewCatalog": "Xem tất cả sản phẩm",
       "compareSpecs": "So sánh cấu hình"
     },
-    "personalizedTitle": "Dành Riêng Cho Bạn"
+    "personalizedTitle": "Dành Riêng Cho Bạn",
+    "quickHub": {
+      "flashSaleTitle": "Flash Sale",
+      "flashSaleSub": "Giảm sốc mỗi ngày",
+      "pcBuilderTitle": "Build PC",
+      "pcBuilderSub": "Tự chọn cấu hình",
+      "tradeInTitle": "Thu cũ AI",
+      "tradeInSub": "Định giá nhanh",
+      "warrantyTitle": "Bảo hành",
+      "warrantySub": "Tra cứu IMEI",
+      "loyaltyTitle": "Loyalty",
+      "loyaltySub": "Đổi điểm nhận quà",
+      "techHubTitle": "Tech Hub",
+      "techHubSub": "Tin tức & tư vấn"
+    }
   },
   "products": {
     "addedToCart": "Đã thêm!",

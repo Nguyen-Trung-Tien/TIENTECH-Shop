@@ -65,6 +65,17 @@ const OrderResultFallback = () => {
   return <BrandLoader minHeight="min-h-[60vh]" message={t("routeLoading.orderResultMessage")} />;
 };
 
+const RouteFallback = ({ messageKey, fallbackMessage, subMessageKey, fallbackSubMessage }) => {
+  const { t } = useTranslation("common");
+  return (
+    <BrandLoader
+      minHeight="min-h-[60vh]"
+      message={t(messageKey, fallbackMessage)}
+      subMessage={subMessageKey ? t(subMessageKey, fallbackSubMessage) : undefined}
+    />
+  );
+};
+
 
 const UserRoutes = () => {
   return (
@@ -147,7 +158,7 @@ const UserRoutes = () => {
           path="checkout-failed/:orderId?"
           element={
             <LayoutComponent isShowHeader={true} isShowFooter={true}>
-              <Suspense fallback={<BrandLoader minHeight="min-h-[60vh]" message="Đang tải thông tin đơn hàng..." />}>
+              <Suspense fallback={<RouteFallback messageKey="routeLoading.orderResultMessage" fallbackMessage="Đang tải thông tin đơn hàng..." />}>
                 <CheckoutFailed />
               </Suspense>
             </LayoutComponent>
@@ -161,7 +172,7 @@ const UserRoutes = () => {
           path="support-tickets"
           element={
             <LayoutComponent isShowHeader={true} isShowFooter={true}>
-              <Suspense fallback={<BrandLoader minHeight="min-h-[60vh]" message="Đang tải danh sách hỗ trợ..." />}>
+              <Suspense fallback={<RouteFallback messageKey="routeLoading.ticketsMessage" fallbackMessage="Đang tải danh sách hỗ trợ..." />}>
                 <SupportTicketsPage />
               </Suspense>
             </LayoutComponent>
@@ -187,7 +198,7 @@ const UserRoutes = () => {
           path="track-order"
           element={
             <LayoutComponent isShowHeader={true} isShowFooter={true}>
-              <Suspense fallback={<BrandLoader minHeight="min-h-[60vh]" message="Đang tải trang tra cứu..." />}>
+              <Suspense fallback={<RouteFallback messageKey="routeLoading.trackingMessage" fallbackMessage="Đang tải trang tra cứu..." />}>
                 <OrderTrackingPage />
               </Suspense>
             </LayoutComponent>
@@ -327,7 +338,7 @@ const UserRoutes = () => {
         path="compare"
         element={
           <LayoutComponent isShowHeader={true} isShowFooter={true}>
-            <Suspense fallback={<BrandLoader minHeight="min-h-[60vh]" message="Đang tải ma trận so sánh..." subMessage="Phân tích & đối chiếu thông số thông minh" />}>
+            <Suspense fallback={<RouteFallback messageKey="routeLoading.compareMessage" fallbackMessage="Đang tải ma trận so sánh..." subMessageKey="routeLoading.compareSubMessage" fallbackSubMessage="Phân tích & đối chiếu thông số thông minh" />}>
               <ProductCompareHub />
             </Suspense>
           </LayoutComponent>

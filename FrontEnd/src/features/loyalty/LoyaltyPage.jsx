@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Award,
@@ -38,6 +39,7 @@ const TIER_STYLES = {
 };
 
 const LoyaltyPage = () => {
+  const { t } = useTranslation("features");
   const user = useSelector((state) => state.user.user);
   const queryClient = useQueryClient();
   const [simulatedOrder, setSimulatedOrder] = useState(5000000);

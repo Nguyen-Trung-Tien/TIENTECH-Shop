@@ -54,7 +54,21 @@
       "viewCatalog": "Browse all products",
       "compareSpecs": "Compare specs"
     },
-    "personalizedTitle": "Picked For You"
+    "personalizedTitle": "Picked For You",
+    "quickHub": {
+      "flashSaleTitle": "Flash Sale",
+      "flashSaleSub": "Daily flash deals",
+      "pcBuilderTitle": "PC Builder",
+      "pcBuilderSub": "Custom configurations",
+      "tradeInTitle": "AI Trade-In",
+      "tradeInSub": "Instant valuation",
+      "warrantyTitle": "Warranty",
+      "warrantySub": "IMEI lookup",
+      "loyaltyTitle": "Loyalty",
+      "loyaltySub": "Redeem points",
+      "techHubTitle": "Tech Hub",
+      "techHubSub": "News & guides"
+    }
   },
   "products": {
     "addedToCart": "Added!",

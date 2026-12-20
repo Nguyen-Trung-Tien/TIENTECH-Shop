@@ -1,5 +1,6 @@
 import { HelpCircle as FiHelpCircle, Plus as FiPlus, Clock as FiClock, CheckCircle2 as FiCheckCircle, SquarePen as FiEdit3, Trash2 as FiTrash2, Search as FiSearch, RefreshCw as FiRefreshCw, ChevronRight as FiChevronRight, Eye as FiEye, Lock as FiLock } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
@@ -61,6 +62,7 @@ const SUBJECT_OPTIONS = [
 ];
 
 export const SupportTicketsPage = () => {
+  const { t } = useTranslation("features");
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const ticketIdFromUrl = searchParams.get("ticketId");

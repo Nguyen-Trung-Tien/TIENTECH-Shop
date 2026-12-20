@@ -194,6 +194,10 @@
     "userMessage": "Đang tải dữ liệu...",
     "userSubMessage": "Hệ sinh thái công nghệ TIEN TECH",
     "orderResultMessage": "Đang tải kết quả đơn hàng...",
+    "ticketsMessage": "Đang tải danh sách hỗ trợ...",
+    "trackingMessage": "Đang tải trang tra cứu...",
+    "compareMessage": "Đang tải ma trận so sánh...",
+    "compareSubMessage": "Phân tích & đối chiếu thông số thông minh",
     "adminMessage": "Đang tải trang quản trị...",
     "adminSubMessage": "TIEN TECH Admin Portal"
   },

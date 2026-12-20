@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { RefreshCw, Search, Boxes, Plus, AlertTriangle } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
@@ -18,12 +20,25 @@ const REASON_LABELS = {
 };
 
 const InventoryManage = () => {
+  const { t } = useTranslation(["features", "common"]);
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [reasonFilter, setReasonFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [form, setForm] = useState({ productId: "", variantId: "", changeAmount: "", note: "" });
+
+  useEffect(() => {
+    if (searchParams.get("action") === "restock") {
+      const productId = searchParams.get("productId") || "";
+      setForm((prev) => ({ ...prev, productId }));
+      setAdjustOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-inventory-logs", reasonFilter, search, page],
@@ -46,26 +61,26 @@ const InventoryManage = () => {
   const adjustMutation = useMutation({
     mutationFn: adjustAdminInventoryStockApi,
     onSuccess: () => {
-      showSuccessToast("Đã điều chỉnh tồn kho và ghi nhận lịch sử.");
+      showSuccessToast(t("features:adminInventory.toasts.createSuccess"));
       queryClient.invalidateQueries({ queryKey: ["admin-inventory-logs"] });
       queryClient.invalidateQueries({ queryKey: ["admin-counters"] });
       setAdjustOpen(false);
       setForm({ productId: "", variantId: "", changeAmount: "", note: "" });
     },
     onError: (err) => {
-      showErrorToast(err?.response?.data?.errMessage || "Không thể điều chỉnh tồn kho.");
+      showErrorToast(err?.response?.data?.errMessage || t("features:adminInventory.toasts.createError"));
     },
   });
 
   return (
     <AdminPageShell
-      title="Kho hàng & Biến động tồn kho"
-      subtitle="Theo dõi lịch sử nhập/xuất/hoàn kho và thực hiện điều chỉnh thủ công có kiểm soát."
+      title={t("features:adminInventory.title")}
+      subtitle={t("features:adminInventory.subtitle")}
       badge={
         lowStockProducts > 0 ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
             <AlertTriangle className="size-3.5" />
-            {lowStockProducts} SP sắp hết
+            {lowStockProducts}
           </span>
         ) : null
       }
@@ -78,7 +93,7 @@ const InventoryManage = () => {
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? "Đang tải..." : "Làm mới"}
+            {isFetching ? t("common:loading", "Đang tải...") : t("features:adminInventory.refresh")}
           </button>
           <button
             type="button"
@@ -86,7 +101,7 @@ const InventoryManage = () => {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] cursor-pointer"
           >
             <Plus className="size-4" />
-            Điều chỉnh kho
+            {t("features:adminInventory.createLog")}
           </button>
         </>
       }

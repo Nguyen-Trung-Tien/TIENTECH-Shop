@@ -194,6 +194,10 @@
     "userMessage": "Loading data...",
     "userSubMessage": "TIEN TECH Technology Ecosystem",
     "orderResultMessage": "Loading order result...",
+    "ticketsMessage": "Loading support tickets...",
+    "trackingMessage": "Loading order tracking...",
+    "compareMessage": "Loading comparison matrix...",
+    "compareSubMessage": "Smart specs analysis & comparison",
     "adminMessage": "Loading admin portal...",
     "adminSubMessage": "TIEN TECH Admin Portal"
   },

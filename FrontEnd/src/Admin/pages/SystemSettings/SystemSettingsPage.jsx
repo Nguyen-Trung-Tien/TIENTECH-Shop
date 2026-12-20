@@ -27,6 +27,7 @@ import { useTheme } from "../../../context/useTheme";
 import { useSystemSettings } from "../../../context/useSystemSettings";
 import { showErrorToast, showSuccessToast, showInfoToast } from "../../../utils/toastHelper";
 import AdminPageShell from "../../components/AdminPageShell";
+import VectorIndexCard from "./VectorIndexCard";
 import { ConfirmModal } from "../../../components/ui";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { SETTING_CATEGORY_TABS } from "./components/settingsConstants";
@@ -449,6 +450,7 @@ const SystemSettingsPage = () => {
                 ))
               )}
             </div>
+            <VectorIndexCard />
           </div>
 
           <SystemHealthSidebar

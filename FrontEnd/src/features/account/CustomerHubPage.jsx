@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import {
@@ -14,7 +15,11 @@ import {
   X,
   Package,
   Star,
+  MonitorSmartphone,
+  Award,
+  Sparkles,
 } from "lucide-react";
+import ActiveSessionsTab from "./components/ActiveSessionsTab";
 import { getMyWarrantiesApi, requestWarrantyClaimApi } from "../warranty/warrantyApi";
 import { getMyTradeInRequestsApi } from "../trade-in/tradeInApi";
 import { getMyAlertsApi, unsubscribeAlertApi } from "../alerts/alertApi";
@@ -24,12 +29,13 @@ import { formatCurrency as formatPrice } from "../../utils/format";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 
 const TABS = [
-  { id: "active-orders", label: "Đơn đang xử lý", icon: Package },
-  { id: "warranties", label: "Bảo hành của tôi", icon: ShieldCheck },
-  { id: "trade-in", label: "Yêu cầu Thu cũ", icon: ArrowLeftRight },
-  { id: "alerts", label: "Cảnh báo Giá & Hàng", icon: Bell },
-  { id: "reviews", label: "Đánh giá của tôi", icon: Star },
-  { id: "tickets", label: "Hỗ trợ & Tickets", icon: Ticket },
+  { id: "active-orders", labelKey: "customerHub.tabs.activeOrders", icon: Package },
+  { id: "warranties", labelKey: "customerHub.tabs.warranties", icon: ShieldCheck },
+  { id: "trade-in", labelKey: "customerHub.tabs.tradeIn", icon: ArrowLeftRight },
+  { id: "alerts", labelKey: "customerHub.tabs.alerts", icon: Bell },
+  { id: "reviews", labelKey: "customerHub.tabs.reviews", icon: Star },
+  { id: "tickets", labelKey: "customerHub.tabs.tickets", icon: Ticket },
+  { id: "sessions", labelKey: "customerHub.tabs.sessions", icon: MonitorSmartphone },
 ];
 
 const WARRANTY_STATUS = {
@@ -49,6 +55,7 @@ const TRADE_IN_STATUS = {
 };
 
 const CustomerHubPage = () => {
+  const { t } = useTranslation("features");
   const user = useSelector((state) => state.user.user);
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -142,10 +149,10 @@ const CustomerHubPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Trung tâm Quyền lợi & Dịch vụ
+            {t("customerHub.title")}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Quản lý bảo hành điện tử, yêu cầu thu cũ đổi mới, cảnh báo giá và hỗ trợ tại một nơi.
+            {t("customerHub.subtitle")}
           </p>
         </div>
         <Link
@@ -155,6 +162,44 @@ const CustomerHubPage = () => {
           Về hồ sơ cá nhân
           <ExternalLink className="size-4" />
         </Link>
+      </div>
+
+      {/* Smart Next-Step Suggestions */}
+      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 sm:p-4 space-y-2.5">
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-primary dark:text-blue-400">
+          <Sparkles className="size-3.5" aria-hidden="true" />
+          <span>{t("customerHub.smartBanner.title")}</span>
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/track-order"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-primary/50"
+          >
+            <Package className="size-3.5 text-blue-500" aria-hidden="true" />
+            <span>{t("customerHub.smartBanner.trackOrder")}</span>
+          </Link>
+          <Link
+            to="/warranty-lookup"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-primary/50"
+          >
+            <ShieldCheck className="size-3.5 text-indigo-500" aria-hidden="true" />
+            <span>{t("customerHub.smartBanner.lookupWarranty")}</span>
+          </Link>
+          <Link
+            to="/loyalty"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-primary/50"
+          >
+            <Award className="size-3.5 text-amber-500" aria-hidden="true" />
+            <span>{t("customerHub.smartBanner.checkLoyalty")}</span>
+          </Link>
+          <Link
+            to="/trade-in"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-primary/50"
+          >
+            <ArrowLeftRight className="size-3.5 text-emerald-500" aria-hidden="true" />
+            <span>{t("customerHub.smartBanner.startTradeIn")}</span>
+          </Link>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -174,7 +219,7 @@ const CustomerHubPage = () => {
               }`}
             >
               <Icon className="size-4" />
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
           );
         })}
@@ -475,6 +520,8 @@ const CustomerHubPage = () => {
             </div>
           </div>
         )}
+
+        {activeTab === "sessions" && <ActiveSessionsTab />}
       </div>
 
       {claimTarget && (

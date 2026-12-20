@@ -15,6 +15,7 @@ import {
   Loader2,
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import { formatDate } from "../../../utils/format";
@@ -28,6 +29,7 @@ import { Modal, Button } from "../../../components/ui";
 
 const VoucherManage = () => {
   const { t, i18n } = useTranslation(["admin", "common"]);
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     data: vouchers,
     loading,
@@ -52,6 +54,15 @@ const VoucherManage = () => {
   } = useAdminCrud(voucherApi, { itemName: t("admin:vouchers.entity"), initialLimit: 8 });
 
   const [togglingId, setTogglingId] = useState(null);
+
+  useEffect(() => {
+    if (searchParams.get("preset") === "recovery") {
+      handleShowModal();
+      const next = new URLSearchParams(searchParams);
+      next.delete("preset");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams, handleShowModal]);
 
   const [assignModalVoucher, setAssignModalVoucher] = useState(null);
   const [assignIsPublic, setAssignIsPublic] = useState(true);

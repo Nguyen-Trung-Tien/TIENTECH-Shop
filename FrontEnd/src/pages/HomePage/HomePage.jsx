@@ -26,7 +26,7 @@ import {
 } from "../../features/shared/queries/catalogQueries";
 
 const HomePage = () => {
-  const { t } = useTranslation("catalog");
+  const { t } = useTranslation(["catalog", "features"]);
 
   useDocumentMeta({
     title: t("home.metaTitle"),
@@ -62,12 +62,12 @@ const HomePage = () => {
         <section className="container-custom pt-4 pb-2">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
             {[
-              { to: "/flash-sale", label: "Flash Sale", sub: "Giảm sốc mỗi ngày", icon: Zap, tone: "bg-rose-500/10 text-rose-600 dark:text-rose-400" },
-              { to: "/pc-builder", label: "Build PC", sub: "Tự chọn cấu hình", icon: Cpu, tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
-              { to: "/trade-in", label: "Thu cũ AI", sub: "Định giá nhanh", icon: ArrowLeftRight, tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
-              { to: "/warranty-lookup", label: "Bảo hành", sub: "Tra cứu IMEI", icon: ShieldCheck, tone: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" },
-              { to: "/loyalty", label: "Loyalty", sub: "Đổi điểm nhận quà", icon: Award, tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
-              { to: "/tech-hub", label: "Tech Hub", sub: "Tin tức & tư vấn", icon: BookOpen, tone: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400" },
+              { to: "/flash-sale", label: t("catalog:home.quickHub.flashSaleTitle", "Flash Sale"), sub: t("catalog:home.quickHub.flashSaleSub", "Giảm sốc mỗi ngày"), icon: Zap, tone: "bg-rose-500/10 text-rose-600 dark:text-rose-400" },
+              { to: "/pc-builder", label: t("catalog:home.quickHub.pcBuilderTitle", "Build PC"), sub: t("catalog:home.quickHub.pcBuilderSub", "Tự chọn cấu hình"), icon: Cpu, tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
+              { to: "/trade-in", label: t("catalog:home.quickHub.tradeInTitle", "Thu cũ AI"), sub: t("catalog:home.quickHub.tradeInSub", "Định giá nhanh"), icon: ArrowLeftRight, tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
+              { to: "/warranty-lookup", label: t("catalog:home.quickHub.warrantyTitle", "Bảo hành"), sub: t("catalog:home.quickHub.warrantySub", "Tra cứu IMEI"), icon: ShieldCheck, tone: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" },
+              { to: "/loyalty", label: t("catalog:home.quickHub.loyaltyTitle", "Loyalty"), sub: t("catalog:home.quickHub.loyaltySub", "Đổi điểm nhận quà"), icon: Award, tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
+              { to: "/tech-hub", label: t("catalog:home.quickHub.techHubTitle", "Tech Hub"), sub: t("catalog:home.quickHub.techHubSub", "Tin tức & tư vấn"), icon: BookOpen, tone: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400" },
             ].map((item) => {
               const Icon = item.icon;
               return (

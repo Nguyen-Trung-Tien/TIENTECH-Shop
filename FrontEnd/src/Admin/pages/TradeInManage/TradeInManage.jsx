@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
@@ -26,6 +27,7 @@ const STATUS_META = {
 };
 
 const TradeInManage = () => {
+  const { t } = useTranslation(["features", "common"]);
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
@@ -128,8 +130,8 @@ const TradeInManage = () => {
 
   return (
     <AdminPageShell
-      title="Quản lý Thu cũ đổi mới"
-      subtitle="Tiếp nhận, thẩm định và cập nhật báo giá máy cũ từ khách hàng."
+      title={t("features:adminTradeIn.title")}
+      subtitle={t("features:adminTradeIn.subtitle")}
       actions={
         <button
           type="button"
@@ -138,7 +140,7 @@ const TradeInManage = () => {
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] transition-colors disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          {isFetching ? "Đang tải..." : "Làm mới"}
+          {isFetching ? t("common:loading", "Đang tải...") : t("features:adminTradeIn.refresh")}
         </button>
       }
       filters={
@@ -155,7 +157,7 @@ const TradeInManage = () => {
                     : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
                 }`}
               >
-                {key === "all" ? "Tất cả" : STATUS_META[key]?.label}
+                {t(`features:adminTradeIn.status.${key}`, STATUS_META[key]?.label || key)}
               </button>
             ))}
           </div>

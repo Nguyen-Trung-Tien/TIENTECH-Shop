@@ -14,9 +14,11 @@ import {
 import React, { useState, useMemo, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import ChartCard from "../../components/ChartCardComponent/ChartCard";
 import AIInsightsWidget from "../../components/AIInsightsWidget/AIInsightsWidget";
-import { exportRevenue } from "../../../api/adminApi";
+import SmartActionStrip from "../../components/SmartActionStrip/SmartActionStrip";
+import { exportRevenue, getAdminCounters } from "../../../api/adminApi";
 import { useAdminDashboardQuery } from "../../../features/shared/queries/adminQueries";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
@@ -53,6 +55,14 @@ const Dashboard = () => {
     error: queryError,
     refetch: fetchDashboard,
   } = useAdminDashboardQuery(period);
+  const { data: counters = {} } = useQuery({
+    queryKey: ["admin-counters"],
+    queryFn: async () => {
+      const res = await getAdminCounters();
+      return res?.data ?? res ?? {};
+    },
+    staleTime: 30_000,
+  });
 
   const loading = isLoading;
   const error = queryError ? queryError.message || t("admin:dashboard.loadError") : null;
@@ -248,6 +258,9 @@ const Dashboard = () => {
         <AlertBanner variant="error" message={error} onRetry={fetchDashboard} />
       ) : (
         <div className="space-y-4">
+          {/* Smart Actions & Quick-Create Strip */}
+          <SmartActionStrip dashboardData={dashboardData} counters={counters} />
+
           {/* Primary Asymmetric Grid: 8/4 */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
             <div className="xl:col-span-8 adm-panel p-4 min-w-0 flex flex-col">

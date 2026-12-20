@@ -8,6 +8,7 @@ import viCheckout from "../locales/vi/checkout.json";
 import viOrders from "../locales/vi/orders.json";
 import viAdmin from "../locales/vi/admin.json";
 import viErrors from "../locales/vi/errors.json";
+import viFeatures from "../locales/vi/features.json";
 
 import enCommon from "../locales/en/common.json";
 import enAuth from "../locales/en/auth.json";
@@ -16,6 +17,7 @@ import enCheckout from "../locales/en/checkout.json";
 import enOrders from "../locales/en/orders.json";
 import enAdmin from "../locales/en/admin.json";
 import enErrors from "../locales/en/errors.json";
+import enFeatures from "../locales/en/features.json";
 
 export const LANGUAGE_STORAGE_KEY = "tientech_lang";
 export const SUPPORTED_LANGUAGES = ["vi", "en"];
@@ -53,6 +55,7 @@ i18n.use(initReactI18next).init({
       orders: viOrders,
       admin: viAdmin,
       errors: viErrors,
+      features: viFeatures,
     },
     en: {
       common: enCommon,
@@ -62,12 +65,13 @@ i18n.use(initReactI18next).init({
       orders: enOrders,
       admin: enAdmin,
       errors: enErrors,
+      features: enFeatures,
     },
   },
   lng: initialLng,
   fallbackLng: "vi",
   defaultNS: "common",
-  ns: ["common", "auth", "catalog", "checkout", "orders", "admin", "errors"],
+  ns: ["common", "auth", "catalog", "checkout", "orders", "admin", "errors", "features"],
   interpolation: {
     escapeValue: false,
   },
