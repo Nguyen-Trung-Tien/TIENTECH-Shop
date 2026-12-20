@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { RefreshCw, Search, Boxes, Plus, AlertTriangle } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Modal } from "../../../components/ui";
+import { Modal, Button } from "../../../components/ui";
 import AppPagination from "../../../components/Pagination/Pagination";
 import {
   getAdminInventoryLogsApi,
   adjustAdminInventoryStockApi,
 } from "../../../api/phase1AdminApi";
+import { getAllProductApi } from "../../../api/productApi";
+import { getVariantsByProduct } from "../../../api/variantApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
 const REASON_LABELS = {
@@ -57,6 +59,31 @@ const InventoryManage = () => {
   const items = data?.items || [];
   const lowStockProducts = data?.summary?.lowStockProducts ?? 0;
   const pagination = data?.pagination || { page: 1, totalPages: 1 };
+
+  const { data: productOptions = [], isLoading: loadingProducts } = useQuery({
+    queryKey: ["admin-inventory-products"],
+    enabled: adjustOpen,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await getAllProductApi(1, 100);
+      const payload = res?.data ?? res;
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.products)) return payload.products;
+      if (Array.isArray(payload?.items)) return payload.items;
+      return [];
+    },
+  });
+
+  const { data: variantOptions = [], isLoading: loadingVariants } = useQuery({
+    queryKey: ["admin-inventory-variants", form.productId],
+    enabled: Boolean(adjustOpen && form.productId),
+    staleTime: 30_000,
+    queryFn: async () => {
+      const res = await getVariantsByProduct(Number(form.productId));
+      const payload = res?.data ?? res;
+      return Array.isArray(payload) ? payload : [];
+    },
+  });
 
   const adjustMutation = useMutation({
     mutationFn: adjustAdminInventoryStockApi,
@@ -216,8 +243,23 @@ const InventoryManage = () => {
         title="Điều chỉnh tồn kho thủ công"
         size="md"
         loading={adjustMutation.isPending}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setAdjustOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              type="submit"
+              form="inventory-adjust-form"
+              loading={adjustMutation.isPending}
+            >
+              Xác nhận
+            </Button>
+          </>
+        }
       >
         <form
+          id="inventory-adjust-form"
           onSubmit={(e) => {
             e.preventDefault();
             adjustMutation.mutate({
@@ -229,15 +271,80 @@ const InventoryManage = () => {
           }}
           className="space-y-3"
         >
-          <input type="number" required min={1} placeholder="ID Sản phẩm (productId)" value={form.productId} onChange={(e) => setForm((s) => ({ ...s, productId: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-          <input type="number" min={1} placeholder="ID Biến thể (tùy chọn)" value={form.variantId} onChange={(e) => setForm((s) => ({ ...s, variantId: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-          <input type="number" required placeholder="Số lượng thay đổi (VD: 10 hoặc -2)" value={form.changeAmount} onChange={(e) => setForm((s) => ({ ...s, changeAmount: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-          <textarea rows={2} required minLength={2} placeholder="Lý do điều chỉnh kho..." value={form.note} onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setAdjustOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] cursor-pointer">Hủy</button>
-            <button type="submit" disabled={adjustMutation.isPending} className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white disabled:opacity-50 cursor-pointer">
-              {adjustMutation.isPending ? "Đang lưu..." : "Xác nhận"}
-            </button>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Sản phẩm <span className="text-rose-500">*</span>
+            </label>
+            <select
+              required
+              value={form.productId}
+              onChange={(e) =>
+                setForm((s) => ({ ...s, productId: e.target.value, variantId: "" }))
+              }
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
+            >
+              <option value="">
+                {loadingProducts ? "Đang tải sản phẩm..." : "-- Chọn sản phẩm --"}
+              </option>
+              {productOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  #{p.id} — {p.name} (Tồn: {p.totalStock ?? 0})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {form.productId && (
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+                Biến thể (tùy chọn)
+              </label>
+              <select
+                value={form.variantId}
+                onChange={(e) => setForm((s) => ({ ...s, variantId: e.target.value }))}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
+              >
+                <option value="">
+                  {loadingVariants
+                    ? "Đang tải biến thể..."
+                    : "Sản phẩm chính (không chọn biến thể)"}
+                </option>
+                {variantOptions.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    #{v.id} — {v.sku || v.name || "SKU"} (Tồn: {v.stock ?? 0})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Số lượng thay đổi <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="number"
+              required
+              placeholder="VD: 10 (nhập kho) hoặc -2 (xuất/giảm)"
+              value={form.changeAmount}
+              onChange={(e) => setForm((s) => ({ ...s, changeAmount: e.target.value }))}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              Lý do điều chỉnh kho <span className="text-rose-500">*</span>
+            </label>
+            <textarea
+              rows={2}
+              required
+              minLength={2}
+              placeholder="VD: Nhập lô hàng mới / Kiểm kê điều chỉnh..."
+              value={form.note}
+              onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            />
           </div>
         </form>
       </Modal>
