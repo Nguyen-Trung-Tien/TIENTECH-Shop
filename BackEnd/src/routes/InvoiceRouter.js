@@ -21,8 +21,8 @@ const issueInvoiceSchema = z.object({
   params: z.object({ id: z.coerce.number().int().positive() }),
   body: z.object({
     status: z.enum(["issued", "rejected"]),
-    invoiceUrl: z.string().trim().url().max(500).optional(),
-    rejectReason: z.string().trim().max(255).optional(),
+    invoiceUrl: z.string().trim().url().max(500).nullish(),
+    rejectReason: z.string().trim().max(255).nullish(),
   }),
 });
 

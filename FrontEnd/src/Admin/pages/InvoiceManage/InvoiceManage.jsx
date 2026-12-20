@@ -105,17 +105,26 @@ const InvoiceManage = () => {
   const handleSubmitAction = (e) => {
     e.preventDefault();
     if (!actionTarget) return;
-    if (actionStatus === "rejected" && !rejectReason.trim()) {
+    const trimmedUrl = invoiceUrl.trim();
+    const trimmedReason = rejectReason.trim();
+    if (actionStatus === "issued" && !trimmedUrl && !actionTarget.invoiceUrl) {
+      showErrorToast("Vui lòng nhập đường dẫn file PDF hóa đơn.");
+      return;
+    }
+    if (actionStatus === "rejected" && !trimmedReason) {
       showErrorToast("Vui lòng nhập lý do từ chối xuất hóa đơn.");
       return;
     }
+    const payload = { status: actionStatus };
+    if (actionStatus === "issued" && trimmedUrl) {
+      payload.invoiceUrl = trimmedUrl;
+    }
+    if (actionStatus === "rejected") {
+      payload.rejectReason = trimmedReason;
+    }
     updateMutation.mutate({
       id: actionTarget.id,
-      payload: {
-        status: actionStatus,
-        invoiceUrl: actionStatus === "issued" ? invoiceUrl.trim() || null : null,
-        rejectReason: actionStatus === "rejected" ? rejectReason.trim() : null,
-      },
+      payload,
     });
   };
 
@@ -334,10 +343,11 @@ const InvoiceManage = () => {
           {actionStatus === "issued" ? (
             <div>
               <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                Đường dẫn file PDF hóa đơn (tùy chọn)
+                Đường dẫn file PDF hóa đơn <span className="text-rose-500">*</span>
               </label>
               <input
                 type="url"
+                required={!actionTarget?.invoiceUrl}
                 value={invoiceUrl}
                 onChange={(e) => setInvoiceUrl(e.target.value)}
                 placeholder="https://..."
