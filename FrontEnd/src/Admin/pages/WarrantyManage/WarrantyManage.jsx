@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench, History } from "lucide-react";
+import { m as Motion } from "framer-motion";
+import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench, History, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
+import { useDialog } from "../../../context/useDialog";
 import {
   getAdminWarrantiesApi,
   registerAdminWarrantyApi,
   updateAdminWarrantyClaimApi,
+  deleteAdminWarrantyApi,
 } from "../../../api/phase1AdminApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
@@ -20,6 +23,7 @@ const STATUS_META = {
 
 const WarrantyManage = () => {
   const queryClient = useQueryClient();
+  const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -72,6 +76,25 @@ const WarrantyManage = () => {
       showErrorToast(err?.response?.data?.errMessage || "Không thể cập nhật phiếu bảo hành.");
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteAdminWarrantyApi(id),
+    onSuccess: () => {
+      showSuccessToast("Đã xóa phiếu bảo hành.");
+      queryClient.invalidateQueries({ queryKey: ["admin-warranties"] });
+    },
+    onError: (err) => showErrorToast(err, "Không thể xóa phiếu bảo hành."),
+  });
+
+  const handleDelete = async (w) => {
+    await confirm({
+      title: "Xóa phiếu bảo hành?",
+      message: `Xác nhận xóa phiếu bảo hành Serial/IMEI ${w.serialOrImei}. Hành động này sẽ được ghi vào Audit Log.`,
+      confirmText: "Xóa",
+      variant: "danger",
+      onConfirm: () => deleteMutation.mutateAsync(w.id),
+    });
+  };
 
   return (
     <AdminPageShell
@@ -134,7 +157,12 @@ const WarrantyManage = () => {
         </div>
       }
     >
-      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+      <Motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip"
+      >
         {isLoading ? (
           <div className="p-8 space-y-3">
             {[1, 2, 3, 4].map((i) => (
@@ -201,6 +229,14 @@ const WarrantyManage = () => {
                           <Wrench className="size-3" />
                           Xử lý
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(w)}
+                          aria-label="Xóa phiếu bảo hành"
+                          className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 cursor-pointer align-middle"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
                       </td>
                     </tr>
                   );
@@ -218,7 +254,7 @@ const WarrantyManage = () => {
             className="flex items-center justify-center gap-2 mt-4"
           />
         </div>
-      </div>
+      </Motion.div>
 
       {registerOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">

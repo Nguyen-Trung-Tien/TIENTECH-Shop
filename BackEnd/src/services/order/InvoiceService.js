@@ -159,9 +159,39 @@ const updateInvoiceStatus = async (id, { status, invoiceUrl, rejectReason }, io 
   return { errCode: 0, data: invoice };
 };
 
+const deleteInvoice = async (id, adminId) => {
+  const invoice = await db.OrderInvoice.findByPk(id);
+  if (!invoice) {
+    return { errCode: 1, statusCode: 404, errMessage: "INVOICE_NOT_FOUND" };
+  }
+  if (invoice.status === "issued") {
+    return { errCode: 1, statusCode: 409, errMessage: "INVOICE_ALREADY_ISSUED" };
+  }
+  const snapshot = {
+    id: invoice.id,
+    orderId: invoice.orderId,
+    companyName: invoice.companyName,
+    taxCode: invoice.taxCode,
+    status: invoice.status,
+  };
+  await invoice.destroy();
+  if (db.AuditLog) {
+    await db.AuditLog.create({
+      adminId: adminId || null,
+      targetUserId: null,
+      action: "INVOICE_DELETE",
+      previousState: snapshot,
+      newState: null,
+      status: "SUCCESS",
+    }).catch(() => {});
+  }
+  return { errCode: 0, data: { id: snapshot.id } };
+};
+
 module.exports = {
   requestInvoice,
   getInvoiceByOrder,
   listAdminInvoices,
   updateInvoiceStatus,
+  deleteInvoice,
 };

@@ -50,6 +50,26 @@ class AbandonedCartQueryService {
       },
     };
   }
+
+  async deleteAbandonedCartLog(id, adminId) {
+    const log = await db.AbandonedCartLog.findByPk(id);
+    if (!log) {
+      return { errCode: 1, statusCode: 404, errMessage: "ABANDONED_CART_LOG_NOT_FOUND" };
+    }
+    const snapshot = { id: log.id, cartId: log.cartId, userId: log.userId };
+    await log.destroy();
+    if (db.AuditLog) {
+      await db.AuditLog.create({
+        adminId: adminId || null,
+        targetUserId: log.userId || null,
+        action: "ABANDONED_CART_LOG_DELETE",
+        previousState: snapshot,
+        newState: null,
+        status: "SUCCESS",
+      }).catch(() => {});
+    }
+    return { errCode: 0, data: { id: snapshot.id } };
+  }
 }
 
 module.exports = new AbandonedCartQueryService();

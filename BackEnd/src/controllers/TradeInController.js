@@ -48,10 +48,20 @@ const handleUpdateTradeInQuote = async (req, res) => {
   }
 };
 
+const handleDeleteTradeInRequest = async (req, res) => {
+  try {
+    const result = await TradeInService.deleteRequest(req.params.id, req.user.id);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (e) {
+    return handleError(res, e, "handleDeleteTradeInRequest");
+  }
+};
+
 module.exports = {
   handleEstimateTradeIn,
   handleCreateTradeInRequest,
   handleGetMyTradeInRequests,
   handleGetAllTradeInRequests,
   handleUpdateTradeInQuote,
+  handleDeleteTradeInRequest,
 };

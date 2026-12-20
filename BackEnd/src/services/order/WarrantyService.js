@@ -270,6 +270,31 @@ class WarrantyService {
     return { errCode: 0, data: { expiredCount } };
   }
 
+  async deleteWarranty(id, adminId) {
+    const record = await db.WarrantyRecord.findByPk(id);
+    if (!record) {
+      return { errCode: 1, statusCode: 404, errMessage: "WARRANTY_NOT_FOUND" };
+    }
+    const snapshot = {
+      id: record.id,
+      serialOrImei: record.serialOrImei,
+      orderId: record.orderId,
+      status: record.status,
+    };
+    await record.destroy();
+    if (db.AuditLog) {
+      await db.AuditLog.create({
+        adminId: adminId || null,
+        targetUserId: record.userId || null,
+        action: "WARRANTY_DELETE",
+        previousState: snapshot,
+        newState: null,
+        status: "SUCCESS",
+      }).catch(() => {});
+    }
+    return { errCode: 0, data: { id: snapshot.id } };
+  }
+
   async requestCustomerClaim(id, { note, issueImages = [] }, userId, io = null) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {

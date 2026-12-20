@@ -38,6 +38,10 @@ router.get(
   authorizeRole(["admin", "root"]),
   InvoiceController.handleListAdminInvoices,
 );
+const deleteInvoiceSchema = z.object({
+  params: z.object({ id: z.coerce.number().int().positive() }),
+});
+
 router.put(
   "/admin/:id/issue",
   authenticateToken,
@@ -45,6 +49,14 @@ router.put(
   adminMutationLimiter,
   validate(issueInvoiceSchema),
   InvoiceController.handleIssueInvoice,
+);
+router.delete(
+  "/admin/:id",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  adminMutationLimiter,
+  validate(deleteInvoiceSchema),
+  InvoiceController.handleDeleteInvoice,
 );
 
 module.exports = router;

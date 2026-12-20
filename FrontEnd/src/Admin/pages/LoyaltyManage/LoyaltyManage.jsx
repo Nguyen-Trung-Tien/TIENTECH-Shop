@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { m as Motion } from "framer-motion";
 import { Award, Plus, Pencil, Trash2, RefreshCw, X, SlidersHorizontal, Ticket } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { useDialog } from "../../../context/useDialog";
 import {
   listLoyaltyRewardsApi,
   createLoyaltyRewardApi,
@@ -26,6 +28,7 @@ const EMPTY_REWARD_FORM = {
 const LoyaltyManage = () => {
   const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
+  const { confirm } = useDialog();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_REWARD_FORM);
@@ -97,6 +100,16 @@ const LoyaltyManage = () => {
     },
     onError: (err) => showErrorToast(err, "Không thể điều chỉnh điểm thành viên."),
   });
+
+  const handleDeleteReward = async (reward) => {
+    await confirm({
+      title: "Xóa phần thưởng Loyalty?",
+      message: `Xác nhận xóa phần thưởng "${reward.title}".`,
+      confirmText: "Xóa",
+      variant: "danger",
+      onConfirm: () => deleteMutation.mutateAsync(reward.id),
+    });
+  };
 
   const openCreate = () => {
     setEditingId(null);
@@ -173,7 +186,12 @@ const LoyaltyManage = () => {
           <p className="text-sm text-[var(--adm-text-2)]">{t("loyalty.empty", "Chưa có phần thưởng nào.")}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-4"
+        >
           {pagedRewards.map((r) => (
             <div
               key={r.id}
@@ -204,7 +222,7 @@ const LoyaltyManage = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteMutation.mutate(r.id)}
+                      onClick={() => handleDeleteReward(r)}
                       aria-label="Xóa phần thưởng"
                       className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 cursor-pointer"
                     >
@@ -232,7 +250,7 @@ const LoyaltyManage = () => {
               </div>
             </div>
           ))}
-        </div>
+        </Motion.div>
       )}
 
       <AppPagination

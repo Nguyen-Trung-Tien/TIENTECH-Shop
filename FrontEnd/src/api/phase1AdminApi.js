@@ -7,6 +7,9 @@ export const getAdminTradeInRequestsApi = (params = {}) =>
 export const updateAdminTradeInQuoteApi = (id, payload) =>
   axiosClient.put(`/trade-in/admin/${id}`, payload);
 
+export const deleteAdminTradeInApi = (id) =>
+  axiosClient.delete(`/trade-in/admin/${id}`);
+
 // Warranty Admin
 export const getAdminWarrantiesApi = (params = {}) =>
   axiosClient.get("/warranty/admin/all", { params });
@@ -16,6 +19,9 @@ export const registerAdminWarrantyApi = (payload) =>
 
 export const updateAdminWarrantyClaimApi = (id, payload) =>
   axiosClient.put(`/warranty/${id}/claim`, payload);
+
+export const deleteAdminWarrantyApi = (id) =>
+  axiosClient.delete(`/warranty/admin/${id}`);
 
 // Inventory Logs Admin
 export const getAdminInventoryLogsApi = (params = {}) =>
@@ -37,3 +43,6 @@ export const runAdminAbandonedCartRemindersApi = () =>
 
 export const sendAdminCartReminderApi = (cartId) =>
   axiosClient.post(`/admin/abandoned-carts/${cartId}/remind`);
+
+export const deleteAdminAbandonedCartLogApi = (id) =>
+  axiosClient.delete(`/admin/abandoned-carts/${id}`);

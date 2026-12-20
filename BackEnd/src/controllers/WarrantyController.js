@@ -58,6 +58,15 @@ const handleRequestWarrantyClaim = async (req, res) => {
   }
 };
 
+const handleDeleteWarranty = async (req, res) => {
+  try {
+    const result = await WarrantyService.deleteWarranty(req.params.id, req.user.id);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (e) {
+    return handleError(res, e, "handleDeleteWarranty");
+  }
+};
+
 module.exports = {
   handleLookupWarranty,
   handleGetMyWarranties,
@@ -65,4 +74,5 @@ module.exports = {
   handleRegisterWarranty,
   handleUpdateWarrantyClaim,
   handleRequestWarrantyClaim,
+  handleDeleteWarranty,
 };

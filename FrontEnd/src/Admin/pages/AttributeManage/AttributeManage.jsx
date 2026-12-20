@@ -11,12 +11,14 @@ import {
 } from "../../../api/attributeApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
+import { useDialog } from "../../../context/useDialog";
 
 const PAGE_SIZE = 8;
 
 const AttributeManage = () => {
   const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
+  const { confirm } = useDialog();
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [newValues, setNewValues] = useState({});
@@ -163,7 +165,15 @@ const AttributeManage = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => deleteMutation.mutate(attr.id)}
+                  onClick={() =>
+                    confirm({
+                      title: "Xóa thuộc tính?",
+                      message: `Xác nhận xóa thuộc tính "${attr.name}".`,
+                      confirmText: "Xóa",
+                      variant: "danger",
+                      onConfirm: () => deleteMutation.mutateAsync(attr.id),
+                    })
+                  }
                   className="p-2 rounded-lg text-rose-600 hover:bg-rose-500/10 cursor-pointer"
                   aria-label={t("attributes.delete", "Xóa")}
                 >

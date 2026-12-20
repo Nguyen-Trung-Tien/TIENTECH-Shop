@@ -1,17 +1,21 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, ShoppingCart, CheckCircle2, Clock, Send, BellRing } from "lucide-react";
+import { m as Motion } from "framer-motion";
+import { RefreshCw, ShoppingCart, CheckCircle2, Clock, Send, BellRing, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
+import { useDialog } from "../../../context/useDialog";
 import {
   getAdminAbandonedCartsApi,
   runAdminAbandonedCartRemindersApi,
   sendAdminCartReminderApi,
+  deleteAdminAbandonedCartLogApi,
 } from "../../../api/phase1AdminApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
 const AbandonedCartsPage = () => {
   const queryClient = useQueryClient();
+  const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
 
@@ -46,6 +50,25 @@ const AbandonedCartsPage = () => {
       showErrorToast("Không thể gửi nhắc nhở cho giỏ hàng này.");
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteAdminAbandonedCartLogApi(id),
+    onSuccess: () => {
+      showSuccessToast("Đã xóa bản ghi giỏ hàng bỏ quên.");
+      queryClient.invalidateQueries({ queryKey: ["admin-abandoned-carts"] });
+    },
+    onError: (err) => showErrorToast(err, "Không thể xóa bản ghi."),
+  });
+
+  const handleDelete = async (row) => {
+    await confirm({
+      title: "Xóa lịch sử nhắc giỏ hàng?",
+      message: `Xác nhận xóa bản ghi nhắc giỏ hàng #${row.cartId}.`,
+      confirmText: "Xóa",
+      variant: "danger",
+      onConfirm: () => deleteMutation.mutateAsync(row.id),
+    });
+  };
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-abandoned-carts", statusFilter, page],
@@ -132,7 +155,12 @@ const AbandonedCartsPage = () => {
         </div>
       }
     >
-      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+      <Motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip"
+      >
         {isLoading ? (
           <div className="p-8 space-y-3">
             {[1, 2, 3].map((i) => (
@@ -184,7 +212,7 @@ const AbandonedCartsPage = () => {
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
                       {!row.recoveredOrderId && (
                         <button
                           type="button"
@@ -196,6 +224,14 @@ const AbandonedCartsPage = () => {
                           Nhắc lại
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(row)}
+                        aria-label="Xóa bản ghi"
+                        className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 cursor-pointer align-middle"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -212,7 +248,7 @@ const AbandonedCartsPage = () => {
             className="flex items-center justify-center gap-2 mt-4"
           />
         </div>
-      </div>
+      </Motion.div>
     </AdminPageShell>
   );
 };

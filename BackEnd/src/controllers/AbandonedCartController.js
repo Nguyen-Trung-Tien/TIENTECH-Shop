@@ -34,8 +34,21 @@ const handleSendCartReminder = async (req, res) => {
   }
 };
 
+const handleDeleteAbandonedCartLog = async (req, res) => {
+  try {
+    const result = await AbandonedCartQueryService.deleteAbandonedCartLog(
+      Number(req.params.id),
+      req.user.id,
+    );
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (e) {
+    return handleError(res, e, "AbandonedCartController.handleDeleteAbandonedCartLog");
+  }
+};
+
 module.exports = {
   handleGetAbandonedCarts,
   handleRunReminders,
   handleSendCartReminder,
+  handleDeleteAbandonedCartLog,
 };

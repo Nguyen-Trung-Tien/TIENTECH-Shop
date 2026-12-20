@@ -18,6 +18,10 @@ router.post(
   adminMutationLimiter,
   AbandonedCartController.handleRunReminders,
 );
+const idParamSchema = z.object({
+  params: z.object({ id: z.coerce.number().int().positive() }),
+});
+
 router.post(
   "/:cartId/remind",
   authenticateToken,
@@ -25,6 +29,14 @@ router.post(
   adminMutationLimiter,
   validate(cartIdSchema),
   AbandonedCartController.handleSendCartReminder,
+);
+router.delete(
+  "/:id",
+  authenticateToken,
+  authorizeRole(["admin", "root"]),
+  adminMutationLimiter,
+  validate(idParamSchema),
+  AbandonedCartController.handleDeleteAbandonedCartLog,
 );
 
 module.exports = router;

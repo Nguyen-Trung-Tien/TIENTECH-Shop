@@ -11,3 +11,6 @@ export const listAdminInvoicesApi = (params = {}) =>
 
 export const issueInvoiceApi = (id, payload) =>
   axiosClient.put(`/invoices/admin/${id}/issue`, payload);
+
+export const deleteAdminInvoiceApi = (id) =>
+  axiosClient.delete(`/invoices/admin/${id}`);

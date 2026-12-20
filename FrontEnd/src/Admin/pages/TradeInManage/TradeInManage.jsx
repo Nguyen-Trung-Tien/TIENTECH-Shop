@@ -1,13 +1,16 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Search, X, CheckCircle2, Clock, XCircle, ArrowLeftRight, Sparkles } from "lucide-react";
+import { m as Motion } from "framer-motion";
+import { RefreshCw, Search, X, CheckCircle2, Clock, XCircle, ArrowLeftRight, Sparkles, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
+import { useDialog } from "../../../context/useDialog";
 
 const PAGE_SIZE = 10;
 import {
   getAdminTradeInRequestsApi,
   updateAdminTradeInQuoteApi,
+  deleteAdminTradeInApi,
 } from "../../../api/phase1AdminApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import { formatCurrency as formatPrice } from "../../../utils/format";
@@ -22,6 +25,7 @@ const STATUS_META = {
 
 const TradeInManage = () => {
   const queryClient = useQueryClient();
+  const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -64,6 +68,25 @@ const TradeInManage = () => {
       showErrorToast(err?.response?.data?.errMessage || "Không thể cập nhật yêu cầu.");
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteAdminTradeInApi(id),
+    onSuccess: () => {
+      showSuccessToast("Đã xóa yêu cầu thu cũ đổi mới.");
+      queryClient.invalidateQueries({ queryKey: ["admin-trade-in"] });
+    },
+    onError: (err) => showErrorToast(err, "Không thể xóa yêu cầu thu cũ."),
+  });
+
+  const handleDelete = async (item) => {
+    await confirm({
+      title: "Xóa yêu cầu thu cũ đổi mới?",
+      message: `Xác nhận xóa hồ sơ ${item.requestCode || item.deviceModel} của ${item.customerName}.`,
+      confirmText: "Xóa",
+      variant: "danger",
+      onConfirm: () => deleteMutation.mutateAsync(item.id),
+    });
+  };
 
   const openQuoteModal = (item) => {
     setSelected(item);
@@ -130,7 +153,12 @@ const TradeInManage = () => {
         </div>
       }
     >
-      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+      <Motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip"
+      >
         {isLoading ? (
           <div className="p-8 space-y-3">
             {[1, 2, 3, 4].map((i) => (
@@ -196,13 +224,21 @@ const TradeInManage = () => {
                           {meta.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
                         <button
                           type="button"
                           onClick={() => openQuoteModal(item)}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] hover:bg-[var(--adm-accent-solid)] hover:text-white transition-colors cursor-pointer"
                         >
                           Báo giá
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item)}
+                          aria-label="Xóa yêu cầu thu cũ"
+                          className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 transition-colors cursor-pointer align-middle"
+                        >
+                          <Trash2 className="size-4" />
                         </button>
                       </td>
                     </tr>
@@ -221,7 +257,7 @@ const TradeInManage = () => {
             className="flex items-center justify-center gap-2 mt-4"
           />
         </div>
-      </div>
+      </Motion.div>
 
       {selected && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">

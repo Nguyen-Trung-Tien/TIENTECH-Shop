@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ReceiptText, RefreshCw, CheckCircle2, XCircle, X, ExternalLink, Calendar } from "lucide-react";
+import { m as Motion } from "framer-motion";
+import { ReceiptText, RefreshCw, CheckCircle2, XCircle, X, ExternalLink, Calendar, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { listAdminInvoicesApi, issueInvoiceApi } from "../../../api/invoiceApi";
+import { useDialog } from "../../../context/useDialog";
+import { listAdminInvoicesApi, issueInvoiceApi, deleteAdminInvoiceApi } from "../../../api/invoiceApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
 
@@ -16,6 +18,7 @@ const STATUS_META = {
 const InvoiceManage = () => {
   const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
+  const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
 
@@ -50,6 +53,32 @@ const InvoiceManage = () => {
     onError: (err) =>
       showErrorToast(err, t("invoices.updateError", "Không thể cập nhật hóa đơn.")),
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteAdminInvoiceApi(id),
+    onSuccess: () => {
+      showSuccessToast("Đã xóa yêu cầu hóa đơn VAT.");
+      queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+    },
+    onError: (err) => {
+      const code = err?.response?.data?.error?.code || err?.response?.data?.errMessage;
+      showErrorToast(
+        code === "INVOICE_ALREADY_ISSUED"
+          ? "Không thể xóa hóa đơn đã phát hành."
+          : "Không thể xóa yêu cầu hóa đơn.",
+      );
+    },
+  });
+
+  const handleDelete = async (inv) => {
+    await confirm({
+      title: "Xóa yêu cầu hóa đơn VAT?",
+      message: `Xác nhận xóa yêu cầu hóa đơn của ${inv.companyName} (MST: ${inv.taxCode}).`,
+      confirmText: "Xóa",
+      variant: "danger",
+      onConfirm: () => deleteMutation.mutateAsync(inv.id),
+    });
+  };
 
   const openActionModal = (inv, nextStatus) => {
     setActionTarget(inv);
@@ -116,7 +145,12 @@ const InvoiceManage = () => {
         </div>
       }
     >
-      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+      <Motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip"
+      >
         {isLoading ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3].map((i) => (
@@ -228,6 +262,16 @@ const InvoiceManage = () => {
                             Cập nhật
                           </button>
                         )}
+                        {inv.status !== "issued" && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(inv)}
+                            aria-label="Xóa yêu cầu hóa đơn"
+                            className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 cursor-pointer align-middle"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -245,7 +289,7 @@ const InvoiceManage = () => {
             className="flex items-center justify-center gap-2 mt-4"
           />
         </div>
-      </div>
+      </Motion.div>
 
       {actionTarget && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">

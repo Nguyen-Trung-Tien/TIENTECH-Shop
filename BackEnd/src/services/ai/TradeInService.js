@@ -203,6 +203,31 @@ Trả về JSON thuần theo cấu trúc:
     }
     return { errCode: 0, errMessage: "Đã cập nhật thẩm định thu cũ.", data: record };
   }
+
+  async deleteRequest(id, adminId) {
+    const record = await db.TradeInRequest.findByPk(id);
+    if (!record) {
+      return { errCode: 1, statusCode: 404, errMessage: "TRADE_IN_NOT_FOUND" };
+    }
+    const snapshot = {
+      id: record.id,
+      requestCode: record.requestCode,
+      deviceModel: record.deviceModel,
+      status: record.status,
+    };
+    await record.destroy();
+    if (db.AuditLog) {
+      await db.AuditLog.create({
+        adminId: adminId || null,
+        targetUserId: record.userId || null,
+        action: "TRADE_IN_DELETE",
+        previousState: snapshot,
+        newState: null,
+        status: "SUCCESS",
+      }).catch(() => {});
+    }
+    return { errCode: 0, data: { id: snapshot.id } };
+  }
 }
 
 module.exports = new TradeInService();

@@ -39,6 +39,13 @@ router.post("/estimate", aiApiLimiter, validate(estimateSchema), TradeInControll
 router.post("/request", optionalAuthenticateToken, aiApiLimiter, validate(createTradeInSchema), TradeInController.handleCreateTradeInRequest);
 router.get("/my-requests", authenticateToken, TradeInController.handleGetMyTradeInRequests);
 router.get("/admin/all", authenticateToken, authorizeRole(["admin"]), TradeInController.handleGetAllTradeInRequests);
+const deleteTradeInSchema = z.object({
+  params: z.object({
+    id: z.coerce.number().int().positive(),
+  }),
+});
+
 router.put("/admin/:id", authenticateToken, authorizeRole(["admin"]), validate(updateQuoteSchema), TradeInController.handleUpdateTradeInQuote);
+router.delete("/admin/:id", authenticateToken, authorizeRole(["admin"]), validate(deleteTradeInSchema), TradeInController.handleDeleteTradeInRequest);
 
 module.exports = router;

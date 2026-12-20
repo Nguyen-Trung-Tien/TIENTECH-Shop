@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { m as Motion } from "framer-motion";
 import { FileText, Plus, Pencil, Trash2, RefreshCw, X, Search, Eye } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { useDialog } from "../../../context/useDialog";
 import {
   listAdminArticlesApi,
   createArticleApi,
@@ -27,6 +29,7 @@ const EMPTY_FORM = {
 const ArticleManage = () => {
   const { t } = useTranslation("admin");
   const queryClient = useQueryClient();
+  const { confirm } = useDialog();
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [modalOpen, setModalOpen] = useState(false);
@@ -80,6 +83,16 @@ const ArticleManage = () => {
     },
     onError: () => showErrorToast(t("articles.deleteError", "Không thể xóa bài viết.")),
   });
+
+  const handleDeleteArticle = async (article) => {
+    await confirm({
+      title: "Xóa bài viết?",
+      message: `Xác nhận xóa bài viết "${article.title}".`,
+      confirmText: "Xóa",
+      variant: "danger",
+      onConfirm: () => deleteMutation.mutateAsync(article.id),
+    });
+  };
 
   const openEdit = (article) => {
     setEditingId(article.id);
@@ -160,7 +173,12 @@ const ArticleManage = () => {
         </div>
       }
     >
-      <div className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip">
+      <Motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip"
+      >
       {isLoading ? (
         <div className="p-6 space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-14 rounded-xl bg-[var(--adm-surface-2)] animate-pulse" />)}</div>
       ) : isError ? (
@@ -214,7 +232,7 @@ const ArticleManage = () => {
                     <button type="button" onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer" aria-label="Chỉnh sửa bài viết">
                       <Pencil className="size-4 text-blue-600" />
                     </button>
-                    <button type="button" onClick={() => deleteMutation.mutate(a.id)} className="p-1.5 rounded-lg hover:bg-rose-500/10 cursor-pointer" aria-label="Xóa bài viết">
+                    <button type="button" onClick={() => handleDeleteArticle(a)} className="p-1.5 rounded-lg hover:bg-rose-500/10 cursor-pointer" aria-label="Xóa bài viết">
                       <Trash2 className="size-4 text-rose-600" />
                     </button>
                   </td>
@@ -233,7 +251,7 @@ const ArticleManage = () => {
           className="flex items-center justify-center gap-2 mt-4"
         />
       </div>
-      </div>
+      </Motion.div>
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">

@@ -39,9 +39,19 @@ const handleIssueInvoice = async (req, res) => {
   }
 };
 
+const handleDeleteInvoice = async (req, res) => {
+  try {
+    const result = await InvoiceService.deleteInvoice(req.params.id, req.user.id);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (e) {
+    return handleError(res, e, "InvoiceController.handleDeleteInvoice");
+  }
+};
+
 module.exports = {
   handleRequestInvoice,
   handleGetInvoiceByOrder,
   handleListAdminInvoices,
   handleIssueInvoice,
+  handleDeleteInvoice,
 };

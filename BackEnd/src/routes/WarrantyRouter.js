@@ -21,6 +21,7 @@ const updateWarrantySchema = z.object({
   body: z.object({
     status: z.enum(["active", "expired", "in_repair", "replaced", "void"]).optional(),
     note: z.string().trim().min(2, "Vui lòng nhập ghi chú xử lý.").max(500),
+    replacementSerial: z.string().trim().max(120).optional().nullable(),
   }),
 });
 
@@ -39,6 +40,13 @@ router.get("/my-warranties", authenticateToken, WarrantyController.handleGetMyWa
 router.post("/:id/request-claim", authenticateToken, validate(customerClaimSchema), WarrantyController.handleRequestWarrantyClaim);
 router.get("/admin/all", authenticateToken, authorizeRole(["admin"]), WarrantyController.handleGetAllWarranties);
 router.post("/register", authenticateToken, authorizeRole(["admin"]), validate(registerWarrantySchema), WarrantyController.handleRegisterWarranty);
+const deleteWarrantySchema = z.object({
+  params: z.object({
+    id: z.coerce.number().int().positive(),
+  }),
+});
+
 router.put("/:id/claim", authenticateToken, authorizeRole(["admin"]), validate(updateWarrantySchema), WarrantyController.handleUpdateWarrantyClaim);
+router.delete("/admin/:id", authenticateToken, authorizeRole(["admin"]), validate(deleteWarrantySchema), WarrantyController.handleDeleteWarranty);
 
 module.exports = router;
