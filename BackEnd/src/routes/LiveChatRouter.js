@@ -2,7 +2,8 @@ const express = require("express");
 const { z } = require("zod");
 const router = express.Router();
 const LiveChatController = require("../controllers/LiveChatController");
-const { authenticateToken, optionalAuthenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { authenticateToken, optionalAuthenticateToken, authorizePermission } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { sessionIdParamSchema } = require("../validators/common.validator");
 const { generalLimiter } = require("../middleware/rateLimiter");
@@ -54,12 +55,12 @@ const bulkDeleteSchema = z.object({
 
 router.post("/handoff", optionalAuthenticateToken, generalLimiter, validate(handoffSchema), LiveChatController.handleCreateHandoff);
 router.post("/attachments", optionalAuthenticateToken, generalLimiter, upload.single("file"), LiveChatController.handleUploadAttachment);
-router.get("/admin/sessions", authenticateToken, authorizeRole(["admin"]), LiveChatController.handleListSessions);
-router.post("/admin/bulk-delete", authenticateToken, authorizeRole(["admin"]), validate(bulkDeleteSchema), LiveChatController.handleBulkDeleteSessions);
-router.post("/:sessionId/assign", authenticateToken, authorizeRole(["admin"]), validate(sessionIdParamSchema), LiveChatController.handleAssignSession);
+router.get("/admin/sessions", authenticateToken, authorizePermission(PERMISSIONS.LIVE_CHAT_MANAGE), LiveChatController.handleListSessions);
+router.post("/admin/bulk-delete", authenticateToken, authorizePermission(PERMISSIONS.LIVE_CHAT_MANAGE), validate(bulkDeleteSchema), LiveChatController.handleBulkDeleteSessions);
+router.post("/:sessionId/assign", authenticateToken, authorizePermission(PERMISSIONS.LIVE_CHAT_MANAGE), validate(sessionIdParamSchema), LiveChatController.handleAssignSession);
 router.get("/:sessionId/messages", optionalAuthenticateToken, validate(sessionIdParamSchema), LiveChatController.handleGetMessages);
 router.post("/:sessionId/messages", optionalAuthenticateToken, validate(sendMessageSchema), LiveChatController.handleSendMessage);
 router.post("/:sessionId/close", optionalAuthenticateToken, validate(sessionIdParamSchema), LiveChatController.handleCloseSession);
-router.delete("/:sessionId", authenticateToken, authorizeRole(["admin"]), validate(sessionIdParamSchema), LiveChatController.handleDeleteSession);
+router.delete("/:sessionId", authenticateToken, authorizePermission(PERMISSIONS.LIVE_CHAT_MANAGE), validate(sessionIdParamSchema), LiveChatController.handleDeleteSession);
 
 module.exports = router;

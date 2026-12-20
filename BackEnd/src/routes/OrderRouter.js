@@ -4,7 +4,9 @@ const OrderController = require("../controllers/OrderController");
 const {
   authenticateToken,
   authorizeRoles,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const {
   checkResourceOwnership,
   checkParamUserOwnership,
@@ -27,7 +29,7 @@ const {
 router.get(
   "/get-all-orders",
   authenticateToken,
-  authorizeRoles("admin"),
+  authorizePermission(PERMISSIONS.ORDERS_READ),
   OrderController.handleGetAllOrders
 );
 router.get(
@@ -65,14 +67,14 @@ router.put(
 router.delete(
   "/delete-order/:id",
   authenticateToken,
-  authorizeRoles("admin"),
+  authorizePermission(PERMISSIONS.ORDERS_DELETE),
   validate(idParamSchema),
   OrderController.handleDeleteOrder
 );
 router.put(
   "/update-payment-status/:id",
   authenticateToken,
-  authorizeRoles("admin"),
+  authorizePermission(PERMISSIONS.ORDERS_UPDATE),
   validate(updateOrderPaymentStatusSchema),
   OrderController.handleUpdatePaymentStatus
 );
@@ -96,7 +98,7 @@ router.post(
 router.post(
   "/return-action",
   authenticateToken,
-  authorizeRoles("admin"),
+  authorizePermission(PERMISSIONS.ORDERS_UPDATE),
   validate(returnActionSchema),
   OrderController.handleReturnAction
 );

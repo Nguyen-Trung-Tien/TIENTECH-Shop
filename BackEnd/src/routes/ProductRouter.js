@@ -5,8 +5,9 @@ const upload = require("./multer");
 const {
   authenticateToken,
   optionalAuthenticateToken,
-  authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const {
   createProductSchema,
@@ -19,7 +20,7 @@ const { aiApiLimiter } = require("../middleware/rateLimiter");
 router.post(
   "/create-new-product",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   upload.fields([
     { name: "image", maxCount: 1 },
     { name: "images", maxCount: 20 },
@@ -37,7 +38,7 @@ router.get("/search-suggest", ProductController.handleSearchSuggestions);
 router.put(
   "/update-product/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   upload.fields([
     { name: "image", maxCount: 1 },
     { name: "images", maxCount: 20 },
@@ -48,7 +49,7 @@ router.put(
 router.delete(
   "/delete-product/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   validate(idParamSchema),
   ProductController.handleDeleteProduct,
 );

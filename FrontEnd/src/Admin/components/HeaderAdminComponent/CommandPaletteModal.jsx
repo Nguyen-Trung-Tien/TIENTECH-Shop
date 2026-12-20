@@ -31,6 +31,7 @@ import debounce from "../../../utils/debounce";
 import { formatCurrency } from "../../../utils/format";
 import { getAdminDomains, filterAdminDomainsByRole } from "../../config/adminNavigation";
 import { useSelector } from "react-redux";
+import { hasPermission, isAdminRole, PERMISSIONS } from "../../../utils/rbac";
 
 const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
   const { t, i18n } = useTranslation(["common", "admin"]);
@@ -241,98 +242,118 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
         ))}
       </CommandGroup>
 
-      <CommandGroup heading={t("features:adminSmart.quickCreate.groupTitle", "Quick Create")}>
-        <CommandItem
-          value="quick-create-product"
-          keywords={["new product", "create product", "tạo sản phẩm"]}
-          icon={Plus}
-          onSelect={() => runAndClose(() => navigate("/admin/products"))}
-        >
-          <span>{t("features:adminSmart.quickCreate.newProduct", "Tạo sản phẩm mới")}</span>
-        </CommandItem>
-        <CommandItem
-          value="quick-create-voucher"
-          keywords={["new voucher", "coupon", "tạo voucher", "mã giảm giá"]}
-          icon={TicketPercent}
-          onSelect={() => runAndClose(() => navigate("/admin/vouchers"))}
-        >
-          <span>{t("features:adminSmart.quickCreate.newVoucher", "Tạo mã giảm giá (Voucher)")}</span>
-        </CommandItem>
-        <CommandItem
-          value="quick-create-recovery-voucher"
-          keywords={["abandoned cart", "recovery", "cứu giỏ hàng"]}
-          icon={TicketPercent}
-          badge="Smart"
-          onSelect={() => runAndClose(() => navigate("/admin/vouchers?preset=recovery"))}
-        >
-          <span>{t("features:adminSmart.quickCreate.recoveryVoucher", "Tạo Voucher cứu giỏ hàng bỏ quên")}</span>
-        </CommandItem>
-        <CommandItem
-          value="quick-create-article"
-          keywords={["article", "blog", "tech hub", "bài viết"]}
-          icon={FileText}
-          onSelect={() => runAndClose(() => navigate("/admin/articles"))}
-        >
-          <span>{t("features:adminSmart.quickCreate.newArticle", "Tạo bài viết Tech Hub")}</span>
-        </CommandItem>
-        <CommandItem
-          value="quick-create-restock"
-          keywords={["inventory", "restock", "nhập kho"]}
-          icon={Boxes}
-          onSelect={() => runAndClose(() => navigate("/admin/inventory?action=restock"))}
-        >
-          <span>{t("features:adminSmart.quickCreate.newRestock", "Tạo phiếu nhập kho")}</span>
-        </CommandItem>
-        <CommandItem
-          value="quick-create-warranty"
-          keywords={["warranty", "imei", "bảo hành"]}
-          icon={ShieldCheck}
-          onSelect={() => runAndClose(() => navigate("/admin/warranties?action=create"))}
-        >
-          <span>{t("features:adminSmart.quickCreate.newWarranty", "Tạo phiếu bảo hành")}</span>
-        </CommandItem>
-      </CommandGroup>
+      {(hasPermission(user?.role, PERMISSIONS.PRODUCTS_MANAGE) ||
+        hasPermission(user?.role, PERMISSIONS.VOUCHERS_MANAGE) ||
+        hasPermission(user?.role, PERMISSIONS.ARTICLES_MANAGE) ||
+        hasPermission(user?.role, PERMISSIONS.INVENTORY_MANAGE) ||
+        hasPermission(user?.role, PERMISSIONS.WARRANTY_MANAGE)) && (
+        <CommandGroup heading={t("features:adminSmart.quickCreate.groupTitle", "Quick Create")}>
+          {hasPermission(user?.role, PERMISSIONS.PRODUCTS_MANAGE) && (
+            <CommandItem
+              value="quick-create-product"
+              keywords={["new product", "create product", "tạo sản phẩm"]}
+              icon={Plus}
+              onSelect={() => runAndClose(() => navigate("/admin/products"))}
+            >
+              <span>{t("features:adminSmart.quickCreate.newProduct", "Tạo sản phẩm mới")}</span>
+            </CommandItem>
+          )}
+          {hasPermission(user?.role, PERMISSIONS.VOUCHERS_MANAGE) && (
+            <>
+              <CommandItem
+                value="quick-create-voucher"
+                keywords={["new voucher", "coupon", "tạo voucher", "mã giảm giá"]}
+                icon={TicketPercent}
+                onSelect={() => runAndClose(() => navigate("/admin/vouchers"))}
+              >
+                <span>{t("features:adminSmart.quickCreate.newVoucher", "Tạo mã giảm giá (Voucher)")}</span>
+              </CommandItem>
+              <CommandItem
+                value="quick-create-recovery-voucher"
+                keywords={["abandoned cart", "recovery", "cứu giỏ hàng"]}
+                icon={TicketPercent}
+                badge="Smart"
+                onSelect={() => runAndClose(() => navigate("/admin/vouchers?preset=recovery"))}
+              >
+                <span>{t("features:adminSmart.quickCreate.recoveryVoucher", "Tạo Voucher cứu giỏ hàng bỏ quên")}</span>
+              </CommandItem>
+            </>
+          )}
+          {hasPermission(user?.role, PERMISSIONS.ARTICLES_MANAGE) && (
+            <CommandItem
+              value="quick-create-article"
+              keywords={["article", "blog", "tech hub", "bài viết"]}
+              icon={FileText}
+              onSelect={() => runAndClose(() => navigate("/admin/articles"))}
+            >
+              <span>{t("features:adminSmart.quickCreate.newArticle", "Tạo bài viết Tech Hub")}</span>
+            </CommandItem>
+          )}
+          {hasPermission(user?.role, PERMISSIONS.INVENTORY_MANAGE) && (
+            <CommandItem
+              value="quick-create-restock"
+              keywords={["inventory", "restock", "nhập kho"]}
+              icon={Boxes}
+              onSelect={() => runAndClose(() => navigate("/admin/inventory?action=restock"))}
+            >
+              <span>{t("features:adminSmart.quickCreate.newRestock", "Tạo phiếu nhập kho")}</span>
+            </CommandItem>
+          )}
+          {hasPermission(user?.role, PERMISSIONS.WARRANTY_MANAGE) && (
+            <CommandItem
+              value="quick-create-warranty"
+              keywords={["warranty", "imei", "bảo hành"]}
+              icon={ShieldCheck}
+              onSelect={() => runAndClose(() => navigate("/admin/warranties?action=create"))}
+            >
+              <span>{t("features:adminSmart.quickCreate.newWarranty", "Tạo phiếu bảo hành")}</span>
+            </CommandItem>
+          )}
+        </CommandGroup>
+      )}
 
-      <CommandGroup heading={t("features:adminSmart.quickCreate.smartGroupTitle", "Smart Actions")}>
-        <CommandItem
-          value="smart-sync-vector"
-          keywords={["ai", "vector", "embedding", "sync", "đồng bộ"]}
-          icon={DatabaseZap}
-          badge="AI"
-          onSelect={() =>
-            runAndClose(async () => {
-              showInfoToast(t("features:adminSmart.vectorStatus.syncing", "Đang đồng bộ Vector AI..."));
-              try {
-                await syncEmbeddings("missing");
-                showSuccessToast(t("features:adminSmart.vectorStatus.syncSuccess", "Đã đồng bộ Vector Embeddings!"));
-              } catch {
-                showErrorToast(t("features:adminSmart.vectorStatus.syncError", "Không thể đồng bộ Vector Embeddings."));
-              }
-            })
-          }
-        >
-          <span>{t("features:adminSmart.quickCreate.syncVector", "Đồng bộ Vector Embeddings AI")}</span>
-        </CommandItem>
-        <CommandItem
-          value="smart-reload-vector"
-          keywords={["ai", "vector", "reload", "index"]}
-          icon={RefreshCw}
-          badge="AI"
-          onSelect={() =>
-            runAndClose(async () => {
-              showInfoToast(t("features:adminSmart.vectorStatus.reloading", "Đang tải lại Vector Index..."));
-              try {
-                await reloadVectorIndexApi();
-                showSuccessToast(t("features:adminSmart.vectorStatus.reloadSuccess", "Đã tải lại Vector Index!"));
-              } catch {
-                showErrorToast(t("features:adminSmart.vectorStatus.reloadError", "Không thể tải lại Vector Index."));
-              }
-            })
-          }
-        >
-          <span>{t("features:adminSmart.quickCreate.reloadVector", "Tải lại AI Vector Index")}</span>
-        </CommandItem>
-      </CommandGroup>
+      {isAdminRole(user?.role) && (
+        <CommandGroup heading={t("features:adminSmart.quickCreate.smartGroupTitle", "Smart Actions")}>
+          <CommandItem
+            value="smart-sync-vector"
+            keywords={["ai", "vector", "embedding", "sync", "đồng bộ"]}
+            icon={DatabaseZap}
+            badge="AI"
+            onSelect={() =>
+              runAndClose(async () => {
+                showInfoToast(t("features:adminSmart.vectorStatus.syncing", "Đang đồng bộ Vector AI..."));
+                try {
+                  await syncEmbeddings("missing");
+                  showSuccessToast(t("features:adminSmart.vectorStatus.syncSuccess", "Đã đồng bộ Vector Embeddings!"));
+                } catch {
+                  showErrorToast(t("features:adminSmart.vectorStatus.syncError", "Không thể đồng bộ Vector Embeddings."));
+                }
+              })
+            }
+          >
+            <span>{t("features:adminSmart.quickCreate.syncVector", "Đồng bộ Vector Embeddings AI")}</span>
+          </CommandItem>
+          <CommandItem
+            value="smart-reload-vector"
+            keywords={["ai", "vector", "reload", "index"]}
+            icon={RefreshCw}
+            badge="AI"
+            onSelect={() =>
+              runAndClose(async () => {
+                showInfoToast(t("features:adminSmart.vectorStatus.reloading", "Đang tải lại Vector Index..."));
+                try {
+                  await reloadVectorIndexApi();
+                  showSuccessToast(t("features:adminSmart.vectorStatus.reloadSuccess", "Đã tải lại Vector Index!"));
+                } catch {
+                  showErrorToast(t("features:adminSmart.vectorStatus.reloadError", "Không thể tải lại Vector Index."));
+                }
+              })
+            }
+          >
+            <span>{t("features:adminSmart.quickCreate.reloadVector", "Tải lại AI Vector Index")}</span>
+          </CommandItem>
+        </CommandGroup>
+      )}
 
       <CommandGroup heading={t("commandPalette.groups.quickActions")}>
         <CommandItem
@@ -352,14 +373,16 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
         >
           <span>{t("commandPalette.actions.switchLanguage")}</span>
         </CommandItem>
-        <CommandItem
-          value="admin-action-export-revenue"
-          keywords={["export", "excel", "revenue"]}
-          icon={FileText}
-          onSelect={() => runAndClose(handleExportExcel)}
-        >
-          <span>{t("admin:commandPalette.exportReportLabel")}</span>
-        </CommandItem>
+        {hasPermission(user?.role, PERMISSIONS.REVENUE_VIEW) && (
+          <CommandItem
+            value="admin-action-export-revenue"
+            keywords={["export", "excel", "revenue"]}
+            icon={FileText}
+            onSelect={() => runAndClose(handleExportExcel)}
+          >
+            <span>{t("admin:commandPalette.exportReportLabel")}</span>
+          </CommandItem>
+        )}
       </CommandGroup>
     </CommandPalette>
   );

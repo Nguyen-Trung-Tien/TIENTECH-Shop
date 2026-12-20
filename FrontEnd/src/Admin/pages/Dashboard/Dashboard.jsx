@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import React, { useState, useMemo, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { hasPermission, PERMISSIONS } from "../../../utils/rbac";
 import ChartCard from "../../components/ChartCardComponent/ChartCard";
 import AIInsightsWidget from "../../components/AIInsightsWidget/AIInsightsWidget";
 import SmartActionStrip from "../../components/SmartActionStrip/SmartActionStrip";
@@ -33,6 +35,11 @@ const PERIOD_OPTIONS = ["7d", "30d", "month"];
 
 const Dashboard = () => {
   const { t, i18n } = useTranslation(["admin", "common"]);
+  const user = useSelector((state) => state.user.user);
+  const canViewRevenue = hasPermission(user?.role, PERMISSIONS.REVENUE_VIEW);
+  const canReadOrders = hasPermission(user?.role, PERMISSIONS.ORDERS_READ);
+  const canReadProducts = hasPermission(user?.role, PERMISSIONS.PRODUCTS_READ);
+  const canManageProducts = hasPermission(user?.role, PERMISSIONS.PRODUCTS_MANAGE);
   const [searchParams, setSearchParams] = useSearchParams();
   const rawPeriod = searchParams.get("period") || "7d";
   const period = PERIOD_OPTIONS.includes(rawPeriod) ? rawPeriod : "7d";
@@ -114,7 +121,7 @@ const Dashboard = () => {
         delta: `${changeRevenue > 0 ? "+" : ""}${changeRevenue}%`,
         isPositive: changeRevenue >= 0,
         tone: "accent",
-        to: "/admin/revenue",
+        to: canViewRevenue ? "/admin/revenue" : undefined,
       },
       {
         id: "orders",
@@ -124,7 +131,7 @@ const Dashboard = () => {
         delta: `${changeOrders > 0 ? "+" : ""}${changeOrders}%`,
         isPositive: changeOrders >= 0,
         tone: "emerald",
-        to: "/admin/orders",
+        to: canReadOrders ? "/admin/orders" : undefined,
       },
       {
         id: "pending",
@@ -132,7 +139,7 @@ const Dashboard = () => {
         value: Number(pendingOrdersCount).toLocaleString(),
         icon: <Clock className="size-3.5" />,
         tone: Number(pendingOrdersCount) > 0 ? "amber" : "emerald",
-        to: "/admin/orders?tab=pending",
+        to: canReadOrders ? "/admin/orders?tab=pending" : undefined,
       },
       {
         id: "low-stock",
@@ -140,10 +147,10 @@ const Dashboard = () => {
         value: `${Number(lowStockCount).toLocaleString()} ${t("admin:dashboard.kpi.skuSuffix")}`,
         icon: <AlertTriangle className="size-3.5" />,
         tone: Number(lowStockCount) > 0 ? "rose" : "emerald",
-        to: "/admin/products",
+        to: canReadProducts ? "/admin/products" : undefined,
       },
     ];
-  }, [totalRevenue, totalOrders, pendingOrdersCount, lowStockCount, change, formatVnd, t]);
+  }, [totalRevenue, totalOrders, pendingOrdersCount, lowStockCount, change, formatVnd, t, canViewRevenue, canReadOrders, canReadProducts]);
 
   const handleExport = async () => {
     setExporting(true);
@@ -222,32 +229,36 @@ const Dashboard = () => {
             <span className="hidden sm:inline">{t("admin:dashboard.refresh")}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={exporting}
-            className="h-8 px-2.5 rounded-md bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] border border-[var(--adm-border)] text-xs font-medium text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
-          >
-            {exporting ? (
-              <>
-                <UnifiedSpinner size="xs" />
-                <span>{t("admin:dashboard.exporting")}</span>
-              </>
-            ) : (
-              <>
-                <Download className="size-3.5" />
-                <span className="hidden sm:inline">{t("admin:dashboard.exportReport")}</span>
-              </>
-            )}
-          </button>
+          {canViewRevenue && (
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="h-8 px-2.5 rounded-md bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] border border-[var(--adm-border)] text-xs font-medium text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              {exporting ? (
+                <>
+                  <UnifiedSpinner size="xs" />
+                  <span>{t("admin:dashboard.exporting")}</span>
+                </>
+              ) : (
+                <>
+                  <Download className="size-3.5" />
+                  <span className="hidden sm:inline">{t("admin:dashboard.exportReport")}</span>
+                </>
+              )}
+            </button>
+          )}
 
-          <Link
-            to="/admin/products"
-            className="h-8 px-3 rounded-md bg-[var(--adm-accent-solid)] hover:bg-[var(--adm-accent-hover)] text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5"
-          >
-            <Plus className="size-3.5" />
-            <span>{t("admin:dashboard.addProduct")}</span>
-          </Link>
+          {canManageProducts && (
+            <Link
+              to="/admin/products"
+              className="h-8 px-3 rounded-md bg-[var(--adm-accent-solid)] hover:bg-[var(--adm-accent-hover)] text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5"
+            >
+              <Plus className="size-3.5" />
+              <span>{t("admin:dashboard.addProduct")}</span>
+            </Link>
+          )}
         </div>
       }
       stats={<AdminMetricStrip items={metricItems} loading={loading} />}

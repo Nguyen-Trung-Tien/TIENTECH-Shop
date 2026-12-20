@@ -5,7 +5,9 @@ const {
   authenticateToken,
   optionalAuthenticateToken,
   authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 
 const { validate } = require("../middleware/zodMiddleware");
 const { checkResourceOwnership } = require("../middleware/ownershipMiddleware");
@@ -68,7 +70,7 @@ router.post(
 router.get(
   "/get-all",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.REVIEWS_READ),
   ReviewController.handleGetAllReviewsAdmin
 );
 module.exports = router;

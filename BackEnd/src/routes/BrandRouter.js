@@ -4,8 +4,9 @@ const BrandController = require("../controllers/BrandController");
 const upload = require("./multer");
 const {
   authenticateToken,
-  authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
 const { brandCreateSchema, brandUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
@@ -17,7 +18,7 @@ router.get("/get-by-slug/:slug", setPublicCache(300, 60), BrandController.handle
 router.post(
   "/create",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.BRANDS_MANAGE),
   upload.single("image"),
   validate(brandCreateSchema),
   BrandController.handleCreateBrand
@@ -26,7 +27,7 @@ router.post(
 router.put(
   "/update/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.BRANDS_MANAGE),
   upload.single("image"),
   validate(brandUpdateSchema),
   BrandController.handleUpdateBrand
@@ -35,7 +36,7 @@ router.put(
 router.delete(
   "/delete/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.BRANDS_MANAGE),
   validate(idParamSchema),
   BrandController.handleDeleteBrand
 );

@@ -4,7 +4,9 @@ const OrderItemController = require("../controllers/OrderItemController");
 const {
   authenticateToken,
   authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const {
   createOrderItemSchema,
@@ -17,33 +19,33 @@ const {
 router.get(
   "/get-order-item",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.ORDERS_READ),
   OrderItemController.handleGetAllOrderItems
 );
 router.get(
   "/order-item/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.ORDERS_READ),
   OrderItemController.handleGetOrderItemById
 );
 router.post(
   "/create-new-order-item",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.ORDERS_UPDATE),
   validate(createOrderItemSchema),
   OrderItemController.handleCreateOrderItem
 );
 router.put(
   "/update-order-item/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.ORDERS_UPDATE),
   validate(updateOrderItemSchema),
   OrderItemController.handleUpdateOrderItem
 );
 router.delete(
   "/delete-order-item/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.ORDERS_DELETE),
   validate(idParamSchema),
   OrderItemController.handleDeleteOrderItem
 );
@@ -65,7 +67,7 @@ router.put(
 router.put(
   "/process/:id/process-return",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.ORDERS_UPDATE),
   validate(orderItemProcessReturnSchema),
   OrderItemController.handleProcessReturn
 );

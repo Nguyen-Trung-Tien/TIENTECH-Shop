@@ -4,8 +4,9 @@ const VoucherController = require("../controllers/VoucherController");
 const {
   authenticateToken,
   optionalAuthenticateToken,
-  authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 
 const { validate } = require("../middleware/zodMiddleware");
 const { voucherSchema, updateVoucherSchema, checkVoucherSchema, idParamSchema } = require("../utils/zodSchemas");
@@ -25,14 +26,14 @@ router.post(
 router.get(
   "/get-all",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.VOUCHERS_READ),
   VoucherController.handleGetAllVouchers
 );
 
 router.post(
   "/create",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.VOUCHERS_MANAGE),
   validate(voucherSchema),
   VoucherController.handleCreateVoucher
 );
@@ -40,7 +41,7 @@ router.post(
 router.put(
   "/update/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.VOUCHERS_MANAGE),
   validate(updateVoucherSchema),
   VoucherController.handleUpdateVoucher
 );
@@ -48,7 +49,7 @@ router.put(
 router.delete(
   "/delete/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.VOUCHERS_MANAGE),
   validate(idParamSchema),
   VoucherController.handleDeleteVoucher
 );

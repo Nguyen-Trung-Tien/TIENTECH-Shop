@@ -4,7 +4,9 @@ const PaymentController = require("../controllers/PaymentController");
 const {
   authenticateToken,
   authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { paymentActionLimiter } = require("../middleware/rateLimiter");
 const { idempotencyGuard } = require("../middleware/idempotencyMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
@@ -21,19 +23,19 @@ const {
 router.get(
   "/get-all-payment",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PAYMENTS_READ),
   PaymentController.handleGetAllPayments
 );
 router.get(
   "/get-payment-summary",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PAYMENTS_READ),
   PaymentController.handleGetPaymentSummary
 );
 router.get(
   "/get-payment/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PAYMENTS_READ),
   PaymentController.handleGetPaymentById
 );
 router.post(
@@ -48,28 +50,28 @@ router.post(
 router.delete(
   "/delete-payment/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PAYMENTS_MANAGE),
   validate(idParamSchema),
   PaymentController.handleDeletePayment
 );
 router.put(
   "/update-payment/:orderId",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PAYMENTS_MANAGE),
   validate(updatePaymentSchema),
   PaymentController.handleUpdatePayment
 );
 router.put(
   "/payment-complete/:id/complete",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PAYMENTS_MANAGE),
   validate(completePaymentSchema),
   PaymentController.handleCompletePayment
 );
 router.put(
   "/payment-refund/:id/refund",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PAYMENTS_MANAGE),
   validate(refundPaymentSchema),
   PaymentController.handleRefundPayment
 );

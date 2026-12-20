@@ -3,9 +3,10 @@ const router = express.Router();
 const ContactController = require("../controllers/ContactController");
 const {
   authenticateToken,
-  authorizeRole,
+  authorizePermission,
   optionalAuthenticateToken,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const {
   contactSchema,
@@ -54,14 +55,14 @@ router.delete(
 router.get(
   "/admin/tickets",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.TICKETS_MANAGE),
   ContactController.handleGetAllTickets,
 );
 
 router.patch(
   "/admin/tickets/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.TICKETS_MANAGE),
   validate(updateContactTicketSchema),
   ContactController.handleUpdateTicket,
 );
@@ -69,7 +70,7 @@ router.patch(
 router.post(
   "/admin/tickets/:id/resolve-account",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_MANAGE),
   validate(resolveAccountTicketSchema),
   ContactController.handleResolveAccountTicket,
 );
@@ -77,7 +78,7 @@ router.post(
 router.delete(
   "/admin/tickets/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.TICKETS_MANAGE),
   validate(idParamSchema),
   ContactController.handleDeleteTicket,
 );
@@ -85,7 +86,7 @@ router.delete(
 router.post(
   "/admin/tickets/bulk-delete",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.TICKETS_MANAGE),
   validate(bulkDeleteTicketsSchema),
   ContactController.handleBulkDeleteTickets,
 );

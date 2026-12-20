@@ -2,7 +2,8 @@ const express = require("express");
 const { z } = require("zod");
 const router = express.Router();
 const AbandonedCartController = require("../controllers/AbandonedCartController");
-const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { authenticateToken, authorizePermission } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { validate } = require("../middleware/zodMiddleware");
 
@@ -10,11 +11,11 @@ const cartIdSchema = z.object({
   params: z.object({ cartId: z.coerce.number().int().positive() }),
 });
 
-router.get("/", authenticateToken, authorizeRole(["admin"]), AbandonedCartController.handleGetAbandonedCarts);
+router.get("/", authenticateToken, authorizePermission(PERMISSIONS.ABANDONED_CARTS_MANAGE), AbandonedCartController.handleGetAbandonedCarts);
 router.post(
   "/send-reminders",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ABANDONED_CARTS_MANAGE),
   adminMutationLimiter,
   AbandonedCartController.handleRunReminders,
 );
@@ -25,7 +26,7 @@ const idParamSchema = z.object({
 router.post(
   "/:cartId/remind",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ABANDONED_CARTS_MANAGE),
   adminMutationLimiter,
   validate(cartIdSchema),
   AbandonedCartController.handleSendCartReminder,
@@ -33,7 +34,7 @@ router.post(
 router.delete(
   "/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ABANDONED_CARTS_MANAGE),
   adminMutationLimiter,
   validate(idParamSchema),
   AbandonedCartController.handleDeleteAbandonedCartLog,

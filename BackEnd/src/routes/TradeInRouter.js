@@ -2,7 +2,8 @@ const express = require("express");
 const { z } = require("zod");
 const router = express.Router();
 const TradeInController = require("../controllers/TradeInController");
-const { authenticateToken, optionalAuthenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { authenticateToken, optionalAuthenticateToken, authorizePermission } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { aiApiLimiter } = require("../middleware/rateLimiter");
 
@@ -38,14 +39,14 @@ const updateQuoteSchema = z.object({
 router.post("/estimate", aiApiLimiter, validate(estimateSchema), TradeInController.handleEstimateTradeIn);
 router.post("/request", optionalAuthenticateToken, aiApiLimiter, validate(createTradeInSchema), TradeInController.handleCreateTradeInRequest);
 router.get("/my-requests", authenticateToken, TradeInController.handleGetMyTradeInRequests);
-router.get("/admin/all", authenticateToken, authorizeRole(["admin"]), TradeInController.handleGetAllTradeInRequests);
+router.get("/admin/all", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_READ), TradeInController.handleGetAllTradeInRequests);
 const deleteTradeInSchema = z.object({
   params: z.object({
     id: z.coerce.number().int().positive(),
   }),
 });
 
-router.put("/admin/:id", authenticateToken, authorizeRole(["admin"]), validate(updateQuoteSchema), TradeInController.handleUpdateTradeInQuote);
-router.delete("/admin/:id", authenticateToken, authorizeRole(["admin"]), validate(deleteTradeInSchema), TradeInController.handleDeleteTradeInRequest);
+router.put("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_MANAGE), validate(updateQuoteSchema), TradeInController.handleUpdateTradeInQuote);
+router.delete("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_MANAGE), validate(deleteTradeInSchema), TradeInController.handleDeleteTradeInRequest);
 
 module.exports = router;

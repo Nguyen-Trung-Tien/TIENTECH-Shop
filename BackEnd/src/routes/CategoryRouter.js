@@ -4,8 +4,9 @@ const CategoryController = require("../controllers/CategoryController");
 const upload = require("./multer");
 const {
   authenticateToken,
-  authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
 const { categoryCreateSchema, categoryUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
@@ -17,7 +18,7 @@ router.get("/get-by-slug/:slug", setPublicCache(300, 60), CategoryController.han
 router.post(
   "/create",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.CATEGORIES_MANAGE),
   upload.single("image"),
   validate(categoryCreateSchema),
   CategoryController.handleCreateCategory
@@ -25,7 +26,7 @@ router.post(
 router.put(
   "/update/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.CATEGORIES_MANAGE),
   upload.single("image"),
   validate(categoryUpdateSchema),
   CategoryController.handleUpdateCategory
@@ -33,7 +34,7 @@ router.put(
 router.delete(
   "/delete/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.CATEGORIES_MANAGE),
   validate(idParamSchema),
   CategoryController.handleDeleteCategory
 );
