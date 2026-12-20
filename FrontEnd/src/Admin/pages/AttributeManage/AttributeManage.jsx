@@ -25,7 +25,7 @@ const AttributeManage = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-attributes"],
     queryFn: async () => {
       const res = await getAllAttributesApi();
@@ -106,11 +106,12 @@ const AttributeManage = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            disabled={isFetching}
             onClick={() => refetch()}
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
             aria-label={t("attributes.refresh", "Làm mới")}
           >
-            <RefreshCw className="size-4" />
+            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
           </button>
           <button
             type="button"
@@ -165,6 +166,7 @@ const AttributeManage = () => {
                 </div>
                 <button
                   type="button"
+                  disabled={deleteMutation.isPending}
                   onClick={() =>
                     confirm({
                       title: "Xóa thuộc tính?",
@@ -174,7 +176,7 @@ const AttributeManage = () => {
                       onConfirm: () => deleteMutation.mutateAsync(attr.id),
                     })
                   }
-                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-500/10 disabled:opacity-40 cursor-pointer"
                   aria-label={t("attributes.delete", "Xóa")}
                 >
                   <Trash2 className="size-4" />
@@ -190,8 +192,17 @@ const AttributeManage = () => {
                     {val.value}
                     <button
                       type="button"
-                      onClick={() => deleteValueMutation.mutate(val.id)}
-                      className="text-slate-400 hover:text-rose-500 cursor-pointer"
+                      disabled={deleteValueMutation.isPending}
+                      onClick={() =>
+                        confirm({
+                          title: "Xóa giá trị thuộc tính?",
+                          message: `Xác nhận xóa giá trị "${val.value}" khỏi thuộc tính "${attr.name}".`,
+                          confirmText: "Xóa",
+                          variant: "danger",
+                          onConfirm: () => deleteValueMutation.mutateAsync(val.id),
+                        })
+                      }
+                      className="text-slate-400 hover:text-rose-500 disabled:opacity-40 cursor-pointer"
                       aria-label="remove"
                     >
                       <X className="size-3" />

@@ -11,7 +11,7 @@ const AuditLogManage = () => {
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState(null);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-audit-logs", statusFilter, search, page],
     queryFn: async () => {
       const res = await getAdminAuditLogsApi({
@@ -34,11 +34,12 @@ const AuditLogManage = () => {
       actions={
         <button
           type="button"
+          disabled={isFetching}
           onClick={() => refetch()}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
         >
-          <RefreshCw className="size-4" />
-          Làm mới
+          <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+          {isFetching ? "Đang tải..." : "Làm mới"}
         </button>
       }
       filters={

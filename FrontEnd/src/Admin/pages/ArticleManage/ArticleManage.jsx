@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
+import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { FileText, Plus, Pencil, Trash2, RefreshCw, X, Search, Eye } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import { useDialog } from "../../../context/useDialog";
@@ -37,7 +38,7 @@ const ArticleManage = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-articles", page],
     queryFn: async () => {
       const res = await listAdminArticlesApi({ page, limit: 10 });
@@ -118,11 +119,12 @@ const ArticleManage = () => {
         <>
           <button
             type="button"
+            disabled={isFetching}
             onClick={() => refetch()}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
-            <RefreshCw className="size-4" />
-            Làm mới
+            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+            {isFetching ? "Đang tải..." : "Làm mới"}
           </button>
           <button
             type="button"
@@ -174,9 +176,9 @@ const ArticleManage = () => {
       }
     >
       <Motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2 }}
+        variants={FADE_UP_VARIANTS}
+        initial="hidden"
+        animate="visible"
         className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip"
       >
       {isLoading ? (
@@ -232,7 +234,7 @@ const ArticleManage = () => {
                     <button type="button" onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer" aria-label="Chỉnh sửa bài viết">
                       <Pencil className="size-4 text-blue-600" />
                     </button>
-                    <button type="button" onClick={() => handleDeleteArticle(a)} className="p-1.5 rounded-lg hover:bg-rose-500/10 cursor-pointer" aria-label="Xóa bài viết">
+                    <button type="button" disabled={deleteMutation.isPending} onClick={() => handleDeleteArticle(a)} className="p-1.5 rounded-lg hover:bg-rose-500/10 disabled:opacity-40 cursor-pointer" aria-label="Xóa bài viết">
                       <Trash2 className="size-4 text-rose-600" />
                     </button>
                   </td>

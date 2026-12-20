@@ -603,7 +603,7 @@ const Notifications = () => {
         }
       >
         {selectedNotification && (
-          <div className="bg-[var(--surface-2)] p-4 rounded-lg border border-[var(--border-subtle)] max-h-72 overflow-y-auto custom-scrollbar">
+          <div className="bg-[var(--surface-2)] p-4 rounded-lg border border-[var(--border-subtle)]">
             <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed break-words [overflow-wrap:anywhere] whitespace-pre-wrap min-w-0 flex-1 select-text">
               {selectedNotification.message}
             </p>

@@ -24,7 +24,7 @@ const InventoryManage = () => {
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [form, setForm] = useState({ productId: "", variantId: "", changeAmount: "", note: "" });
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-inventory-logs", reasonFilter, search, page],
     queryFn: async () => {
       const res = await getAdminInventoryLogsApi({
@@ -71,11 +71,12 @@ const InventoryManage = () => {
         <>
           <button
             type="button"
+            disabled={isFetching}
             onClick={() => refetch()}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
-            <RefreshCw className="size-4" />
-            Làm mới
+            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+            {isFetching ? "Đang tải..." : "Làm mới"}
           </button>
           <button
             type="button"

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
+import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { Award, Plus, Pencil, Trash2, RefreshCw, X, SlidersHorizontal, Ticket } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import { useDialog } from "../../../context/useDialog";
@@ -37,7 +38,7 @@ const LoyaltyManage = () => {
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [adjustForm, setAdjustForm] = useState({ userId: "", points: "", reason: "" });
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-loyalty-rewards"],
     queryFn: async () => {
       const res = await listLoyaltyRewardsApi({ all: true });
@@ -138,11 +139,12 @@ const LoyaltyManage = () => {
         <>
           <button
             type="button"
+            disabled={isFetching}
             onClick={() => refetch()}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
-            <RefreshCw className="size-4" />
-            Làm mới
+            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+            {isFetching ? "Đang tải..." : "Làm mới"}
           </button>
           <button
             type="button"
@@ -187,9 +189,9 @@ const LoyaltyManage = () => {
         </div>
       ) : (
         <Motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
+          variants={FADE_UP_VARIANTS}
+          initial="hidden"
+          animate="visible"
           className="grid grid-cols-1 md:grid-cols-3 gap-4"
         >
           {pagedRewards.map((r) => (
@@ -222,9 +224,10 @@ const LoyaltyManage = () => {
                     </button>
                     <button
                       type="button"
+                      disabled={deleteMutation.isPending}
                       onClick={() => handleDeleteReward(r)}
                       aria-label="Xóa phần thưởng"
-                      className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 cursor-pointer"
+                      className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 disabled:opacity-40 cursor-pointer"
                     >
                       <Trash2 className="size-4" />
                     </button>

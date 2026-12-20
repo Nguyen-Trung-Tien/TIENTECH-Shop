@@ -153,7 +153,7 @@ const CheckoutSuccess = () => {
             <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {t("success.itemsSummary")} ({orderItems.length})
             </p>
-            <div className="divide-y divide-slate-200/60 dark:divide-slate-800 max-h-48 overflow-y-auto pr-1">
+            <div className="divide-y divide-slate-200/60 dark:divide-slate-800">
               {orderItems.map((item, idx) => {
                 const name =
                   item.productName || item.product?.name || `Item #${idx + 1}`;

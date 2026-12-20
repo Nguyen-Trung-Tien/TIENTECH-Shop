@@ -133,7 +133,7 @@ const OrderActionModals = ({
           </div>
         }
       >
-        <div className="space-y-2.5 max-h-[50vh] overflow-y-auto custom-scrollbar">
+        <div className="space-y-2.5">
           {confirmModal.order?.orderItems
             ?.filter((item) => item.returnStatus === "requested")
             ?.map((item) => (

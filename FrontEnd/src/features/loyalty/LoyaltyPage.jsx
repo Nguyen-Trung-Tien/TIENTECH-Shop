@@ -362,7 +362,7 @@ const LoyaltyPage = () => {
               Bạn chưa có giao dịch điểm thưởng nào.
             </p>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto">
+            <div className="space-y-2.5">
               {historyItems.map((tx) => (
                 <div key={tx.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3 text-sm">
                   <div className="min-w-0">

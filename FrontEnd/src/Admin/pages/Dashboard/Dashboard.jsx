@@ -363,7 +363,7 @@ const Dashboard = () => {
                   </Link>
                 </div>
 
-                <div className="divide-y divide-[var(--adm-border)] flex-1 overflow-y-auto max-h-[240px] adm-scrollbar">
+                <div className="divide-y divide-[var(--adm-border)] flex-1">
                   {lowStock.products.length === 0 ? (
                     <div className="p-6 text-center text-xs text-[var(--adm-text-3)]">
                       {t("admin:dashboard.lowStock.empty")}

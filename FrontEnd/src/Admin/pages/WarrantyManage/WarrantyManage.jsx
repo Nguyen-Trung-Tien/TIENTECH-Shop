@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
+import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench, History, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
@@ -35,7 +36,7 @@ const WarrantyManage = () => {
   const [claimForm, setClaimForm] = useState({ status: "in_repair", note: "", replacementSerial: "" });
   const [historyTarget, setHistoryTarget] = useState(null);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-warranties", statusFilter, search, page],
     queryFn: async () => {
       const res = await getAdminWarrantiesApi({
@@ -104,11 +105,12 @@ const WarrantyManage = () => {
         <>
           <button
             type="button"
+            disabled={isFetching}
             onClick={() => refetch()}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
-            <RefreshCw className="size-4" />
-            Làm mới
+            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+            {isFetching ? "Đang tải..." : "Làm mới"}
           </button>
           <button
             type="button"
@@ -158,9 +160,9 @@ const WarrantyManage = () => {
       }
     >
       <Motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2 }}
+        variants={FADE_UP_VARIANTS}
+        initial="hidden"
+        animate="visible"
         className="bg-[var(--adm-surface-1)] rounded-xl border border-[var(--adm-border)] overflow-x-clip"
       >
         {isLoading ? (
@@ -231,9 +233,10 @@ const WarrantyManage = () => {
                         </button>
                         <button
                           type="button"
+                          disabled={deleteMutation.isPending}
                           onClick={() => handleDelete(w)}
                           aria-label="Xóa phiếu bảo hành"
-                          className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 cursor-pointer align-middle"
+                          className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 disabled:opacity-40 cursor-pointer align-middle"
                         >
                           <Trash2 className="size-4" />
                         </button>

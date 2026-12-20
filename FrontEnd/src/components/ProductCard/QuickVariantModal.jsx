@@ -135,7 +135,7 @@ const QuickVariantModal = ({ product, isOpen, onClose, onAdd, onBuyNow }) => {
         </div>
 
         {/* Selection Areas */}
-        <div className="space-y-5 max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar border-t border-slate-100 dark:border-dark-border pt-4">
+        <div className="space-y-5 border-t border-slate-100 dark:border-dark-border pt-4">
           {Object.entries(allAttributes).map(([attrName, values]) => (
             <div key={attrName} className="space-y-2.5">
               <div className="flex items-center justify-between">

@@ -480,7 +480,7 @@ const VoucherManage = () => {
             />
           </div>
 
-          <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-dark-border border border-slate-200 dark:border-dark-border rounded-xl">
+          <div className="max-h-[45dvh] overflow-y-auto divide-y divide-slate-100 dark:divide-dark-border border border-slate-200 dark:border-dark-border rounded-xl">
             {loadingUsers ? (
               <p className="p-4 text-center text-xs text-slate-400">{t("common:status.loading")}</p>
             ) : userList.length === 0 ? (

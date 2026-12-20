@@ -62,7 +62,7 @@ const OrderReturnModal = ({
               {t("returnModal.selectedCount", { count: selectedItems.length })}
             </p>
           </div>
-          <div className="max-h-60 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
+          <div className="space-y-3">
             {order.orderItems
               ?.filter(
                 (item) => !item.returnStatus || item.returnStatus === "none"
