@@ -6,7 +6,7 @@ import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { RefreshCw, Search, ShieldCheck, Plus, Wrench, History, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Modal, Button } from "../../../components/ui";
+import { Modal, Button, Textarea } from "../../../components/ui";
 import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { useDialog } from "../../../context/useDialog";
@@ -415,18 +415,25 @@ const WarrantyManage = () => {
               className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
           )}
-          <textarea
-            rows={3}
+          <Textarea
+            label={
+              claimForm.status === "void"
+                ? t("warranties.voidReasonLabel", "Lý do từ chối bảo hành")
+                : t("warranties.techNoteLabel", "Ghi chú xử lý kỹ thuật")
+            }
             required
             minLength={2}
+            rows={4}
             placeholder={
               claimForm.status === "void"
-                ? "Bắt buộc nhập lý do từ chối bảo hành..."
-                : "Ghi chú xử lý kỹ thuật..."
+                ? t("warranties.voidReasonPlaceholder", "Bắt buộc nhập lý do từ chối bảo hành...")
+                : t("warranties.techNotePlaceholder", "Ghi chú xử lý kỹ thuật...")
             }
             value={claimForm.note}
             onChange={(e) => setClaimForm((s) => ({ ...s, note: e.target.value }))}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            suggestionsLabel={t("textareaSuggestions.label")}
+            suggestions={t("textareaSuggestions.warrantyNote", { returnObjects: true })}
+            onSelectSuggestion={(val) => setClaimForm((s) => ({ ...s, note: val }))}
           />
         </form>
       </Modal>

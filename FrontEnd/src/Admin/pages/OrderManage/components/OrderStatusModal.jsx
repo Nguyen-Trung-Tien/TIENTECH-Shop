@@ -5,7 +5,7 @@ import { STATUS_FLOW, ALLOWED_TRANSITIONS } from "../orderConstants";
 import { statusMap } from "../../../../utils/StatusMap";
 import { StatusBadge } from "../../../../components/ui";
 import { formatOrderCurrency } from "../hooks/useAdminOrders";
-import { Modal, Button } from "../../../../components/ui";
+import { Modal, Button, Textarea } from "../../../../components/ui";
 
 const OrderStatusModal = ({
   statusModal,
@@ -175,12 +175,10 @@ const OrderStatusModal = ({
         </div>
 
         {statusModal.selectedStatus === "cancelled" && (
-          <div className="space-y-1.5 animate-in fade-in duration-200">
-            <label className="text-[11px] font-black uppercase tracking-widest text-rose-500 block">
-              {t("ordersUi.cancelReasonTitle")}
-            </label>
-            <textarea
-              rows={2}
+          <div className="animate-in fade-in duration-200">
+            <Textarea
+              label={t("ordersUi.cancelReasonTitle")}
+              rows={4}
               placeholder={t("ordersUi.cancelReasonPlaceholder")}
               value={statusModal.reason}
               onChange={(e) =>
@@ -189,7 +187,14 @@ const OrderStatusModal = ({
                   reason: e.target.value,
                 }))
               }
-              className="w-full bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl p-3 text-xs font-medium focus:ring-2 focus:ring-rose-500/20 outline-none transition-all dark:text-white"
+              suggestionsLabel={t("textareaSuggestions.label")}
+              suggestions={t("textareaSuggestions.orderCancel", { returnObjects: true })}
+              onSelectSuggestion={(val) =>
+                setStatusModal((prev) => ({
+                  ...prev,
+                  reason: val,
+                }))
+              }
             />
           </div>
         )}

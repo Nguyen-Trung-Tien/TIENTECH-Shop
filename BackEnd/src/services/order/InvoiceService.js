@@ -107,54 +107,65 @@ const listAdminInvoices = async ({ page = 1, limit = 20, status } = {}) => {
 
 const ALLOWED_INVOICE_TRANSITIONS = {
   requested: new Set(["issued", "rejected"]),
-  rejected: new Set(["requested", "issued"]),
-  issued: new Set([]),
+  rejected: new Set(["requested", "issued", "rejected"]),
+  issued: new Set(["issued"]),
 };
 
 const updateInvoiceStatus = async (id, { status, invoiceUrl, rejectReason }, io = null) => {
   const invoice = await db.OrderInvoice.findByPk(id);
-  if (!invoice) return { errCode: 1, statusCode: 404, errMessage: "INVOICE_NOT_FOUND" };
+  if (!invoice) {
+    return { errCode: 1, statusCode: 404, code: "RESOURCE_NOT_FOUND", errMessage: "INVOICE_NOT_FOUND" };
+  }
 
   const currentStatus = invoice.status || "requested";
   const allowedNext = ALLOWED_INVOICE_TRANSITIONS[currentStatus];
   if (!allowedNext || !allowedNext.has(status)) {
-    return { errCode: 1, statusCode: 409, errMessage: "INVALID_INVOICE_STATUS_TRANSITION" };
+    return {
+      errCode: 1,
+      statusCode: 409,
+      code: "INVALID_INVOICE_STATUS_TRANSITION",
+      errMessage: "INVALID_INVOICE_STATUS_TRANSITION",
+    };
   }
 
   const nextUrl = status === "issued" ? (invoiceUrl || invoice.invoiceUrl || "").trim() : invoice.invoiceUrl;
   if (status === "issued" && !nextUrl) {
-    return { errCode: 1, statusCode: 400, errMessage: "INVOICE_URL_REQUIRED" };
+    return { errCode: 1, statusCode: 400, code: "INVOICE_URL_REQUIRED", errMessage: "INVOICE_URL_REQUIRED" };
   }
+
+  const statusChanged = status !== currentStatus;
 
   await invoice.update({
     status,
     invoiceUrl: nextUrl || null,
     rejectReason: status === "rejected" ? rejectReason || null : null,
-    issuedAt: status === "issued" ? new Date() : invoice.issuedAt,
+    issuedAt: status === "issued" ? invoice.issuedAt || new Date() : invoice.issuedAt,
   });
 
-  const order = await db.Order.findByPk(invoice.orderId, {
-    attributes: ["id", "userId", "orderCode"],
-  }).catch(() => null);
-  if (order?.userId && (status === "issued" || status === "rejected")) {
-    NotificationService.createNotification(
-      {
-        userId: order.userId,
-        title:
-          status === "issued"
-            ? "Hóa đơn VAT đã được phát hành"
-            : "Yêu cầu hóa đơn VAT bị từ chối",
-        message:
-          status === "issued"
-            ? `Hóa đơn điện tử cho đơn #${order.orderCode || order.id} đã sẵn sàng để tải về.`
-            : `Yêu cầu hóa đơn cho đơn #${order.orderCode || order.id} bị từ chối${rejectReason ? `: ${rejectReason}` : "."}`,
-        type: "order",
-        link: `/orders-detail/${order.id}`,
-        metadata: { orderId: order.id, invoiceId: invoice.id, status },
-      },
-      null,
-      io,
-    ).catch(() => {});
+  if (statusChanged && (status === "issued" || status === "rejected")) {
+    const order = await db.Order.findByPk(invoice.orderId, {
+      attributes: ["id", "userId", "orderCode"],
+    }).catch(() => null);
+    if (order?.userId) {
+      NotificationService.createNotification(
+        {
+          userId: order.userId,
+          title:
+            status === "issued"
+              ? "Hóa đơn VAT đã được phát hành"
+              : "Yêu cầu hóa đơn VAT bị từ chối",
+          message:
+            status === "issued"
+              ? `Hóa đơn điện tử cho đơn #${order.orderCode || order.id} đã sẵn sàng để tải về.`
+              : `Yêu cầu hóa đơn cho đơn #${order.orderCode || order.id} bị từ chối${rejectReason ? `: ${rejectReason}` : "."}`,
+          type: "order",
+          link: `/orders-detail/${order.id}`,
+          metadata: { orderId: order.id, invoiceId: invoice.id, status },
+        },
+        null,
+        io,
+      ).catch(() => {});
+    }
   }
 
   return { errCode: 0, data: invoice };

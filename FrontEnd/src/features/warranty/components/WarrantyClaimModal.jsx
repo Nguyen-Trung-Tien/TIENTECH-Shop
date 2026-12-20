@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldAlert, Send } from "lucide-react";
-import Modal from "../../../components/ui/Modal";
+import { Modal, Textarea } from "../../../components/ui";
 import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import { requestWarrantyClaimApi } from "../warrantyApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
@@ -60,18 +60,20 @@ export const WarrantyClaimModal = ({ open, onClose, warranty, onSubmitted }) => 
         </div>
 
         <div className="space-y-1">
-          <label className="block text-xs font-semibold text-[var(--text-primary)]">
-            {t("features:warrantyClaim.noteLabel")} *
-          </label>
-          <textarea
+          <Textarea
+            label={t("features:warrantyClaim.noteLabel")}
+            required
             rows={4}
             maxLength={500}
+            showCount
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t("features:warrantyClaim.notePlaceholder")}
-            className="w-full p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+            suggestionsLabel={t("features:warrantyClaim.suggestionsLabel")}
+            suggestions={t("features:warrantyClaim.suggestions", { returnObjects: true })}
+            onSelectSuggestion={(val) => setNote(val)}
           />
-          <FieldMeta helperText="Tối thiểu 10 ký tự." value={note} minLength={10} maxLength={500} />
+          <FieldMeta helperText="Tối thiểu 10 ký tự." value={note} minLength={10} />
         </div>
 
         {error && (

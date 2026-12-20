@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { RefreshCw, Search, Boxes, Plus, AlertTriangle } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Modal, Button } from "../../../components/ui";
+import { Modal, Button, Textarea } from "../../../components/ui";
 import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import AppPagination from "../../../components/Pagination/Pagination";
 import {
@@ -338,20 +338,21 @@ const InventoryManage = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Lý do điều chỉnh kho <span className="text-rose-500">*</span>
-            </label>
-            <textarea
-              rows={2}
+            <Textarea
+              label={t("inventory.adjustReasonLabel", "Lý do điều chỉnh kho")}
               required
+              rows={4}
               minLength={2}
               maxLength={500}
-              placeholder="VD: Nhập lô hàng mới / Kiểm kê điều chỉnh..."
+              showCount
+              placeholder={t("inventory.adjustReasonPlaceholder", "VD: Nhập lô hàng mới / Kiểm kê điều chỉnh...")}
               value={form.note}
               onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              suggestionsLabel={t("textareaSuggestions.label")}
+              suggestions={t("textareaSuggestions.inventoryNote", { returnObjects: true })}
+              onSelectSuggestion={(val) => setForm((s) => ({ ...s, note: val }))}
             />
-            <FieldMeta helperText="2–500 ký tự, phục vụ kiểm toán." value={form.note} minLength={2} maxLength={500} />
+            <FieldMeta helperText={t("inventory.adjustReasonHelper", "2–500 ký tự, phục vụ kiểm toán.")} value={form.note} minLength={2} />
           </div>
         </form>
       </Modal>

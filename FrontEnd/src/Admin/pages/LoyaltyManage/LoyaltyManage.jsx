@@ -5,7 +5,7 @@ import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { Award, Plus, Pencil, Trash2, RefreshCw, SlidersHorizontal, Ticket } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Modal, Button } from "../../../components/ui";
+import { Modal, Button, Textarea } from "../../../components/ui";
 import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import { voucherApi } from "../../../api/voucherApi";
 import { getAllUsersApi } from "../../../api/userApi";
@@ -348,20 +348,15 @@ const LoyaltyManage = () => {
             />
             <FieldMeta helperText="3–120 ký tự." value={form.title} minLength={3} maxLength={120} />
           </div>
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Mô tả chi tiết
-            </label>
-            <textarea
-              rows={2}
-              maxLength={500}
-              placeholder="Điều kiện áp dụng, hạn sử dụng..."
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-            />
-            <FieldMeta value={form.description} maxLength={500} />
-          </div>
+          <Textarea
+            label={t("loyalty.descriptionLabel", "Mô tả chi tiết")}
+            rows={4}
+            maxLength={500}
+            showCount
+            placeholder={t("loyalty.descriptionPlaceholder", "Điều kiện áp dụng, hạn sử dụng...")}
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+          />
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
@@ -486,20 +481,18 @@ const LoyaltyManage = () => {
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
           </div>
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Lý do điều chỉnh
-            </label>
-            <textarea
-              rows={2}
-              maxLength={300}
-              placeholder="Ví dụ: Bồi hoàn sự cố đơn hàng #ORD..."
-              value={adjustForm.reason}
-              onChange={(e) => setAdjustForm((s) => ({ ...s, reason: e.target.value }))}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-            />
-            <FieldMeta helperText="Tối đa 300 ký tự." value={adjustForm.reason} maxLength={300} />
-          </div>
+          <Textarea
+            label={t("loyalty.adjustReasonLabel", "Lý do điều chỉnh")}
+            rows={4}
+            maxLength={300}
+            showCount
+            placeholder={t("loyalty.adjustReasonPlaceholder", "Ví dụ: Bồi hoàn sự cố đơn hàng #ORD...")}
+            value={adjustForm.reason}
+            onChange={(e) => setAdjustForm((s) => ({ ...s, reason: e.target.value }))}
+            suggestionsLabel={t("textareaSuggestions.label")}
+            suggestions={t("textareaSuggestions.loyaltyReason", { returnObjects: true })}
+            onSelectSuggestion={(val) => setAdjustForm((s) => ({ ...s, reason: val }))}
+          />
         </form>
       </Modal>
     </AdminPageShell>

@@ -1047,5 +1047,55 @@
     "exportGenerating": "Đang tạo file báo cáo doanh thu...",
     "exportSuccess": "Xuất báo cáo doanh thu thành công!",
     "exportError": "Không thể xuất báo cáo doanh thu!"
+  },
+  "textareaSuggestions": {
+    "label": "Gợi ý nhanh:",
+    "invoiceReject": [
+      "Mã số thuế không hợp lệ hoặc không khớp thông tin doanh nghiệp",
+      "Thiếu hoặc sai địa chỉ công ty xuất hóa đơn",
+      "Email nhận hóa đơn không chính xác",
+      "Đơn hàng chưa hoàn tất thanh toán để xuất hóa đơn VAT"
+    ],
+    "warrantyNote": [
+      "Đã tiếp nhận thiết bị, đang chuyển bộ phận kỹ thuật kiểm tra",
+      "Đã sửa chữa/thay linh kiện hoàn tất, sẵn sàng bàn giao",
+      "Lỗi đủ điều kiện đổi mới thiết bị theo chính sách bảo hành",
+      "Không đủ điều kiện bảo hành do tác động ngoại lực / vào nước"
+    ],
+    "inventoryNote": [
+      "Nhập lô hàng mới từ nhà cung cấp",
+      "Kiểm kê kho định kỳ — điều chỉnh chênh lệch thực tế",
+      "Xuất kho chuyển đổi / hàng trưng bày",
+      "Hàng lỗi / hư hỏng chờ xử lý đổi trả NCC"
+    ],
+    "loyaltyReason": [
+      "Bồi hoàn sự cố đơn hàng cho khách hàng thân thiết",
+      "Cộng điểm thưởng chương trình khuyến mãi / sự kiện",
+      "Điều chỉnh sai sót số dư điểm sau đối soát",
+      "Thu hồi điểm do đơn hàng đã hủy / hoàn tiền"
+    ],
+    "orderCancel": [
+      "Sản phẩm tạm hết hàng trong kho",
+      "Khách hàng liên hệ yêu cầu hủy đơn",
+      "Không thể liên lạc xác nhận với người nhận",
+      "Sai thông tin giá hoặc khuyến mãi áp dụng"
+    ],
+    "orderRejectCancel": [
+      "Đơn hàng đã bàn giao cho đơn vị vận chuyển",
+      "Đơn hàng đang được đóng gói và chuẩn bị xuất kho",
+      "Sản phẩm đặt riêng theo yêu cầu không thể hủy"
+    ],
+    "userStatus": [
+      "Vi phạm điều khoản sử dụng / phát hiện gian lận đơn hàng",
+      "Tạm khóa theo yêu cầu xác minh từ chủ tài khoản",
+      "Đã xác minh danh tính — mở khóa lại tài khoản",
+      "Hoàn tất kiểm tra bảo mật định kỳ"
+    ],
+    "paymentRefund": [
+      "Hoàn tiền theo yêu cầu hủy đơn đã được duyệt",
+      "Khách hàng trả hàng hợp lệ theo chính sách",
+      "Giao dịch bị trừ tiền trùng lặp từ cổng thanh toán",
+      "Không đủ tồn kho để giao hàng"
+    ]
   }
 }

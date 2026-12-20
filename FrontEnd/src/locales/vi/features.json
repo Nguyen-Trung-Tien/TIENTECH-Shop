@@ -297,6 +297,13 @@
     "title": "Gửi yêu cầu bảo hành",
     "noteLabel": "Mô tả lỗi / tình trạng thiết bị",
     "notePlaceholder": "VD: Máy bị sọc màn hình, sạc không vào điện...",
+    "suggestionsLabel": "Gợi ý mô tả nhanh:",
+    "suggestions": [
+      "Màn hình bị sọc, nhấp nháy hoặc liệt cảm ứng",
+      "Thiết bị sạc không vào điện hoặc chai pin nhanh",
+      "Không lên nguồn / tự tắt nguồn đột ngột",
+      "Loa bị rè, micro hoặc camera không hoạt động"
+    ],
     "submit": "Gửi yêu cầu",
     "cancel": "Đóng",
     "success": "Đã gửi yêu cầu bảo hành thành công!",

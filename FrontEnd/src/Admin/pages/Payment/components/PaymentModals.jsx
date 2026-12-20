@@ -224,17 +224,17 @@ const PaymentModals = ({
         confirmDisabled={isRefundAction && !refundNote?.trim()}
       >
         {isRefundAction && (
-          <div className="w-full text-left space-y-1.5 mt-2">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-dark-text-secondary">
-              {t("payments.refundReasonLabel")} <span className="text-rose-500">*</span>
-            </label>
+          <div className="w-full text-left mt-2">
             <Textarea
+              label={t("payments.refundReasonLabel")}
               value={refundNote}
               onChange={(e) => setRefundNote(e.target.value)}
               placeholder={t("payments.refundReasonPlaceholder")}
-              rows={3}
+              rows={4}
               required
-              className="text-xs"
+              suggestionsLabel={t("textareaSuggestions.label")}
+              suggestions={t("textareaSuggestions.paymentRefund", { returnObjects: true })}
+              onSelectSuggestion={(val) => setRefundNote(val)}
             />
           </div>
         )}

@@ -5,7 +5,7 @@ import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { ReceiptText, RefreshCw, CheckCircle2, XCircle, ExternalLink, Calendar, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
-import { Modal } from "../../../components/ui";
+import { Modal, Textarea } from "../../../components/ui";
 import { useDialog } from "../../../context/useDialog";
 import { listAdminInvoicesApi, issueInvoiceApi, deleteAdminInvoiceApi } from "../../../api/invoiceApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
@@ -336,8 +336,15 @@ const InvoiceManage = () => {
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             >
               <option value="issued">Đã xuất hóa đơn</option>
-              <option value="rejected">Từ chối xuất</option>
+              <option value="rejected" disabled={actionTarget?.status === "issued"}>
+                Từ chối xuất
+              </option>
             </select>
+            {actionTarget?.status === "issued" && (
+              <p className="mt-1 text-xs text-[var(--adm-text-3)]">
+                Hóa đơn đã phát hành chỉ có thể cập nhật đường dẫn file PDF.
+              </p>
+            )}
           </div>
 
           {actionStatus === "issued" ? (
@@ -355,19 +362,19 @@ const InvoiceManage = () => {
               />
             </div>
           ) : (
-            <div>
-              <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                Lý do từ chối <span className="text-rose-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Ví dụ: Mã số thuế chưa chính xác hoặc thiếu địa chỉ..."
-                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-              />
-            </div>
+            <Textarea
+              label={t("invoices.rejectReasonLabel", "Lý do từ chối")}
+              required
+              rows={4}
+              maxLength={255}
+              showCount
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder={t("invoices.rejectReasonPlaceholder", "Ví dụ: Mã số thuế chưa chính xác hoặc thiếu địa chỉ...")}
+              suggestionsLabel={t("textareaSuggestions.label")}
+              suggestions={t("textareaSuggestions.invoiceReject", { returnObjects: true })}
+              onSelectSuggestion={(val) => setRejectReason(val)}
+            />
           )}
 
           <div className="flex justify-end gap-2 pt-2">

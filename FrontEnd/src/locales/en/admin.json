@@ -1047,5 +1047,55 @@
     "exportGenerating": "Generating revenue report...",
     "exportSuccess": "Revenue report exported successfully!",
     "exportError": "Failed to export revenue report!"
+  },
+  "textareaSuggestions": {
+    "label": "Quick suggestions:",
+    "invoiceReject": [
+      "Invalid tax code or mismatched company details",
+      "Missing or incorrect company billing address",
+      "Incorrect email address for invoice delivery",
+      "Order payment is not completed for VAT invoicing"
+    ],
+    "warrantyNote": [
+      "Device received and forwarded to technical team for inspection",
+      "Repair/part replacement completed and ready for handover",
+      "Issue qualifies for device replacement under warranty policy",
+      "Voided due to physical or liquid damage"
+    ],
+    "inventoryNote": [
+      "Restocked new shipment from supplier",
+      "Periodic stocktake — adjusted to actual count",
+      "Transferred out for display / internal use",
+      "Damaged/defective unit pending supplier return"
+    ],
+    "loyaltyReason": [
+      "Goodwill compensation for an order issue",
+      "Bonus points from promotional campaign / event",
+      "Point balance adjustment after reconciliation",
+      "Reverted points due to cancelled / refunded order"
+    ],
+    "orderCancel": [
+      "Item is temporarily out of stock",
+      "Customer requested order cancellation",
+      "Unable to reach recipient for confirmation",
+      "Pricing or promotion error on the order"
+    ],
+    "orderRejectCancel": [
+      "Order has already been handed over to carrier",
+      "Order is already packed and awaiting pickup",
+      "Custom order cannot be cancelled"
+    ],
+    "userStatus": [
+      "Violated terms of service / suspicious order activity",
+      "Temporarily suspended pending account verification",
+      "Identity verified — account reactivated",
+      "Completed routine security review"
+    ],
+    "paymentRefund": [
+      "Refunded per approved order cancellation",
+      "Approved customer return under store policy",
+      "Duplicate payment charge from gateway",
+      "Insufficient stock to fulfill order"
+    ]
   }
 }

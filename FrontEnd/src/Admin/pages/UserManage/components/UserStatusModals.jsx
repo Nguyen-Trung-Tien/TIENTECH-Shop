@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { CheckCircle2, Ban } from "lucide-react";
-import { Button } from "../../../../components/ui";
+import { Button, Textarea } from "../../../../components/ui";
 import Modal from "../../../../components/ui/Modal";
 
 const UserStatusModals = ({
@@ -94,23 +94,18 @@ const UserStatusModals = ({
               : t("usersUi.suspendDesc")}
           </p>
 
-          <div>
-            <label
-              htmlFor="status-reason-input"
-              className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1.5"
-            >
-              {t("usersUi.reasonLabel")}
-            </label>
-            <textarea
-              id="status-reason-input"
-              aria-label={t("usersUi.reasonAria")}
-              rows={2}
-              value={statusReason}
-              onChange={(e) => setStatusReason(e.target.value)}
-              placeholder={t("usersUi.reasonPlaceholder")}
-              className="tt-input w-full text-xs sm:text-sm font-medium resize-none"
-            />
-          </div>
+          <Textarea
+            id="status-reason-input"
+            label={t("usersUi.reasonLabel")}
+            aria-label={t("usersUi.reasonAria")}
+            rows={4}
+            value={statusReason}
+            onChange={(e) => setStatusReason(e.target.value)}
+            placeholder={t("usersUi.reasonPlaceholder")}
+            suggestionsLabel={t("textareaSuggestions.label")}
+            suggestions={t("textareaSuggestions.userStatus", { returnObjects: true })}
+            onSelectSuggestion={(val) => setStatusReason(val)}
+          />
         </div>
       </Modal>
 
@@ -169,23 +164,18 @@ const UserStatusModals = ({
             {t("usersUi.bulkDesc")}
           </p>
 
-          <div>
-            <label
-              htmlFor="bulk-reason-input"
-              className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1.5"
-            >
-              {t("usersUi.bulkReasonLabel")}
-            </label>
-            <textarea
-              id="bulk-reason-input"
-              aria-label={t("usersUi.bulkReasonAria")}
-              rows={2}
-              value={bulkReason}
-              onChange={(e) => setBulkReason(e.target.value)}
-              placeholder={t("usersUi.bulkReasonPlaceholder")}
-              className="tt-input w-full text-xs sm:text-sm font-medium resize-none"
-            />
-          </div>
+          <Textarea
+            id="bulk-reason-input"
+            label={t("usersUi.bulkReasonLabel")}
+            aria-label={t("usersUi.bulkReasonAria")}
+            rows={4}
+            value={bulkReason}
+            onChange={(e) => setBulkReason(e.target.value)}
+            placeholder={t("usersUi.bulkReasonPlaceholder")}
+            suggestionsLabel={t("textareaSuggestions.label")}
+            suggestions={t("textareaSuggestions.userStatus", { returnObjects: true })}
+            onSelectSuggestion={(val) => setBulkReason(val)}
+          />
         </div>
       </Modal>
     </>

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { Trash2, CheckCircle2, XCircle, Ban } from "lucide-react";
-import { Modal, Button, ConfirmModal } from "../../../../components/ui";
+import { Modal, Button, ConfirmModal, Textarea } from "../../../../components/ui";
 import { formatOrderCurrency } from "../hooks/useAdminOrders";
 
 const OrderActionModals = ({
@@ -59,18 +59,20 @@ const OrderActionModals = ({
         icon={XCircle}
         loading={isDeleting}
       >
-        <div className="w-full text-left space-y-1.5 mb-2">
-          <label className="text-[10px] font-black uppercase text-slate-400 dark:text-dark-text-secondary tracking-wider block">
-            {t("ordersUi.rejectNoteHeader")}
-          </label>
-          <input
-            type="text"
+        <div className="w-full text-left mb-2">
+          <Textarea
+            label={t("ordersUi.rejectNoteHeader")}
+            rows={3}
             placeholder={t("ordersUi.rejectNotePlaceholder")}
             value={confirmModal.reason || ""}
             onChange={(e) =>
               setConfirmModal((prev) => ({ ...prev, reason: e.target.value }))
             }
-            className="w-full bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl p-2.5 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+            suggestionsLabel={t("textareaSuggestions.label")}
+            suggestions={t("textareaSuggestions.orderRejectCancel", { returnObjects: true })}
+            onSelectSuggestion={(val) =>
+              setConfirmModal((prev) => ({ ...prev, reason: val }))
+            }
           />
         </div>
       </ConfirmModal>
@@ -86,18 +88,21 @@ const OrderActionModals = ({
         icon={Ban}
         loading={isDeleting}
       >
-        <div className="w-full text-left space-y-1.5 mb-2">
-          <label className="text-[10px] font-black uppercase text-rose-500 tracking-wider block">
-            {t("ordersUi.adminCancelReasonHeader")}
-          </label>
-          <textarea
-            rows={2}
+        <div className="w-full text-left mb-2">
+          <Textarea
+            label={t("ordersUi.adminCancelReasonHeader")}
+            required
+            rows={4}
             placeholder={t("ordersUi.adminCancelPlaceholder")}
             value={confirmModal.reason || ""}
             onChange={(e) =>
               setConfirmModal((prev) => ({ ...prev, reason: e.target.value }))
             }
-            className="w-full bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border rounded-xl p-2.5 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-rose-500/20"
+            suggestionsLabel={t("textareaSuggestions.label")}
+            suggestions={t("textareaSuggestions.orderCancel", { returnObjects: true })}
+            onSelectSuggestion={(val) =>
+              setConfirmModal((prev) => ({ ...prev, reason: val }))
+            }
           />
         </div>
       </ConfirmModal>

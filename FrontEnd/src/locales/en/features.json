@@ -297,6 +297,13 @@
     "title": "Submit warranty claim",
     "noteLabel": "Issue description / device condition",
     "notePlaceholder": "e.g., Screen lines, charging port not responding...",
+    "suggestionsLabel": "Quick issue suggestions:",
+    "suggestions": [
+      "Screen lines, flickering, or unresponsive touch",
+      "Device not charging or rapid battery drain",
+      "Will not power on / shuts down unexpectedly",
+      "Distorted speaker, microphone, or camera failure"
+    ],
     "submit": "Submit claim",
     "cancel": "Close",
     "success": "Warranty claim submitted successfully!",
