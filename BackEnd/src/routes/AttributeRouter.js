@@ -2,7 +2,8 @@ const express = require("express");
 const { z } = require("zod");
 const router = express.Router();
 const AttributeController = require("../controllers/AttributeController");
-const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { authenticateToken, authorizePermission } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { validate } = require("../middleware/zodMiddleware");
 
@@ -52,7 +53,7 @@ router.get(
 router.post(
   "/create",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ATTRIBUTES_MANAGE),
   adminMutationLimiter,
   validate(createAttributeSchema),
   AttributeController.handleCreateAttribute,
@@ -61,7 +62,7 @@ router.post(
 router.put(
   "/update/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ATTRIBUTES_MANAGE),
   adminMutationLimiter,
   validate(updateAttributeSchema),
   AttributeController.handleUpdateAttribute,
@@ -70,7 +71,7 @@ router.put(
 router.delete(
   "/delete/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ATTRIBUTES_MANAGE),
   adminMutationLimiter,
   validate(idParamSchema),
   AttributeController.handleDeleteAttribute,
@@ -79,7 +80,7 @@ router.delete(
 router.post(
   "/:id/values",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ATTRIBUTES_MANAGE),
   adminMutationLimiter,
   validate(addValueSchema),
   AttributeController.handleAddAttributeValue,
@@ -88,7 +89,7 @@ router.post(
 router.delete(
   "/values/:valueId",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ATTRIBUTES_MANAGE),
   adminMutationLimiter,
   validate(deleteValueSchema),
   AttributeController.handleDeleteAttributeValue,

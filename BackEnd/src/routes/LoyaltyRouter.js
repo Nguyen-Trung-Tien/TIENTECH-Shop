@@ -5,8 +5,9 @@ const LoyaltyController = require("../controllers/LoyaltyController");
 const {
   authenticateToken,
   optionalAuthenticateToken,
-  authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { idempotencyGuard } = require("../middleware/idempotencyMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
@@ -53,7 +54,7 @@ router.post(
 router.post(
   "/admin/rewards",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
   adminMutationLimiter,
   validate(rewardSchema),
   LoyaltyController.handleCreateReward,
@@ -61,7 +62,7 @@ router.post(
 router.put(
   "/admin/rewards/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
   adminMutationLimiter,
   validate(updateRewardSchema),
   LoyaltyController.handleUpdateReward,
@@ -69,14 +70,14 @@ router.put(
 router.delete(
   "/admin/rewards/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
   adminMutationLimiter,
   LoyaltyController.handleDeleteReward,
 );
 router.post(
   "/admin/adjust-points",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
   adminMutationLimiter,
   validate(adjustPointsSchema),
   LoyaltyController.handleAdjustPoints,

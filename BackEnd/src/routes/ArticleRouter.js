@@ -2,7 +2,8 @@ const express = require("express");
 const { z } = require("zod");
 const router = express.Router();
 const ArticleController = require("../controllers/ArticleController");
-const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { authenticateToken, authorizePermission } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
@@ -35,7 +36,7 @@ router.get("/", setPublicCache(120, 300), ArticleController.handleListPublicArti
 router.get(
   "/admin/all",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
   ArticleController.handleListAdminArticles,
 );
 router.get("/:slug", setPublicCache(120, 300), ArticleController.handleGetArticleBySlug);
@@ -43,7 +44,7 @@ router.get("/:slug", setPublicCache(120, 300), ArticleController.handleGetArticl
 router.post(
   "/",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
   adminMutationLimiter,
   validate(createArticleSchema),
   ArticleController.handleCreateArticle,
@@ -51,7 +52,7 @@ router.post(
 router.put(
   "/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
   adminMutationLimiter,
   validate(updateArticleSchema),
   ArticleController.handleUpdateArticle,
@@ -59,7 +60,7 @@ router.put(
 router.delete(
   "/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
   adminMutationLimiter,
   validate(idParamSchema),
   ArticleController.handleDeleteArticle,

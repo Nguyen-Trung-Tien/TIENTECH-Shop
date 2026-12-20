@@ -2,7 +2,8 @@ const express = require("express");
 const { z } = require("zod");
 const router = express.Router();
 const InvoiceController = require("../controllers/InvoiceController");
-const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
+const { authenticateToken, authorizePermission } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { validate } = require("../middleware/zodMiddleware");
 
@@ -35,7 +36,7 @@ router.get("/order/:orderId", authenticateToken, InvoiceController.handleGetInvo
 router.get(
   "/admin/all",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.INVOICES_READ),
   InvoiceController.handleListAdminInvoices,
 );
 const deleteInvoiceSchema = z.object({
@@ -45,7 +46,7 @@ const deleteInvoiceSchema = z.object({
 router.put(
   "/admin/:id/issue",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.INVOICES_MANAGE),
   adminMutationLimiter,
   validate(issueInvoiceSchema),
   InvoiceController.handleIssueInvoice,
@@ -53,7 +54,7 @@ router.put(
 router.delete(
   "/admin/:id",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.INVOICES_MANAGE),
   adminMutationLimiter,
   validate(deleteInvoiceSchema),
   InvoiceController.handleDeleteInvoice,

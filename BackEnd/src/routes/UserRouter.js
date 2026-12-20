@@ -6,7 +6,9 @@ const {
   authenticateToken,
   optionalAuthenticateToken,
   authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const upload = require("./multer");
 const passport = require("../config/passport");
 
@@ -100,14 +102,14 @@ router.get("/get-me", authenticateToken, UserController.handleGetMe);
 router.get(
   "/get-all",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_READ),
   UserController.handleGetAllUsers
 );
 
 router.put(
   "/admin/status",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_MANAGE),
   validate(adminUpdateUserStatusSchema),
   UserController.handleUpdateUserStatus
 );
@@ -115,7 +117,7 @@ router.put(
 router.post(
   "/admin/bulk-status",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_MANAGE),
   validate(adminBulkUserStatusSchema),
   UserController.handleBulkUpdateUserStatus
 );
@@ -123,14 +125,14 @@ router.post(
 router.get(
   "/admin/metrics",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_READ),
   UserController.handleGetUserMetrics
 );
 
 router.get(
   "/admin/audit-logs",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_READ),
   UserController.handleGetUserAuditLogs
 );
 
@@ -152,7 +154,7 @@ router.put(
 router.put(
   "/admin/update",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_MANAGE),
   upload.single("avatar"),
   validate(adminUpdateUserSchema),
   UserController.handleUpdateUser
@@ -161,7 +163,7 @@ router.put(
 router.delete(
   "/delete/:id",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.USERS_MANAGE),
   validate(idParamSchema),
   UserController.handleDeleteUser
 );
