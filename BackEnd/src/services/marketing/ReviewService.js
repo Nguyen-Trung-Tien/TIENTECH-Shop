@@ -1,5 +1,6 @@
 const logger = require("../../utils/logger");
 const db = require("../../models");
+const { hasPermission, PERMISSIONS } = require("../../config/rbac");
 const {
   getPagination,
   getPagingData,
@@ -240,8 +241,9 @@ const updateReview = async (reviewId, data, user) => {
 
     if (!review) return { errCode: 2, errMessage: "Review không tồn tại" };
 
+    const canModerate = hasPermission(user.role, PERMISSIONS.REVIEWS_MANAGE);
     if (
-      !["admin", "root"].includes(user.role) &&
+      !canModerate &&
       String(review.userId) !== String(user.id)
     ) {
       return {
@@ -253,7 +255,7 @@ const updateReview = async (reviewId, data, user) => {
     review.rating = data.rating ?? review.rating;
     review.comment = data.comment ?? review.comment;
     if (
-      ["admin", "root"].includes(user.role) &&
+      canModerate &&
       data.isApproved !== undefined
     ) {
       review.isApproved = Boolean(data.isApproved);
@@ -275,7 +277,7 @@ const deleteReview = async (reviewId, user) => {
     if (!review) return { errCode: 2, errMessage: "Review không tồn tại" };
 
     if (
-      !["admin", "root"].includes(user.role) &&
+      !hasPermission(user.role, PERMISSIONS.REVIEWS_MANAGE) &&
       String(review.userId) !== String(user.id)
     ) {
       return { errCode: 3, errMessage: "Bạn không có quyền xóa review này" };

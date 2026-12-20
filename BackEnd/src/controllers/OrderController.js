@@ -1,4 +1,5 @@
 const OrderService = require("../services/order/OrderService");
+const { hasPermission, PERMISSIONS } = require("../config/rbac");
 const NotificationService = require("../services/notification/NotificationService");
 const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 
@@ -204,7 +205,7 @@ const handleGetOrdersByUserId = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const status = req.query.status || "all";
 
-    const isElevated = req.user && ["admin", "root"].includes(req.user.role);
+    const isElevated = req.user && hasPermission(req.user.role, PERMISSIONS.ORDERS_READ);
     if (!isElevated && String(req.user.id) !== String(userId)) {
       return sendError(res, "FORBIDDEN_RESOURCE_ACCESS", 403, [
         { field: "userId", issue: "OWNERSHIP_MISMATCH" },
@@ -228,7 +229,7 @@ const getActiveOrdersByUserId = async (req, res) => {
     const userId = req.params.userId;
     const { page = 1, limit = 10 } = req.query;
 
-    const isElevated = req.user && ["admin", "root"].includes(req.user.role);
+    const isElevated = req.user && hasPermission(req.user.role, PERMISSIONS.ORDERS_READ);
     if (!isElevated && String(req.user.id) !== String(userId)) {
       return sendError(res, "FORBIDDEN_RESOURCE_ACCESS", 403, [
         { field: "userId", issue: "OWNERSHIP_MISMATCH" },

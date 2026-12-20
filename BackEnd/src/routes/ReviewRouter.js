@@ -35,7 +35,7 @@ router.put(
   authorizeRole(["admin", "customer"]),
   reviewMutationLimiter,
   validate(updateReviewSchema),
-  checkResourceOwnership("Review", "id", "userId"),
+  checkResourceOwnership("Review", "id", "userId", { bypassPermission: PERMISSIONS.REVIEWS_MANAGE }),
   ReviewController.handleUpdateReview
 );
 
@@ -45,7 +45,7 @@ router.delete(
   authorizeRole(["admin", "customer"]),
   reviewMutationLimiter,
   validate(idParamSchema),
-  checkResourceOwnership("Review", "id", "userId"),
+  checkResourceOwnership("Review", "id", "userId", { bypassPermission: PERMISSIONS.REVIEWS_MANAGE }),
   ReviewController.handleDeleteReview
 );
 router.get(

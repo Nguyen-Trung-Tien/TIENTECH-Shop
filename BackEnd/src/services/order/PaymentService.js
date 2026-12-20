@@ -1,5 +1,6 @@
 const logger = require("../../utils/logger");
 const db = require("../../models");
+const { hasPermission, PERMISSIONS } = require("../../config/rbac");
 const { getAllPayments, getPaymentById, getPaymentSummary } = require("./payment/PaymentQueryService");
 const { executeRefund, completePayment, refundPayment } = require("./payment/PaymentRefundService");
 const { confirmPaymentFromWebhook, createPaypalCheckoutOrder, capturePaypalCheckoutOrder } = require("./payment/PaymentGatewayService");
@@ -29,7 +30,7 @@ const createPayment = async (data, actor = null) => {
       return { errCode: 5, errMessage: "Order has been cancelled" };
     }
 
-    if (actor && !["admin", "root"].includes(actor.role)) {
+    if (actor && !hasPermission(actor.role, PERMISSIONS.PAYMENTS_MANAGE)) {
       if (String(order.userId) !== String(actor.id)) {
         await t.rollback();
         return { errCode: 403, errMessage: "Forbidden", status: 403 };

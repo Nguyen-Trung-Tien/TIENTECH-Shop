@@ -1,4 +1,5 @@
 const db = require("../../models");
+const { hasPermission, PERMISSIONS } = require("../../config/rbac");
 const NotificationService = require("../notification/NotificationService");
 
 const requestInvoice = async (userId, payload, io = null) => {
@@ -62,8 +63,8 @@ const requestInvoice = async (userId, payload, io = null) => {
 const getInvoiceByOrder = async (orderId, currentUser) => {
   const order = await db.Order.findByPk(orderId, { attributes: ["id", "userId"] });
   if (!order) return { errCode: 1, statusCode: 404, errMessage: "ORDER_NOT_FOUND" };
-  const isAdmin = currentUser && ["admin", "root"].includes(currentUser.role);
-  if (!isAdmin && String(order.userId) !== String(currentUser?.id)) {
+  const isAllowed = currentUser && hasPermission(currentUser.role, PERMISSIONS.INVOICES_READ);
+  if (!isAllowed && String(order.userId) !== String(currentUser?.id)) {
     return { errCode: 403, statusCode: 403, errMessage: "FORBIDDEN" };
   }
   const invoice = await db.OrderInvoice.findOne({ where: { orderId: order.id } });

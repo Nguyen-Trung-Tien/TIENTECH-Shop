@@ -1,4 +1,5 @@
 const LiveChatService = require("../services/chat/LiveChatService");
+const { hasPermission, PERMISSIONS } = require("../config/rbac");
 const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleCreateHandoff = async (req, res) => {
@@ -45,7 +46,7 @@ const handleAssignSession = async (req, res) => {
 
 const handleGetMessages = async (req, res) => {
   try {
-    const isAdmin = Boolean(req.user && ["admin", "root"].includes(req.user.role));
+    const isAdmin = Boolean(req.user && hasPermission(req.user.role, PERMISSIONS.LIVE_CHAT_MANAGE));
     const result = await LiveChatService.getMessages(req.params.sessionId, {
       userId: req.user?.id || null,
       guestToken: req.headers["x-chat-guest-token"] || req.query.guestToken || null,
@@ -69,7 +70,7 @@ const handleUploadAttachment = async (req, res) => {
 const handleSendMessage = async (req, res) => {
   try {
     const io = req.app.get("io");
-    const isAdmin = Boolean(req.user && ["admin", "root"].includes(req.user.role));
+    const isAdmin = Boolean(req.user && hasPermission(req.user.role, PERMISSIONS.LIVE_CHAT_MANAGE));
     const result = await LiveChatService.sendMessage(
       {
         sessionId: req.params.sessionId,
@@ -91,7 +92,7 @@ const handleSendMessage = async (req, res) => {
 const handleCloseSession = async (req, res) => {
   try {
     const io = req.app.get("io");
-    const isAdmin = Boolean(req.user && ["admin", "root"].includes(req.user.role));
+    const isAdmin = Boolean(req.user && hasPermission(req.user.role, PERMISSIONS.LIVE_CHAT_MANAGE));
     const result = await LiveChatService.closeSession(
       req.params.sessionId,
       {

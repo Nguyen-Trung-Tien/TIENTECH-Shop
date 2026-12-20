@@ -1,5 +1,6 @@
 const logger = require("../utils/logger");
 const UserService = require("../services/user/UserService");
+const { hasPermission, PERMISSIONS } = require("../config/rbac");
 const AuthService = require("../services/user/AuthService");
 const TwoFactorService = require("../services/user/TwoFactorService");
 const SessionService = require("../services/user/SessionService");
@@ -121,7 +122,7 @@ const handleUpdateUser = async (req, res) => {
       });
     }
 
-    const isElevated = ["admin", "root"].includes(req.user.role);
+    const isElevated = hasPermission(req.user.role, PERMISSIONS.USERS_MANAGE);
     if (!isElevated && String(req.user.id) !== String(id)) {
       return handleResponse(res, {
         errCode: 403,
@@ -216,7 +217,7 @@ const handleGetUserAuditLogs = async (req, res) => {
 const handleGetUserById = async (req, res) => {
   try {
     const userId = req.params.id;
-    const isElevated = ["admin", "root"].includes(req.user.role);
+    const isElevated = hasPermission(req.user.role, PERMISSIONS.USERS_READ);
     if (!isElevated && String(req.user.id) !== String(userId)) {
       return handleResponse(res, {
         errCode: 403,
@@ -234,7 +235,7 @@ const handleGetUserById = async (req, res) => {
 const handleDeleteUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const isElevated = ["admin", "root"].includes(req.user.role);
+    const isElevated = hasPermission(req.user.role, PERMISSIONS.USERS_MANAGE);
     if (!isElevated && String(req.user.id) !== String(id)) {
       return handleResponse(res, {
         errCode: 403,

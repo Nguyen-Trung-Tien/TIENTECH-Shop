@@ -1,5 +1,6 @@
 const logger = require("../../utils/logger");
 const db = require("../../models");
+const { hasPermission, PERMISSIONS } = require("../../config/rbac");
 const NotificationService = require("../notification/NotificationService");
 
 const getRepliesByReview = async (reviewId) => {
@@ -75,7 +76,7 @@ const deleteReply = async (replyId, user) => {
     const reply = await db.ReviewReply.findByPk(replyId);
     if (!reply) return { errCode: 2, errMessage: "Reply không tồn tại" };
 
-    if (!["admin", "root"].includes(user.role) && String(reply.userId) !== String(user.id)) {
+    if (!hasPermission(user.role, PERMISSIONS.REVIEWS_MANAGE) && String(reply.userId) !== String(user.id)) {
       return { errCode: 3, errMessage: "Bạn không có quyền xóa reply này" };
     }
 

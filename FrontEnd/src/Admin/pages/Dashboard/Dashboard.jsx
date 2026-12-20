@@ -300,77 +300,88 @@ const Dashboard = () => {
             </div>
 
             <div className="xl:col-span-4 flex flex-col gap-4 min-w-0">
-              {/* Action Queue Panel */}
-              <div className="adm-panel overflow-hidden divide-y divide-[var(--adm-border)]">
-                <div className="px-3.5 py-2.5 bg-[var(--adm-surface-2)]/60 flex items-center justify-between">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-2)]">
-                    Action Queue
-                  </h3>
-                  <span className="text-[10px] adm-mono text-[var(--adm-text-3)]">
-                    {actionQueue.cancelRequestedCount + actionQueue.returnRequestedCount + lowStock.count} items
-                  </span>
+              {/* Action Queue Panel (filtered by delegated RBAC feature permissions) */}
+              {(canReadOrders || canReadProducts) && (
+                <div className="adm-panel overflow-hidden divide-y divide-[var(--adm-border)]">
+                  <div className="px-3.5 py-2.5 bg-[var(--adm-surface-2)]/60 flex items-center justify-between">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-2)]">
+                      Action Queue
+                    </h3>
+                    <span className="text-[10px] adm-mono text-[var(--adm-text-3)]">
+                      {(canReadOrders
+                        ? actionQueue.cancelRequestedCount + actionQueue.returnRequestedCount
+                        : 0) + (canReadProducts ? lowStock.count : 0)}{" "}
+                      items
+                    </span>
+                  </div>
+
+                  {canReadOrders && (
+                    <>
+                      <Link
+                        to="/admin/orders?tab=cancel_requested"
+                        className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--adm-surface-2)] transition-colors min-w-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="size-7 rounded-md bg-[var(--adm-rose-soft)] text-[var(--adm-rose)] flex items-center justify-center shrink-0">
+                            <XCircle className="size-3.5" />
+                          </span>
+                          <span className="text-xs font-medium text-[var(--adm-text-2)] truncate">
+                            {t("admin:dashboard.queue.cancelRequests")}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-sm font-semibold adm-mono text-[var(--adm-text-1)]">
+                            {actionQueue.cancelRequestedCount}
+                          </span>
+                          <ArrowRight className="size-3.5 text-[var(--adm-text-3)]" />
+                        </div>
+                      </Link>
+
+                      <Link
+                        to="/admin/orders?tab=return_requested"
+                        className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--adm-surface-2)] transition-colors min-w-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="size-7 rounded-md bg-[var(--adm-amber-soft)] text-[var(--adm-amber)] flex items-center justify-center shrink-0">
+                            <Undo2 className="size-3.5" />
+                          </span>
+                          <span className="text-xs font-medium text-[var(--adm-text-2)] truncate">
+                            {t("admin:dashboard.queue.returnRequests")}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-sm font-semibold adm-mono text-[var(--adm-text-1)]">
+                            {actionQueue.returnRequestedCount}
+                          </span>
+                          <ArrowRight className="size-3.5 text-[var(--adm-text-3)]" />
+                        </div>
+                      </Link>
+                    </>
+                  )}
+
+                  {canReadProducts && (
+                    <Link
+                      to="/admin/products"
+                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--adm-surface-2)] transition-colors min-w-0"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="size-7 rounded-md bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] flex items-center justify-center shrink-0">
+                          <AlertTriangle className="size-3.5" />
+                        </span>
+                        <span className="text-xs font-medium text-[var(--adm-text-2)] truncate">
+                          {t("admin:dashboard.queue.lowStockAlert")}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-sm font-semibold adm-mono text-[var(--adm-text-1)]">
+                          {lowStock.count} {t("admin:dashboard.kpi.skuSuffix")}
+                        </span>
+                        <ArrowRight className="size-3.5 text-[var(--adm-text-3)]" />
+                      </div>
+                    </Link>
+                  )}
                 </div>
-
-                <Link
-                  to="/admin/orders?tab=cancel_requested"
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--adm-surface-2)] transition-colors min-w-0"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="size-7 rounded-md bg-[var(--adm-rose-soft)] text-[var(--adm-rose)] flex items-center justify-center shrink-0">
-                      <XCircle className="size-3.5" />
-                    </span>
-                    <span className="text-xs font-medium text-[var(--adm-text-2)] truncate">
-                      {t("admin:dashboard.queue.cancelRequests")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-sm font-semibold adm-mono text-[var(--adm-text-1)]">
-                      {actionQueue.cancelRequestedCount}
-                    </span>
-                    <ArrowRight className="size-3.5 text-[var(--adm-text-3)]" />
-                  </div>
-                </Link>
-
-                <Link
-                  to="/admin/orders?tab=return_requested"
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--adm-surface-2)] transition-colors min-w-0"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="size-7 rounded-md bg-[var(--adm-amber-soft)] text-[var(--adm-amber)] flex items-center justify-center shrink-0">
-                      <Undo2 className="size-3.5" />
-                    </span>
-                    <span className="text-xs font-medium text-[var(--adm-text-2)] truncate">
-                      {t("admin:dashboard.queue.returnRequests")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-sm font-semibold adm-mono text-[var(--adm-text-1)]">
-                      {actionQueue.returnRequestedCount}
-                    </span>
-                    <ArrowRight className="size-3.5 text-[var(--adm-text-3)]" />
-                  </div>
-                </Link>
-
-                <Link
-                  to="/admin/products"
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[var(--adm-surface-2)] transition-colors min-w-0"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="size-7 rounded-md bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] flex items-center justify-center shrink-0">
-                      <AlertTriangle className="size-3.5" />
-                    </span>
-                    <span className="text-xs font-medium text-[var(--adm-text-2)] truncate">
-                      {t("admin:dashboard.queue.lowStockAlert")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-sm font-semibold adm-mono text-[var(--adm-text-1)]">
-                      {lowStock.count} {t("admin:dashboard.kpi.skuSuffix")}
-                    </span>
-                    <ArrowRight className="size-3.5 text-[var(--adm-text-3)]" />
-                  </div>
-                </Link>
-              </div>
+              )}
 
               {/* Low-Stock Watchlist */}
               <div className="flex-1 adm-panel overflow-hidden min-w-0 flex flex-col">

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { Filter, Shield, RotateCcw, Activity } from "lucide-react";
+import { ROLE_LABELS } from "../../../../utils/rbac";
 
 const UserFilterToolbar = ({
   statusFilter,
@@ -37,8 +38,11 @@ const UserFilterToolbar = ({
           aria-label={t("usersUi.filterRoleAria")}
         >
           <option value="all">{t("usersUi.allRoles")}</option>
-          <option value="customer">{t("usersUi.roleCustomer")}</option>
-          <option value="admin">{t("usersUi.roleAdmin")}</option>
+          {Object.entries(ROLE_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
       </div>
 

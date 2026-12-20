@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const db = require("../../models");
 const { formatDateYYYYMMDDHHmmss } = require("../../utils/dateFormatter");
 const OrderService = require("./OrderService");
+const { hasPermission, PERMISSIONS } = require("../../config/rbac");
 const { getFrontendUrl } = require("../../config/corsConfig");
 
 const sortObject = (obj) => {
@@ -54,7 +55,7 @@ class VnpayService {
     }
 
     const order = orderResult.data;
-    const isElevated = user && ["admin", "root"].includes(user.role);
+    const isElevated = user && hasPermission(user.role, PERMISSIONS.PAYMENTS_MANAGE);
     if (user && !isElevated && String(order.userId) !== String(user.id)) {
       return { statusCode: 403, errCode: 403, code: "FORBIDDEN_RESOURCE_ACCESS" };
     }

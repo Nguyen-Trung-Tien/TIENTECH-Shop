@@ -7,6 +7,18 @@ import { ConfirmModal } from "../../../components/ui/Modal";
 import MediaThumb from "../../components/MediaThumb";
 import { useAdminUsers } from "./hooks/useAdminUsers";
 import { getUserStatusDisplay, getUserFormFields } from "./userManageConstants";
+import { ROLE_LABELS } from "../../../utils/rbac";
+
+const ROLE_BADGE_STYLES = {
+  root: "bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-900/50",
+  admin: "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40",
+  manager: "bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900/50",
+  sales: "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50",
+  support: "bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-900/50",
+  warehouse: "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50",
+  content: "bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-900/50",
+  customer: "bg-primary/5 dark:bg-primary/10 text-primary dark:text-primary-light border border-primary/15",
+};
 import UserMetricsCards from "./components/UserMetricsCards";
 import UserFilterToolbar from "./components/UserFilterToolbar";
 import UserBulkActionsBar from "./components/UserBulkActionsBar";
@@ -155,17 +167,18 @@ const UserManage = () => {
     },
     {
       header: "Vai trò",
-      render: (item) => (
-        <span
-          className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
-            item.role === "admin"
-              ? "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40"
-              : "bg-primary/5 dark:bg-primary/10 text-primary dark:text-primary-light"
-          }`}
-        >
-          {item.role === "admin" ? "Quản trị" : "Khách hàng"}
-        </span>
-      ),
+      render: (item) => {
+        const roleKey = String(item.role || "customer").toLowerCase();
+        const badgeClass = ROLE_BADGE_STYLES[roleKey] || ROLE_BADGE_STYLES.customer;
+        const label = ROLE_LABELS[roleKey] || roleKey;
+        return (
+          <span
+            className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${badgeClass}`}
+          >
+            {label}
+          </span>
+        );
+      },
     },
     {
       header: "Trạng thái",

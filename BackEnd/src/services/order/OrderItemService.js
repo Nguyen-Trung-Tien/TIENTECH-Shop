@@ -1,5 +1,6 @@
 const logger = require("../../utils/logger");
 const db = require("../../models");
+const { hasPermission, PERMISSIONS } = require("../../config/rbac");
 
 const getAllOrderItems = async () => {
   try {
@@ -173,7 +174,11 @@ const requestReturn = async (id, reason, user = null) => {
       return { errCode: 1, errMessage: "OrderItem not found" };
     }
 
-    if (user && !["admin", "root"].includes(user.role) && String(item.order.userId) !== String(user.id)) {
+    if (
+      user &&
+      !hasPermission(user.role, PERMISSIONS.ORDERS_UPDATE) &&
+      String(item.order.userId) !== String(user.id)
+    ) {
       return { errCode: 403, errMessage: "Bạn chỉ có thể yêu cầu trả hàng cho đơn hàng của chính mình.", status: 403 };
     }
 
@@ -248,7 +253,11 @@ const cancelReturnRequest = async (id, user = null) => {
       return { errCode: 1, errMessage: "OrderItem not found" };
     }
 
-    if (user && !["admin", "root"].includes(user.role) && String(item.order.userId) !== String(user.id)) {
+    if (
+      user &&
+      !hasPermission(user.role, PERMISSIONS.ORDERS_UPDATE) &&
+      String(item.order.userId) !== String(user.id)
+    ) {
       return { errCode: 403, errMessage: "Forbidden", status: 403 };
     }
 

@@ -1,4 +1,5 @@
 const LoyaltyService = require("../services/marketing/LoyaltyService");
+const { hasPermission, PERMISSIONS } = require("../config/rbac");
 const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleGetSummary = async (req, res) => {
@@ -21,7 +22,7 @@ const handleGetHistory = async (req, res) => {
 
 const handleListRewards = async (req, res) => {
   try {
-    const includeInactive = req.user && ["admin", "root"].includes(req.user.role) && req.query.all === "true";
+    const includeInactive = req.user && hasPermission(req.user.role, PERMISSIONS.LOYALTY_MANAGE) && req.query.all === "true";
     const result = await LoyaltyService.listRewards({ includeInactive });
     return handleResponse(res, result);
   } catch (e) {

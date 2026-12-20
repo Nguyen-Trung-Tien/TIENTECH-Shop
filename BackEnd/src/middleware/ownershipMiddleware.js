@@ -1,15 +1,17 @@
 const db = require("../models");
 const { sendError } = require("../utils/controllerHelper");
+const { isAdminRole, hasPermission } = require("../config/rbac");
 
 /**
  * Centralized anti-IDOR middleware for DB-backed resources.
- * Verifies record[ownerField] === req.user.id unless allowAdminBypass is true and user is admin/root.
+ * Verifies record[ownerField] === req.user.id unless allowAdminBypass is true
+ * and the user is admin/root OR holds the explicitly supplied bypassPermission.
  */
 const checkResourceOwnership = (
   modelName,
   paramKey = "id",
   ownerField = "userId",
-  { allowAdminBypass = true } = {},
+  { allowAdminBypass = true, bypassPermission = null } = {},
 ) => {
   return async (req, res, next) => {
     if (!req.user) {
@@ -18,9 +20,10 @@ const checkResourceOwnership = (
       ]);
     }
 
+    const role = req.user.role;
     if (
       allowAdminBypass &&
-      ["admin", "root"].includes(String(req.user.role || "").toLowerCase())
+      (isAdminRole(role) || (bypassPermission && hasPermission(role, bypassPermission)))
     ) {
       return next();
     }
@@ -69,7 +72,7 @@ const checkResourceOwnership = (
  */
 const checkParamUserOwnership = (
   paramKey = "userId",
-  { allowAdminBypass = true } = {},
+  { allowAdminBypass = true, bypassPermission = null } = {},
 ) => {
   return (req, res, next) => {
     if (!req.user) {
@@ -78,9 +81,10 @@ const checkParamUserOwnership = (
       ]);
     }
 
+    const role = req.user.role;
     if (
       allowAdminBypass &&
-      ["admin", "root"].includes(String(req.user.role || "").toLowerCase())
+      (isAdminRole(role) || (bypassPermission && hasPermission(role, bypassPermission)))
     ) {
       return next();
     }

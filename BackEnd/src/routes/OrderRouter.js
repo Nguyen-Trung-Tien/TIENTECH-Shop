@@ -37,14 +37,14 @@ router.get(
   authenticateToken,
   authorizeRoles("admin", "customer"),
   validate(idParamSchema),
-  checkResourceOwnership("Order", "id", "userId"),
+  checkResourceOwnership("Order", "id", "userId", { bypassPermission: PERMISSIONS.ORDERS_READ }),
   OrderController.handleGetOrderById
 );
 router.get(
   "/user/:userId",
   authenticateToken,
   authorizeRoles("admin", "customer"),
-  checkParamUserOwnership("userId"),
+  checkParamUserOwnership("userId", { bypassPermission: PERMISSIONS.ORDERS_READ }),
   OrderController.handleGetOrdersByUserId
 );
 router.post(
@@ -61,7 +61,7 @@ router.put(
   authenticateToken,
   authorizeRoles("admin", "customer"),
   validate(updateOrderStatusSchema),
-  checkResourceOwnership("Order", "id", "userId"),
+  checkResourceOwnership("Order", "id", "userId", { bypassPermission: PERMISSIONS.ORDERS_UPDATE }),
   OrderController.handleUpdateOrderStatus
 );
 router.delete(
@@ -82,7 +82,7 @@ router.get(
   "/active/:userId",
   authenticateToken,
   authorizeRoles("admin", "customer"),
-  checkParamUserOwnership("userId"),
+  checkParamUserOwnership("userId", { bypassPermission: PERMISSIONS.ORDERS_READ }),
   OrderController.getActiveOrdersByUserId
 );
 
@@ -109,7 +109,7 @@ router.put(
   authorizeRoles("admin", "customer"),
   orderActionLimiter,
   validate(changePaymentMethodSchema),
-  checkResourceOwnership("Order", "id", "userId"),
+  checkResourceOwnership("Order", "id", "userId", { bypassPermission: PERMISSIONS.ORDERS_UPDATE }),
   OrderController.handleChangePaymentMethod
 );
 
