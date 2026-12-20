@@ -29,6 +29,14 @@ export const getUserStatusDisplay = (item) => {
 
 export const getUserFormFields = (editUser) => [
   {
+    name: "avatar",
+    label: i18n.t("admin:usersUi.form.avatar"),
+    type: "image",
+    variant: "avatar",
+    fullWidth: true,
+    placeholder: "Ảnh đại diện tài khoản (JPG, PNG, WEBP — tối đa 5MB).",
+  },
+  {
     name: "username",
     label: i18n.t("admin:usersUi.form.username"),
     placeholder: i18n.t("admin:usersUi.form.usernamePlaceholder"),
@@ -58,11 +66,6 @@ export const getUserFormFields = (editUser) => [
     placeholder: i18n.t("admin:usersUi.form.phonePlaceholder"),
   },
   {
-    name: "address",
-    label: i18n.t("admin:usersUi.form.address"),
-    placeholder: i18n.t("admin:usersUi.form.addressPlaceholder"),
-  },
-  {
     name: "role",
     label: i18n.t("admin:usersUi.form.role"),
     type: "select",
@@ -76,6 +79,12 @@ export const getUserFormFields = (editUser) => [
       { label: ROLE_LABELS.customer, value: "customer" },
     ],
     required: true,
+  },
+  {
+    name: "address",
+    label: i18n.t("admin:usersUi.form.address"),
+    placeholder: i18n.t("admin:usersUi.form.addressPlaceholder"),
+    fullWidth: true,
   },
   ...(editUser
     ? [
@@ -98,10 +107,4 @@ export const getUserFormFields = (editUser) => [
         },
       ]
     : []),
-  {
-    name: "avatar",
-    label: i18n.t("admin:usersUi.form.avatar"),
-    type: "image",
-    fullWidth: true,
-  },
 ];

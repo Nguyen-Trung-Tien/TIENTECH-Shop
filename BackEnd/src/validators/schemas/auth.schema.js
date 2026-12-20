@@ -11,7 +11,10 @@ const strongPasswordSchema = z
   .regex(/[A-Z]/, "Mật khẩu phải chứa ít nhất 1 chữ cái viết hoa")
   .regex(/[a-z]/, "Mật khẩu phải chứa ít nhất 1 chữ cái viết thường")
   .regex(/\d/, "Mật khẩu phải chứa ít nhất 1 chữ số")
-  .regex(/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/, "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt");
+  .regex(
+    /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/,
+    "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt",
+  );
 
 const loginSchema = z.object({
   body: z.object({
@@ -36,10 +39,13 @@ const registerSchema = z.object({
       role: z.enum(["customer", "admin"]).optional(),
       isActive: z.union([z.boolean(), z.string(), z.number()]).optional(),
     })
-    .refine((data) => !data.confirmPassword || data.password === data.confirmPassword, {
-      message: "Mật khẩu xác nhận không khớp",
-      path: ["confirmPassword"],
-    }),
+    .refine(
+      (data) => !data.confirmPassword || data.password === data.confirmPassword,
+      {
+        message: "Mật khẩu xác nhận không khớp",
+        path: ["confirmPassword"],
+      },
+    ),
 });
 
 const changePasswordSchema = z.object({
@@ -127,7 +133,19 @@ const adminUpdateUserSchema = z.object({
       address: z.union([z.string(), z.literal(""), z.null()]).optional(),
       avatar: z.any().optional(),
       receiveEmail: z.union([z.boolean(), z.string(), z.number()]).optional(),
-      role: z.enum(["customer", "admin"]).optional(),
+      role: z
+        .enum([
+          "customer",
+          "admin",
+          "manager",
+          "sales",
+          "support",
+          "warehouse",
+          "content",
+        ])
+        .optional(),
+      points: z.coerce.number().int().min(0).optional(),
+      rank: z.enum(["Bronze", "Silver", "Gold", "Platinum"]).optional(),
       isActive: z.union([z.boolean(), z.string(), z.number()]).optional(),
     })
     .strict(),

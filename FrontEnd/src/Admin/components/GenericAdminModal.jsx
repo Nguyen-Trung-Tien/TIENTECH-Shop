@@ -1,4 +1,4 @@
-import { Image as FiImage, SquarePen as FiEdit3, PlusCircle as FiPlusCircle } from "lucide-react";
+import { Image as FiImage, SquarePen as FiEdit3, PlusCircle as FiPlusCircle, Upload as FiUpload, Trash2 as FiTrash2 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FormModal, DirtyFormBanner } from "../../components/shared";
@@ -11,6 +11,7 @@ const GenericAdminModal = ({
   show,
   onClose,
   title,
+  subtitle,
   editingItem,
   fields = [],
   onSave,
@@ -87,7 +88,7 @@ const GenericAdminModal = ({
   };
 
   const inputCls =
-    "w-full min-h-[40px] bg-[var(--adm-surface-2)] border border-[var(--adm-border)] rounded-lg px-3.5 text-sm font-medium focus:border-[var(--adm-accent)] focus:ring-2 focus:ring-[var(--adm-accent-soft)] transition-all outline-none text-[var(--adm-text-1)] placeholder:text-[var(--adm-text-3)]";
+    "w-full min-h-[42px] bg-[var(--adm-surface-2)] border border-[var(--adm-border)] hover:border-[var(--adm-border-strong)] rounded-xl px-3.5 text-sm font-medium focus:bg-[var(--adm-surface-1)] focus:border-[var(--adm-accent)] focus:ring-2 focus:ring-[var(--adm-accent-soft)] transition-all outline-none text-[var(--adm-text-1)] placeholder:text-[var(--adm-text-3)]";
 
   return (
     <FormModal
@@ -113,18 +114,23 @@ const GenericAdminModal = ({
           </span>
         </span>
       }
-      subtitle={t("admin:shell.brandSubtitle")}
+      subtitle={
+        subtitle ||
+        (editingItem
+          ? `Cập nhật thông tin ${String(title || "").toLowerCase()} và lưu thay đổi.`
+          : `Điền thông tin để tạo mới ${String(title || "").toLowerCase()}.`)
+      }
     >
-      <div className="mb-3">
+      <div className="mb-4">
         <DirtyFormBanner visible={isDirty} saving={saving} />
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {fields.map((field) => (
           <div
             key={field.name}
-            className={field.fullWidth ? "md:col-span-2" : ""}
+            className={field.fullWidth ? "sm:col-span-2" : "min-w-0"}
           >
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-2)] mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1.5">
               {field.label}{" "}
               {field.required && <span className="text-[var(--adm-rose)]">*</span>}
             </label>
@@ -132,7 +138,7 @@ const GenericAdminModal = ({
             {field.type === "textarea" ? (
               <textarea
                 name={field.name}
-                value={formData[field.name] || ""}
+                value={formData[field.name] ?? ""}
                 onChange={handleChange}
                 placeholder={field.placeholder}
                 className={`${inputCls} p-3 min-h-[104px]`}
@@ -141,9 +147,9 @@ const GenericAdminModal = ({
             ) : field.type === "select" ? (
               <select
                 name={field.name}
-                value={formData[field.name] || ""}
+                value={formData[field.name] ?? ""}
                 onChange={handleChange}
-                className={`${inputCls} dark:[color-scheme:dark]`}
+                className={`${inputCls} cursor-pointer dark:[color-scheme:dark]`}
                 required={field.required}
               >
                 <option value="">-- {field.label} --</option>
@@ -154,32 +160,69 @@ const GenericAdminModal = ({
                 ))}
               </select>
             ) : field.type === "image" ? (
-              <div className="flex items-center gap-3">
-                <div className="relative group size-24 aspect-square shrink-0 bg-[var(--adm-surface-2)] rounded-lg overflow-hidden border border-dashed border-[var(--adm-border-strong)] hover:border-[var(--adm-accent)] transition-colors">
+              <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--adm-surface-2)]/70 border border-[var(--adm-border)]">
+                <div
+                  className={`relative group size-20 aspect-square shrink-0 bg-[var(--adm-surface-1)] ${
+                    field.variant === "avatar" ? "rounded-full" : "rounded-xl"
+                  } overflow-hidden border border-dashed border-[var(--adm-border-strong)] hover:border-[var(--adm-accent)] transition-colors shadow-xs`}
+                >
                   {previews[field.name] ? (
                     <img
                       src={previews[field.name]}
                       alt="Preview"
-                      className="w-full h-full object-contain p-1.5"
+                      className={`w-full h-full ${
+                        field.variant === "avatar" ? "object-cover" : "object-contain p-1.5"
+                      }`}
                     />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-[var(--adm-text-3)] p-2 text-center">
-                      <FiImage className="size-5 text-[var(--adm-accent)]" />
+                    <div className="absolute inset-0 flex items-center justify-center text-[var(--adm-text-3)]">
+                      <FiImage className="size-6 text-[var(--adm-accent)] opacity-75" />
                     </div>
                   )}
+                  <div className="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white pointer-events-none">
+                    <FiUpload className="size-4" />
+                  </div>
                   <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => handleImageChange(e, field.name)}
                     className="absolute inset-0 opacity-0 cursor-pointer"
+                    aria-label={field.label}
                   />
                 </div>
-                <p className="text-xs text-[var(--adm-text-3)]">
-                  {field.placeholder || field.label}
-                </p>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-xs font-semibold text-[var(--adm-text-1)]">
+                    {previews[field.name] ? "Nhấn vào ảnh để thay đổi" : "Chọn ảnh tải lên"}
+                  </p>
+                  <p className="text-[11px] text-[var(--adm-text-3)]">
+                    {field.placeholder || "Hỗ trợ JPG, PNG, WEBP — tối đa 5MB."}
+                  </p>
+                  {previews[field.name] && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDirty(true);
+                        setPreviews((prev) => {
+                          const next = { ...prev };
+                          delete next[field.name];
+                          return next;
+                        });
+                        setFormData((prev) => ({
+                          ...prev,
+                          [field.name]: "",
+                          [`${field.name}File`]: null,
+                        }));
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer pt-0.5"
+                    >
+                      <FiTrash2 className="size-3" />
+                      Gỡ ảnh
+                    </button>
+                  )}
+                </div>
               </div>
             ) : field.type === "checkbox" ? (
-              <div className="flex items-center gap-3 min-h-[40px] px-3 bg-[var(--adm-surface-2)] rounded-lg border border-[var(--adm-border)]">
+              <div className="flex items-center gap-3 min-h-[42px] px-3.5 bg-[var(--adm-surface-2)] rounded-xl border border-[var(--adm-border)]">
                 <input
                   type="checkbox"
                   name={field.name}
@@ -195,7 +238,7 @@ const GenericAdminModal = ({
               <input
                 type={field.type || "text"}
                 name={field.name}
-                value={formData[field.name] || ""}
+                value={formData[field.name] ?? ""}
                 onChange={handleChange}
                 placeholder={field.placeholder}
                 className={inputCls}
