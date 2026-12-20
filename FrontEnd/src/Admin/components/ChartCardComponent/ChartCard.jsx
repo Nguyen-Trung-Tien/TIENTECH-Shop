@@ -46,7 +46,7 @@ const ChartCard = ({
     refetch,
   } = useAdminDashboardQuery("30d", { enabled: !externalData });
 
-  const loading = externalData ? externalLoading : isLoading || isFetching;
+  const loading = externalData ? externalLoading : isLoading;
   const fetchDashboard = onRefresh || refetch;
 
   const dashboardData = useMemo(() => {

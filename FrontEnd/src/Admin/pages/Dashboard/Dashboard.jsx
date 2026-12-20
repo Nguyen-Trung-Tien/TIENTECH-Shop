@@ -54,7 +54,7 @@ const Dashboard = () => {
     refetch: fetchDashboard,
   } = useAdminDashboardQuery(period);
 
-  const loading = isLoading || isFetching;
+  const loading = isLoading;
   const error = queryError ? queryError.message || t("admin:dashboard.loadError") : null;
 
   const dashboardData = useMemo(() => {

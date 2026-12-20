@@ -16,8 +16,27 @@
       "/admin/payment": "Payment Transactions",
       "/admin/settings": "System Settings",
       "/admin/search": "Global Search",
-      "/admin/live-chat": "Live Chat Support"
+      "/admin/live-chat": "Live Chat Support",
+      "/admin/articles": "Tech Hub / Articles",
+      "/admin/attributes": "Product Attributes",
+      "/admin/audit-logs": "Audit Logs",
+      "/admin/inventory": "Inventory & Stock Logs",
+      "/admin/invoices": "VAT Invoices",
+      "/admin/loyalty": "Loyalty Rewards",
+      "/admin/trade-in": "Trade-In Requests",
+      "/admin/warranties": "Electronic Warranty",
+      "/admin/abandoned-carts": "Abandoned Carts"
     }
+  },
+  "commonActions": {
+    "refresh": "Refresh",
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "retry": "Retry"
   },
   "crud": {
     "createTitle": "Create {{entity}}",

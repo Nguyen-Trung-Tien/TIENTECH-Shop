@@ -74,7 +74,7 @@ const OrderPage = () => {
     });
   }, [ordersRes?.data, orderSearch]);
   const totalPages = ordersRes?.pagination?.totalPages || 1;
-  const loading = isLoading || isFetching;
+  const loading = isLoading;
 
   const fetchOrders = useCallback(() => {
     invalidateOrders();

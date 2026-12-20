@@ -72,7 +72,7 @@ const PaymentPage = () => {
   const payments = listRes?.data || [];
   const totalPages = listRes?.pagination?.totalPages || 1;
   const totalItems = listRes?.pagination?.totalItems || 0;
-  const loading = isLoading || isFetching;
+  const loading = isLoading;
 
   const handleActionClick = useCallback(
     (actionType, paymentId, message) => {

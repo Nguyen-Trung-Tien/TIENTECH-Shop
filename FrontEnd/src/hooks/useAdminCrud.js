@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { showErrorToast, showSuccessToast } from "../utils/toastHelper";
 
 /**
@@ -54,7 +54,7 @@ export const useAdminCrud = (api, options = {}) => {
   const listQuery = useQuery({
     queryKey: [...queryPrefix, page, limit, debouncedSearch, filterParamsKey],
     enabled: fetchOnMount,
-    staleTime: 30 * 1000,
+    staleTime: 30 * 1000, placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await api.getAll(page, limit, debouncedSearch, filterParams);
       if (res?.errCode !== 0 && res?.success !== true) {
@@ -192,7 +192,7 @@ export const useAdminCrud = (api, options = {}) => {
 
   return {
     data,
-    loading: listQuery.isLoading || listQuery.isFetching,
+    loading: listQuery.isLoading,
     saving: saveMutation.isPending,
     deleting: deleteMutation.isPending,
     showModal,

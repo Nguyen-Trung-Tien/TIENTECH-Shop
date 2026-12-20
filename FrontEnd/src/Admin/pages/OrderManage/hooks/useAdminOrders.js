@@ -388,7 +388,7 @@ export const useAdminOrders = () => {
     setConfirmModal,
     statusModal,
     setStatusModal,
-    loading: ordersQuery.isLoading || ordersQuery.isFetching,
+    loading: ordersQuery.isLoading,
     loadingId,
     isUpdating: updateStatusMutation.isPending,
     isDeleting: confirmActionMutation.isPending,

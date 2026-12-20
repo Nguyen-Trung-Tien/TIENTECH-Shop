@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Plus, Trash2, SlidersHorizontal, RefreshCw, X } from "lucide-react";
 import {
@@ -27,6 +27,7 @@ const AttributeManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-attributes"],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAllAttributesApi();
       return res?.data ?? res ?? [];
@@ -39,12 +40,18 @@ const AttributeManage = () => {
 
   const createMutation = useMutation({
     mutationFn: () => createAttributeApi({ name: name.trim(), code: code.trim() || undefined }),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      const created = res?.data ?? res;
       showSuccessToast(t("attributes.createSuccess", "Đã tạo thuộc tính mới."));
       setName("");
       setCode("");
       setIsCreateOpen(false);
-      queryClient.invalidateQueries({ queryKey: ["admin-attributes"] });
+      if (created && typeof created === "object" && created.id) {
+        queryClient.setQueryData(["admin-attributes"], (old) => {
+          const list = Array.isArray(old) ? old : [];
+          return [{ ...created, values: created.values || [] }, ...list];
+        });
+      }
     },
     onError: (err) => {
       showErrorToast(err?.response?.data?.error?.code || t("attributes.createError", "Không thể tạo thuộc tính."));
@@ -53,9 +60,11 @@ const AttributeManage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAttributeApi(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       showSuccessToast(t("attributes.deleteSuccess", "Đã xóa thuộc tính."));
-      queryClient.invalidateQueries({ queryKey: ["admin-attributes"] });
+      queryClient.setQueryData(["admin-attributes"], (old) =>
+        Array.isArray(old) ? old.filter((attr) => attr.id !== id) : old,
+      );
     },
     onError: (err) => {
       showErrorToast(
@@ -68,19 +77,37 @@ const AttributeManage = () => {
 
   const addValueMutation = useMutation({
     mutationFn: ({ id, value }) => addAttributeValueApi(id, value),
-    onSuccess: (_res, vars) => {
+    onSuccess: (res, vars) => {
+      const createdVal = res?.data ?? res;
       setNewValues((prev) => ({ ...prev, [vars.id]: "" }));
       showSuccessToast(t("attributes.valueAdded", "Đã thêm giá trị."));
-      queryClient.invalidateQueries({ queryKey: ["admin-attributes"] });
+      if (createdVal && typeof createdVal === "object" && createdVal.id) {
+        queryClient.setQueryData(["admin-attributes"], (old) =>
+          Array.isArray(old)
+            ? old.map((attr) =>
+                attr.id === vars.id
+                  ? { ...attr, values: [...(attr.values || []), createdVal] }
+                  : attr,
+              )
+            : old,
+        );
+      }
     },
     onError: () => showErrorToast(t("attributes.valueAddError", "Không thể thêm giá trị.")),
   });
 
   const deleteValueMutation = useMutation({
     mutationFn: (valueId) => deleteAttributeValueApi(valueId),
-    onSuccess: () => {
+    onSuccess: (_res, valueId) => {
       showSuccessToast(t("attributes.valueDeleted", "Đã xóa giá trị."));
-      queryClient.invalidateQueries({ queryKey: ["admin-attributes"] });
+      queryClient.setQueryData(["admin-attributes"], (old) =>
+        Array.isArray(old)
+          ? old.map((attr) => ({
+              ...attr,
+              values: (attr.values || []).filter((v) => v.id !== valueId),
+            }))
+          : old,
+      );
     },
     onError: (err) => {
       showErrorToast(

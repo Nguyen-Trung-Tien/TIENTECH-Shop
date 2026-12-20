@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
-import { FileText, Plus, Pencil, Trash2, RefreshCw, X, Search, Eye } from "lucide-react";
+import { FileText, Plus, Pencil, Trash2, RefreshCw, Search, Eye } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { Modal } from "../../../components/ui";
 import { useDialog } from "../../../context/useDialog";
 import {
   listAdminArticlesApi,
@@ -40,6 +41,7 @@ const ArticleManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-articles", page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await listAdminArticlesApi({ page, limit: 10 });
       return {
@@ -66,21 +68,33 @@ const ArticleManage = () => {
   const saveMutation = useMutation({
     mutationFn: () =>
       editingId ? updateArticleApi(editingId, form) : createArticleApi(form),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      const saved = res?.data ?? res;
       showSuccessToast(t("articles.saveSuccess", "Đã lưu bài viết."));
+      if (saved && typeof saved === "object" && saved.id) {
+        queryClient.setQueriesData({ queryKey: ["admin-articles"] }, (old) => {
+          if (!old || !Array.isArray(old.items)) return old;
+          const nextItems = editingId
+            ? old.items.map((a) => (a.id === saved.id ? { ...a, ...saved } : a))
+            : [saved, ...old.items];
+          return { ...old, items: nextItems };
+        });
+      }
       setModalOpen(false);
       setEditingId(null);
       setForm(EMPTY_FORM);
-      queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
     },
     onError: () => showErrorToast(t("articles.saveError", "Không thể lưu bài viết.")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteArticleApi(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       showSuccessToast(t("articles.deleteSuccess", "Đã xóa bài viết."));
-      queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
+      queryClient.setQueriesData({ queryKey: ["admin-articles"] }, (old) => {
+        if (!old || !Array.isArray(old.items)) return old;
+        return { ...old, items: old.items.filter((a) => a.id !== id) };
+      });
     },
     onError: () => showErrorToast(t("articles.deleteError", "Không thể xóa bài viết.")),
   });
@@ -124,7 +138,7 @@ const ArticleManage = () => {
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? "Đang tải..." : "Làm mới"}
+            {isFetching ? t("commonActions.loading") : t("commonActions.refresh")}
           </button>
           <button
             type="button"
@@ -255,74 +269,68 @@ const ArticleManage = () => {
       </div>
       </Motion.div>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                {editingId ? t("articles.editTitle", "Chỉnh sửa bài viết") : t("articles.newTitle", "Tạo bài viết mới")}
-              </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                <X className="size-4" />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                saveMutation.mutate();
-              }}
-              className="space-y-3"
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingId ? t("articles.editTitle", "Chỉnh sửa bài viết") : t("articles.newTitle", "Tạo bài viết mới")}
+        size="2xl"
+        loading={saveMutation.isPending}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveMutation.mutate();
+          }}
+          className="space-y-3"
+        >
+          <input
+            required
+            placeholder={t("articles.colTitle", "Tiêu đề")}
+            value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              placeholder="slug"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              className="px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+            />
+            <select
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
             >
-              <input
-                required
-                placeholder={t("articles.colTitle", "Tiêu đề")}
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  placeholder="slug"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  className="px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                />
-                <select
-                  value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                >
-                  <option value="draft">draft</option>
-                  <option value="published">published</option>
-                </select>
-              </div>
-              <textarea
-                rows={2}
-                placeholder={t("articles.summary", "Tóm tắt ngắn...")}
-                value={form.summary}
-                onChange={(e) => setForm({ ...form, summary: e.target.value })}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-              />
-              <textarea
-                required
-                rows={6}
-                placeholder={t("articles.content", "Nội dung bài viết...")}
-                value={form.content}
-                onChange={(e) => setForm({ ...form, content: e.target.value })}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-              />
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 cursor-pointer">
-                  {t("attributes.cancel", "Hủy")}
-                </button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer">
-                  {t("attributes.save", "Lưu")}
-                </button>
-              </div>
-            </form>
+              <option value="draft">draft</option>
+              <option value="published">published</option>
+            </select>
           </div>
-        </div>
-      )}
+          <textarea
+            rows={2}
+            placeholder={t("articles.summary", "Tóm tắt ngắn...")}
+            value={form.summary}
+            onChange={(e) => setForm({ ...form, summary: e.target.value })}
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+          />
+          <textarea
+            required
+            rows={6}
+            placeholder={t("articles.content", "Nội dung bài viết...")}
+            value={form.content}
+            onChange={(e) => setForm({ ...form, content: e.target.value })}
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 cursor-pointer">
+              {t("attributes.cancel", "Hủy")}
+            </button>
+            <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer">
+              {t("attributes.save", "Lưu")}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </AdminPageShell>
   );
 };

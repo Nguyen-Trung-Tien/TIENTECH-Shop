@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { RefreshCw, Search, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
@@ -13,6 +13,7 @@ const AuditLogManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-audit-logs", statusFilter, search, page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAdminAuditLogsApi({
         page,

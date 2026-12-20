@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { RefreshCw, Search, ShieldCheck, Plus, X, Wrench, History, Trash2 } from "lucide-react";
@@ -38,6 +38,7 @@ const WarrantyManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-warranties", statusFilter, search, page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAdminWarrantiesApi({
         page,
@@ -67,9 +68,18 @@ const WarrantyManage = () => {
 
   const claimMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminWarrantyClaimApi(id, payload),
-    onSuccess: () => {
+    onSuccess: (res, vars) => {
+      const updated = res?.data ?? res;
       showSuccessToast("Đã cập nhật trạng thái bảo hành.");
-      queryClient.invalidateQueries({ queryKey: ["admin-warranties"] });
+      queryClient.setQueriesData({ queryKey: ["admin-warranties"] }, (old) => {
+        if (!old || !Array.isArray(old.items)) return old;
+        return {
+          ...old,
+          items: old.items.map((w) =>
+            w.id === vars.id ? { ...w, ...(updated && typeof updated === "object" ? updated : { status: vars.payload.status }) } : w,
+          ),
+        };
+      });
       queryClient.invalidateQueries({ queryKey: ["admin-counters"] });
       setClaimTarget(null);
     },
@@ -80,9 +90,12 @@ const WarrantyManage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAdminWarrantyApi(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       showSuccessToast("Đã xóa phiếu bảo hành.");
-      queryClient.invalidateQueries({ queryKey: ["admin-warranties"] });
+      queryClient.setQueriesData({ queryKey: ["admin-warranties"] }, (old) => {
+        if (!old || !Array.isArray(old.items)) return old;
+        return { ...old, items: old.items.filter((w) => w.id !== id) };
+      });
     },
     onError: (err) => showErrorToast(err, "Không thể xóa phiếu bảo hành."),
   });

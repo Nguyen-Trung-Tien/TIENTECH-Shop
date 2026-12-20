@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
 import { RefreshCw, ShoppingCart, CheckCircle2, Clock, Send, BellRing, Trash2 } from "lucide-react";
@@ -54,9 +54,12 @@ const AbandonedCartsPage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAdminAbandonedCartLogApi(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       showSuccessToast("Đã xóa bản ghi giỏ hàng bỏ quên.");
-      queryClient.invalidateQueries({ queryKey: ["admin-abandoned-carts"] });
+      queryClient.setQueriesData({ queryKey: ["admin-abandoned-carts"] }, (old) => {
+        if (!old || !Array.isArray(old.items)) return old;
+        return { ...old, items: old.items.filter((row) => row.id !== id) };
+      });
     },
     onError: (err) => showErrorToast(err, "Không thể xóa bản ghi."),
   });
@@ -73,6 +76,7 @@ const AbandonedCartsPage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-abandoned-carts", statusFilter, page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAdminAbandonedCartsApi({
         page,

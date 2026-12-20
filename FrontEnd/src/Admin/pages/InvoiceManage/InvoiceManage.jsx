@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
-import { ReceiptText, RefreshCw, CheckCircle2, XCircle, X, ExternalLink, Calendar, Trash2 } from "lucide-react";
+import { ReceiptText, RefreshCw, CheckCircle2, XCircle, ExternalLink, Calendar, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { Modal } from "../../../components/ui";
 import { useDialog } from "../../../context/useDialog";
 import { listAdminInvoicesApi, issueInvoiceApi, deleteAdminInvoiceApi } from "../../../api/invoiceApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
@@ -30,6 +31,7 @@ const InvoiceManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-invoices", statusFilter, page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await listAdminInvoicesApi({ status: statusFilter, page, limit: 10 });
       return {
@@ -44,9 +46,18 @@ const InvoiceManage = () => {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }) => issueInvoiceApi(id, payload),
-    onSuccess: () => {
+    onSuccess: (res, vars) => {
+      const updated = res?.data ?? res;
       showSuccessToast(t("invoices.updateSuccess", "Đã cập nhật trạng thái hóa đơn VAT."));
-      queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+      queryClient.setQueriesData({ queryKey: ["admin-invoices"] }, (old) => {
+        if (!old || !Array.isArray(old.items)) return old;
+        return {
+          ...old,
+          items: old.items.map((inv) =>
+            inv.id === vars.id ? { ...inv, ...vars.payload, ...(updated && typeof updated === "object" ? updated : {}) } : inv,
+          ),
+        };
+      });
       setActionTarget(null);
       setInvoiceUrl("");
       setRejectReason("");
@@ -57,9 +68,12 @@ const InvoiceManage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAdminInvoiceApi(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       showSuccessToast("Đã xóa yêu cầu hóa đơn VAT.");
-      queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+      queryClient.setQueriesData({ queryKey: ["admin-invoices"] }, (old) => {
+        if (!old || !Array.isArray(old.items)) return old;
+        return { ...old, items: old.items.filter((inv) => inv.id !== id) };
+      });
     },
     onError: (err) => {
       const code = err?.response?.data?.error?.code || err?.response?.data?.errMessage;
@@ -117,7 +131,7 @@ const InvoiceManage = () => {
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          {isFetching ? "Đang tải..." : "Làm mới"}
+          {isFetching ? t("commonActions.loading") : t("commonActions.refresh")}
         </button>
       }
       filters={
@@ -294,91 +308,76 @@ const InvoiceManage = () => {
         </div>
       </Motion.div>
 
-      {actionTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-bold text-[var(--adm-text-1)]">
-                  {actionStatus === "issued" ? "Phát hành hóa đơn VAT" : "Từ chối yêu cầu hóa đơn"}
-                </h2>
-                <p className="text-xs text-[var(--adm-text-3)] mt-0.5">
-                  {actionTarget.companyName} • MST: {actionTarget.taxCode}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActionTarget(null)}
-                className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitAction} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                  Trạng thái xử lý
-                </label>
-                <select
-                  value={actionStatus}
-                  onChange={(e) => setActionStatus(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                >
-                  <option value="issued">Đã xuất hóa đơn</option>
-                  <option value="rejected">Từ chối xuất</option>
-                </select>
-              </div>
-
-              {actionStatus === "issued" ? (
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                    Đường dẫn file PDF hóa đơn (tùy chọn)
-                  </label>
-                  <input
-                    type="url"
-                    value={invoiceUrl}
-                    onChange={(e) => setInvoiceUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                  />
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
-                    Lý do từ chối <span className="text-rose-500">*</span>
-                  </label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={rejectReason}
-                    onChange={(e) => setRejectReason(e.target.value)}
-                    placeholder="Ví dụ: Mã số thuế chưa chính xác hoặc thiếu địa chỉ..."
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-                  />
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setActionTarget(null)}
-                  className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={updateMutation.isPending}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white disabled:opacity-50 cursor-pointer"
-                >
-                  {updateMutation.isPending ? "Đang lưu..." : "Xác nhận"}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={Boolean(actionTarget)}
+        onClose={() => setActionTarget(null)}
+        title={actionStatus === "issued" ? "Phát hành hóa đơn VAT" : "Từ chối yêu cầu hóa đơn"}
+        subtitle={actionTarget ? `${actionTarget.companyName} • MST: ${actionTarget.taxCode}` : ""}
+        size="md"
+        loading={updateMutation.isPending}
+      >
+        <form onSubmit={handleSubmitAction} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+              Trạng thái xử lý
+            </label>
+            <select
+              value={actionStatus}
+              onChange={(e) => setActionStatus(e.target.value)}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            >
+              <option value="issued">Đã xuất hóa đơn</option>
+              <option value="rejected">Từ chối xuất</option>
+            </select>
           </div>
-        </div>
-      )}
+
+          {actionStatus === "issued" ? (
+            <div>
+              <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+                Đường dẫn file PDF hóa đơn (tùy chọn)
+              </label>
+              <input
+                type="url"
+                value={invoiceUrl}
+                onChange={(e) => setInvoiceUrl(e.target.value)}
+                placeholder="https://..."
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+            </div>
+          ) : (
+            <div>
+              <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1">
+                Lý do từ chối <span className="text-rose-500">*</span>
+              </label>
+              <textarea
+                rows={3}
+                required
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Ví dụ: Mã số thuế chưa chính xác hoặc thiếu địa chỉ..."
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setActionTarget(null)}
+              className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] text-[var(--adm-text-2)] cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={updateMutation.isPending}
+              className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white disabled:opacity-50 cursor-pointer"
+            >
+              {updateMutation.isPending ? "Đang lưu..." : "Xác nhận"}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </AdminPageShell>
   );
 };

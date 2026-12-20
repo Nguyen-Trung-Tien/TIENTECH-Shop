@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
-import { RefreshCw, Search, X, CheckCircle2, Clock, XCircle, ArrowLeftRight, Sparkles, Trash2 } from "lucide-react";
+import { RefreshCw, Search, CheckCircle2, Clock, XCircle, ArrowLeftRight, Sparkles, Trash2 } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { Modal } from "../../../components/ui";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { useDialog } from "../../../context/useDialog";
 
@@ -36,6 +37,7 @@ const TradeInManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-trade-in", statusFilter],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAdminTradeInRequestsApi({
         status: statusFilter === "all" ? undefined : statusFilter,
@@ -59,9 +61,19 @@ const TradeInManage = () => {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminTradeInQuoteApi(id, payload),
-    onSuccess: () => {
+    onSuccess: (res, vars) => {
+      const updated = res?.data ?? res;
       showSuccessToast("Đã cập nhật báo giá thu cũ đổi mới.");
-      queryClient.invalidateQueries({ queryKey: ["admin-trade-in"] });
+      queryClient.setQueriesData({ queryKey: ["admin-trade-in"] }, (old) => {
+        if (!old) return old;
+        const patch = (list) =>
+          list.map((r) =>
+            r.id === vars.id ? { ...r, ...vars.payload, ...(updated && typeof updated === "object" ? updated : {}) } : r,
+          );
+        if (Array.isArray(old)) return patch(old);
+        if (Array.isArray(old.items)) return { ...old, items: patch(old.items) };
+        return old;
+      });
       queryClient.invalidateQueries({ queryKey: ["admin-counters"] });
       setSelected(null);
     },
@@ -72,9 +84,14 @@ const TradeInManage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAdminTradeInApi(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       showSuccessToast("Đã xóa yêu cầu thu cũ đổi mới.");
-      queryClient.invalidateQueries({ queryKey: ["admin-trade-in"] });
+      queryClient.setQueriesData({ queryKey: ["admin-trade-in"] }, (old) => {
+        if (!old) return old;
+        if (Array.isArray(old)) return old.filter((r) => r.id !== id);
+        if (Array.isArray(old.items)) return { ...old, items: old.items.filter((r) => r.id !== id) };
+        return old;
+      });
     },
     onError: (err) => showErrorToast(err, "Không thể xóa yêu cầu thu cũ."),
   });
@@ -262,25 +279,16 @@ const TradeInManage = () => {
         </div>
       </Motion.div>
 
-      {selected && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] shadow-2xl p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-[var(--adm-text-1)]">Cập nhật báo giá</h2>
-                <p className="text-xs text-[var(--adm-text-3)] mt-0.5">
-                  {selected.deviceModel} — {selected.customerName}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] text-[var(--adm-text-3)] cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title="Cập nhật báo giá"
+        subtitle={selected ? `${selected.deviceModel} — ${selected.customerName}` : ""}
+        size="md"
+        loading={updateMutation.isPending}
+      >
+        {selected && (
+          <div className="space-y-4">
             {selected.conditionNotes && (
               <div className="p-3 rounded-lg bg-[var(--adm-surface-2)] text-xs text-[var(--adm-text-2)]">
                 <span className="font-semibold text-[var(--adm-text-1)]">Ghi chú tình trạng: </span>
@@ -366,8 +374,8 @@ const TradeInManage = () => {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </AdminPageShell>
   );
 };

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Search, Boxes, Plus, X, AlertTriangle } from "lucide-react";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { RefreshCw, Search, Boxes, Plus, AlertTriangle } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { Modal } from "../../../components/ui";
 import AppPagination from "../../../components/Pagination/Pagination";
 import {
   getAdminInventoryLogsApi,
@@ -26,6 +27,7 @@ const InventoryManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-inventory-logs", reasonFilter, search, page],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAdminInventoryLogsApi({
         page,
@@ -193,41 +195,37 @@ const InventoryManage = () => {
         </div>
       </div>
 
-      {adjustOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--adm-text-1)]">Điều chỉnh tồn kho thủ công</h2>
-              <button type="button" onClick={() => setAdjustOpen(false)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer">
-                <X className="size-4" />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                adjustMutation.mutate({
-                  productId: Number(form.productId),
-                  variantId: form.variantId ? Number(form.variantId) : null,
-                  changeAmount: Number(form.changeAmount),
-                  note: form.note.trim(),
-                });
-              }}
-              className="space-y-3"
-            >
-              <input type="number" required min={1} placeholder="ID Sản phẩm (productId)" value={form.productId} onChange={(e) => setForm((s) => ({ ...s, productId: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-              <input type="number" min={1} placeholder="ID Biến thể (tùy chọn)" value={form.variantId} onChange={(e) => setForm((s) => ({ ...s, variantId: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-              <input type="number" required placeholder="Số lượng thay đổi (VD: 10 hoặc -2)" value={form.changeAmount} onChange={(e) => setForm((s) => ({ ...s, changeAmount: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-              <textarea rows={2} required minLength={2} placeholder="Lý do điều chỉnh kho..." value={form.note} onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setAdjustOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] cursor-pointer">Hủy</button>
-                <button type="submit" disabled={adjustMutation.isPending} className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white cursor-pointer">
-                  {adjustMutation.isPending ? "Đang lưu..." : "Xác nhận"}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={adjustOpen}
+        onClose={() => setAdjustOpen(false)}
+        title="Điều chỉnh tồn kho thủ công"
+        size="md"
+        loading={adjustMutation.isPending}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            adjustMutation.mutate({
+              productId: Number(form.productId),
+              variantId: form.variantId ? Number(form.variantId) : null,
+              changeAmount: Number(form.changeAmount),
+              note: form.note.trim(),
+            });
+          }}
+          className="space-y-3"
+        >
+          <input type="number" required min={1} placeholder="ID Sản phẩm (productId)" value={form.productId} onChange={(e) => setForm((s) => ({ ...s, productId: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
+          <input type="number" min={1} placeholder="ID Biến thể (tùy chọn)" value={form.variantId} onChange={(e) => setForm((s) => ({ ...s, variantId: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
+          <input type="number" required placeholder="Số lượng thay đổi (VD: 10 hoặc -2)" value={form.changeAmount} onChange={(e) => setForm((s) => ({ ...s, changeAmount: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
+          <textarea rows={2} required minLength={2} placeholder="Lý do điều chỉnh kho..." value={form.note} onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))} className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]" />
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setAdjustOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-[var(--adm-border)] cursor-pointer">Hủy</button>
+            <button type="submit" disabled={adjustMutation.isPending} className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white disabled:opacity-50 cursor-pointer">
+              {adjustMutation.isPending ? "Đang lưu..." : "Xác nhận"}
+            </button>
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </AdminPageShell>
   );
 };

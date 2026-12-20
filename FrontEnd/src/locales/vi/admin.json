@@ -16,8 +16,27 @@
       "/admin/payment": "Giao dịch thanh toán",
       "/admin/settings": "Cài đặt & Vận hành",
       "/admin/search": "Tìm kiếm toàn cục",
-      "/admin/live-chat": "Hỗ trợ trực tuyến"
+      "/admin/live-chat": "Hỗ trợ trực tuyến",
+      "/admin/articles": "Tech Hub / Bài viết",
+      "/admin/attributes": "Thuộc tính sản phẩm",
+      "/admin/audit-logs": "Nhật ký hệ thống",
+      "/admin/inventory": "Kho hàng & Tồn kho",
+      "/admin/invoices": "Hóa đơn VAT",
+      "/admin/loyalty": "Đổi thưởng Loyalty",
+      "/admin/trade-in": "Thu cũ đổi mới",
+      "/admin/warranties": "Bảo hành điện tử",
+      "/admin/abandoned-carts": "Giỏ hàng bỏ quên"
     }
+  },
+  "commonActions": {
+    "refresh": "Làm mới",
+    "loading": "Đang tải...",
+    "saving": "Đang lưu...",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "delete": "Xóa",
+    "retry": "Thử lại"
   },
   "crud": {
     "createTitle": "Thêm mới {{entity}}",

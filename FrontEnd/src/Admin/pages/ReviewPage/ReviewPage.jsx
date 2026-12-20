@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Trash2 as FiTrash2, User as FiUser, Calendar as FiCalendar, CornerDownRight as FiCornerDownRight, Send as FiSend, Filter as FiFilter, RefreshCw as FiRefreshCw, MessageSquare as FiMessageSquare, Eye as FiEye, EyeOff as FiEyeOff, Star as FaStar } from "lucide-react";
 import React, { useState, useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import {
   deleteReviewApi,
   getAllReviewsApi,
@@ -64,7 +64,7 @@ const ReviewPage = () => {
 
   const reviewsQuery = useQuery({
     queryKey: reviewQueryKey,
-    staleTime: 30 * 1000,
+    staleTime: 30 * 1000, placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAllReviewsApi(
         page,
@@ -89,7 +89,7 @@ const ReviewPage = () => {
     [reviewsQuery.data?.items],
   );
   const totalPages = reviewsQuery.data?.totalPages ?? 1;
-  const loading = reviewsQuery.isLoading || reviewsQuery.isFetching;
+  const loading = reviewsQuery.isLoading;
 
   const replies = useMemo(() => {
     const map = {};

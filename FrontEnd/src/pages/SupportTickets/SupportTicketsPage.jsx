@@ -119,7 +119,7 @@ export const SupportTicketsPage = () => {
   const tickets = useMemo(() => ticketsRes?.data || [], [ticketsRes]);
   const totalPages = ticketsRes?.pagination?.totalPages || 1;
   const totalCount = ticketsRes?.pagination?.total || tickets.length;
-  const loading = Boolean(user) && (isLoading || isFetching);
+  const loading = Boolean(user) && isLoading;
 
   const fetchTickets = useCallback(() => {
     invalidateTickets();

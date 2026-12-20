@@ -102,7 +102,7 @@ const STATUS_OPTIONS = [
   const counts = ticketsRes?.counts || { all: 0, open: 0, in_progress: 0, resolved: 0, closed: 0 };
   const totalPages = ticketsRes?.pagination?.totalPages || 1;
   const totalItems = ticketsRes?.pagination?.totalItems ?? tickets.length;
-  const loading = isLoading || isFetching;
+  const loading = isLoading;
 
   const fetchTickets = useCallback(() => {
     invalidateTickets();

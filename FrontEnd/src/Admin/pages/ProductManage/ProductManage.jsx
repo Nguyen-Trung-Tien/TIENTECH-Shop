@@ -104,7 +104,7 @@ const ProductManage = () => {
   const { data: productsRes, isLoading, isFetching, isError, refetch } = useFilteredProductsQuery(productFilterParams);
   const products = productsRes?.data || productsRes?.products || [];
   const totalPages = productsRes?.pagination?.totalPages || 1;
-  const loadingTable = isLoading || isFetching;
+  const loadingTable = isLoading;
 
   const fetchProducts = useCallback(
     (targetPage) => {

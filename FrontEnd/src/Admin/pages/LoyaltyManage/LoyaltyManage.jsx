@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 import { FADE_UP_VARIANTS } from "../../../styles/motion";
@@ -40,6 +40,7 @@ const LoyaltyManage = () => {
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-loyalty-rewards"],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await listLoyaltyRewardsApi({ all: true });
       return res?.data ?? res ?? [];
@@ -62,16 +63,24 @@ const LoyaltyManage = () => {
       };
       return editingId ? updateLoyaltyRewardApi(editingId, payload) : createLoyaltyRewardApi(payload);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
+      const saved = res?.data ?? res;
       showSuccessToast(
         editingId
           ? "Đã cập nhật phần thưởng Loyalty."
           : t("loyalty.createSuccess", "Đã tạo quà đổi điểm."),
       );
+      if (saved && typeof saved === "object" && saved.id) {
+        queryClient.setQueryData(["admin-loyalty-rewards"], (old) => {
+          const list = Array.isArray(old) ? old : [];
+          return editingId
+            ? list.map((r) => (r.id === saved.id ? { ...r, ...saved } : r))
+            : [saved, ...list];
+        });
+      }
       setModalOpen(false);
       setEditingId(null);
       setForm(EMPTY_REWARD_FORM);
-      queryClient.invalidateQueries({ queryKey: ["admin-loyalty-rewards"] });
     },
     onError: (err) =>
       showErrorToast(err, t("loyalty.createError", "Không thể lưu quà đổi điểm.")),
@@ -79,9 +88,11 @@ const LoyaltyManage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteLoyaltyRewardApi(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       showSuccessToast(t("loyalty.deleteSuccess", "Đã xóa quà đổi điểm."));
-      queryClient.invalidateQueries({ queryKey: ["admin-loyalty-rewards"] });
+      queryClient.setQueryData(["admin-loyalty-rewards"], (old) =>
+        Array.isArray(old) ? old.filter((r) => r.id !== id) : old,
+      );
     },
     onError: (err) =>
       showErrorToast(err, t("loyalty.deleteError", "Không thể xóa quà đổi điểm.")),
@@ -144,7 +155,7 @@ const LoyaltyManage = () => {
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? "Đang tải..." : "Làm mới"}
+            {isFetching ? t("commonActions.loading") : t("commonActions.refresh")}
           </button>
           <button
             type="button"
