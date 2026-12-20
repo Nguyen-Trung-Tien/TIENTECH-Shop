@@ -249,8 +249,17 @@ class UserMutationService {
       }
 
       if (isElevated) {
-        if (data.role && ["customer", "admin"].includes(data.role)) {
+        if (data.role && ["customer", "admin", "manager", "sales", "support", "warehouse", "content"].includes(data.role)) {
           safeUpdateData.role = data.role;
+        }
+        if (data.points !== undefined && data.points !== "") {
+          const parsedPoints = Number(data.points);
+          if (Number.isFinite(parsedPoints) && parsedPoints >= 0) {
+            safeUpdateData.points = Math.floor(parsedPoints);
+          }
+        }
+        if (data.rank && ["Bronze", "Silver", "Gold", "Platinum"].includes(data.rank)) {
+          safeUpdateData.rank = data.rank;
         }
         if (data.isActive !== undefined) {
           const nextActive =

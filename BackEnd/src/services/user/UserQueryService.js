@@ -37,7 +37,7 @@ class UserQueryService extends BaseService {
       }
     }
 
-    if (filters.role && ["customer", "admin"].includes(filters.role)) {
+    if (filters.role && ["customer", "admin", "manager", "sales", "support", "warehouse", "content"].includes(filters.role)) {
       where.role = filters.role;
     }
 

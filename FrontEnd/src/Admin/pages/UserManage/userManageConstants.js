@@ -1,4 +1,5 @@
 import i18n from "../../../i18n";
+import { ROLE_LABELS } from "../../../utils/rbac";
 
 export const getUserStatusDisplay = (item) => {
   const status = item.accountStatus || (item.isActive ? "active" : "suspended");
@@ -66,11 +67,37 @@ export const getUserFormFields = (editUser) => [
     label: i18n.t("admin:usersUi.form.role"),
     type: "select",
     options: [
-      { label: i18n.t("admin:usersUi.form.roleAdmin"), value: "admin" },
-      { label: i18n.t("admin:usersUi.form.roleCustomer"), value: "customer" },
+      { label: ROLE_LABELS.admin, value: "admin" },
+      { label: ROLE_LABELS.manager, value: "manager" },
+      { label: ROLE_LABELS.sales, value: "sales" },
+      { label: ROLE_LABELS.support, value: "support" },
+      { label: ROLE_LABELS.warehouse, value: "warehouse" },
+      { label: ROLE_LABELS.content, value: "content" },
+      { label: ROLE_LABELS.customer, value: "customer" },
     ],
     required: true,
   },
+  ...(editUser
+    ? [
+        {
+          name: "points",
+          label: "Điểm tích lũy (Loyalty)",
+          type: "number",
+          placeholder: "0",
+        },
+        {
+          name: "rank",
+          label: "Hạng thành viên",
+          type: "select",
+          options: [
+            { label: "Bronze", value: "Bronze" },
+            { label: "Silver", value: "Silver" },
+            { label: "Gold", value: "Gold" },
+            { label: "Platinum", value: "Platinum" },
+          ],
+        },
+      ]
+    : []),
   {
     name: "avatar",
     label: i18n.t("admin:usersUi.form.avatar"),

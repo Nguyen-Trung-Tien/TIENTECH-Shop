@@ -4,6 +4,7 @@ const { getCache } = require("../config/redis");
 const { getTokenBlacklistKey } = require("../services/user/AuthHelper");
 const { resolveUserStatus, isTokenVersionStale } = require("../utils/authTokenValidator");
 const { sendError } = require("../utils/controllerHelper");
+const { hasPermission, hasAnyPermission } = require("../config/rbac");
 
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -127,6 +128,30 @@ const authorizeRoles = (...roles) => {
 
 const authorizeRole = authorizeRoles;
 
+const authorizePermission = (...requiredPermissions) => {
+  const permissions = Array.isArray(requiredPermissions[0])
+    ? requiredPermissions[0]
+    : requiredPermissions;
+  return (req, res, next) => {
+    if (!req.user) {
+      return sendError(res, "AUTH_TOKEN_REVOKED", 401, [
+        { issue: "UNAUTHENTICATED" },
+      ]);
+    }
+    const userRole = req.user.role;
+    const allowed =
+      permissions.length === 1
+        ? hasPermission(userRole, permissions[0])
+        : hasAnyPermission(userRole, permissions);
+    if (!allowed) {
+      return sendError(res, "FORBIDDEN_ROLE", 403, [
+        { requiredPermissions: permissions, currentRole: userRole },
+      ]);
+    }
+    next();
+  };
+};
+
 const checkMaintenanceMode = async (req, res, next) => {
   const rawPath = req.originalUrl || req.path || "";
   const normalizedPath = rawPath.split("?")[0].replace(/\/+$/, "") || "/";
@@ -206,6 +231,7 @@ module.exports = {
   optionalAuthenticateToken,
   authorizeRole,
   authorizeRoles,
+  authorizePermission,
   checkMaintenanceMode,
 };
 

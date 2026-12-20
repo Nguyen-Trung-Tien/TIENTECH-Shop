@@ -104,7 +104,7 @@ module.exports = (sequelize, DataTypes) => {
       address: { type: DataTypes.STRING, allowNull: true },
       password: { type: DataTypes.STRING, allowNull: true },
       role: {
-        type: DataTypes.ENUM("customer", "admin", "root"),
+        type: DataTypes.ENUM("customer", "admin", "root", "manager", "sales", "support", "warehouse", "content"),
         defaultValue: "customer",
       },
       avatar: { type: DataTypes.STRING, allowNull: true },
