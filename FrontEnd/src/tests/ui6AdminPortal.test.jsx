@@ -9,6 +9,7 @@ import Dashboard from "../Admin/pages/Dashboard/Dashboard";
 import VoucherManage from "../Admin/pages/VoucherManage/VoucherManage";
 import OrderFiltersBar from "../Admin/pages/OrderManage/components/OrderFiltersBar";
 import ProductFilterBar from "../Admin/pages/ProductManage/components/ProductFilterBar";
+import GenericAdminTable from "../Admin/components/GenericAdminTable";
 
 vi.mock("../api/adminApi", () => ({
   getDashboard: vi.fn().mockResolvedValue({
@@ -175,5 +176,28 @@ describe("UI-6 Admin Portal", () => {
     const select = screen.getByRole("combobox");
     fireEvent.change(select, { target: { value: "inactive" } });
     expect(onStatusChange).toHaveBeenCalledWith("inactive");
+  });
+
+  it("GenericAdminTable renders refresh button and error retry state", () => {
+    const onRefresh = vi.fn();
+    const onRetry = vi.fn();
+    renderWithProviders(
+      <GenericAdminTable
+        title="Test Entity"
+        columns={[{ header: "Name", accessor: "name" }]}
+        data={[]}
+        loading={false}
+        isError={true}
+        errorMessage="Load failed"
+        onRetry={onRetry}
+        onRefresh={onRefresh}
+      />,
+    );
+
+    const refreshBtn = screen.getByRole("button", { name: /Làm mới|Refresh/i });
+    fireEvent.click(refreshBtn);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+
+    expect(screen.getByText("Load failed")).toBeInTheDocument();
   });
 });

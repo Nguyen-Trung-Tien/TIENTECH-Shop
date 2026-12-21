@@ -55,7 +55,7 @@ const AdminMetricStrip = ({ items = [], loading = false, className = "" }) => {
               </span>
               {item.icon && (
                 <span
-                  className={`size-10 rounded-xl flex items-center justify-center shrink-0 [&>svg]:size-5 ${iconStyle}`}
+                  className={`size-9 rounded-lg flex items-center justify-center shrink-0 [&>svg]:size-4.5 ${iconStyle}`}
                 >
                   {item.icon}
                 </span>

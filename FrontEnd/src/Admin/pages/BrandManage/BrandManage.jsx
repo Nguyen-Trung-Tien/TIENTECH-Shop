@@ -14,6 +14,10 @@ const BrandManage = () => {
   const {
     data: brands,
     loading,
+    isFetching,
+    isError,
+    errorMessage,
+    refetch,
     saving,
     deleting,
     showModal,
@@ -126,6 +130,11 @@ const BrandManage = () => {
         columns={columns}
         data={brands}
         loading={loading}
+        isFetching={isFetching}
+        isError={isError}
+        errorMessage={errorMessage}
+        onRetry={() => refetch()}
+        onRefresh={() => refetch()}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onAddClick={() => handleShowModal()}

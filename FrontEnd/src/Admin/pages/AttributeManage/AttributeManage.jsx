@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Plus, Trash2, SlidersHorizontal, RefreshCw, X } from "lucide-react";
-import { Modal, Button } from "../../../components/ui";
+import { Modal, Button, EmptyState } from "../../../components/ui";
+import AdminPageShell from "../../components/AdminPageShell";
 import { ModalGuideBanner, FieldMeta } from "../../../components/shared/ModalFieldHelpers";
 import {
   getAllAttributesApi,
@@ -121,70 +122,76 @@ const AttributeManage = () => {
   });
 
   return (
-    <div className="space-y-6 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <SlidersHorizontal className="size-6 text-blue-600 dark:text-blue-400" />
-            {t("attributes.title", "Quản lý thuộc tính sản phẩm")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t("attributes.subtitle", "Định nghĩa thông số kỹ thuật (CPU, RAM, Socket, VRAM) cho bộ lọc và PC Builder.")}
-          </p>
-        </div>
+    <AdminPageShell
+      title={
+        <span className="flex items-center gap-2.5">
+          <span className="size-9 rounded-lg adm-btn-primary flex items-center justify-center shrink-0">
+            <SlidersHorizontal className="size-4.5" aria-hidden="true" />
+          </span>
+          <span>{t("attributes.title", "Quản lý thuộc tính sản phẩm")}</span>
+        </span>
+      }
+      subtitle={t(
+        "attributes.subtitle",
+        "Định nghĩa thông số kỹ thuật (CPU, RAM, Socket, VRAM) cho bộ lọc và PC Builder.",
+      )}
+      actions={
         <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={isFetching}
             onClick={() => refetch()}
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            className="h-9 px-3 rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-1)] hover:border-[var(--adm-accent-border)] text-xs font-semibold text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
             aria-label={t("attributes.refresh", "Làm mới")}
           >
-            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+            <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
+            <span className="hidden sm:inline">{t("attributes.refresh", "Làm mới")}</span>
           </button>
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs sm:text-sm font-semibold adm-btn-primary cursor-pointer"
           >
-            <Plus className="size-4" />
-            {t("attributes.addBtn", "Thêm thuộc tính")}
+            <Plus className="size-4" aria-hidden="true" />
+            <span>{t("attributes.addBtn", "Thêm thuộc tính")}</span>
           </button>
         </div>
-      </div>
+      }
+    >
 
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-36 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
+            <div key={i} className="h-36 rounded-xl bg-[var(--adm-surface-1)] border border-[var(--adm-border)] animate-pulse" />
           ))}
         </div>
       ) : isError ? (
-        <div className="rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/20 p-8 text-center space-y-3">
-          <p className="text-sm text-rose-600 dark:text-rose-400">
+        <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-8 text-center space-y-3">
+          <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">
             {t("attributes.loadError", "Không thể tải danh sách thuộc tính.")}
           </p>
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer"
+            className="h-9 px-4 rounded-lg text-xs font-semibold adm-btn-primary cursor-pointer"
           >
             {t("attributes.retry", "Thử lại")}
           </button>
         </div>
       ) : attributes.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center">
-          <SlidersHorizontal className="size-10 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("attributes.empty", "Chưa có thuộc tính nào.")}
-          </p>
-        </div>
+        <EmptyState
+          icon={SlidersHorizontal}
+          title={t("attributes.empty", "Chưa có thuộc tính nào.")}
+          description={t("attributes.subtitle", "Định nghĩa thông số kỹ thuật cho bộ lọc và PC Builder.")}
+          actionText={t("attributes.addBtn", "Thêm thuộc tính")}
+          onAction={() => setIsCreateOpen(true)}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {pagedAttributes.map((attr) => (
             <div
               key={attr.id}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-5 space-y-4 min-w-0"
+              className="adm-panel p-5 space-y-4 min-w-0"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -347,7 +354,7 @@ const AttributeManage = () => {
           </div>
         </form>
       </Modal>
-    </div>
+    </AdminPageShell>
   );
 };
 

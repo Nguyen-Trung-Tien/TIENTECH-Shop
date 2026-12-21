@@ -177,7 +177,7 @@ const AdminLogin = () => {
             </div>
             <div className="adm-panel p-3.5 space-y-1.5">
               <Layers className="size-4 text-[var(--adm-amber)]" />
-              <p className="text-xs font-semibold text-[var(--adm-text-1)]">15 Modules</p>
+              <p className="text-xs font-semibold text-[var(--adm-text-1)]">24 Modules</p>
               <p className="text-[11px] text-[var(--adm-text-3)] adm-mono">Ctrl+K Ready</p>
             </div>
           </div>
@@ -185,7 +185,7 @@ const AdminLogin = () => {
 
         <div className="relative z-10 flex items-center justify-between text-[11px] text-[var(--adm-text-3)] adm-mono">
           <span>TIENTECH-SHOP</span>
-          <span>TLS 1.3 · AUDIT LOGGED</span>
+          <span>TLS 1.3 / AUDIT LOGGED</span>
         </div>
       </div>
 

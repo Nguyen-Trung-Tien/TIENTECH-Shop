@@ -11,7 +11,7 @@ import {
   Textarea,
   Select,
 } from "../../../components/ui";
-import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
+import AdminPageShell from "../../components/AdminPageShell";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import {
@@ -232,35 +232,31 @@ const STATUS_OPTIONS = [
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-3xl p-5 sm:p-6 shadow-xs">
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-primary mb-1">
-            CUSTOMER CARE CRM
-          </p>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight break-words [overflow-wrap:anywhere]">
-            {t("contacts.pageTitle")}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-dark-text-secondary mt-1 break-words [overflow-wrap:anywhere]">
-            {t("contacts.pageSubtitle")}
-          </p>
-        </div>
-        <div className="shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchTickets}
-            loading={loading}
-            icon={FiRefreshCw}
-          >
-            Làm mới
-          </Button>
-        </div>
-      </div>
+    <AdminPageShell
+      title={
+        <span className="flex items-center gap-2.5">
+          <span className="size-9 rounded-lg adm-btn-primary flex items-center justify-center shrink-0">
+            <FiMail className="size-4.5" aria-hidden="true" />
+          </span>
+          <span>{t("contacts.pageTitle")}</span>
+        </span>
+      }
+      subtitle={t("contacts.pageSubtitle")}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={fetchTickets}
+          loading={loading}
+          icon={FiRefreshCw}
+        >
+          Làm mới
+        </Button>
+      }
+    >
 
       {/* Status Filter Tabs & Search */}
-      <div className="bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-3xl p-4 sm:p-5 space-y-4 shadow-xs">
+      <div className="adm-panel p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
           {STATUS_TABS.map((tab) => {
@@ -362,11 +358,20 @@ const STATUS_OPTIONS = [
 
       {/* Ticket List */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-3xl">
-          <UnifiedSpinner size="lg" variant="primary" />
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-            {t("contacts.loadingText")}
-          </p>
+        <div className="space-y-3" aria-label={t("contacts.loadingText")}>
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="adm-panel p-5 space-y-3 animate-pulse"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-4 w-48 rounded-md bg-[var(--adm-surface-3)]" />
+                <div className="h-5 w-20 rounded-md bg-[var(--adm-surface-2)]" />
+              </div>
+              <div className="h-3.5 w-3/4 rounded-md bg-[var(--adm-surface-2)]" />
+              <div className="h-3 w-40 rounded-md bg-[var(--adm-surface-2)]" />
+            </div>
+          ))}
         </div>
       ) : tickets.length === 0 ? (
         <EmptyState
@@ -676,7 +681,7 @@ const STATUS_OPTIONS = [
         loading={deleting}
         loadingMessage="Đang xóa..."
       />
-    </div>
+    </AdminPageShell>
   );
 };
 

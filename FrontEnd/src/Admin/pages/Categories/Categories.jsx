@@ -14,6 +14,10 @@ const Categories = () => {
   const {
     data: categories,
     loading,
+    isFetching,
+    isError,
+    errorMessage,
+    refetch,
     saving,
     deleting,
     showModal,
@@ -138,6 +142,11 @@ const Categories = () => {
         columns={columns}
         data={categories}
         loading={loading}
+        isFetching={isFetching}
+        isError={isError}
+        errorMessage={errorMessage}
+        onRetry={() => refetch()}
+        onRefresh={() => refetch()}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onAddClick={() => handleShowModal()}

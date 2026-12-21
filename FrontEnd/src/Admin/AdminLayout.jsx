@@ -11,13 +11,24 @@ import { isStaffRole } from "../utils/rbac";
 import Sidebar from "./components/SidebarComponent/Sidebar";
 import AdminTopbar from "./components/Shell/AdminTopbar";
 
+const SIDEBAR_STORAGE_KEY = "tientech_admin_sidebar_collapsed_v1";
+
+const readCollapsedPref = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
 const AdminLayout = () => {
   const { t } = useTranslation("admin");
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
   const { theme, toggleTheme } = useTheme();
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsedPref);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isStaffUser = Boolean(user && isStaffRole(user.role));
@@ -53,7 +64,15 @@ const AdminLayout = () => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       setMobileOpen((prev) => !prev);
     } else {
-      setCollapsed((prev) => !prev);
+      setCollapsed((prev) => {
+        const next = !prev;
+        try {
+          window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+        } catch {
+          // Ignore storage errors in restricted browsing modes
+        }
+        return next;
+      });
     }
   }, []);
 

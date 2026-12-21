@@ -1,6 +1,7 @@
 import React from "react";
-import { ShoppingCart, Search, RefreshCw } from "lucide-react";
+import { ShoppingCart, Search, RefreshCw, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AlertBanner } from "../../../components/ui";
 import AppPagination from "../../../components/Pagination/Pagination";
 import AdminOrderDetailModal from "./AdminOrderDetailModal";
 import AdminPageShell from "../../components/AdminPageShell";
@@ -23,6 +24,9 @@ const OrderManage = () => {
     statusModal,
     setStatusModal,
     loading,
+    isFetching,
+    isError,
+    errorMessage,
     loadingId,
     isUpdating,
     isDeleting,
@@ -60,28 +64,46 @@ const OrderManage = () => {
       actions={
         <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-64 lg:w-72">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 size-3.5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-text-3)] size-3.5" />
             <input
               type="text"
               placeholder={t("orders.searchPlaceholder")}
-              className="w-full h-10 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-xl pl-9 pr-3 text-xs font-semibold focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none dark:text-white"
+              className="w-full h-9 bg-[var(--adm-surface-1)] border border-[var(--adm-border)] rounded-lg pl-9 pr-8 text-xs font-semibold focus:border-[var(--adm-accent)] transition-all outline-none text-[var(--adm-text-1)]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                aria-label={t("common:actions.clear", "Xóa tìm kiếm")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)] cursor-pointer"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
           <button
             type="button"
             onClick={() => fetchOrders(1, searchTerm, activeTab)}
             title={t("orders.refresh")}
             aria-label={t("orders.refresh")}
-            className="size-10 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary rounded-xl flex items-center justify-center hover:text-primary hover:border-primary/50 transition-all cursor-pointer shrink-0 shadow-2xs"
+            className="size-9 bg-[var(--adm-surface-1)] border border-[var(--adm-border)] text-[var(--adm-text-2)] rounded-lg flex items-center justify-center hover:text-[var(--adm-accent)] hover:border-[var(--adm-accent-border)] transition-colors cursor-pointer shrink-0"
           >
-            <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`size-3.5 ${loading || isFetching ? "animate-spin" : ""}`} />
           </button>
         </div>
       }
       className="text-slate-800 dark:text-dark-text-primary"
     >
+      {isError && (
+        <AlertBanner
+          variant="error"
+          message={errorMessage || t("orders.loadError", "Không thể tải danh sách đơn hàng.")}
+          onRetry={() => fetchOrders(page, searchTerm, activeTab)}
+        />
+      )}
+
       <OrderStatsHeader summaryStats={summaryStats} />
 
       <OrderFiltersBar

@@ -32,6 +32,10 @@ const UserManage = () => {
     currentUser,
     data: users,
     loading,
+    isFetching,
+    isError,
+    errorMessage,
+    refetch,
     saving,
     deleting,
     showModal,
@@ -207,6 +211,11 @@ const UserManage = () => {
         columns={columns}
         data={users}
         loading={loading}
+        isFetching={isFetching}
+        isError={isError}
+        errorMessage={errorMessage}
+        onRetry={() => refetch?.()}
+        onRefresh={() => refetch?.()}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onAddClick={() => handleShowModal()}

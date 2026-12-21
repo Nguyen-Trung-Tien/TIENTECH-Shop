@@ -33,6 +33,10 @@ const VoucherManage = () => {
   const {
     data: vouchers,
     loading,
+    isFetching,
+    isError,
+    errorMessage,
+    refetch,
     saving,
     deleting,
     showModal,
@@ -469,6 +473,11 @@ const VoucherManage = () => {
         columns={columns}
         data={vouchers}
         loading={loading}
+        isFetching={isFetching}
+        isError={isError}
+        errorMessage={errorMessage}
+        onRetry={() => refetch()}
+        onRefresh={() => refetch()}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onAddClick={() => handleShowModal()}

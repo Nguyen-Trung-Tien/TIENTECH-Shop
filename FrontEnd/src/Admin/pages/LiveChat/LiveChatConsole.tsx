@@ -423,10 +423,10 @@ export const LiveChatConsole: React.FC = () => {
                 setStatusFilter(tab.id);
                 setPage(1);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                 statusFilter === tab.id
-                  ? "bg-primary text-white shadow-sm"
-                  : "bg-white dark:bg-dark-surface text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-dark-border hover:bg-slate-50"
+                  ? "bg-[var(--adm-accent-solid)] text-white border-[var(--adm-accent-solid)]"
+                  : "bg-[var(--adm-surface-1)] text-[var(--adm-text-2)] border-[var(--adm-border)] hover:border-[var(--adm-accent-border)] hover:text-[var(--adm-text-1)]"
               }`}
             >
               {t(tab.labelKey)}
@@ -457,7 +457,7 @@ export const LiveChatConsole: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100dvh-15rem)] min-h-[400px] lg:h-[620px] min-w-0">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100dvh-15rem)] min-h-[420px] max-h-[680px] min-w-0">
         <div
           className={`relative bg-white dark:bg-dark-surface rounded-2xl border border-slate-200 dark:border-dark-border p-3 flex-col justify-between gap-3 overflow-hidden shadow-sm ${
             selectedId ? "hidden lg:flex" : "flex"

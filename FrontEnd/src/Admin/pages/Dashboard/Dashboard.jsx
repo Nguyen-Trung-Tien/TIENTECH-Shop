@@ -63,10 +63,10 @@ const Dashboard = () => {
     refetch: fetchDashboard,
   } = useAdminDashboardQuery(period);
   const { data: counters = {} } = useQuery({
-    queryKey: ["admin-counters"],
+    queryKey: ["admin", "counters"],
     queryFn: async () => {
       const res = await getAdminCounters();
-      return res?.data ?? res ?? {};
+      return res?.errCode === 0 && res.data ? res.data : res?.data ?? res ?? {};
     },
     staleTime: 30_000,
   });

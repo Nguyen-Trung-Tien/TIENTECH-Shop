@@ -1,4 +1,9 @@
-import { Plus as FiPlus, Pencil as FiEdit2, Trash2 as FiTrash2 } from "lucide-react";
+import {
+  Plus as FiPlus,
+  Pencil as FiEdit2,
+  Trash2 as FiTrash2,
+  RefreshCw,
+} from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/ui";
@@ -20,6 +25,8 @@ const GenericAdminTable = ({
   isError = false,
   errorMessage,
   onRetry,
+  onRefresh,
+  isFetching = false,
   actionLoading,
   actionMessage,
   searchTerm,
@@ -78,19 +85,43 @@ const GenericAdminTable = ({
       variant="primary"
       onClick={onAddClick}
       icon={FiPlus}
-      className="shrink-0 h-10 px-4 rounded-xl text-sm font-semibold adm-btn-primary border-0"
+      className="shrink-0 h-9 px-3.5 rounded-lg text-xs sm:text-sm font-semibold adm-btn-primary border-0"
     >
       {addLabel || t("actions.add")}
     </Button>
   ) : null;
 
+  const refreshButton = onRefresh ? (
+    <button
+      type="button"
+      onClick={onRefresh}
+      disabled={isFetching}
+      title={t("actions.refresh", "Làm mới")}
+      aria-label={t("actions.refresh", "Làm mới")}
+      className="h-9 px-3 rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-1)] hover:border-[var(--adm-accent-border)] text-xs font-semibold text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+    >
+      <RefreshCw
+        className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+        aria-hidden="true"
+      />
+      <span className="hidden sm:inline">{t("actions.refresh", "Làm mới")}</span>
+    </button>
+  ) : null;
+
+  const gatedAddButton =
+    allowedMutationRoles && addButton ? (
+      <RoleGate allowedRoles={allowedMutationRoles}>{addButton}</RoleGate>
+    ) : (
+      addButton
+    );
+
   return (
     <AdminPageShell
       title={
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-2.5">
           {Icon && (
-            <span className="size-10 rounded-xl adm-btn-primary flex items-center justify-center shrink-0 [&>svg]:size-5">
-              {React.isValidElement(Icon) ? Icon : <Icon className="size-5" />}
+            <span className="size-9 rounded-lg adm-btn-primary flex items-center justify-center shrink-0 [&>svg]:size-4.5">
+              {React.isValidElement(Icon) ? Icon : <Icon className="size-4.5" />}
             </span>
           )}
           <span className="truncate">{title}</span>
@@ -99,11 +130,12 @@ const GenericAdminTable = ({
       subtitle={subtitle}
       stats={headerExtra}
       actions={
-        allowedMutationRoles && addButton ? (
-          <RoleGate allowedRoles={allowedMutationRoles}>{addButton}</RoleGate>
-        ) : (
-          addButton
-        )
+        refreshButton || gatedAddButton ? (
+          <div className="flex items-center gap-2 flex-wrap">
+            {refreshButton}
+            {gatedAddButton}
+          </div>
+        ) : null
       }
     >
       {actionLoading && (

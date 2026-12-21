@@ -158,14 +158,14 @@
 [data-admin-theme] .adm-panel {
   background: var(--adm-surface-1);
   border: 1px solid var(--adm-border);
-  border-radius: 16px;
-  box-shadow: var(--adm-shadow-card);
+  border-radius: 12px;
+  box-shadow: var(--adm-shadow-xs);
 }
 
 [data-admin-theme] .adm-panel-inset {
   background: var(--adm-surface-2);
   border: 1px solid var(--adm-border);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 [data-admin-theme] .adm-mono {

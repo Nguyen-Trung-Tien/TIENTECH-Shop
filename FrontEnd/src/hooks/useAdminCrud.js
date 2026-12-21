@@ -193,6 +193,10 @@ export const useAdminCrud = (api, options = {}) => {
   return {
     data,
     loading: listQuery.isLoading,
+    isFetching: listQuery.isFetching,
+    isError: listQuery.isError,
+    errorMessage: listQuery.error?.message || "",
+    refetch: listQuery.refetch,
     saving: saveMutation.isPending,
     deleting: deleteMutation.isPending,
     showModal,
