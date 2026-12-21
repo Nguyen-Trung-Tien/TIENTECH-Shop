@@ -43,7 +43,7 @@ const renderWithProviders = (ui, { route = "/", user = null } = {}) => {
 describe("Phase 2 & 3 Storefront Feature Pages", () => {
   it("renders FlashSalePage hero and filter tabs", () => {
     renderWithProviders(<FlashSalePage />, { route: "/flash-sale" });
-    expect(screen.getByText(/Săn Deal Công Nghệ Giá Sốc/i)).toBeTruthy();
+    expect(screen.getByText(/Flash Sale Giờ Vàng/i)).toBeTruthy();
     expect(screen.getByRole("button", { name: /Đang diễn ra/i })).toBeTruthy();
   });
 
