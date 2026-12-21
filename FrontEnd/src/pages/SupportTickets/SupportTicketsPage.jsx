@@ -39,28 +39,16 @@ import {
 import { formatDateTime } from "../../utils/format";
 import { initUserSocket } from "../../utils/socket";
 
-const STATUS_FILTERS = [
-  { key: "all", label: "Tất cả" },
-  { key: "open", label: "Chờ xử lý" },
-  { key: "in_progress", label: "Đang xử lý" },
-  { key: "resolved", label: "Đã phản hồi" },
-  { key: "closed", label: "Đã đóng" },
-];
+const STATUS_FILTER_KEYS = ["all", "open", "in_progress", "resolved", "closed"];
 
 const STATUS_META = {
-  open: { label: "Chờ xử lý", variant: "warning", isLocked: false },
-  in_progress: { label: "Đang xử lý (Đã khóa)", variant: "info", isLocked: true },
-  resolved: { label: "Đã phản hồi", variant: "success", isLocked: true },
-  closed: { label: "Đã đóng", variant: "neutral", isLocked: true },
+  open: { labelKey: "supportTickets.status.open", variant: "warning", isLocked: false },
+  in_progress: { labelKey: "supportTickets.status.in_progress_locked", variant: "info", isLocked: true },
+  resolved: { labelKey: "supportTickets.status.resolved", variant: "success", isLocked: true },
+  closed: { labelKey: "supportTickets.status.closed", variant: "neutral", isLocked: true },
 };
 
-const SUBJECT_OPTIONS = [
-  { value: "tuvansanpham", label: "Tư vấn sản phẩm & Cấu hình" },
-  { value: "hotrokythuat", label: "Hỗ trợ kỹ thuật & Bảo hành" },
-  { value: "donhang", label: "Đơn hàng & Giao vận" },
-  { value: "khieunai", label: "Khiếu nại & Góp ý dịch vụ" },
-  { value: "khac", label: "Yêu cầu hỗ trợ khác" },
-];
+const SUBJECT_KEYS = ["tuvansanpham", "hotrokythuat", "donhang", "khieunai", "khac"];
 
 export const SupportTicketsPage = () => {
   const { t } = useTranslation("features");
@@ -231,18 +219,18 @@ export const SupportTicketsPage = () => {
     e.preventDefault();
     const finalEmail = (createForm.email || user?.email || "").trim();
     if (!finalEmail) {
-      showErrorToast("Vui lòng cung cấp địa chỉ email để nhận thông báo phản hồi.");
+      showErrorToast(t("supportTickets.emailRequired"));
       return;
     }
     if (!createForm.message.trim() || createForm.message.trim().length < 5) {
-      showErrorToast("Nội dung yêu cầu cần tối thiểu 5 ký tự.");
+      showErrorToast(t("supportTickets.messageMin"));
       return;
     }
 
     setIsSubmitting(true);
     try {
       const res = await submitContactApi({
-        name: user?.name || user?.username || "Khách hàng",
+        name: user?.name || user?.username || t("supportTickets.customerFallback"),
         email: finalEmail,
         phone: createForm.phone || user?.phone || "",
         subject: createForm.subject,
@@ -252,7 +240,7 @@ export const SupportTicketsPage = () => {
 
       if (res?.errCode === 0) {
         showSuccessToast(
-          res.errMessage || "Gửi yêu cầu hỗ trợ thành công! Ban Quản Trị sẽ sớm phản hồi bạn."
+          res.errMessage || t("supportTickets.createSuccess")
         );
         modal.close();
         setCreateForm({
@@ -263,10 +251,10 @@ export const SupportTicketsPage = () => {
         });
         fetchTickets(1);
       } else {
-        showErrorToast(res?.errMessage || "Không thể gửi yêu cầu hỗ trợ.");
+        showErrorToast(res?.errMessage || t("supportTickets.createFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi gửi yêu cầu hỗ trợ.");
+      showErrorToast(err, t("supportTickets.createError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -275,7 +263,7 @@ export const SupportTicketsPage = () => {
   // Open Edit Modal
   const openEdit = (ticket) => {
     if (ticket.status !== "open") {
-      showErrorToast("Yêu cầu này đã được tiếp nhận hoặc phản hồi, không thể chỉnh sửa.");
+      showErrorToast(t("supportTickets.cannotEditLocked"));
       return;
     }
     modal.open("edit", ticket);
@@ -290,7 +278,7 @@ export const SupportTicketsPage = () => {
   const handleUpdateSubmit = async (e) => {
     e.preventDefault();
     if (!editForm.message.trim() || editForm.message.trim().length < 5) {
-      showErrorToast("Nội dung yêu cầu cần tối thiểu 5 ký tự.");
+      showErrorToast(t("supportTickets.messageMin"));
       return;
     }
 
@@ -303,14 +291,14 @@ export const SupportTicketsPage = () => {
       });
 
       if (res?.errCode === 0) {
-        showSuccessToast(res.errMessage || "Cập nhật yêu cầu hỗ trợ thành công!");
+        showSuccessToast(res.errMessage || t("supportTickets.updateSuccess"));
         modal.close();
         fetchTickets(page);
       } else {
-        showErrorToast(res?.errMessage || "Không thể cập nhật yêu cầu hỗ trợ.");
+        showErrorToast(res?.errMessage || t("supportTickets.updateFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi cập nhật yêu cầu hỗ trợ.");
+      showErrorToast(err, t("supportTickets.updateError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -323,17 +311,17 @@ export const SupportTicketsPage = () => {
     try {
       const res = await deleteMyTicketApi(deleteTicketId);
       if (res?.errCode === 0) {
-        showSuccessToast(res.errMessage || "Đã hủy yêu cầu hỗ trợ thành công!");
+        showSuccessToast(res.errMessage || t("supportTickets.deleteSuccess"));
         modal.close();
         if (selectedTicket?.id === deleteTicketId) {
           modal.close();
         }
         fetchTickets(page);
       } else {
-        showErrorToast(res?.errMessage || "Không thể hủy yêu cầu hỗ trợ.");
+        showErrorToast(res?.errMessage || t("supportTickets.deleteFail"));
       }
     } catch (err) {
-      showErrorToast(err, "Lỗi khi hủy yêu cầu hỗ trợ.");
+      showErrorToast(err, t("supportTickets.deleteError"));
     } finally {
       setIsDeleting(false);
     }
@@ -342,16 +330,16 @@ export const SupportTicketsPage = () => {
   if (!user) {
     return (
       <PageShell
-        title="Hỗ Trợ & Phản Hồi"
-        subtitle="Trung tâm tiếp nhận và giải quyết yêu cầu kỹ thuật, đơn hàng & khiếu nại"
+        title={t("supportTickets.guestTitle")}
+        subtitle={t("supportTickets.guestSubtitle")}
         backTo="/"
-        backLabel="Quay lại trang chủ"
+        backLabel={t("supportTickets.backHome")}
       >
         <EmptyState
           icon={FiHelpCircle}
-          title="Vui lòng đăng nhập"
-          description="Bạn cần đăng nhập tài khoản để xem lịch sử yêu cầu hỗ trợ và gửi phản hồi mới."
-          actionText="Đăng nhập ngay"
+          title={t("supportTickets.loginPromptTitle")}
+          description={t("supportTickets.loginPromptDesc")}
+          actionText={t("supportTickets.loginNow")}
           onAction={() => navigate("/login")}
         />
       </PageShell>
@@ -360,8 +348,8 @@ export const SupportTicketsPage = () => {
 
   return (
     <AccountLayout
-      title="Hỗ Trợ & Phản Hồi"
-      subtitle="Theo dõi tiến độ, trao đổi và nhận câu trả lời trực tiếp từ Ban Quản Trị TienTech"
+      title={t("supportTickets.pageTitle")}
+      subtitle={t("supportTickets.pageSubtitle")}
       actions={
         <div className="flex items-center gap-2">
           <Button
@@ -371,7 +359,7 @@ export const SupportTicketsPage = () => {
             onClick={() => fetchTickets(page)}
             loading={loading}
           >
-            Làm mới
+            {t("supportTickets.refresh")}
           </Button>
           <Button
             variant="primary"
@@ -379,7 +367,7 @@ export const SupportTicketsPage = () => {
             icon={<FiPlus />}
             onClick={() => modal.open("create")}
           >
-            Gửi yêu cầu mới
+            {t("supportTickets.createBtn")}
           </Button>
         </div>
       }
@@ -388,7 +376,7 @@ export const SupportTicketsPage = () => {
         {isError && (
           <AlertBanner
             variant="error"
-            message={ticketsError?.message || "Không thể tải danh sách yêu cầu hỗ trợ. Vui lòng thử lại."}
+            message={ticketsError?.message || t("supportTickets.loadError")}
             onRetry={() => fetchTickets()}
           />
         )}
@@ -397,9 +385,9 @@ export const SupportTicketsPage = () => {
           {/* Status Tabs */}
           <div className="flex-1 min-w-0">
             <Tabs
-              items={STATUS_FILTERS.map((f) => ({
-                key: f.key,
-                label: f.label,
+              items={STATUS_FILTER_KEYS.map((key) => ({
+                key,
+                label: t(`supportTickets.status.${key}`),
               }))}
               activeKey={activeFilter}
               onChange={(key) => {
@@ -416,7 +404,7 @@ export const SupportTicketsPage = () => {
             <Input
               size="sm"
               prefix={<FiSearch className="text-slate-400" />}
-              placeholder="Tìm mã ticket, chủ đề..."
+              placeholder={t("supportTickets.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => {
                 const val = e.target.value;
@@ -432,19 +420,19 @@ export const SupportTicketsPage = () => {
           <div className="py-12 flex flex-col items-center justify-center gap-3">
             <UnifiedSpinner size="lg" variant="primary" />
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Đang tải danh sách yêu cầu hỗ trợ...
+              {t("supportTickets.loading")}
             </p>
           </div>
         ) : filteredTickets.length === 0 ? (
           <EmptyState
             icon={FiHelpCircle}
-            title="Chưa có yêu cầu hỗ trợ nào"
+            title={t("supportTickets.emptyTitle")}
             description={
               searchQuery || activeFilter !== "all"
-                ? "Không tìm thấy yêu cầu phù hợp với bộ lọc hiện tại."
-                : "Bạn chưa gửi yêu cầu hỗ trợ hoặc phản hồi nào. Hãy tạo yêu cầu mới nếu bạn cần trợ giúp!"
+                ? t("supportTickets.emptyFiltered")
+                : t("supportTickets.emptyDefault")
             }
-            actionText="Tạo yêu cầu hỗ trợ ngay"
+            actionText={t("supportTickets.emptyAction")}
             onAction={() => modal.open("create")}
           />
         ) : (
@@ -466,7 +454,7 @@ export const SupportTicketsPage = () => {
                           #{ticket.ticketCode}
                         </span>
                         <Badge variant={meta.variant} size="sm" dot>
-                          {meta.label}
+                          {t(meta.labelKey)}
                         </Badge>
                       </div>
                       <span className="text-[11px] text-slate-400 font-medium">
@@ -476,7 +464,7 @@ export const SupportTicketsPage = () => {
 
                     {/* Subject */}
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors min-w-0 break-words [overflow-wrap:anywhere]">
-                      {ticket.subject || "Yêu cầu hỗ trợ"}
+                      {ticket.subject || t("supportTickets.defaultSubject")}
                     </h4>
 
                     {/* Message Preview */}
@@ -489,7 +477,7 @@ export const SupportTicketsPage = () => {
                       <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/40 text-xs text-blue-900 dark:text-blue-200 space-y-1 min-w-0">
                         <div className="flex items-center gap-1.5 font-bold text-[11px] text-blue-600 dark:text-blue-400">
                           <FiCheckCircle className="size-3.5 shrink-0" />
-                          <span>Phản hồi từ Ban Quản Trị TienTech:</span>
+                          <span>{t("supportTickets.adminReplyLabel")}</span>
                         </div>
                         <p className="line-clamp-2 italic text-slate-700 dark:text-slate-300 break-words [overflow-wrap:anywhere]">
                           "{ticket.adminReply}"
@@ -498,12 +486,12 @@ export const SupportTicketsPage = () => {
                     ) : ticket.status === "in_progress" ? (
                       <div className="flex items-center gap-1.5 text-[11px] text-blue-600 dark:text-blue-400 font-medium bg-blue-50/50 dark:bg-blue-950/20 p-2 rounded-xl border border-blue-100 dark:border-blue-900/30">
                         <FiLock className="size-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-                        <span>Kỹ thuật viên đang xử lý • Đã khóa chỉnh sửa & hủy</span>
+                        <span>{t("supportTickets.inProgressLockedBanner")}</span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1.5 text-[11px] text-amber-600 dark:text-amber-400">
                         <FiClock className="size-3.5 shrink-0" />
-                        <span>Đang chờ nhân viên kỹ thuật tiếp nhận & xử lý</span>
+                        <span>{t("supportTickets.waitingBanner")}</span>
                       </div>
                     )}
                   </div>
@@ -520,7 +508,7 @@ export const SupportTicketsPage = () => {
                             onClick={() => openEdit(ticket)}
                             className="text-slate-600 hover:text-primary"
                           >
-                            Sửa
+                            {t("supportTickets.editBtn")}
                           </Button>
                           <Button
                             variant="ghost"
@@ -529,13 +517,13 @@ export const SupportTicketsPage = () => {
                             onClick={() => modal.open("delete", ticket.id)}
                             className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                           >
-                            Hủy
+                            {t("supportTickets.cancelBtn")}
                           </Button>
                         </>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-dark-text-secondary font-medium px-1">
                           <FiLock className="size-3 shrink-0" />
-                          <span>{ticket.status === "in_progress" ? "Đã khóa sửa/hủy" : "Đã khóa"}</span>
+                          <span>{ticket.status === "in_progress" ? t("supportTickets.lockedEditCancel") : t("supportTickets.lockedShort")}</span>
                         </span>
                       )}
                     </div>
@@ -546,7 +534,7 @@ export const SupportTicketsPage = () => {
                       icon={<FiEye />}
                       onClick={() => modal.open("detail", ticket)}
                     >
-                      Chi tiết
+                      {t("supportTickets.detailBtn")}
                     </Button>
                   </div>
                 </div>
@@ -572,31 +560,34 @@ export const SupportTicketsPage = () => {
       <Modal
         isOpen={isCreateOpen}
         onClose={() => modal.close()}
-        title="Gửi Yêu Cầu Hỗ Trợ Mới"
-        subtitle="Chúng tôi sẽ phản hồi lại bạn qua hệ thống thông báo chuông và email"
+        title={t("supportTickets.createModalTitle")}
+        subtitle={t("supportTickets.createModalSubtitle")}
         size="lg"
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-              Chủ đề hỗ trợ:
+              {t("supportTickets.subjectLabel")}
             </label>
             <Select
               value={createForm.subject}
               onChange={(e) =>
                 setCreateForm({ ...createForm, subject: e.target.value })
               }
-              options={SUBJECT_OPTIONS}
+              options={SUBJECT_KEYS.map((val) => ({
+                value: val,
+                label: t(`supportTickets.subjects.${val}`),
+              }))}
             />
           </div>
 
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-              Email nhận phản hồi: <span className="text-rose-500">*</span>
+              {t("supportTickets.emailLabel")} <span className="text-rose-500">*</span>
             </label>
             <Input
               type="email"
-              placeholder="ví dụ: email@domain.com"
+              placeholder={t("supportTickets.emailPlaceholder")}
               value={createForm.email}
               onChange={(e) =>
                 setCreateForm({ ...createForm, email: e.target.value })
@@ -607,10 +598,10 @@ export const SupportTicketsPage = () => {
 
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-              Số điện thoại liên hệ (tùy chọn):
+              {t("supportTickets.phoneOptionalLabel")}
             </label>
             <Input
-              placeholder="Ví dụ: 0912345678"
+              placeholder={t("supportTickets.phonePlaceholder")}
               value={createForm.phone}
               onChange={(e) =>
                 setCreateForm({ ...createForm, phone: e.target.value })
@@ -620,11 +611,11 @@ export const SupportTicketsPage = () => {
 
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-              Nội dung câu hỏi / yêu cầu: <span className="text-rose-500">*</span>
+              {t("supportTickets.messageLabel")} <span className="text-rose-500">*</span>
             </label>
             <Textarea
               rows={5}
-              placeholder="Mô tả chi tiết vấn đề bạn đang gặp phải, mã sản phẩm hoặc đơn hàng cần trợ giúp..."
+              placeholder={t("supportTickets.messagePlaceholder")}
               value={createForm.message}
               onChange={(e) =>
                 setCreateForm({ ...createForm, message: e.target.value })
@@ -639,14 +630,14 @@ export const SupportTicketsPage = () => {
               onClick={() => modal.close()}
               disabled={isSubmitting}
             >
-              Hủy bỏ
+              {t("supportTickets.dismiss")}
             </Button>
             <Button
               type="submit"
               variant="primary"
               loading={isSubmitting}
             >
-              Gửi yêu cầu
+              {t("supportTickets.submitBtn")}
             </Button>
           </div>
         </form>
@@ -656,40 +647,40 @@ export const SupportTicketsPage = () => {
       <Modal
         isOpen={Boolean(editTicket)}
         onClose={() => modal.close()}
-        title={`Chỉnh Sửa Yêu Cầu #${editTicket?.ticketCode}`}
-        subtitle="Chỉ chỉnh sửa được khi yêu cầu chưa được xử lý"
+        title={t("supportTickets.editModalTitle", { code: editTicket?.ticketCode || "" })}
+        subtitle={t("supportTickets.editModalSubtitle")}
         size="lg"
       >
         <form onSubmit={handleUpdateSubmit} className="space-y-4">
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-              Chủ đề hỗ trợ:
+              {t("supportTickets.subjectLabel")}
             </label>
             <Input
               value={editForm.subject}
               onChange={(e) =>
                 setEditForm({ ...editForm, subject: e.target.value })
               }
-              placeholder="Nhập tiêu đề / chủ đề..."
+              placeholder={t("supportTickets.subjectPlaceholder")}
             />
           </div>
 
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-              Số điện thoại liên hệ:
+              {t("supportTickets.phoneLabel")}
             </label>
             <Input
               value={editForm.phone}
               onChange={(e) =>
                 setEditForm({ ...editForm, phone: e.target.value })
               }
-              placeholder="Số điện thoại..."
+              placeholder={t("supportTickets.phoneSimplePlaceholder")}
             />
           </div>
 
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-              Nội dung yêu cầu: <span className="text-rose-500">*</span>
+              {t("supportTickets.editMessageLabel")} <span className="text-rose-500">*</span>
             </label>
             <Textarea
               rows={5}
@@ -707,14 +698,14 @@ export const SupportTicketsPage = () => {
               onClick={() => modal.close()}
               disabled={isSubmitting}
             >
-              Hủy bỏ
+              {t("supportTickets.dismiss")}
             </Button>
             <Button
               type="submit"
               variant="primary"
               loading={isSubmitting}
             >
-              Lưu thay đổi
+              {t("supportTickets.saveChanges")}
             </Button>
           </div>
         </form>
@@ -724,7 +715,7 @@ export const SupportTicketsPage = () => {
       <Modal
         isOpen={Boolean(selectedTicket)}
         onClose={closeDetailModal}
-        title={`Yêu cầu #${selectedTicket?.ticketCode}`}
+        title={t("supportTickets.detailModalTitle", { code: selectedTicket?.ticketCode || "" })}
         subtitle={selectedTicket?.subject}
         size="lg"
         footer={
@@ -742,7 +733,7 @@ export const SupportTicketsPage = () => {
                       openEdit(t);
                     }}
                   >
-                    Sửa yêu cầu
+                    {t("supportTickets.editRequestBtn")}
                   </Button>
                   <Button
                     variant="danger"
@@ -750,7 +741,7 @@ export const SupportTicketsPage = () => {
                     icon={<FiTrash2 />}
                     onClick={() => modal.open("delete", selectedTicket.id)}
                   >
-                    Hủy yêu cầu
+                    {t("supportTickets.cancelRequestBtn")}
                   </Button>
                 </div>
               ) : (
@@ -758,14 +749,14 @@ export const SupportTicketsPage = () => {
                   <FiLock className="size-3.5 shrink-0 text-slate-400" />
                   <span>
                     {selectedTicket?.status === "in_progress"
-                      ? "Đã khóa chỉnh sửa & hủy khi đang xử lý"
-                      : "Yêu cầu đã hoàn tất / đã đóng"}
+                      ? t("supportTickets.lockedInProgressFooter")
+                      : t("supportTickets.lockedCompletedFooter")}
                   </span>
                 </div>
               )}
             </div>
             <Button variant="secondary" onClick={closeDetailModal}>
-              Đóng
+              {t("supportTickets.close")}
             </Button>
           </div>
         }
@@ -774,13 +765,13 @@ export const SupportTicketsPage = () => {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-dark-bg border border-slate-200/80 dark:border-dark-border text-xs">
               <div>
-                <span className="text-slate-400 block">Thời gian gửi</span>
+                <span className="text-slate-400 block">{t("supportTickets.sentAt")}</span>
                 <span className="font-bold text-slate-900 dark:text-white">
                   {formatDateTime(selectedTicket.createdAt)}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 block">Trạng thái</span>
+                <span className="text-slate-400 block">{t("supportTickets.statusLabel")}</span>
                 <Badge
                   variant={
                     (STATUS_META[selectedTicket.status] || STATUS_META.open)
@@ -789,10 +780,10 @@ export const SupportTicketsPage = () => {
                   size="sm"
                   dot
                 >
-                  {
+                  {t(
                     (STATUS_META[selectedTicket.status] || STATUS_META.open)
-                      .label
-                  }
+                      .labelKey
+                  )}
                 </Badge>
               </div>
             </div>
@@ -805,10 +796,10 @@ export const SupportTicketsPage = () => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-[13px] text-blue-700 dark:text-blue-300 mb-0.5">
-                    Yêu cầu đang được kỹ thuật viên xử lý
+                    {t("supportTickets.lockNoticeTitle")}
                   </p>
                   <p className="text-slate-600 dark:text-slate-300 leading-relaxed break-words [overflow-wrap:anywhere]">
-                    Để đảm bảo tính nhất quán của quá trình giải quyết, tính năng chỉnh sửa và hủy đã được khóa. Bạn sẽ nhận được thông báo chuông và phản hồi ngay khi có cập nhật mới.
+                    {t("supportTickets.lockNoticeDesc")}
                   </p>
                 </div>
               </div>
@@ -817,7 +808,7 @@ export const SupportTicketsPage = () => {
             {/* User message */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary block">
-                Nội dung câu hỏi / yêu cầu của bạn:
+                {t("supportTickets.yourQuestionLabel")}
               </label>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-200/80 dark:border-dark-border text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
                 {selectedTicket.message}
@@ -827,7 +818,7 @@ export const SupportTicketsPage = () => {
             {/* Admin Response */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-primary block">
-                Phản hồi từ Ban Quản Trị TienTech:
+                {t("supportTickets.adminReplyLabel")}
               </label>
               {selectedTicket.adminReply ? (
                 <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/40 text-sm text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
@@ -835,10 +826,10 @@ export const SupportTicketsPage = () => {
                     <FiCheckCircle className="size-3.5 shrink-0" />
                     <span>
                       {selectedTicket.replier?.username
-                        ? `${selectedTicket.replier.username} đã phản hồi`
-                        : "Đã phản hồi"}
+                        ? t("supportTickets.repliedBy", { name: selectedTicket.replier.username })
+                        : t("supportTickets.repliedDefault")}
                       {selectedTicket.repliedAt &&
-                        ` lúc ${formatDateTime(selectedTicket.repliedAt)}`}
+                        t("supportTickets.repliedAt", { time: formatDateTime(selectedTicket.repliedAt) })}
                     </span>
                   </div>
                   {selectedTicket.adminReply}
@@ -847,15 +838,14 @@ export const SupportTicketsPage = () => {
                 <div className="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/50 dark:border-blue-900/30 text-xs font-medium text-blue-800 dark:text-blue-200 flex items-center gap-2">
                   <FiClock className="size-4 shrink-0 text-blue-600 dark:text-blue-400" />
                   <span>
-                    Kỹ thuật viên đang nghiên cứu và xử lý trường hợp của bạn.
+                    {t("supportTickets.inProgressNote")}
                   </span>
                 </div>
               ) : (
                 <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/30 text-xs font-medium text-amber-800 dark:text-amber-200 flex items-center gap-2">
                   <FiClock className="size-4 shrink-0 text-amber-600" />
                   <span>
-                    Yêu cầu đang được đội ngũ kỹ thuật tiếp nhận và xử lý. Bạn
-                    sẽ nhận được thông báo phản hồi ngay khi có cập nhật mới.
+                    {t("supportTickets.waitingNote")}
                   </span>
                 </div>
               )}
@@ -870,10 +860,10 @@ export const SupportTicketsPage = () => {
         onClose={() => modal.close()}
         onConfirm={confirmDeleteTicket}
         variant="danger"
-        title="Xác nhận hủy yêu cầu hỗ trợ"
-        message="Bạn có chắc chắn muốn hủy yêu cầu hỗ trợ này không? Thao tác này không thể hoàn tác."
-        confirmText="Hủy yêu cầu"
-        cancelText="Đóng"
+        title={t("supportTickets.confirmCancelTitle")}
+        message={t("supportTickets.confirmCancelMsg")}
+        confirmText={t("supportTickets.cancelRequestBtn")}
+        cancelText={t("supportTickets.close")}
         loading={isDeleting}
         isLoading={isDeleting}
       />

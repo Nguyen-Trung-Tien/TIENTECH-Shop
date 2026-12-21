@@ -32,12 +32,12 @@ import { useDocumentMeta } from "../shared/hooks/useDocumentMeta";
 const DRAFT_STORAGE_KEY = "tientech_pc_builder_draft_v1";
 
 const BUILD_SLOTS = [
-  { id: "cpu", label: "CPU — Vi xử lý", keyword: "cpu", estWatts: 105, icon: Cpu },
-  { id: "mainboard", label: "Mainboard — Bo mạch chủ", keyword: "main", estWatts: 50, icon: CircuitBoard },
-  { id: "ram", label: "RAM — Bộ nhớ trong", keyword: "ram", estWatts: 15, icon: MemoryStick },
-  { id: "gpu", label: "GPU — Card đồ họa", keyword: "vga", estWatts: 220, icon: Monitor },
-  { id: "ssd", label: "SSD — Ổ cứng", keyword: "ssd", estWatts: 10, icon: HardDrive },
-  { id: "psu", label: "PSU — Nguồn máy tính", keyword: "psu", estWatts: 0, icon: Zap },
+  { id: "cpu", labelKey: "pcBuilder.slots.cpu", keyword: "cpu", estWatts: 105, icon: Cpu },
+  { id: "mainboard", labelKey: "pcBuilder.slots.mainboard", keyword: "main", estWatts: 50, icon: CircuitBoard },
+  { id: "ram", labelKey: "pcBuilder.slots.ram", keyword: "ram", estWatts: 15, icon: MemoryStick },
+  { id: "gpu", labelKey: "pcBuilder.slots.gpu", keyword: "vga", estWatts: 220, icon: Monitor },
+  { id: "ssd", labelKey: "pcBuilder.slots.ssd", keyword: "ssd", estWatts: 10, icon: HardDrive },
+  { id: "psu", labelKey: "pcBuilder.slots.psu", keyword: "psu", estWatts: 0, icon: Zap },
 ];
 
 const getProductThumb = (product) =>
@@ -113,7 +113,7 @@ const PCBuilderPage = () => {
     const pickedItems = Object.values(selected).filter(Boolean);
     if (pickedItems.length === 0) return;
     if (!user?.id) {
-      showErrorToast("Vui lòng đăng nhập để thêm cấu hình vào giỏ hàng.");
+      showErrorToast(t("pcBuilder.loginRequiredCart"));
       navigate("/login");
       return;
     }
@@ -135,16 +135,18 @@ const PCBuilderPage = () => {
         .map((p) => p.name);
 
       if (succeeded > 0 && failedNames.length === 0) {
-        showSuccessToast(`Đã thêm ${succeeded} sản phẩm vào giỏ hàng!`);
+        showSuccessToast(t("pcBuilder.addedAllSuccess", { count: succeeded }));
         navigate("/cart");
       } else if (succeeded > 0) {
         showErrorToast(
-          `Đã thêm ${succeeded}/${pickedItems.length} sản phẩm. Không thêm được: ${failedNames.join(", ")} (hết hàng hoặc cần chọn phiên bản ở trang chi tiết).`,
+          t("pcBuilder.addedPartial", {
+            succeeded,
+            total: pickedItems.length,
+            failed: failedNames.join(", "),
+          }),
         );
       } else {
-        showErrorToast(
-          "Không thể thêm các sản phẩm đã chọn vào giỏ (hết hàng hoặc cần chọn phiên bản ở trang chi tiết sản phẩm).",
-        );
+        showErrorToast(t("pcBuilder.addAllFailed"));
       }
     } finally {
       setAddingAll(false);
@@ -248,19 +250,19 @@ const PCBuilderPage = () => {
 
   const handleCopySummary = async () => {
     const lines = [
-      "Cấu hình Build PC — TienTech Shop",
+      t("pcBuilder.summaryHeader"),
       ...BUILD_SLOTS.map((slot) => {
         const p = selected[slot.id];
-        return `- ${slot.label}: ${p ? `${p.name} (${formatCurrency(calculateFinalPrice(p))})` : "Chưa chọn"}`;
+        return `- ${t(slot.labelKey)}: ${p ? `${p.name} (${formatCurrency(calculateFinalPrice(p))})` : t("pcBuilder.notSelected")}`;
       }),
-      `Tổng dự kiến: ${formatCurrency(totalPrice)}`,
-      `Công suất ước tính: ~${estimatedWattage}W (Khuyến nghị nguồn từ ${recommendedPsu}W)`,
+      t("pcBuilder.summaryTotal", { price: formatCurrency(totalPrice) }),
+      t("pcBuilder.summaryPower", { watts: estimatedWattage, psu: recommendedPsu }),
     ];
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
-      showSuccessToast("Đã sao chép cấu hình để chia sẻ!");
+      showSuccessToast(t("pcBuilder.copySuccess"));
     } catch {
-      showErrorToast("Không thể sao chép cấu hình.");
+      showErrorToast(t("pcBuilder.copyError"));
     }
   };
 
@@ -275,10 +277,10 @@ const PCBuilderPage = () => {
               <span>PC BUILDER STUDIO</span>
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              Xây dựng cấu hình PC & Combo thông minh
+              {t("pcBuilder.title")}
             </h1>
             <p className="text-sm text-[var(--text-secondary)]">
-              Chọn từng linh kiện hoặc thiết bị, tự động lưu bản nháp, ước tính công suất nguồn và tổng chi phí.
+              {t("pcBuilder.subtitle")}
             </p>
           </div>
 
@@ -290,7 +292,7 @@ const PCBuilderPage = () => {
               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] disabled:opacity-40 cursor-pointer transition-colors"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Làm mới</span>
+              <span>{t("pcBuilder.refreshBtn")}</span>
             </button>
             <button
               type="button"
@@ -299,7 +301,7 @@ const PCBuilderPage = () => {
               className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 cursor-pointer transition-colors"
             >
               <Share2 className="size-3.5" aria-hidden="true" />
-              <span>Sao chép cấu hình</span>
+              <span>{t("pcBuilder.copyBtn")}</span>
             </button>
           </div>
         </section>
@@ -342,7 +344,7 @@ const PCBuilderPage = () => {
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-secondary)] truncate">
-                          {slot.label}
+                          {t(slot.labelKey)}
                         </p>
                       </div>
                       {picked ? (
@@ -353,14 +355,14 @@ const PCBuilderPage = () => {
                           <Link
                             to={`/product-detail/${picked.slug || picked.id}`}
                             className="text-[var(--accent-primary)] hover:underline shrink-0"
-                            title="Xem chi tiết"
+                            title={t("pcBuilder.viewDetailTitle")}
                           >
                             <ExternalLink className="size-3.5" aria-hidden="true" />
                           </Link>
                         </div>
                       ) : (
                         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                          Chưa chọn thiết bị
+                          {t("pcBuilder.noDevicePicked")}
                         </p>
                       )}
                     </div>
@@ -382,13 +384,13 @@ const PCBuilderPage = () => {
                       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold bg-[var(--text-primary)] text-[var(--surface-0)] hover:opacity-90 cursor-pointer"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
-                      <span>{picked ? "Đổi" : "Chọn"}</span>
+                      <span>{picked ? t("pcBuilder.changeBtn") : t("pcBuilder.pickBtn")}</span>
                     </button>
                     {picked && (
                       <button
                         type="button"
                         onClick={() => handleRemove(slot.id)}
-                        aria-label={`Xóa ${slot.label}`}
+                        aria-label={t("pcBuilder.removeSlotAria", { label: t(slot.labelKey) })}
                         className="size-8 rounded-lg inline-flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 cursor-pointer"
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
@@ -404,7 +406,7 @@ const PCBuilderPage = () => {
           <aside className="lg:col-span-4 lg:sticky lg:top-24 h-fit rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] p-5 space-y-5">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                Tóm tắt cấu hình
+                {t("pcBuilder.summaryTitle")}
               </h2>
               <span className="text-[11px] font-mono font-bold tabular-nums px-2 py-0.5 rounded-md bg-[var(--surface-2)] text-[var(--text-primary)]">
                 {chosenCount}/{BUILD_SLOTS.length}
@@ -432,7 +434,7 @@ const PCBuilderPage = () => {
             {/* PSU Wattage Meter */}
             <div className="p-3.5 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[var(--text-secondary)]">Công suất ước tính</span>
+                <span className="text-[var(--text-secondary)]">{t("pcBuilder.estimatedPower")}</span>
                 <span className="font-mono font-bold tabular-nums text-amber-600 dark:text-amber-400">
                   {estimatedWattage > 0 ? `~${estimatedWattage}W` : "0W"}
                 </span>
@@ -446,9 +448,9 @@ const PCBuilderPage = () => {
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
-                    <span>Nguồn khuyến nghị</span>
+                    <span>{t("pcBuilder.recommendedPsu")}</span>
                     <span className="font-bold text-[var(--text-primary)]">
-                      Từ {recommendedPsu}W
+                      {t("pcBuilder.fromWatts", { watts: recommendedPsu })}
                     </span>
                   </div>
                 </>
@@ -467,15 +469,14 @@ const PCBuilderPage = () => {
                   <>
                     <AlertTriangle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      Gợi ý: Bạn chưa chọn PSU (Nguồn). Nên chọn nguồn tối thiểu{" "}
-                      {recommendedPsu}W.
+                      {t("pcBuilder.powerHintNoPsu", { watts: recommendedPsu })}
                     </span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      Cấu hình đã có nguồn điện. Vui lòng đối chiếu socket CPU & Mainboard trước khi đặt.
+                      {t("pcBuilder.powerHintOk")}
                     </span>
                   </>
                 )}
@@ -484,7 +485,7 @@ const PCBuilderPage = () => {
 
             <div className="pt-4 border-t border-[var(--border-subtle)] space-y-1">
               <p className="text-xs text-[var(--text-secondary)]">
-                Tổng chi phí dự kiến
+                {t("pcBuilder.totalCostLabel")}
               </p>
               <p className="text-2xl font-extrabold font-mono tabular-nums text-[var(--accent-primary)]">
                 {formatCurrency(totalPrice)}
@@ -499,19 +500,19 @@ const PCBuilderPage = () => {
                 className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 cursor-pointer transition-colors"
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
-                <span>{addingAll ? "Đang thêm..." : "Thêm tất cả vào giỏ"}</span>
+                <span>{addingAll ? t("pcBuilder.addingAll") : t("pcBuilder.addAllToCart")}</span>
               </button>
               <Link
                 to="/compare"
                 className="w-full text-center h-9 inline-flex items-center justify-center px-4 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
               >
-                So sánh sản phẩm
+                {t("pcBuilder.compareBtn")}
               </Link>
               <Link
                 to="/contact"
                 className="w-full text-center h-9 inline-flex items-center justify-center px-4 rounded-lg text-xs font-semibold bg-[var(--text-primary)] text-[var(--surface-0)] hover:opacity-90 transition-opacity"
               >
-                Nhờ kỹ thuật viên tư vấn
+                {t("pcBuilder.consultBtn")}
               </Link>
             </div>
           </aside>
@@ -521,8 +522,8 @@ const PCBuilderPage = () => {
         <Modal
           isOpen={Boolean(pickerSlot)}
           onClose={() => setPickerSlot(null)}
-          title={pickerSlot ? `Chọn ${pickerSlot.label}` : ""}
-          subtitle="Chọn từ danh mục sản phẩm hiện có của TienTech"
+          title={pickerSlot ? t("pcBuilder.pickerTitle", { label: t(pickerSlot.labelKey) }) : ""}
+          subtitle={t("pcBuilder.pickerSubtitle")}
           size="2xl"
           bodyClassName="!p-0 flex flex-col"
         >
@@ -539,7 +540,7 @@ const PCBuilderPage = () => {
                     autoFocus
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Tìm tên sản phẩm, thương hiệu..."
+                    placeholder={t("pcBuilder.pickerSearchPlaceholder")}
                     className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)]"
                   />
                 </div>
@@ -550,14 +551,11 @@ const PCBuilderPage = () => {
                     onChange={(e) => setShowAllInPicker(e.target.checked)}
                     className="rounded border-[var(--border-strong)]"
                   />
-                  Hiển thị tất cả sản phẩm (bỏ lọc theo nhóm linh kiện)
+                  {t("pcBuilder.pickerShowAll")}
                 </label>
                 {usedSlotFallback && !showAllInPicker && (
                   <p className="text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
-                    Kho hiện chưa có linh kiện nhóm{" "}
-                    <strong>{pickerSlot.keyword.toUpperCase()}</strong>. Hãy tick
-                    “Hiển thị tất cả sản phẩm” nếu bạn muốn ghép combo thủ công từ
-                    sản phẩm khác.
+                    {t("pcBuilder.pickerFallbackHint", { keyword: pickerSlot.keyword.toUpperCase() })}
                   </p>
                 )}
               </div>
@@ -575,22 +573,22 @@ const PCBuilderPage = () => {
                 ) : isError ? (
                   <div className="py-10 text-center space-y-3">
                     <p className="text-sm text-rose-500">
-                      Không thể tải danh sách linh kiện.
+                      {t("pcBuilder.pickerLoadError")}
                     </p>
                     <button
                       type="button"
                       onClick={() => refetch()}
                       className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-white cursor-pointer"
                     >
-                      Thử lại
+                      {t("pcBuilder.pickerRetry")}
                     </button>
                   </div>
                 ) : filteredProducts.length === 0 ? (
                   <div className="py-10 text-center space-y-2">
                     <p className="text-sm font-semibold text-[var(--text-primary)]">
                       {usedSlotFallback && !showAllInPicker
-                        ? `Chưa có dữ liệu linh kiện nhóm ${pickerSlot.keyword.toUpperCase()} trong kho`
-                        : "Không tìm thấy sản phẩm phù hợp."}
+                        ? t("pcBuilder.pickerNoCategoryItems", { keyword: pickerSlot.keyword.toUpperCase() })
+                        : t("pcBuilder.pickerNoResults")}
                     </p>
                     {usedSlotFallback && !showAllInPicker && (
                       <button
@@ -598,7 +596,7 @@ const PCBuilderPage = () => {
                         onClick={() => setShowAllInPicker(true)}
                         className="mt-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
                       >
-                        Hiển thị tất cả sản phẩm để ghép combo
+                        {t("pcBuilder.pickerShowAllBtn")}
                       </button>
                     )}
                   </div>
@@ -627,7 +625,7 @@ const PCBuilderPage = () => {
                               {product.name}
                             </p>
                             <p className="text-xs font-mono text-[var(--text-muted)]">
-                              Còn hàng: {product.totalStock ?? 0}
+                              {t("pcBuilder.inStockCount", { count: product.totalStock ?? 0 })}
                             </p>
                           </div>
                         </div>

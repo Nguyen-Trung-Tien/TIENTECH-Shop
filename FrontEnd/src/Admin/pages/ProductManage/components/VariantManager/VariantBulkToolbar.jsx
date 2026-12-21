@@ -72,7 +72,7 @@ const VariantBulkToolbar = ({ variantsCount, onApplyBulk }) => {
             type="number"
             min="0"
             className="input-modern h-9 pl-7 text-xs font-bold bg-white dark:bg-dark-bg border-amber-200"
-            placeholder="Kho..."
+            placeholder={t("products.bulkStockPlaceholder")}
             value={bulkStock}
             onChange={(e) => setBulkStock(e.target.value)}
           />

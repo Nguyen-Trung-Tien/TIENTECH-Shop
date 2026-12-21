@@ -17,7 +17,7 @@ import { useModalState } from "../../../features/shared/hooks/useModalState";
 import AdminPageShell from "../../components/AdminPageShell";
 
 const ReviewPage = () => {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const deleteModal = useModalState();
@@ -202,11 +202,11 @@ const ReviewPage = () => {
             }}
           >
             <option value="" className="dark:bg-dark-surface">
-              Lọc theo sao
+              {t("reviews.filterRating")}
             </option>
             {[5, 4, 3, 2, 1].map((r) => (
               <option key={r} value={r} className="dark:bg-dark-surface">
-                {r} Sao
+                {t("reviews.starOption", { count: r })}
               </option>
             ))}
           </select>
@@ -222,13 +222,13 @@ const ReviewPage = () => {
             }}
           >
             <option value="" className="dark:bg-dark-surface">
-              Trạng thái
+              {t("reviews.filterStatus")}
             </option>
             <option value="approved" className="dark:bg-dark-surface">
-              Đã duyệt
+              {t("reviews.statusApproved")}
             </option>
             <option value="pending" className="dark:bg-dark-surface">
-              Chờ duyệt
+              {t("reviews.statusPending")}
             </option>
           </select>
         </div>
@@ -241,7 +241,7 @@ const ReviewPage = () => {
           }}
           className="h-9 px-3.5 bg-[var(--surface-2)] text-[var(--text-secondary)] rounded-md text-xs font-semibold hover:text-[var(--text-primary)] transition-colors border border-[var(--border-subtle)] cursor-pointer"
         >
-          Reset
+          {t("reviews.resetBtn")}
         </button>
       </div>
 
@@ -352,7 +352,7 @@ const ReviewPage = () => {
 
                 <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-[0.2em] mb-8">
                   <FiCalendar className="size-3.5 shrink-0" />
-                  {new Date(review.createdAt).toLocaleDateString("vi-VN")}
+                  {new Date(review.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}
                 </div>
 
                 {/* Replies Area */}
@@ -398,7 +398,7 @@ const ReviewPage = () => {
                         }
                         className="px-2.5 py-1 text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 rounded-lg hover:bg-indigo-500 hover:text-white transition border border-indigo-100 dark:border-indigo-900/30"
                       >
-                        Lịch sự & Cảm ơn
+                        {t("reviews.tplThanksLabel")}
                       </button>
                       <button
                         type="button"
@@ -411,27 +411,26 @@ const ReviewPage = () => {
                         }
                         className="px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 rounded-lg hover:bg-emerald-500 hover:text-white transition border border-emerald-100 dark:border-emerald-900/30"
                       >
-                        Thân thiện & Tích cực
+                        {t("reviews.tplWelcomeLabel")}
                       </button>
                       <button
                         type="button"
                         onClick={() =>
                           setReplyInputs((prev) => ({
                             ...prev,
-                            [review.id]:
-                              "TIENTECH chân thành xin lỗi vì trải nghiệm chưa hoàn hảo. Bộ phận CSKH đã ghi nhận và sẽ liên hệ hỗ trợ bạn ngay!",
+                            [review.id]: t("reviews.tplApologyText"),
                           }))
                         }
                         className="px-2.5 py-1 text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 rounded-lg hover:bg-amber-500 hover:text-white transition border border-amber-100 dark:border-amber-900/30"
                       >
-                        Hỗ trợ & Xin lỗi
+                        {t("reviews.tplApologyLabel")}
                       </button>
                     </div>
 
                     <div className="relative">
                       <input
                         type="text"
-                        placeholder="Nhập phản hồi hệ thống (hoặc chọn gợi ý AI)..."
+                        placeholder={t("reviews.replyPlaceholder")}
                         value={replyInputs[review.id] || ""}
                         onChange={(e) =>
                           setReplyInputs((prev) => ({
@@ -447,7 +446,7 @@ const ReviewPage = () => {
                       <button
                         type="button"
                         onClick={() => handleCreateReply(review.id)}
-                        aria-label="Gửi phản hồi"
+                        aria-label={t("reviews.sendReplyAria")}
                         className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 sm:size-8 bg-primary text-white rounded-xl flex items-center justify-center hover:bg-slate-800 transition-all shadow-md cursor-pointer"
                       >
                         <FiSend className="size-4" />
@@ -476,13 +475,13 @@ const ReviewPage = () => {
         isOpen={deleteModal.isOpen("delete-review") || deleteModal.isOpen("delete-reply")}
         onClose={() => !deleting && deleteModal.close()}
         onConfirm={handleConfirmDelete}
-        title={deleteModal.isOpen("delete-reply") ? "Xóa phản hồi?" : "Xóa đánh giá?"}
+        title={deleteModal.isOpen("delete-reply") ? t("reviews.deleteReplyTitle") : t("reviews.deleteReviewTitle")}
         message={
           deleteModal.isOpen("delete-reply")
-            ? "Phản hồi của quản trị viên sẽ bị xóa khỏi đánh giá này."
-            : "Hành động này không thể hoàn tác. Toàn bộ nội dung đánh giá và phản hồi sẽ biến mất."
+            ? t("reviews.deleteReplyMsg")
+            : t("reviews.deleteReviewMsg")
         }
-        confirmText="Đồng ý xóa"
+        confirmText={t("reviews.confirmDelete")}
         variant="danger"
         loading={deleting}
         icon={FiTrash2}

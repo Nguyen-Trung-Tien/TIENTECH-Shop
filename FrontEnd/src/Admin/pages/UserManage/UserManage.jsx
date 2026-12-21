@@ -84,8 +84,8 @@ const UserManage = () => {
             checked={selectableCount > 0 && selectedIds.length === selectableCount}
             onChange={handleToggleSelectAll}
             className="rounded text-primary focus:ring-primary size-4 cursor-pointer"
-            title="Chọn tất cả trang này"
-            aria-label="Chọn tất cả trang này"
+            title={t("admin:usersUi.selectAllTitle")}
+            aria-label={t("admin:usersUi.selectAllTitle")}
           />
         </div>
       ),
@@ -98,13 +98,13 @@ const UserManage = () => {
             onChange={() => handleToggleSelect(item.id)}
             disabled={currentUser?.id === item.id}
             className="rounded text-primary focus:ring-primary size-4 cursor-pointer disabled:opacity-40"
-            aria-label={`Chọn người dùng ${item.username}`}
+            aria-label={t("admin:usersUi.selectUserAria", { username: item.username })}
           />
         </div>
       ),
     },
     {
-      header: "Thành viên",
+      header: t("admin:usersUi.colMember"),
       render: (item) => (
         <div className="flex items-center gap-2.5 min-w-0">
           <MediaThumb
@@ -125,7 +125,7 @@ const UserManage = () => {
               </p>
               {currentUser?.id === item.id && (
                 <span className="px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-primary/10 text-primary uppercase">
-                  Bạn
+                  {t("admin:usersUi.youBadge")}
                 </span>
               )}
             </div>
@@ -137,7 +137,7 @@ const UserManage = () => {
       ),
     },
     {
-      header: "Liên hệ",
+      header: t("admin:usersUi.colContact"),
       render: (item) => (
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-dark-text-secondary truncate">
@@ -154,7 +154,7 @@ const UserManage = () => {
       ),
     },
     {
-      header: "Hạng TV",
+      header: t("admin:usersUi.colRank"),
       render: (item) => (
         <span
           className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
@@ -165,16 +165,16 @@ const UserManage = () => {
                 : "bg-slate-100 dark:bg-dark-bg text-slate-500 dark:text-dark-text-secondary"
           }`}
         >
-          {item.rank || "Đồng"}
+          {item.rank || t("admin:usersUi.rankBronzeDefault")}
         </span>
       ),
     },
     {
-      header: "Vai trò",
+      header: t("admin:usersUi.colRole"),
       render: (item) => {
         const roleKey = String(item.role || "customer").toLowerCase();
         const badgeClass = ROLE_BADGE_STYLES[roleKey] || ROLE_BADGE_STYLES.customer;
-        const label = ROLE_LABELS[roleKey] || roleKey;
+        const label = t(`admin:roles.${roleKey}`, ROLE_LABELS[roleKey] || roleKey);
         return (
           <span
             className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${badgeClass}`}
@@ -185,7 +185,7 @@ const UserManage = () => {
       },
     },
     {
-      header: "Trạng thái",
+      header: t("admin:usersUi.colStatus"),
       render: (item) => {
         const info = getUserStatusDisplay(item);
         return (
@@ -276,7 +276,7 @@ const UserManage = () => {
       <GenericAdminModal
         show={showModal}
         onClose={handleCloseModal}
-        title="Người dùng"
+        title={t("admin:usersUi.modalEntityTitle")}
         editingItem={editUser}
         fields={formFields}
         onSave={onSaveUser}
@@ -287,10 +287,10 @@ const UserManage = () => {
         show={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={confirmDelete}
-        title="Xác nhận xóa tài khoản"
+        title={t("admin:usersUi.deleteConfirmTitle")}
         variant="danger"
         loading={deleting}
-        message={`Bạn có chắc chắn muốn xóa tài khoản "${deletingItem?.username}"? Mọi dữ liệu liên quan sẽ bị mất.`}
+        message={t("admin:usersUi.deleteConfirmMessage", { username: deletingItem?.username })}
       />
 
       <UserStatusModals

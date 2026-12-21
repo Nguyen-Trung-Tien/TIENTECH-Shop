@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import i18n from "../../../../i18n";
 import {
   showErrorToast,
   showSuccessToast,
@@ -26,7 +28,7 @@ const initialFormState = {
   imageFile: null,
   specifications: {},
   attributes: {},
-  options: [{ name: "Màu sắc", code: "color", values: [""] }],
+  options: [{ name: i18n.t("admin:products.defaultOptionColor"), code: "color", values: [""] }],
   variants: [],
 };
 
@@ -52,7 +54,7 @@ export const normalizeVariantAttributes = (v) => {
   if (rawAttrs.length > 0) {
     rawAttrs.forEach((item) => {
       const key =
-        item.attribute?.name || item.attributeName || item.name || item.attribute?.code || "Thuộc tính";
+        item.attribute?.name || item.attributeName || item.name || item.attribute?.code || i18n.t("admin:products.defaultAttrName");
       const val = typeof item === "object" && item !== null ? item.value : item;
       if (key && val != null) {
         result[String(key).trim()] = String(val).trim();
@@ -102,7 +104,7 @@ export const normalizeVariantAttributes = (v) => {
   if (Array.isArray(attrValues) && attrValues.length > 0) {
     attrValues.forEach((item) => {
       const key =
-        item.attribute?.name || item.attributeName || item.name || item.attribute?.code || "Thuộc tính";
+        item.attribute?.name || item.attributeName || item.name || item.attribute?.code || i18n.t("admin:products.defaultAttrName");
       const val = typeof item === "object" && item !== null ? item.value : item;
       if (key && val != null) {
         result[String(key).trim()] = String(val).trim();
@@ -146,6 +148,7 @@ export const extractOptionsFromVariants = (variantsList = []) => {
 };
 
 export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
+  const { t } = useTranslation("admin");
   const [formData, setFormData] = useState(initialFormState);
   const [imagePreview, setImagePreview] = useState(null);
   // Release blob URL when the primary image preview changes or unmounts
@@ -240,7 +243,7 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
     const mergedAttrs = { ...normalizedSpecs, ...productAttrs };
 
     // Extract options if explicitly stored in product
-    let parsedOptions = [{ name: "Màu sắc", code: "color", values: [""] }];
+    let parsedOptions = [{ name: i18n.t("admin:products.defaultOptionColor"), code: "color", values: [""] }];
     if (product.options) {
       let rawOpt = product.options;
       if (typeof rawOpt === "string") {
@@ -361,7 +364,7 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
   // AI Description Generator
   const handleGenerateDesc = async () => {
     if (!formData.name?.trim()) {
-      showWarningToast("Vui lòng nhập Tên sản phẩm trước khi tạo mô tả bằng AI!");
+      showWarningToast(t("products.aiWarnNameRequired"));
       return;
     }
     setIsGeneratingDesc(true);
@@ -373,13 +376,13 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
       const res = await generateProductDescriptionApi(formData.name, keywords);
       if (res.errCode === 0) {
         setFormData((prev) => ({ ...prev, description: res.data }));
-        showSuccessToast("Đã tự động tạo mô tả sản phẩm bằng AI!");
+        showSuccessToast(t("products.aiDescSuccess"));
       } else {
-        showErrorToast(res.errMessage, "Không thể tạo mô tả bằng AI");
+        showErrorToast(res.errMessage, t("products.aiDescError"));
       }
     } catch (e) {
       console.error(e);
-      showErrorToast(e, "Lỗi kết nối khi gọi dịch vụ AI");
+      showErrorToast(e, t("products.aiDescNetworkError"));
     } finally {
       setIsGeneratingDesc(false);
     }
@@ -389,23 +392,23 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
   const validateForm = () => {
     const newErrors = {};
     if (!formData.name?.trim()) {
-      newErrors.name = "Tên sản phẩm không được để trống";
+      newErrors.name = t("products.validNameRequired");
     }
     if (!formData.price || Number(formData.price) < 0) {
-      newErrors.price = "Giá bán không hợp lệ (phải ≥ 0)";
+      newErrors.price = t("products.validPriceInvalid");
     }
 
     // Variant Validation
     if (formData.hasVariants) {
       const activeVariants = (formData.variants && formData.variants.length > 0) ? formData.variants : variants;
       if (!activeVariants || activeVariants.length === 0) {
-        newErrors.variants = "Cần ít nhất 1 phiên bản biến thể hoặc tắt chế độ Biến thể";
+        newErrors.variants = t("products.validVariantsRequired");
       } else {
         const invalidVariants = activeVariants.filter(
           (v) => !v.sku?.trim() || v.price === "" || Number(v.price) < 0
         );
         if (invalidVariants.length > 0) {
-          newErrors.variants = "Một số phiên bản biến thể chưa nhập SKU hoặc Giá bán hợp lệ";
+          newErrors.variants = t("products.validVariantsInvalid");
         }
       }
     }
@@ -413,14 +416,14 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
     // Flash Sale Validation
     if (formData.isFlashSale) {
       if (!formData.flashSalePrice || Number(formData.flashSalePrice) <= 0) {
-        newErrors.flashSalePrice = "Giá Flash Sale phải lớn hơn 0";
+        newErrors.flashSalePrice = t("products.validFlashSalePricePositive");
       }
       if (Number(formData.flashSalePrice) >= Number(formData.price)) {
-        newErrors.flashSalePrice = "Giá Flash Sale phải nhỏ hơn giá cơ bản";
+        newErrors.flashSalePrice = t("products.validFlashSalePriceLower");
       }
       if (formData.flashSaleStart && formData.flashSaleEnd) {
         if (new Date(formData.flashSaleEnd) <= new Date(formData.flashSaleStart)) {
-          newErrors.flashSaleEnd = "Thời gian kết thúc phải sau thời gian bắt đầu";
+          newErrors.flashSaleEnd = t("products.validFlashSaleEndAfterStart");
         }
       }
     }
@@ -434,7 +437,7 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
     if (e) e.preventDefault();
 
     if (!validateForm()) {
-      showErrorToast("Vui lòng kiểm tra lại thông tin bị lỗi!");
+      showErrorToast(t("products.submitValidationError"));
       if (errors.name || errors.price) setModalTab("basic");
       else if (errors.variants) setModalTab("variants");
       else if (errors.flashSalePrice || errors.flashSaleEnd) setModalTab("flashsale");
@@ -506,17 +509,17 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
 
       if (res.errCode === 0) {
         showSuccessToast(
-          editProduct ? "Đã cập nhật sản phẩm thành công!" : "Tạo sản phẩm thành công!"
+          editProduct ? t("products.updateSuccess") : t("products.createSuccess")
         );
         resetForm();
         if (onSuccess) onSuccess();
         if (onClose) onClose();
       } else {
-        showErrorToast(res.errMessage, "Thao tác thất bại");
+        showErrorToast(res.errMessage, t("products.saveError"));
       }
     } catch (error) {
       console.error("Submit product form error:", error);
-      showErrorToast(error, "Lỗi hệ thống khi lưu sản phẩm");
+      showErrorToast(error, t("products.saveSystemError"));
     } finally {
       setSaving(false);
     }

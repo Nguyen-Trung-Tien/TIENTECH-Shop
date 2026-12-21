@@ -15,15 +15,10 @@ import { getAllProductApi } from "../../../api/productApi";
 import { getVariantsByProduct } from "../../../api/variantApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
-const REASON_LABELS = {
-  order_created: "Tạo đơn hàng",
-  order_cancelled: "Hủy đơn hàng",
-  order_returned: "Hoàn trả hàng",
-  manual_adjustment: "Điều chỉnh thủ công",
-};
+const REASON_KEYS = ["order_created", "order_cancelled", "order_returned", "manual_adjustment"];
 
 const InventoryManage = () => {
-  const { t } = useTranslation(["features", "common"]);
+  const { t, i18n } = useTranslation(["features", "admin", "common"]);
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [reasonFilter, setReasonFilter] = useState("all");
@@ -121,7 +116,7 @@ const InventoryManage = () => {
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? t("common:loading", "Đang tải...") : t("features:adminInventory.refresh")}
+            {isFetching ? t("admin:commonActions.loading") : t("features:adminInventory.refresh")}
           </button>
           <button
             type="button"
@@ -136,7 +131,7 @@ const InventoryManage = () => {
       filters={
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
           <div className="flex flex-wrap gap-1.5">
-            {["all", ...Object.keys(REASON_LABELS)].map((k) => (
+            {["all", ...REASON_KEYS].map((k) => (
               <button
                 key={k}
                 type="button"
@@ -150,7 +145,7 @@ const InventoryManage = () => {
                     : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
                 }`}
               >
-                {k === "all" ? "Tất cả" : REASON_LABELS[k]}
+                {k === "all" ? t("admin:inventory.all") : t(`admin:inventory.reasons.${k}`)}
               </button>
             ))}
           </div>
@@ -163,7 +158,7 @@ const InventoryManage = () => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Tìm tên sản phẩm..."
+              placeholder={t("admin:inventory.searchPlaceholder")}
               className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
           </div>
@@ -178,30 +173,30 @@ const InventoryManage = () => {
             ))}
           </div>
         ) : isError ? (
-          <div className="p-10 text-center text-sm text-rose-500">Không thể tải lịch sử kho hàng.</div>
+          <div className="p-10 text-center text-sm text-rose-500">{t("admin:inventory.loadError")}</div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <Boxes className="size-9 mx-auto text-[var(--adm-text-3)]" />
-            <p className="text-sm text-[var(--adm-text-2)]">Chưa có biến động tồn kho nào.</p>
+            <p className="text-sm text-[var(--adm-text-2)]">{t("admin:inventory.empty")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
-                  <th className="py-3 px-4">Thời gian</th>
-                  <th className="py-3 px-4">Sản phẩm</th>
-                  <th className="py-3 px-4">Biến động</th>
-                  <th className="py-3 px-4">Trước → Sau</th>
-                  <th className="py-3 px-4">Lý do</th>
-                  <th className="py-3 px-4">Ghi chú</th>
+                  <th className="py-3 px-4">{t("admin:inventory.colTime")}</th>
+                  <th className="py-3 px-4">{t("admin:inventory.colProduct")}</th>
+                  <th className="py-3 px-4">{t("admin:inventory.colChange")}</th>
+                  <th className="py-3 px-4">{t("admin:inventory.colBeforeAfter")}</th>
+                  <th className="py-3 px-4">{t("admin:inventory.colReason")}</th>
+                  <th className="py-3 px-4">{t("admin:inventory.colNote")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--adm-border)]">
                 {items.map((log) => (
                   <tr key={log.id} className="hover:bg-[var(--adm-surface-2)]/40">
                     <td className="py-3 px-4 text-xs text-[var(--adm-text-3)] whitespace-nowrap">
-                      {new Date(log.createdAt).toLocaleString("vi-VN")}
+                      {new Date(log.createdAt).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")}
                     </td>
                     <td className="py-3 px-4">
                       <div className="font-medium text-[var(--adm-text-1)]">{log.product?.name || `#${log.productId}`}</div>
@@ -216,10 +211,10 @@ const InventoryManage = () => {
                       {log.stockBefore} → {log.stockAfter}
                     </td>
                     <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">
-                      {REASON_LABELS[log.reason] || log.reason}
+                      {REASON_KEYS.includes(log.reason) ? t(`admin:inventory.reasons.${log.reason}`) : log.reason}
                     </td>
                     <td className="py-3 px-4 text-xs text-[var(--adm-text-3)] max-w-xs truncate">
-                      {log.note || (log.order?.orderCode ? `Đơn ${log.order.orderCode}` : "—")}
+                      {log.note || (log.order?.orderCode ? t("admin:inventory.orderNote", { code: log.order.orderCode }) : "—")}
                     </td>
                   </tr>
                 ))}
@@ -241,21 +236,21 @@ const InventoryManage = () => {
       <Modal
         isOpen={adjustOpen}
         onClose={() => setAdjustOpen(false)}
-        title="Điều chỉnh tồn kho thủ công"
-        subtitle="Ghi nhận phiếu nhập/xuất/kiểm kê kho có lưu vết lịch sử."
+        title={t("admin:inventory.adjustModalTitle")}
+        subtitle={t("admin:inventory.adjustModalSubtitle")}
         size="md"
         loading={adjustMutation.isPending}
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setAdjustOpen(false)}>
-              Hủy
+              {t("admin:inventory.cancel")}
             </Button>
             <Button
               type="submit"
               form="inventory-adjust-form"
               loading={adjustMutation.isPending}
             >
-              Xác nhận
+              {t("admin:inventory.confirm")}
             </Button>
           </>
         }
@@ -274,11 +269,11 @@ const InventoryManage = () => {
           className="space-y-3"
         >
           <ModalGuideBanner>
-            Nhập số <strong>dương</strong> (VD: <code>+10</code>) để nhập thêm kho, hoặc số <strong>âm</strong> (VD: <code>-2</code>) để xuất giảm. Tồn kho sau điều chỉnh không được nhỏ hơn 0.
+            {t("admin:inventory.adjustGuidePrefix")} <strong>{t("admin:inventory.adjustGuidePos")}</strong> {t("admin:inventory.adjustGuidePosEx")} <strong>{t("admin:inventory.adjustGuideNeg")}</strong> {t("admin:inventory.adjustGuideNegEx")}
           </ModalGuideBanner>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Sản phẩm <span className="text-rose-500">*</span>
+              {t("admin:inventory.productLabel")} <span className="text-rose-500">*</span>
             </label>
             <select
               required
@@ -289,11 +284,11 @@ const InventoryManage = () => {
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
             >
               <option value="">
-                {loadingProducts ? "Đang tải sản phẩm..." : "-- Chọn sản phẩm --"}
+                {loadingProducts ? t("admin:inventory.loadingProducts") : t("admin:inventory.selectProductOpt")}
               </option>
               {productOptions.map((p) => (
                 <option key={p.id} value={p.id}>
-                  #{p.id} — {p.name} (Tồn: {p.totalStock ?? 0})
+                  #{p.id} — {p.name} ({t("admin:inventory.stockLabel")}: {p.totalStock ?? 0})
                 </option>
               ))}
             </select>
@@ -302,7 +297,7 @@ const InventoryManage = () => {
           {form.productId && (
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-                Biến thể (tùy chọn)
+                {t("admin:inventory.variantLabel")}
               </label>
               <select
                 value={form.variantId}
@@ -311,12 +306,12 @@ const InventoryManage = () => {
               >
                 <option value="">
                   {loadingVariants
-                    ? "Đang tải biến thể..."
-                    : "Sản phẩm chính (không chọn biến thể)"}
+                    ? t("admin:inventory.loadingVariants")
+                    : t("admin:inventory.mainProductOpt")}
                 </option>
                 {variantOptions.map((v) => (
                   <option key={v.id} value={v.id}>
-                    #{v.id} — {v.sku || v.name || "SKU"} (Tồn: {v.stock ?? 0})
+                    #{v.id} — {v.sku || v.name || "SKU"} ({t("admin:inventory.stockLabel")}: {v.stock ?? 0})
                   </option>
                 ))}
               </select>
@@ -325,12 +320,12 @@ const InventoryManage = () => {
 
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Số lượng thay đổi <span className="text-rose-500">*</span>
+              {t("admin:inventory.changeAmountLabel")} <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
               required
-              placeholder="VD: 10 (nhập kho) hoặc -2 (xuất/giảm)"
+              placeholder={t("admin:inventory.changeAmountPlaceholder")}
               value={form.changeAmount}
               onChange={(e) => setForm((s) => ({ ...s, changeAmount: e.target.value }))}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
@@ -339,20 +334,20 @@ const InventoryManage = () => {
 
           <div>
             <Textarea
-              label={t("inventory.adjustReasonLabel", "Lý do điều chỉnh kho")}
+              label={t("admin:inventory.adjustReasonLabel")}
               required
               rows={4}
               minLength={2}
               maxLength={500}
               showCount
-              placeholder={t("inventory.adjustReasonPlaceholder", "VD: Nhập lô hàng mới / Kiểm kê điều chỉnh...")}
+              placeholder={t("admin:inventory.adjustReasonPlaceholder")}
               value={form.note}
               onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))}
-              suggestionsLabel={t("textareaSuggestions.label")}
-              suggestions={t("textareaSuggestions.inventoryNote", { returnObjects: true })}
+              suggestionsLabel={t("admin:textareaSuggestions.label")}
+              suggestions={t("admin:textareaSuggestions.inventoryNote", { returnObjects: true })}
               onSelectSuggestion={(val) => setForm((s) => ({ ...s, note: val }))}
             />
-            <FieldMeta helperText={t("inventory.adjustReasonHelper", "2–500 ký tự, phục vụ kiểm toán.")} value={form.note} minLength={2} />
+            <FieldMeta helperText={t("admin:inventory.adjustReasonHelper")} value={form.note} minLength={2} />
           </div>
         </form>
       </Modal>

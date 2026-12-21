@@ -150,7 +150,7 @@ const TabBasicInfo = ({
               className={`input-modern h-12 font-bold text-slate-900 dark:text-white dark:bg-dark-surface ${
                 errors?.name ? "border-rose-500 focus:ring-rose-500" : "focus:ring-indigo-500"
               }`}
-              placeholder="VD: Laptop Gaming ASUS ROG Strix G16"
+              placeholder={t("products.namePlaceholder")}
               value={formData.name}
               onChange={(e) => handleChange("name", e.target.value)}
             />
@@ -177,7 +177,7 @@ const TabBasicInfo = ({
             </div>
             <input
               className="input-modern h-11 font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-900/30"
-              placeholder="VD: ASUS-ROG-G16-2024"
+              placeholder={t("products.skuPlaceholder")}
               value={formData.sku}
               onChange={(e) => handleChange("sku", e.target.value)}
             />

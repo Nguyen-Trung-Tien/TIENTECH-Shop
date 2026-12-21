@@ -31,7 +31,7 @@ const EMPTY_REWARD_FORM = {
 };
 
 const LoyaltyManage = () => {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
   const [modalOpen, setModalOpen] = useState(false);
@@ -96,8 +96,8 @@ const LoyaltyManage = () => {
       const saved = res?.data ?? res;
       showSuccessToast(
         editingId
-          ? "Đã cập nhật phần thưởng Loyalty."
-          : t("loyalty.createSuccess", "Đã tạo quà đổi điểm."),
+          ? t("loyalty.updateSuccess")
+          : t("loyalty.createSuccess"),
       );
       if (saved && typeof saved === "object" && saved.id) {
         queryClient.setQueryData(["admin-loyalty-rewards"], (old) => {
@@ -112,19 +112,19 @@ const LoyaltyManage = () => {
       setForm(EMPTY_REWARD_FORM);
     },
     onError: (err) =>
-      showErrorToast(err, t("loyalty.createError", "Không thể lưu quà đổi điểm.")),
+      showErrorToast(err, t("loyalty.createError")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteLoyaltyRewardApi(id),
     onSuccess: (_res, id) => {
-      showSuccessToast(t("loyalty.deleteSuccess", "Đã xóa quà đổi điểm."));
+      showSuccessToast(t("loyalty.deleteSuccess"));
       queryClient.setQueryData(["admin-loyalty-rewards"], (old) =>
         Array.isArray(old) ? old.filter((r) => r.id !== id) : old,
       );
     },
     onError: (err) =>
-      showErrorToast(err, t("loyalty.deleteError", "Không thể xóa quà đổi điểm.")),
+      showErrorToast(err, t("loyalty.deleteError")),
   });
 
   const adjustMutation = useMutation({
@@ -135,18 +135,18 @@ const LoyaltyManage = () => {
         reason: adjustForm.reason.trim() || undefined,
       }),
     onSuccess: () => {
-      showSuccessToast("Đã điều chỉnh điểm thành viên thành công.");
+      showSuccessToast(t("loyalty.adjustSuccess"));
       setAdjustOpen(false);
       setAdjustForm({ userId: "", points: "", reason: "" });
     },
-    onError: (err) => showErrorToast(err, "Không thể điều chỉnh điểm thành viên."),
+    onError: (err) => showErrorToast(err, t("loyalty.adjustError")),
   });
 
   const handleDeleteReward = async (reward) => {
     await confirm({
-      title: "Xóa phần thưởng Loyalty?",
-      message: `Xác nhận xóa phần thưởng "${reward.title}".`,
-      confirmText: "Xóa",
+      title: t("loyalty.deleteTitle"),
+      message: t("loyalty.deleteMessage", { title: reward.title }),
+      confirmText: t("loyalty.deleteConfirm"),
       variant: "danger",
       onConfirm: () => deleteMutation.mutateAsync(reward.id),
     });
@@ -173,8 +173,8 @@ const LoyaltyManage = () => {
 
   return (
     <AdminPageShell
-      title={t("loyalty.title", "Quản lý đổi thưởng Loyalty")}
-      subtitle={t("loyalty.subtitle", "Cấu hình danh mục voucher, quà tặng thành viên và điều chỉnh điểm tích lũy thủ công (có ghi Audit Log).")}
+      title={t("loyalty.title")}
+      subtitle={t("loyalty.subtitle")}
       actions={
         <>
           <button
@@ -192,7 +192,7 @@ const LoyaltyManage = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
           >
             <SlidersHorizontal className="size-4" />
-            Điều chỉnh điểm
+            {t("loyalty.adjustBtn")}
           </button>
           <button
             type="button"
@@ -200,7 +200,7 @@ const LoyaltyManage = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] cursor-pointer"
           >
             <Plus className="size-4" />
-            {t("loyalty.addBtn", "Thêm quà")}
+            {t("loyalty.addBtn")}
           </button>
         </>
       }
@@ -213,19 +213,19 @@ const LoyaltyManage = () => {
         </div>
       ) : isError ? (
         <div className="rounded-xl border border-rose-200 bg-[var(--adm-surface-1)] p-8 text-center space-y-3">
-          <p className="text-sm text-rose-500">{t("loyalty.loadError", "Không thể tải danh mục đổi thưởng.")}</p>
+          <p className="text-sm text-rose-500">{t("loyalty.loadError")}</p>
           <button
             type="button"
             onClick={() => refetch()}
             className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--adm-accent-solid)] text-white cursor-pointer"
           >
-            {t("attributes.retry", "Thử lại")}
+            {t("loyalty.retry")}
           </button>
         </div>
       ) : rewards.length === 0 ? (
         <div className="rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-1)] p-12 text-center space-y-2">
           <Award className="size-10 mx-auto text-[var(--adm-text-3)]" />
-          <p className="text-sm text-[var(--adm-text-2)]">{t("loyalty.empty", "Chưa có phần thưởng nào.")}</p>
+          <p className="text-sm text-[var(--adm-text-2)]">{t("loyalty.empty")}</p>
         </div>
       ) : (
         <Motion.div
@@ -250,14 +250,14 @@ const LoyaltyManage = () => {
                           : "bg-slate-500/15 text-slate-500"
                       }`}
                     >
-                      {r.isActive !== false ? "Đang mở đổi" : "Đang ẩn"}
+                      {r.isActive !== false ? t("loyalty.activeBadge") : t("loyalty.hiddenBadge")}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => openEdit(r)}
-                      aria-label="Chỉnh sửa phần thưởng"
+                      aria-label={t("loyalty.editAria")}
                       className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] text-blue-600 cursor-pointer"
                     >
                       <Pencil className="size-4" />
@@ -266,7 +266,7 @@ const LoyaltyManage = () => {
                       type="button"
                       disabled={deleteMutation.isPending}
                       onClick={() => handleDeleteReward(r)}
-                      aria-label="Xóa phần thưởng"
+                      aria-label={t("loyalty.deleteAria")}
                       className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 disabled:opacity-40 cursor-pointer"
                     >
                       <Trash2 className="size-4" />
@@ -279,16 +279,16 @@ const LoyaltyManage = () => {
                 {(r.voucher?.code || r.voucherId) && (
                   <p className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--adm-accent)]">
                     <Ticket className="size-3" />
-                    Voucher: {r.voucher?.code || `#${r.voucherId}`}
+                    {t("loyalty.voucherPrefix")} {r.voucher?.code || `#${r.voucherId}`}
                   </p>
                 )}
               </div>
               <div className="flex items-center justify-between text-sm pt-3 border-t border-[var(--adm-border)]">
                 <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                  {Number(r.pointsCost).toLocaleString("vi-VN")} điểm
+                  {Number(r.pointsCost).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")} {t("loyalty.pointsSuffix")}
                 </span>
                 <span className="text-xs text-[var(--adm-text-3)] tabular-nums">
-                  Còn lại: {r.stock} lượt
+                  {t("loyalty.stockRemaining", { count: r.stock })}
                 </span>
               </div>
             </div>
@@ -307,17 +307,17 @@ const LoyaltyManage = () => {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingId ? "Chỉnh sửa phần thưởng" : t("loyalty.addBtn", "Thêm quà")}
-        subtitle="Thiết lập quà đổi điểm Loyalty và tùy chọn gắn mã voucher tự động."
+        title={editingId ? t("loyalty.editModalTitle") : t("loyalty.addBtn")}
+        subtitle={t("loyalty.modalSubtitle")}
         size="md"
         loading={saveMutation.isPending}
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
-              {t("attributes.cancel", "Hủy")}
+              {t("loyalty.cancel")}
             </Button>
             <Button type="submit" form="loyalty-reward-form" loading={saveMutation.isPending}>
-              {t("attributes.save", "Lưu")}
+              {t("loyalty.save")}
             </Button>
           </>
         }
@@ -331,36 +331,36 @@ const LoyaltyManage = () => {
           className="space-y-3"
         >
           <ModalGuideBanner>
-            Nếu liên kết với một <strong>Voucher</strong>, hệ thống sẽ tự sinh mã voucher cá nhân dùng 1 lần khi thành viên đổi thưởng.
+            {t("loyalty.rewardGuidePrefix")} <strong>Voucher</strong>{t("loyalty.rewardGuideSuffix")}
           </ModalGuideBanner>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Tên phần thưởng <span className="text-rose-500">*</span>
+              {t("loyalty.titleLabel")} <span className="text-rose-500">*</span>
             </label>
             <input
               required
               minLength={3}
               maxLength={120}
-              placeholder="Ví dụ: Voucher giảm 100.000đ"
+              placeholder={t("loyalty.titlePlaceholder")}
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
-            <FieldMeta helperText="3–120 ký tự." value={form.title} minLength={3} maxLength={120} />
+            <FieldMeta helperText={t("loyalty.titleHelper")} value={form.title} minLength={3} maxLength={120} />
           </div>
           <Textarea
-            label={t("loyalty.descriptionLabel", "Mô tả chi tiết")}
+            label={t("loyalty.descriptionLabel")}
             rows={4}
             maxLength={500}
             showCount
-            placeholder={t("loyalty.descriptionPlaceholder", "Điều kiện áp dụng, hạn sử dụng...")}
+            placeholder={t("loyalty.descriptionPlaceholder")}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-                Số điểm đổi <span className="text-rose-500">*</span>
+                {t("loyalty.pointsCostLabel")} <span className="text-rose-500">*</span>
               </label>
               <input
                 required
@@ -371,11 +371,11 @@ const LoyaltyManage = () => {
                 onChange={(e) => setForm({ ...form, pointsCost: e.target.value })}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
               />
-              <FieldMeta helperText="Số nguyên ≥ 1." />
+              <FieldMeta helperText={t("loyalty.pointsCostHelper")} />
             </div>
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-                Số lượng tồn <span className="text-rose-500">*</span>
+                {t("loyalty.stockLabel")} <span className="text-rose-500">*</span>
               </label>
               <input
                 required
@@ -386,12 +386,12 @@ const LoyaltyManage = () => {
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
               />
-              <FieldMeta helperText="0 = tạm hết quà." />
+              <FieldMeta helperText={t("loyalty.stockHelper")} />
             </div>
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Voucher liên kết (tùy chọn)
+              {t("loyalty.voucherSelectLabel")}
             </label>
             <select
               value={form.voucherId}
@@ -399,7 +399,7 @@ const LoyaltyManage = () => {
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
             >
               <option value="">
-                {loadingVouchers ? "Đang tải voucher..." : "Không liên kết voucher (quà tặng vật lý)"}
+                {loadingVouchers ? t("loyalty.loadingVouchers") : t("loyalty.noVoucherOpt")}
               </option>
               {voucherOptions.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -414,7 +414,7 @@ const LoyaltyManage = () => {
               checked={Boolean(form.isActive)}
               onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
             />
-            Hiển thị và cho phép thành viên đổi thưởng
+            {t("loyalty.isActiveLabel")}
           </label>
         </form>
       </Modal>
@@ -422,17 +422,17 @@ const LoyaltyManage = () => {
       <Modal
         isOpen={adjustOpen}
         onClose={() => setAdjustOpen(false)}
-        title="Điều chỉnh điểm thành viên"
-        subtitle="Cộng hoặc trừ điểm Loyalty thủ công có lưu vết giao dịch."
+        title={t("loyalty.adjustModalTitle")}
+        subtitle={t("loyalty.adjustModalSubtitle")}
         size="md"
         loading={adjustMutation.isPending}
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setAdjustOpen(false)}>
-              {t("attributes.cancel", "Hủy")}
+              {t("loyalty.cancel")}
             </Button>
             <Button type="submit" form="loyalty-adjust-form" loading={adjustMutation.isPending}>
-              Áp dụng
+              {t("loyalty.apply")}
             </Button>
           </>
         }
@@ -446,11 +446,11 @@ const LoyaltyManage = () => {
           className="space-y-3"
         >
           <ModalGuideBanner>
-            Nhập số <strong>dương</strong> để cộng điểm (VD: <code>200</code>), số <strong>âm</strong> để trừ điểm (VD: <code>-50</code>). Hạng thành viên sẽ tự tính lại.
+            {t("loyalty.adjustGuidePrefix")} <strong>{t("loyalty.adjustGuidePos")}</strong> {t("loyalty.adjustGuidePosEx")} <strong>{t("loyalty.adjustGuideNeg")}</strong> {t("loyalty.adjustGuideNegEx")}
           </ModalGuideBanner>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Thành viên <span className="text-rose-500">*</span>
+              {t("loyalty.memberLabel")} <span className="text-rose-500">*</span>
             </label>
             <select
               required
@@ -459,34 +459,34 @@ const LoyaltyManage = () => {
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
             >
               <option value="">
-                {loadingUsers ? "Đang tải danh sách thành viên..." : "-- Chọn thành viên --"}
+                {loadingUsers ? t("loyalty.loadingUsers") : t("loyalty.selectMemberOpt")}
               </option>
               {userOptions.map((u) => (
                 <option key={u.id} value={u.id}>
-                  #{u.id} — {u.username} ({u.email}) · {u.points ?? 0} điểm
+                  #{u.id} — {u.username} ({u.email}) · {u.points ?? 0} {t("loyalty.pointsSuffix")}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Số điểm cộng / trừ <span className="text-rose-500">*</span>
+              {t("loyalty.adjustPointsLabel")} <span className="text-rose-500">*</span>
             </label>
             <input
               required
               type="number"
-              placeholder="Ví dụ: 200 hoặc -50"
+              placeholder={t("loyalty.adjustPointsPlaceholder")}
               value={adjustForm.points}
               onChange={(e) => setAdjustForm((s) => ({ ...s, points: e.target.value }))}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
           </div>
           <Textarea
-            label={t("loyalty.adjustReasonLabel", "Lý do điều chỉnh")}
+            label={t("loyalty.adjustReasonLabel")}
             rows={4}
             maxLength={300}
             showCount
-            placeholder={t("loyalty.adjustReasonPlaceholder", "Ví dụ: Bồi hoàn sự cố đơn hàng #ORD...")}
+            placeholder={t("loyalty.adjustReasonPlaceholder")}
             value={adjustForm.reason}
             onChange={(e) => setAdjustForm((s) => ({ ...s, reason: e.target.value }))}
             suggestionsLabel={t("textareaSuggestions.label")}

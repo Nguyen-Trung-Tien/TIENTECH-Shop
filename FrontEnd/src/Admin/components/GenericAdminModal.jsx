@@ -119,8 +119,8 @@ const GenericAdminModal = ({
       subtitle={
         subtitle ||
         (editingItem
-          ? `Cập nhật thông tin ${String(title || "").toLowerCase()} và lưu thay đổi.`
-          : `Điền thông tin để tạo mới ${String(title || "").toLowerCase()}.`)
+          ? t("admin:crud.editSubtitle", { entity: String(title || "").toLowerCase() })
+          : t("admin:crud.createSubtitle", { entity: String(title || "").toLowerCase() }))
       }
     >
       <div className="mb-4 space-y-2.5">
@@ -197,10 +197,10 @@ const GenericAdminModal = ({
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-xs font-semibold text-[var(--adm-text-1)]">
-                    {previews[field.name] ? "Nhấn vào ảnh để thay đổi" : "Chọn ảnh tải lên"}
+                    {previews[field.name] ? t("admin:crud.clickToChangeImage") : t("admin:crud.chooseImageToUpload")}
                   </p>
                   <p className="text-[11px] text-[var(--adm-text-3)]">
-                    {field.placeholder || "Hỗ trợ JPG, PNG, WEBP — tối đa 5MB."}
+                    {field.placeholder || t("admin:crud.imageSupportHint")}
                   </p>
                   {previews[field.name] && (
                     <button
@@ -221,7 +221,7 @@ const GenericAdminModal = ({
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer pt-0.5"
                     >
                       <FiTrash2 className="size-3" />
-                      Gỡ ảnh
+                      {t("admin:crud.removeImage")}
                     </button>
                   )}
                 </div>

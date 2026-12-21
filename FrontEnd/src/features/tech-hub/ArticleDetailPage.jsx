@@ -19,7 +19,8 @@ import SeoHead from "../../components/shared/SeoHead";
 import { showSuccessToast } from "../../utils/toastHelper";
 
 const ArticleDetailPage = () => {
-  const { t } = useTranslation("features");
+  const { t, i18n } = useTranslation("features");
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   const { slug } = useParams();
   const [copied, setCopied] = useState(false);
 
@@ -42,13 +43,13 @@ const ArticleDetailPage = () => {
     if (cmsArticle && cmsArticle.slug) {
       return {
         ...cmsArticle,
-        readTime: cmsArticle.readTime || "5 phút đọc",
+        readTime: cmsArticle.readTime || t("techHub.defaultReadTime"),
         takeaways: Array.isArray(cmsArticle.takeaways) ? cmsArticle.takeaways : [],
         sections: Array.isArray(cmsArticle.sections) ? cmsArticle.sections : [],
       };
     }
     return fallbackArticle;
-  }, [cmsArticle, fallbackArticle]);
+  }, [cmsArticle, fallbackArticle, t]);
 
   const relatedArticles = useMemo(
     () => TECH_ARTICLES.filter((a) => a.slug !== slug).slice(0, 3),
@@ -119,7 +120,7 @@ const ArticleDetailPage = () => {
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Quay lại Góc Công Nghệ</span>
+            <span>{t("techHub.backToList")}</span>
           </Link>
 
           <button
@@ -153,12 +154,12 @@ const ArticleDetailPage = () => {
               <span className="inline-flex items-center gap-1 text-[var(--text-muted)] tabular-nums">
                 <Eye className="size-3.5" aria-hidden="true" />
                 <span>
-                  {Number(article.viewCount).toLocaleString("vi-VN")} lượt xem
+                  {t("techHub.viewCount", { count: Number(article.viewCount).toLocaleString(numLocale) })}
                 </span>
               </span>
             )}
             <span className="text-[var(--text-muted)] tabular-nums">
-              {new Date(article.publishedAt).toLocaleDateString("vi-VN")}
+              {new Date(article.publishedAt).toLocaleDateString(numLocale)}
             </span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
@@ -172,7 +173,7 @@ const ArticleDetailPage = () => {
         {Array.isArray(article.takeaways) && article.takeaways.length > 0 && (
           <div className="p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] space-y-3">
             <h2 className="text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--accent-primary)]">
-              Tóm tắt nhanh
+              {t("techHub.quickTakeaways")}
             </h2>
             <ul className="space-y-2 text-sm text-[var(--text-primary)]">
               {article.takeaways.map((point) => (
@@ -215,10 +216,10 @@ const ArticleDetailPage = () => {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-[var(--text-primary)]">
-                Sẵn sàng chọn cấu hình phù hợp?
+                {t("techHub.ctaTitle")}
               </p>
               <p className="text-xs text-[var(--text-secondary)]">
-                Thử ngay công cụ Build PC hoặc so sánh thông số trực tiếp.
+                {t("techHub.ctaDesc")}
               </p>
             </div>
           </div>
@@ -234,7 +235,7 @@ const ArticleDetailPage = () => {
               to="/products"
               className="h-9 px-4 inline-flex items-center rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
             >
-              Xem sản phẩm
+              {t("techHub.viewProducts")}
             </Link>
           </div>
         </div>

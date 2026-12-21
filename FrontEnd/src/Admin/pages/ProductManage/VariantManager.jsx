@@ -31,7 +31,7 @@ const VariantManager = ({
   const [localOptions, setLocalOptions] = useState(
     formData?.options?.length > 0
       ? formData.options
-      : [{ name: "Màu sắc", code: "color", values: [""] }]
+      : [{ name: t("products.defaultOptionColor"), code: "color", values: [""] }]
   );
 
   useEffect(() => {
@@ -39,10 +39,10 @@ const VariantManager = ({
       setLocalOptions(
         formData.options.length > 0
           ? formData.options
-          : [{ name: "Màu sắc", code: "color", values: [""] }]
+          : [{ name: t("products.defaultOptionColor"), code: "color", values: [""] }]
       );
     }
-  }, [formData?.options]);
+  }, [formData?.options, t]);
 
   const currentVariants =
     formData.variants && formData.variants.length > 0
@@ -142,8 +142,8 @@ const VariantManager = ({
       price: formData.price || 0,
       discount: 0,
       stock: formData.stock || 0,
-      attributes: { "Màu sắc": "Mặc định" },
-      attributeValues: { "Màu sắc": "Mặc định" },
+      attributes: { [t("products.defaultOptionColor")]: t("products.defaultAttrValue") },
+      attributeValues: { [t("products.defaultOptionColor")]: t("products.defaultAttrValue") },
       isActive: true,
     };
     setFormData((prev) => ({

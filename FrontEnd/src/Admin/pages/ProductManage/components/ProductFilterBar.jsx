@@ -39,7 +39,7 @@ const ProductFilterBar = ({
           <FiSearch className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-text-3)]" />
           <input
             type="text"
-            placeholder="Tìm kiếm sản phẩm theo Tên, SKU..."
+            placeholder={t("products.filterSearchPlaceholder")}
             className="h-9 pl-9 pr-3 bg-[var(--adm-surface-2)] border border-[var(--adm-border)] focus:border-[var(--adm-accent)] rounded-md font-medium w-full text-[var(--adm-text-1)] placeholder:text-[var(--adm-text-3)] text-xs outline-none transition-colors"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -53,13 +53,13 @@ const ProductFilterBar = ({
             className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 h-9 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:text-[var(--adm-rose)] hover:border-[var(--adm-rose)]/30 font-medium text-xs transition-colors cursor-pointer"
           >
             <FiTrash2 className="size-3.5 shrink-0" />
-            <span>Xóa bộ lọc</span>
+            <span>{t("products.clearFilters")}</span>
           </button>
           <button
             type="button"
             onClick={() => fetchProducts(1)}
             className="size-9 shrink-0 bg-[var(--adm-accent-solid)] hover:bg-[var(--adm-accent-hover)] text-white rounded-md flex items-center justify-center transition-colors cursor-pointer"
-            title="Làm mới dữ liệu"
+            title={t("products.refreshTooltip")}
           >
             <FiRefreshCw className={`size-3.5 ${loadingTable ? "animate-spin" : ""}`} />
           </button>
@@ -68,7 +68,7 @@ const ProductFilterBar = ({
 
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         <MultiSelectDropdown
-          label="Danh mục"
+          label={t("products.filterCategory")}
           options={categories}
           selected={filterCategories}
           onToggle={onToggleCategory}
@@ -76,7 +76,7 @@ const ProductFilterBar = ({
         />
 
         <MultiSelectDropdown
-          label="Thương hiệu"
+          label={t("products.filterBrand")}
           options={brands}
           selected={filterBrands}
           onToggle={onToggleBrand}

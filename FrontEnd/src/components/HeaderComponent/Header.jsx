@@ -26,6 +26,9 @@ import {
   BookOpen,
   Truck,
   Sparkles,
+  UserCheck,
+  Ticket,
+  Compass,
 } from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { isStaffRole } from "../../utils/rbac";
@@ -162,9 +165,12 @@ function Header() {
   const utilityLinks = [
     { name: t("nav.pcBuilder"), path: "/pc-builder", icon: <Cpu className="size-4 text-blue-500" /> },
     { name: t("nav.tradeIn"), path: "/trade-in", icon: <ArrowLeftRight className="size-4 text-emerald-500" /> },
+    { name: t("nav.fortuneProducts"), path: "/fortune-products", icon: <Compass className="size-4 text-violet-500" /> },
     { name: t("nav.warranty"), path: "/warranty-lookup", icon: <ShieldCheck className="size-4 text-indigo-500" /> },
     { name: t("nav.loyalty"), path: "/loyalty", icon: <Award className="size-4 text-amber-500" /> },
     { name: t("nav.techHub"), path: "/tech-hub", icon: <BookOpen className="size-4 text-cyan-500" /> },
+    { name: t("nav.myHub"), path: "/my-hub", icon: <UserCheck className="size-4 text-teal-500" /> },
+    { name: t("nav.supportTickets"), path: "/support-tickets", icon: <Ticket className="size-4 text-rose-500" /> },
     { name: t("nav.trackOrder"), path: "/track-order", icon: <Truck className="size-4 text-slate-500" /> },
     { name: t("nav.support"), path: "/support", icon: <FiHelpCircle className="size-4 text-slate-500" /> },
   ];

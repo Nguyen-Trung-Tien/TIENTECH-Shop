@@ -20,8 +20,9 @@ import AppPagination from "../../components/Pagination/Pagination";
 const PAGE_SIZE = 6;
 
 const TechHubPage = () => {
-  const { t } = useTranslation("features");
-  const [category, setCategory] = useState("Tất cả");
+  const { t, i18n } = useTranslation("features");
+  const allCat = "__ALL__";
+  const [category, setCategory] = useState(allCat);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -39,24 +40,24 @@ const TechHubPage = () => {
     if (Array.isArray(apiArticles) && apiArticles.length > 0) {
       return apiArticles.map((a) => ({
         ...a,
-        readTime: a.readTime || "5 phút đọc",
+        readTime: a.readTime || t("techHub.defaultReadTime"),
         summary: a.summary || "",
       }));
     }
     return TECH_ARTICLES;
-  }, [apiArticles]);
+  }, [apiArticles, t]);
 
   const categories = useMemo(() => {
     const dyn = Array.from(
       new Set(sourceArticles.map((a) => a.category).filter(Boolean)),
     );
-    return dyn.length > 0 ? ["Tất cả", ...dyn] : TECH_CATEGORIES;
+    return dyn.length > 0 ? [allCat, ...dyn] : [allCat, ...TECH_CATEGORIES.filter((c) => c !== "Tất cả")];
   }, [sourceArticles]);
 
   const filteredArticles = useMemo(() => {
     const q = search.trim().toLowerCase();
     return sourceArticles.filter((a) => {
-      const matchCat = category === "Tất cả" || a.category === category;
+      const matchCat = category === allCat || a.category === category;
       const matchQuery =
         !q ||
         String(a.title || "").toLowerCase().includes(q) ||
@@ -134,7 +135,7 @@ const TechHubPage = () => {
                 PC & Combo Builder
               </p>
               <p className="text-xs text-[var(--text-secondary)] truncate">
-                Tự xây cấu hình & tính công suất
+                {t("techHub.pcBuilderDesc")}
               </p>
             </div>
           </Link>
@@ -147,10 +148,10 @@ const TechHubPage = () => {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-[var(--text-primary)] truncate">
-                Flash Sale Hôm Nay
+                {t("techHub.flashSaleTitle")}
               </p>
               <p className="text-xs text-[var(--text-secondary)] truncate">
-                Săn deal công nghệ giảm sâu
+                {t("techHub.flashSaleDesc")}
               </p>
             </div>
           </Link>
@@ -163,10 +164,10 @@ const TechHubPage = () => {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-[var(--text-primary)] truncate">
-                Thu cũ đổi mới AI
+                {t("techHub.tradeInTitle")}
               </p>
               <p className="text-xs text-[var(--text-secondary)] truncate">
-                Định giá máy cũ trong 30 giây
+                {t("techHub.tradeInDesc")}
               </p>
             </div>
           </Link>
@@ -188,7 +189,7 @@ const TechHubPage = () => {
                   : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {cat}
+              {cat === allCat ? t("techHub.allCategory") : cat}
             </button>
           ))}
         </div>
@@ -196,7 +197,7 @@ const TechHubPage = () => {
         {/* Articles Grid */}
         {filteredArticles.length === 0 ? (
           <div className="py-14 text-center rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] text-sm text-[var(--text-muted)]">
-            Không tìm thấy bài viết phù hợp với bộ lọc hiện tại.
+            {t("techHub.noArticlesMatch")}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -225,10 +226,10 @@ const TechHubPage = () => {
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] text-xs">
                   <span className="font-mono text-[var(--text-muted)]">
-                    {new Date(article.publishedAt).toLocaleDateString("vi-VN")}
+                    {new Date(article.publishedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}
                   </span>
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)]">
-                    <span>Đọc chi tiết</span>
+                    <span>{t("techHub.readMore")}</span>
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </span>
                 </div>

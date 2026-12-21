@@ -40,23 +40,24 @@ const TABS = [
 ];
 
 const WARRANTY_STATUS = {
-  active: { label: "Còn hạn", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
-  in_repair: { label: "Đang bảo hành", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
-  replaced: { label: "Đã đổi máy", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
-  expired: { label: "Hết hạn", cls: "bg-slate-500/15 text-slate-600 dark:text-slate-400" },
-  void: { label: "Từ chối BH", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+  active: { cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  in_repair: { cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  replaced: { cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  expired: { cls: "bg-slate-500/15 text-slate-600 dark:text-slate-400" },
+  void: { cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
 };
 
 const TRADE_IN_STATUS = {
-  pending: { label: "Chờ báo giá", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
-  quoted: { label: "Đã báo giá", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
-  accepted: { label: "Đã chốt", cls: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" },
-  completed: { label: "Hoàn tất", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
-  rejected: { label: "Từ chối", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+  pending: { cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  quoted: { cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  accepted: { cls: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" },
+  completed: { cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  rejected: { cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
 };
 
 const CustomerHubPage = () => {
-  const { t } = useTranslation("features");
+  const { t, i18n } = useTranslation("features");
+  const dateLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   const user = useSelector((state) => state.user.user);
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -118,24 +119,24 @@ const CustomerHubPage = () => {
   const deleteAlertMutation = useMutation({
     mutationFn: (id) => unsubscribeAlertApi(id),
     onSuccess: () => {
-      showSuccessToast("Đã hủy theo dõi cảnh báo.");
+      showSuccessToast(t("customerHub.alertUnsubSuccess"));
       queryClient.invalidateQueries({ queryKey: ["my-product-alerts"] });
     },
     onError: () => {
-      showErrorToast("Không thể hủy cảnh báo lúc này.");
+      showErrorToast(t("customerHub.alertUnsubError"));
     },
   });
 
   const claimMutation = useMutation({
     mutationFn: ({ id, note }) => requestWarrantyClaimApi(id, { note }),
     onSuccess: () => {
-      showSuccessToast("Đã gửi yêu cầu bảo hành. Bộ phận kỹ thuật sẽ liên hệ sớm!");
+      showSuccessToast(t("customerHub.claimSuccess"));
       setClaimTarget(null);
       setClaimNote("");
       queryClient.invalidateQueries({ queryKey: ["my-warranties"] });
     },
     onError: () => {
-      showErrorToast("Không thể gửi yêu cầu bảo hành lúc này.");
+      showErrorToast(t("customerHub.claimError"));
     },
   });
 
@@ -160,7 +161,7 @@ const CustomerHubPage = () => {
           to="/profile"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
         >
-          Về hồ sơ cá nhân
+          {t("customerHub.backToProfile")}
           <ExternalLink className="size-4" />
         </Link>
       </div>
@@ -231,24 +232,24 @@ const CustomerHubPage = () => {
         {activeTab === "active-orders" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Đơn hàng đang xử lý</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t("customerHub.activeOrdersTitle")}</h2>
               <Link to="/orders" className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">
-                Xem tất cả đơn
+                {t("customerHub.viewAllOrders")}
               </Link>
             </div>
             {activeOrdersQuery.isLoading ? (
               <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : activeOrdersQuery.isError ? (
               <div className="py-8 text-center space-y-3">
-                <p className="text-sm text-rose-500">Không thể tải đơn hàng đang xử lý.</p>
+                <p className="text-sm text-rose-500">{t("customerHub.activeOrdersError")}</p>
                 <button type="button" onClick={() => activeOrdersQuery.refetch()} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer">
-                  Thử lại
+                  {t("customerHub.retry")}
                 </button>
               </div>
             ) : activeOrders.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <Package className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
-                <p className="text-sm text-slate-600 dark:text-slate-400">Hiện không có đơn hàng nào đang xử lý.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{t("customerHub.activeOrdersEmpty")}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -260,7 +261,7 @@ const CustomerHubPage = () => {
                   >
                     <div>
                       <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">{order.orderCode || `#${order.id}`}</p>
-                      <p className="text-xs text-slate-500">{order.createdAt ? new Date(order.createdAt).toLocaleDateString("vi-VN") : ""}</p>
+                      <p className="text-xs text-slate-500">{order.createdAt ? new Date(order.createdAt).toLocaleDateString(dateLocale) : ""}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-blue-600 dark:text-blue-400 tabular-nums">{formatPrice(order.totalPrice || 0)}</span>
@@ -275,27 +276,27 @@ const CustomerHubPage = () => {
 
         {activeTab === "reviews" && (
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Đánh giá của tôi</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t("customerHub.myReviewsTitle")}</h2>
             {myReviewsQuery.isLoading ? (
               <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : myReviewsQuery.isError ? (
               <div className="py-8 text-center space-y-3">
-                <p className="text-sm text-rose-500">Không thể tải đánh giá của bạn.</p>
+                <p className="text-sm text-rose-500">{t("customerHub.myReviewsError")}</p>
                 <button type="button" onClick={() => myReviewsQuery.refetch()} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer">
-                  Thử lại
+                  {t("customerHub.retry")}
                 </button>
               </div>
             ) : myReviews.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <Star className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
-                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa viết đánh giá sản phẩm nào.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{t("customerHub.myReviewsEmpty")}</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {myReviews.map((rv) => (
                   <div key={rv.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">{rv.product?.name || `Sản phẩm #${rv.productId}`}</p>
+                      <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">{rv.product?.name || t("customerHub.productFallback", { id: rv.productId })}</p>
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-500 shrink-0">
                         <Star className="size-3.5 fill-amber-500" /> {rv.rating}/5
                       </span>
@@ -311,13 +312,13 @@ const CustomerHubPage = () => {
         {activeTab === "warranties" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Thiết bị bảo hành của bạn</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t("customerHub.warrantiesTitle")}</h2>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => warrantiesQuery.refetch()}
                   className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                  aria-label="Làm mới bảo hành"
+                  aria-label={t("customerHub.refreshWarrantiesAria")}
                 >
                   <RefreshCw className="size-4" />
                 </button>
@@ -325,7 +326,7 @@ const CustomerHubPage = () => {
                   to="/warranty-lookup"
                   className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700"
                 >
-                  Tra cứu IMEI
+                  {t("customerHub.lookupImeiBtn")}
                 </Link>
               </div>
             </div>
@@ -333,19 +334,19 @@ const CustomerHubPage = () => {
               <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : warrantiesQuery.isError ? (
               <div className="py-8 text-center space-y-3">
-                <p className="text-sm text-rose-500">Không thể tải danh sách bảo hành.</p>
+                <p className="text-sm text-rose-500">{t("customerHub.warrantiesError")}</p>
                 <button
                   type="button"
                   onClick={() => warrantiesQuery.refetch()}
                   className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                 >
-                  Thử lại
+                  {t("customerHub.retry")}
                 </button>
               </div>
             ) : warranties.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <ShieldCheck className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
-                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa có thiết bị bảo hành điện tử nào.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{t("customerHub.warrantiesEmpty")}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -355,15 +356,15 @@ const CustomerHubPage = () => {
                     <div key={w.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 dark:text-white truncate">{w.product?.name || "Sản phẩm"}</p>
+                          <p className="font-semibold text-slate-900 dark:text-white truncate">{w.product?.name || t("customerHub.productAlt")}</p>
                           <p className="text-xs font-mono text-slate-500 dark:text-slate-400">IMEI/Serial: {w.serialOrImei}</p>
                         </div>
-                        <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{meta.label}</span>
+                        <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{t(`customerHub.warrantyStatus.${WARRANTY_STATUS[w.status] ? w.status : "active"}`)}</span>
                       </div>
                       <div className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap gap-x-4 gap-y-1">
-                          <span>Đơn: {w.order?.orderCode || `#${w.orderId}`}</span>
-                          <span>Hết hạn: {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString("vi-VN") : "—"}</span>
+                          <span>{t("customerHub.orderPrefix")} {w.order?.orderCode || `#${w.orderId}`}</span>
+                          <span>{t("customerHub.expiresPrefix")} {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString(dateLocale) : "—"}</span>
                         </div>
                         {w.status === "active" && (
                           <button
@@ -375,7 +376,7 @@ const CustomerHubPage = () => {
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25 cursor-pointer"
                           >
                             <Wrench className="size-3" />
-                            Gửi yêu cầu BH
+                            {t("customerHub.sendWarrantyClaim")}
                           </button>
                         )}
                       </div>
@@ -390,31 +391,31 @@ const CustomerHubPage = () => {
         {activeTab === "trade-in" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Lịch sử Thu cũ đổi mới</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t("customerHub.tradeInTitle")}</h2>
               <Link
                 to="/trade-in"
                 className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700"
               >
-                Tạo yêu cầu mới
+                {t("customerHub.createTradeInBtn")}
               </Link>
             </div>
             {tradeInQuery.isLoading ? (
               <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : tradeInQuery.isError ? (
               <div className="py-8 text-center space-y-3">
-                <p className="text-sm text-rose-500">Không thể tải yêu cầu thu cũ.</p>
+                <p className="text-sm text-rose-500">{t("customerHub.tradeInError")}</p>
                 <button
                   type="button"
                   onClick={() => tradeInQuery.refetch()}
                   className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                 >
-                  Thử lại
+                  {t("customerHub.retry")}
                 </button>
               </div>
             ) : tradeIns.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <ArrowLeftRight className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
-                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa gửi yêu cầu thu cũ đổi mới nào.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{t("customerHub.tradeInEmpty")}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -425,17 +426,17 @@ const CustomerHubPage = () => {
                       <div>
                         <p className="font-semibold text-slate-900 dark:text-white">{item.deviceModel}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {item.deviceCategory} • Tình trạng: {item.conditionGrade}
+                          {item.deviceCategory} • {t("customerHub.conditionPrefix")} {item.conditionGrade}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="text-right">
-                          <p className="text-[11px] text-slate-500">Giá đề xuất</p>
+                          <p className="text-[11px] text-slate-500">{t("customerHub.offeredPriceLabel")}</p>
                           <p className="text-sm font-bold text-blue-600 dark:text-blue-400">
-                            {item.finalOfferPrice != null ? formatPrice(item.finalOfferPrice) : "Đang thẩm định"}
+                            {item.finalOfferPrice != null ? formatPrice(item.finalOfferPrice) : t("customerHub.appraising")}
                           </p>
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{meta.label}</span>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{t(`customerHub.tradeInStatus.${TRADE_IN_STATUS[item.status] ? item.status : "pending"}`)}</span>
                       </div>
                     </div>
                   );
@@ -447,24 +448,24 @@ const CustomerHubPage = () => {
 
         {activeTab === "alerts" && (
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Cảnh báo Giá & Có hàng lại</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t("customerHub.alertsTitle")}</h2>
             {alertsQuery.isLoading ? (
               <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />)}</div>
             ) : alertsQuery.isError ? (
               <div className="py-8 text-center space-y-3">
-                <p className="text-sm text-rose-500">Không thể tải danh sách cảnh báo.</p>
+                <p className="text-sm text-rose-500">{t("customerHub.alertsError")}</p>
                 <button
                   type="button"
                   onClick={() => alertsQuery.refetch()}
                   className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                 >
-                  Thử lại
+                  {t("customerHub.retry")}
                 </button>
               </div>
             ) : alerts.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <Bell className="size-10 mx-auto text-slate-300 dark:text-slate-600" />
-                <p className="text-sm text-slate-600 dark:text-slate-400">Bạn chưa đăng ký nhận cảnh báo sản phẩm nào.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{t("customerHub.alertsEmpty")}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -472,12 +473,14 @@ const CustomerHubPage = () => {
                   <div key={alert.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900 dark:text-white truncate">
-                        {alert.product?.name || `Sản phẩm #${alert.productId}`}
+                        {alert.product?.name || t("customerHub.productFallback", { id: alert.productId })}
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         {alert.alertType === "price_drop"
-                          ? `Báo khi giảm giá${alert.targetPrice ? ` dưới ${formatPrice(alert.targetPrice)}` : ""}`
-                          : "Báo khi có hàng lại"}
+                          ? (alert.targetPrice
+                              ? t("customerHub.priceDropBelow", { price: formatPrice(alert.targetPrice) })
+                              : t("customerHub.priceDropAlert"))
+                          : t("customerHub.backInStockAlert")}
                       </p>
                     </div>
                     <button
@@ -487,7 +490,7 @@ const CustomerHubPage = () => {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 cursor-pointer"
                     >
                       <Trash2 className="size-3.5" />
-                      Hủy
+                      {t("customerHub.cancel")}
                     </button>
                   </div>
                 ))}
@@ -500,9 +503,9 @@ const CustomerHubPage = () => {
           <div className="py-8 text-center space-y-4">
             <Ticket className="size-10 mx-auto text-blue-600 dark:text-blue-400" />
             <div className="space-y-1">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Phiếu hỗ trợ & Chăm sóc khách hàng</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t("customerHub.ticketsTitle")}</h2>
               <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                Xem lịch sử yêu cầu hỗ trợ kỹ thuật, khiếu nại đơn hàng hoặc gửi yêu cầu mới tới đội ngũ TienTech.
+                {t("customerHub.ticketsDesc")}
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-3">
@@ -510,13 +513,13 @@ const CustomerHubPage = () => {
                 to="/support-tickets"
                 className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700"
               >
-                Mở trang Phiếu hỗ trợ
+                {t("customerHub.openTicketsBtn")}
               </Link>
               <Link
                 to="/contact"
                 className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
-                Gửi liên hệ mới
+                {t("customerHub.newContactBtn")}
               </Link>
             </div>
           </div>
@@ -549,7 +552,7 @@ const CustomerHubPage = () => {
             e.preventDefault();
             if (!claimTarget) return;
             if (claimNote.trim().length < 5) {
-              showErrorToast("Vui lòng mô tả lỗi tối thiểu 5 ký tự.");
+              showErrorToast(t("customerHub.claimNoteMin"));
               return;
             }
             claimMutation.mutate({ id: claimTarget.id, note: claimNote.trim() });
@@ -557,7 +560,7 @@ const CustomerHubPage = () => {
           className="space-y-4"
         >
           <ModalGuideBanner>
-            Ghi rõ tình trạng lỗi (tối thiểu 5 ký tự, tối đa 500 ký tự) kèm thời điểm phát sinh lỗi để bộ phận kỹ thuật hỗ trợ nhanh chóng.
+            {t("customerHub.claimGuide")}
           </ModalGuideBanner>
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
@@ -573,7 +576,7 @@ const CustomerHubPage = () => {
               placeholder={t("warrantyClaim.notePlaceholder")}
               className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
             />
-            <FieldMeta helperText="Tối thiểu 5 ký tự." value={claimNote} minLength={5} maxLength={500} />
+            <FieldMeta helperText={t("customerHub.claimHelper")} value={claimNote} minLength={5} maxLength={500} />
           </div>
         </form>
       </Modal>

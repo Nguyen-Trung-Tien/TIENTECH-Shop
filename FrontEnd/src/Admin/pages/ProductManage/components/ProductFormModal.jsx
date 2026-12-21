@@ -149,10 +149,10 @@ const ProductFormModal = ({
           <div className="flex-1 overflow-y-auto p-6 sm:p-10 custom-scrollbar bg-slate-50/50 dark:bg-dark-bg/20">
             <form id="product-form" onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-4">
               <ModalGuideBanner>
-                {modalTab === "basic" && "Điền tên, giá bán và ảnh đại diện (JPG/PNG/WEBP, tối đa 5MB). Các trường có dấu (*) là bắt buộc."}
-                {modalTab === "attributes" && "Chọn danh mục, thương hiệu và thông số kỹ thuật chuẩn để hỗ trợ bộ lọc và AI tìm kiếm. Có thể bấm nút AI để tạo mô tả tự động."}
-                {modalTab === "variants" && "Mỗi biến thể cần mã SKU duy nhất, giá bán và tồn kho riêng (≥ 0). Hệ thống sẽ tự cộng tổng tồn kho."}
-                {modalTab === "flashsale" && "Giá Flash Sale phải nhỏ hơn giá gốc, thời gian kết thúc phải sau thời gian bắt đầu."}
+                {modalTab === "basic" && t("admin:products.guideBasic")}
+                {modalTab === "attributes" && t("admin:products.guideAttributes")}
+                {modalTab === "variants" && t("admin:products.guideVariants")}
+                {modalTab === "flashsale" && t("admin:products.guideFlashSale")}
               </ModalGuideBanner>
               <div className="tab-viewport">
                 {modalTab === "basic" && (

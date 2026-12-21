@@ -17,7 +17,8 @@ import { useDocumentMeta } from "../shared/hooks/useDocumentMeta";
 import { getAllProductApi } from "../../api/productApi";
 
 export const TradeInPage: React.FC = () => {
-  const { t } = useTranslation("catalog");
+  const { t, i18n } = useTranslation("catalog");
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   useDocumentMeta({
     title: t("tradeIn.title"),
     description: t("tradeIn.subtitle"),
@@ -100,7 +101,7 @@ export const TradeInPage: React.FC = () => {
         setEstimate(res.data);
       }
     } catch (err) {
-      showErrorToast(err, "Không thể định giá thiết bị lúc này.");
+      showErrorToast(err, t("tradeIn.estimateError"));
     } finally {
       setLoading(false);
     }
@@ -126,11 +127,11 @@ export const TradeInPage: React.FC = () => {
       };
       if (res?.errCode === 0 && res.data) {
         setSubmittedCode(res.data.requestCode);
-        showSuccessToast(res.errMessage || "Đã gửi yêu cầu thu cũ đổi mới!");
+        showSuccessToast(res.errMessage || t("tradeIn.submittedSuccess"));
         refetchMyRequests();
       }
     } catch (err) {
-      showErrorToast(err, "Gửi yêu cầu thất bại.");
+      showErrorToast(err, t("tradeIn.submitError"));
     } finally {
       setLoading(false);
     }
@@ -138,8 +139,8 @@ export const TradeInPage: React.FC = () => {
 
   return (
     <PageShell
-      title="Thu cũ đổi mới thông minh"
-      subtitle="Nhận báo giá ước tính tức thì từ AI TIENTECH và đặt lịch thẩm định lên đời thiết bị mới."
+      title={t("tradeIn.pageTitle")}
+      subtitle={t("tradeIn.pageSubtitle")}
       backTo="/"
     >
       <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -150,7 +151,7 @@ export const TradeInPage: React.FC = () => {
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
             <h3 className="text-base font-extrabold text-[var(--text-primary)] flex items-center gap-2">
               <ArrowRightLeft className="size-4 text-[var(--accent-primary)]" aria-hidden="true" />
-              <span>Thông tin thiết bị cũ</span>
+              <span>{t("tradeIn.deviceInfoTitle")}</span>
             </h3>
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               AI VALUATION
@@ -158,61 +159,61 @@ export const TradeInPage: React.FC = () => {
           </div>
 
           <Select
-            label="Danh mục thiết bị"
+            label={t("tradeIn.categoryLabel")}
             value={deviceCategory}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
               setDeviceCategory(e.target.value)
             }
             options={[
-              { value: "smartphone", label: "Điện thoại (Smartphone)" },
-              { value: "laptop", label: "Laptop / MacBook" },
-              { value: "tablet", label: "Máy tính bảng (iPad / Tablet)" },
-              { value: "smartwatch", label: "Đồng hồ thông minh" },
-              { value: "audio", label: "Tai nghe / Loa" },
+              { value: "smartphone", label: t("tradeIn.categories.smartphone") },
+              { value: "laptop", label: t("tradeIn.categories.laptop") },
+              { value: "tablet", label: t("tradeIn.categories.tablet") },
+              { value: "smartwatch", label: t("tradeIn.categories.smartwatch") },
+              { value: "audio", label: t("tradeIn.categories.audio") },
             ]}
           />
 
           <Input
-            label="Tên dòng máy"
+            label={t("tradeIn.modelLabel")}
             required
             value={deviceModel}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               setDeviceModel(e.target.value)
             }
-            placeholder="Ví dụ: iPhone 15 Pro Max hoặc MacBook Air M2"
+            placeholder={t("tradeIn.modelPlaceholder")}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
-              label="Dung lượng / Cấu hình"
+              label={t("tradeIn.storageLabel")}
               value={storageCapacity}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setStorageCapacity(e.target.value)
               }
-              placeholder="Ví dụ: 256GB / 16GB RAM"
+              placeholder={t("tradeIn.storagePlaceholder")}
             />
             <Select
-              label="Tình trạng ngoại hình & pin"
+              label={t("tradeIn.conditionLabel")}
               value={conditionGrade}
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                 setConditionGrade(e.target.value as ConditionGrade)
               }
               options={[
-                { value: "like_new", label: "Như mới (99%, không trầy)" },
-                { value: "good", label: "Tốt (Trầy nhẹ, pin > 85%)" },
-                { value: "fair", label: "Khá (Cấn nhẹ / pin yếu)" },
-                { value: "damaged", label: "Hư hỏng / Lỗi màn hình" },
+                { value: "like_new", label: t("tradeIn.conditions.like_new") },
+                { value: "good", label: t("tradeIn.conditions.good") },
+                { value: "fair", label: t("tradeIn.conditions.fair") },
+                { value: "damaged", label: t("tradeIn.conditions.damaged") },
               ]}
             />
           </div>
 
           <Textarea
-            label="Ghi chú chi tiết (nếu có)"
+            label={t("tradeIn.notesLabel")}
             value={conditionNotes}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
               setConditionNotes(e.target.value)
             }
-            placeholder="Ví dụ: Còn hộp, fullbox, pin 91%, chưa từng sửa chữa..."
+            placeholder={t("tradeIn.notesPlaceholder")}
           />
 
           <Button
@@ -222,24 +223,24 @@ export const TradeInPage: React.FC = () => {
             loading={loading}
             className="w-full justify-center min-h-[44px]"
           >
-            Định giá bằng AI ngay
+            {t("tradeIn.estimateBtn")}
           </Button>
         </form>
 
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-[var(--surface-1)] p-5 sm:p-6 rounded-xl border border-[var(--border-subtle)] space-y-4">
             <h3 className="text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">
-              Kết quả ước tính
+              {t("tradeIn.resultTitle")}
             </h3>
             {estimate ? (
               <div className="space-y-3.5">
                 <div className="p-4 rounded-lg bg-[var(--accent-primary-subtle)] border border-blue-200/70 dark:border-blue-800/60">
                   <span className="text-xs text-[var(--accent-primary)] font-semibold block">
-                    Giá thu dự kiến
+                    {t("tradeIn.estimatedPriceLabel")}
                   </span>
                   <p className="text-lg sm:text-xl font-extrabold font-mono tabular-nums text-[var(--text-primary)] mt-1">
-                    {estimate.estimatedMinPrice.toLocaleString("vi-VN")}đ –{" "}
-                    {estimate.estimatedMaxPrice.toLocaleString("vi-VN")}đ
+                    {estimate.estimatedMinPrice.toLocaleString(numLocale)}đ –{" "}
+                    {estimate.estimatedMaxPrice.toLocaleString(numLocale)}đ
                   </p>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed break-words">
@@ -250,7 +251,7 @@ export const TradeInPage: React.FC = () => {
                   <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center gap-2">
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                     <span className="font-mono">
-                      Đã gửi yêu cầu! Mã hồ sơ: {submittedCode}
+                      {t("tradeIn.submittedCode", { code: submittedCode })}
                     </span>
                   </div>
                 ) : (
@@ -259,16 +260,16 @@ export const TradeInPage: React.FC = () => {
                     className="space-y-3 pt-3 border-t border-[var(--border-subtle)]"
                   >
                     <Input
-                      label="Họ và tên"
+                      label={t("tradeIn.customerNameLabel")}
                       required
                       value={customerName}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                         setCustomerName(e.target.value)
                       }
-                      placeholder="Nguyễn Văn A"
+                      placeholder={t("tradeIn.customerNamePlaceholder")}
                     />
                     <Input
-                      label="Số điện thoại liên hệ"
+                      label={t("tradeIn.customerPhoneLabel")}
                       required
                       value={customerPhone}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -277,18 +278,18 @@ export const TradeInPage: React.FC = () => {
                       placeholder="09xxxxxxxx"
                     />
                     <Select
-                      label="Sản phẩm muốn lên đời (tùy chọn)"
+                      label={t("tradeIn.targetProductLabel")}
                       value={targetProductId}
                       onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                         setTargetProductId(e.target.value)
                       }
                     >
-                      <option value="">-- Chưa chọn sản phẩm --</option>
+                      <option value="">{t("tradeIn.targetProductEmpty")}</option>
                       {catalogProducts.map((p) => (
                         <option key={p.id} value={String(p.id)}>
                           {p.name}
                           {p.basePrice
-                            ? ` (${Number(p.basePrice).toLocaleString("vi-VN")}đ)`
+                            ? ` (${Number(p.basePrice).toLocaleString(numLocale)}đ)`
                             : ""}
                         </option>
                       ))}
@@ -296,10 +297,10 @@ export const TradeInPage: React.FC = () => {
                     {previewUpgradeDelta !== null && selectedTargetProduct && (
                       <div className="p-3 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs flex items-center justify-between gap-2">
                         <span className="text-[var(--text-secondary)] truncate">
-                          Bù thêm dự kiến ({selectedTargetProduct.name})
+                          {t("tradeIn.upgradeDeltaPreview", { name: selectedTargetProduct.name })}
                         </span>
                         <span className="font-extrabold font-mono tabular-nums text-[var(--accent-primary)] shrink-0">
-                          {previewUpgradeDelta.toLocaleString("vi-VN")}đ
+                          {previewUpgradeDelta.toLocaleString(numLocale)}đ
                         </span>
                       </div>
                     )}
@@ -309,7 +310,7 @@ export const TradeInPage: React.FC = () => {
                       loading={loading}
                       className="w-full justify-center"
                     >
-                      Gửi yêu cầu thẩm định
+                      {t("tradeIn.submitRequestBtn")}
                     </Button>
                   </form>
                 )}
@@ -317,7 +318,7 @@ export const TradeInPage: React.FC = () => {
             ) : (
               <div className="p-4 rounded-lg bg-[var(--surface-0)] border border-dashed border-[var(--border-strong)] space-y-2">
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Điền thông tin thiết bị bên trái và bấm &ldquo;Định giá bằng AI ngay&rdquo; để xem mức giá thu mua tham khảo và dự toán chi phí lên đời máy mới.
+                  {t("tradeIn.emptyHint")}
                 </p>
               </div>
             )}
@@ -338,7 +339,7 @@ export const TradeInPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Clock className="size-4 text-[var(--accent-primary)]" aria-hidden="true" />
             <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-              Yêu cầu thu cũ & báo cáo thẩm định AI
+              {t("tradeIn.myRequestsTitle")}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -364,21 +365,21 @@ export const TradeInPage: React.FC = () => {
                 <div className="flex flex-wrap gap-4 text-xs">
                   <div>
                     <span className="text-[var(--text-muted)] block">
-                      Ước tính thu cũ
+                      {t("tradeIn.estimatedTradeIn")}
                     </span>
                     <span className="font-bold font-mono tabular-nums text-[var(--text-primary)]">
-                      {Number(item.estimatedMinPrice).toLocaleString("vi-VN")}đ –{" "}
-                      {Number(item.estimatedMaxPrice).toLocaleString("vi-VN")}đ
+                      {Number(item.estimatedMinPrice).toLocaleString(numLocale)}đ –{" "}
+                      {Number(item.estimatedMaxPrice).toLocaleString(numLocale)}đ
                     </span>
                   </div>
                   {item.finalOfferPrice !== null &&
                     item.finalOfferPrice !== undefined && (
                       <div>
                         <span className="text-[var(--text-muted)] block">
-                          Giá đề xuất cuối
+                          {t("tradeIn.finalOfferPrice")}
                         </span>
                         <span className="font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
-                          {Number(item.finalOfferPrice).toLocaleString("vi-VN")}đ
+                          {Number(item.finalOfferPrice).toLocaleString(numLocale)}đ
                         </span>
                       </div>
                     )}
@@ -388,7 +389,7 @@ export const TradeInPage: React.FC = () => {
                   <div className="p-3 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-[var(--accent-primary)]">
                       <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span>Báo cáo thẩm định AI</span>
+                      <span>{t("tradeIn.aiReportTitle")}</span>
                     </div>
                     <p className="leading-relaxed break-words">
                       {item.aiAssessment.reasoning}
@@ -400,7 +401,7 @@ export const TradeInPage: React.FC = () => {
                   <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <span className="text-[var(--text-muted)] block">
-                        Lên đời sản phẩm
+                        {t("tradeIn.upgradeProduct")}
                       </span>
                       <Link
                         to={`/product-detail/${item.targetProduct.slug}`}
@@ -414,10 +415,10 @@ export const TradeInPage: React.FC = () => {
                       item.estimatedUpgradeDelta !== undefined && (
                         <div className="text-right shrink-0">
                           <span className="text-[var(--text-muted)] block">
-                            Bù thêm dự kiến
+                            {t("tradeIn.estimatedDelta")}
                           </span>
                           <span className="font-extrabold font-mono tabular-nums text-[var(--accent-primary)]">
-                            {Number(item.estimatedUpgradeDelta).toLocaleString("vi-VN")}đ
+                            {Number(item.estimatedUpgradeDelta).toLocaleString(numLocale)}đ
                           </span>
                         </div>
                       )}

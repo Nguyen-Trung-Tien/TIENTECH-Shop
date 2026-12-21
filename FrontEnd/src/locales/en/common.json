@@ -76,7 +76,9 @@
     "admin": "Admin",
     "login": "Sign in",
     "register": "Sign up",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "supportTickets": "Support Tickets",
+    "fortuneProducts": "Fortune Products"
   },
   "theme": {
     "light": "Light mode",
@@ -84,8 +86,7 @@
     "toggle": "Toggle light/dark theme"
   },
   "language": {
-    "vi": "Tiếng Việt",
-    "en": "English",
+    "label": "Language",
     "switchLabel": "Switch language"
   },
   "rbac": {
@@ -970,9 +971,9 @@
     }
   },
   "fengShuiChat": {
-    "welcome1": "Hello! I am TienTech's **AI Tech Color & Setup Advisor**.",
-    "welcome2": "To recommend device colors & desk setup styles matching your personality, please enter your birth year (e.g. **1998**):",
-    "invalidYear": "Invalid birth year. Please enter a valid year (e.g. **1995**):",
+    "welcome1": "Hello! I am TienTech's AI Tech Color & Setup Advisor.",
+    "welcome2": "To recommend device colors & desk setup styles matching your personality, please enter your birth year (e.g. 1998):",
+    "invalidYear": "Invalid birth year. Please enter a valid year (e.g. 1995):",
     "askGender": "Birth year received. Please select your gender so I can calculate your profile accurately:",
     "confirmGender": "Profile confirmed ({{gender}}). What device or setup style are you looking for?",
     "femaleLabel": "Female",
@@ -980,7 +981,7 @@
     "analyzing": "Analyzing color palette & tech setup...",
     "analyzeError": "Sorry, I couldn't analyze recommendations right now.",
     "connectError": "Sorry, unable to reach AI advisor right now. Please try again later!",
-    "openAria": "Open AI Tech Color & Setup Advisor",
+    "openAria": "Open AI Color & Setup advisor",
     "resetTitle": "Restart consultation",
     "closeTitle": "Close",
     "statusHeader": "Trigram {{cung}} • Element {{element}}",
@@ -991,10 +992,12 @@
     "supportColorsTitle": "Support Colors",
     "recommendedTitle": "AI Color & Setup Recommended Devices:",
     "birthPlaceholder": "Enter birth year (e.g. 1998)...",
-    "answerPlaceholder": "Type your answer..."
-  },
-  "language": {
-    "label": "Language",
-    "switchLabel": "Switch language"
+    "answerPlaceholder": "Type your answer...",
+    "title": "AI Color & Setup",
+    "subtitle": "Tech Color & Desk Setup Advisor",
+    "buttonTooltip": "AI Color & Setup",
+    "dialogAria": "AI Color & Setup Advisor",
+    "sendAria": "Send message",
+    "poweredBy": "Powered by AI Tech Color & Setup Advisor"
   }
 }

@@ -3,24 +3,23 @@ import { Plus as FiPlus, Trash2 as FiTrash2, Layers as FiLayers, Zap as FiZap, I
 import React, { useState } from "react";
 import { showInfoToast, showWarningToast, showSuccessToast } from "../../../../../utils/toastHelper";
 
-// Quick Preset Options for common products
-const PRESETS = [
+const getPresets = (t) => [
   {
-    title: "Màu sắc phổ biến",
+    title: t("products.presetColorTitle"),
     code: "color",
-    name: "Màu sắc",
-    values: ["Đen (Black)", "Trắng (White)", "Xám (Gray)", "Vàng (Gold)"],
+    name: t("products.presetColorName"),
+    values: t("products.presetColors", { returnObjects: true }),
   },
   {
-    title: "Dung lượng Điện thoại / Laptop",
+    title: t("products.presetRomTitle"),
     code: "rom",
-    name: "Bộ nhớ",
+    name: t("products.presetRomName"),
     values: ["128GB", "256GB", "512GB", "1TB"],
   },
   {
-    title: "RAM Laptop / PC",
+    title: t("products.presetRamTitle"),
     code: "ram",
-    name: "RAM",
+    name: t("products.presetRamName"),
     values: ["8GB", "16GB", "32GB"],
   },
 ];
@@ -194,7 +193,7 @@ const VariantMatrixGenerator = ({
           <span>{t("productsUi.matrixPresetLabel")}</span>
         </span>
         <div className="flex flex-wrap gap-2">
-          {PRESETS.map((p, idx) => (
+          {getPresets(t).map((p, idx) => (
             <button
               key={idx}
               type="button"

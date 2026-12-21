@@ -22,11 +22,11 @@ const convertRevenueData = (arr, labelKey, valueKey) =>
     value: parseFloat(item[valueKey]) || 0,
   }));
 
-const formatCurrency = (value, billionLabel = "B") => {
+const formatCurrency = (value, billionLabel = "B", millionLabel = "M", locale = "vi-VN") => {
   if (value >= 1000000000) return `${(value / 1000000000).toFixed(1)} ${billionLabel}`;
-  if (value >= 1000000) return `${(value / 1000000).toFixed(1)}tr`;
+  if (value >= 1000000) return `${(value / 1000000).toFixed(1)}${millionLabel}`;
   if (value >= 1000) return `${(value / 1000).toFixed(0)}k`;
-  return value.toLocaleString("vi-VN");
+  return value.toLocaleString(locale);
 };
 
 const ChartCard = ({
@@ -35,7 +35,9 @@ const ChartCard = ({
   externalLoading = false,
   onRefresh,
 }) => {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
+  const millionUnit = i18n.language === "en" ? "M" : "tr";
   const { isDark } = useOptionalTheme();
   const [type, setType] = useState(PERIOD.WEEK);
 
@@ -105,7 +107,7 @@ const ChartCard = ({
             {t("chartCard.totalRevenue")}
           </p>
           <p className="text-xl sm:text-2xl font-bold text-[var(--adm-text-1)] adm-mono tracking-tight">
-            {formatCurrency(dashboardData.totalRevenue, t("chartCard.billion"))}{" "}
+            {formatCurrency(dashboardData.totalRevenue, t("chartCard.billion"), millionUnit, numLocale)}{" "}
             <span className="text-sm font-medium text-[var(--adm-text-3)]">₫</span>
           </p>
         </div>
@@ -188,7 +190,7 @@ const ChartCard = ({
                   axisLine={false}
                   tickLine={false}
                   tick={{ fill: isDark ? "#71717a" : "#71717a", fontSize: 10, fontFamily: "JetBrains Mono, monospace" }}
-                  tickFormatter={(v) => formatCurrency(v, t("chartCard.billion"))}
+                  tickFormatter={(v) => formatCurrency(v, t("chartCard.billion"), millionUnit, numLocale)}
                 />
                 <Tooltip
                   contentStyle={{

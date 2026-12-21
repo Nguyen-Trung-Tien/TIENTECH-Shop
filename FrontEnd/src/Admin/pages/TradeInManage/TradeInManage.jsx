@@ -19,15 +19,15 @@ import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import { formatCurrency as formatPrice } from "../../../utils/format";
 
 const STATUS_META = {
-  pending: { label: "Chờ báo giá", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
-  quoted: { label: "Đã báo giá", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
-  accepted: { label: "Khách đã chốt", cls: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" },
-  completed: { label: "Hoàn tất", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
-  rejected: { label: "Từ chối", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+  pending: { cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  quoted: { cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  accepted: { cls: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" },
+  completed: { cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  rejected: { cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
 };
 
 const TradeInManage = () => {
-  const { t } = useTranslation(["features", "common"]);
+  const { t } = useTranslation(["features", "admin", "common"]);
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
@@ -65,7 +65,7 @@ const TradeInManage = () => {
     mutationFn: ({ id, payload }) => updateAdminTradeInQuoteApi(id, payload),
     onSuccess: (res, vars) => {
       const updated = res?.data ?? res;
-      showSuccessToast("Đã cập nhật báo giá thu cũ đổi mới.");
+      showSuccessToast(t("admin:tradeIn.updateSuccess"));
       queryClient.setQueriesData({ queryKey: ["admin-trade-in"] }, (old) => {
         if (!old) return old;
         const patch = (list) =>
@@ -80,14 +80,14 @@ const TradeInManage = () => {
       setSelected(null);
     },
     onError: (err) => {
-      showErrorToast(err?.response?.data?.errMessage || "Không thể cập nhật yêu cầu.");
+      showErrorToast(err?.response?.data?.errMessage || t("admin:tradeIn.updateError"));
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAdminTradeInApi(id),
     onSuccess: (_res, id) => {
-      showSuccessToast("Đã xóa yêu cầu thu cũ đổi mới.");
+      showSuccessToast(t("admin:tradeIn.deleteSuccess"));
       queryClient.setQueriesData({ queryKey: ["admin-trade-in"] }, (old) => {
         if (!old) return old;
         if (Array.isArray(old)) return old.filter((r) => r.id !== id);
@@ -95,14 +95,14 @@ const TradeInManage = () => {
         return old;
       });
     },
-    onError: (err) => showErrorToast(err, "Không thể xóa yêu cầu thu cũ."),
+    onError: (err) => showErrorToast(err, t("admin:tradeIn.deleteError")),
   });
 
   const handleDelete = async (item) => {
     await confirm({
-      title: "Xóa yêu cầu thu cũ đổi mới?",
-      message: `Xác nhận xóa hồ sơ ${item.requestCode || item.deviceModel} của ${item.customerName}.`,
-      confirmText: "Xóa",
+      title: t("admin:tradeIn.deleteTitle"),
+      message: t("admin:tradeIn.deleteMessage", { ref: item.requestCode || item.deviceModel, customer: item.customerName }),
+      confirmText: t("admin:tradeIn.deleteConfirm"),
       variant: "danger",
       onConfirm: () => deleteMutation.mutateAsync(item.id),
     });
@@ -140,7 +140,7 @@ const TradeInManage = () => {
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] transition-colors disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          {isFetching ? t("common:loading", "Đang tải...") : t("features:adminTradeIn.refresh")}
+          {isFetching ? t("admin:commonActions.loading") : t("features:adminTradeIn.refresh")}
         </button>
       }
       filters={
@@ -157,7 +157,7 @@ const TradeInManage = () => {
                     : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
                 }`}
               >
-                {t(`features:adminTradeIn.status.${key}`, STATUS_META[key]?.label || key)}
+                {t(`features:adminTradeIn.status.${key}`, key === "all" ? key : t(`admin:tradeIn.status.${key}`))}
               </button>
             ))}
           </div>
@@ -167,7 +167,7 @@ const TradeInManage = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm tên máy, khách hàng..."
+              placeholder={t("admin:tradeIn.searchPlaceholder")}
               className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] focus:outline-none focus:ring-2 focus:ring-[var(--adm-accent)]"
             />
           </div>
@@ -189,25 +189,25 @@ const TradeInManage = () => {
         ) : isError ? (
           <div className="p-10 text-center space-y-2">
             <XCircle className="size-8 mx-auto text-rose-500" />
-            <p className="text-sm font-medium text-[var(--adm-text-1)]">Không thể tải danh sách thu cũ.</p>
+            <p className="text-sm font-medium text-[var(--adm-text-1)]">{t("admin:tradeIn.loadError")}</p>
           </div>
         ) : filteredRows.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <ArrowLeftRight className="size-9 mx-auto text-[var(--adm-text-3)]" />
-            <p className="text-sm font-medium text-[var(--adm-text-2)]">Chưa có yêu cầu thu cũ nào.</p>
+            <p className="text-sm font-medium text-[var(--adm-text-2)]">{t("admin:tradeIn.empty")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
-                  <th className="py-3 px-4">Khách hàng</th>
-                  <th className="py-3 px-4">Thiết bị</th>
-                  <th className="py-3 px-4">Tình trạng</th>
-                  <th className="py-3 px-4">Ước tính AI</th>
-                  <th className="py-3 px-4">Giá chốt</th>
-                  <th className="py-3 px-4">Trạng thái</th>
-                  <th className="py-3 px-4 text-right">Thao tác</th>
+                  <th className="py-3 px-4">{t("admin:tradeIn.colCustomer")}</th>
+                  <th className="py-3 px-4">{t("admin:tradeIn.colDevice")}</th>
+                  <th className="py-3 px-4">{t("admin:tradeIn.colCondition")}</th>
+                  <th className="py-3 px-4">{t("admin:tradeIn.colAiEstimate")}</th>
+                  <th className="py-3 px-4">{t("admin:tradeIn.colFinalPrice")}</th>
+                  <th className="py-3 px-4">{t("admin:tradeIn.colStatus")}</th>
+                  <th className="py-3 px-4 text-right">{t("admin:tradeIn.colActions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--adm-border)]">
@@ -233,7 +233,7 @@ const TradeInManage = () => {
                           : "—"}
                       </td>
                       <td className="py-3 px-4 font-semibold text-[var(--adm-accent)]">
-                        {item.finalOfferPrice != null ? formatPrice(item.finalOfferPrice) : "Chưa chốt"}
+                        {item.finalOfferPrice != null ? formatPrice(item.finalOfferPrice) : t("admin:tradeIn.notQuoted")}
                       </td>
                       <td className="py-3 px-4">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>
@@ -242,7 +242,7 @@ const TradeInManage = () => {
                           ) : (
                             <Clock className="size-3" />
                           )}
-                          {meta.label}
+                          {t(`admin:tradeIn.status.${STATUS_META[item.status] ? item.status : "pending"}`)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
@@ -251,13 +251,13 @@ const TradeInManage = () => {
                           onClick={() => openQuoteModal(item)}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] hover:bg-[var(--adm-accent-solid)] hover:text-white transition-colors cursor-pointer"
                         >
-                          Báo giá
+                          {t("admin:tradeIn.quoteBtn")}
                         </button>
                         <button
                           type="button"
                           disabled={deleteMutation.isPending}
                           onClick={() => handleDelete(item)}
-                          aria-label="Xóa yêu cầu thu cũ"
+                          aria-label={t("admin:tradeIn.deleteAria")}
                           className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 transition-colors disabled:opacity-40 cursor-pointer align-middle"
                         >
                           <Trash2 className="size-4" />
@@ -284,7 +284,7 @@ const TradeInManage = () => {
       <Modal
         isOpen={Boolean(selected)}
         onClose={() => setSelected(null)}
-        title="Cập nhật báo giá"
+        title={t("admin:tradeIn.modalTitle")}
         subtitle={selected ? `${selected.deviceModel} — ${selected.customerName}` : ""}
         size="md"
         loading={updateMutation.isPending}
@@ -293,7 +293,7 @@ const TradeInManage = () => {
           <div className="space-y-4">
             {selected.conditionNotes && (
               <div className="p-3 rounded-lg bg-[var(--adm-surface-2)] text-xs text-[var(--adm-text-2)]">
-                <span className="font-semibold text-[var(--adm-text-1)]">Ghi chú tình trạng: </span>
+                <span className="font-semibold text-[var(--adm-text-1)]">{t("admin:tradeIn.conditionNotesLabel")} </span>
                 {selected.conditionNotes}
               </div>
             )}
@@ -302,7 +302,7 @@ const TradeInManage = () => {
               <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-xs text-[var(--adm-text-2)] space-y-1">
                 <div className="flex items-center gap-1.5 font-semibold text-indigo-600 dark:text-indigo-300">
                   <Sparkles className="size-3.5 shrink-0" />
-                  <span>Báo cáo thẩm định AI</span>
+                  <span>{t("admin:tradeIn.aiReportTitle")}</span>
                 </div>
                 <p className="leading-relaxed break-words">{selected.aiAssessment.reasoning}</p>
               </div>
@@ -311,14 +311,14 @@ const TradeInManage = () => {
             {selected.targetProduct && (
               <div className="p-3 rounded-lg bg-[var(--adm-surface-2)] text-xs flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="text-[var(--adm-text-3)] block">Sản phẩm lên đời</span>
+                  <span className="text-[var(--adm-text-3)] block">{t("admin:tradeIn.targetProductLabel")}</span>
                   <span className="font-semibold text-[var(--adm-text-1)] truncate block">
                     {selected.targetProduct.name}
                   </span>
                 </div>
                 {selected.estimatedUpgradeDelta != null && (
                   <div className="text-right shrink-0">
-                    <span className="text-[var(--adm-text-3)] block">Bù thêm dự kiến</span>
+                    <span className="text-[var(--adm-text-3)] block">{t("admin:tradeIn.upgradeDeltaLabel")}</span>
                     <span className="font-bold text-[var(--adm-accent)]">
                       {formatPrice(selected.estimatedUpgradeDelta)}
                     </span>
@@ -330,23 +330,23 @@ const TradeInManage = () => {
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1.5">
-                  Trạng thái
+                  {t("admin:tradeIn.statusLabel")}
                 </label>
                 <select
                   value={nextStatus}
                   onChange={(e) => setNextStatus(e.target.value)}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
                 >
-                  {Object.entries(STATUS_META).map(([k, v]) => (
+                  {Object.keys(STATUS_META).map((k) => (
                     <option key={k} value={k}>
-                      {v.label}
+                      {t(`admin:tradeIn.status.${k}`)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[var(--adm-text-2)] mb-1.5">
-                  Giá đề xuất chính thức (VNĐ)
+                  {t("admin:tradeIn.finalOfferLabel")}
                 </label>
                 <input
                   type="number"
@@ -354,7 +354,7 @@ const TradeInManage = () => {
                   step={10000}
                   value={offerPrice}
                   onChange={(e) => setOfferPrice(e.target.value)}
-                  placeholder="Nhập số tiền..."
+                  placeholder={t("admin:tradeIn.finalOfferPlaceholder")}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
                 />
               </div>
@@ -364,14 +364,14 @@ const TradeInManage = () => {
                   onClick={() => setSelected(null)}
                   className="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
                 >
-                  Hủy
+                  {t("admin:tradeIn.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={updateMutation.isPending}
                   className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] disabled:opacity-50 cursor-pointer"
                 >
-                  {updateMutation.isPending ? "Đang lưu..." : "Lưu báo giá"}
+                  {updateMutation.isPending ? t("admin:tradeIn.saving") : t("admin:tradeIn.saveQuote")}
                 </button>
               </div>
             </form>

@@ -18,7 +18,7 @@ const SettingFieldCard = ({
   onSaveSingle,
   onRevertSingle,
 }) => {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
   const isBoolean = isBooleanSetting(item, currentValue);
   const isTextarea = isTextareaSettingKey(item.key);
   const isMaintenanceKey = item.key === "MAINTENANCE_MODE";
@@ -155,7 +155,7 @@ const SettingFieldCard = ({
                 <ArrowRight className="size-3 shrink-0" aria-hidden="true" />
                 <span>
                   {t("settings.convertedVnd", {
-                    amount: (Number(currentValue) || 0).toLocaleString("vi-VN"),
+                    amount: (Number(currentValue) || 0).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN"),
                   })}
                 </span>
               </p>

@@ -161,12 +161,12 @@ const SystemSettingsPage = () => {
           let friendlyMsg = t("settings.toggleToast", { state: nextState ? t("settings.stateOn") : t("settings.stateOff"), name: item.description || item.key });
           if (item.key === "MAINTENANCE_MODE") {
             friendlyMsg = nextState
-              ? "Đã KÍCH HOẠT chế độ bảo trì toàn sàn!"
-              : "Đã TẮT chế độ bảo trì. Sàn hoạt động bình thường!";
+              ? t("settings.maintenanceOnToast")
+              : t("settings.maintenanceOffToast");
           } else if (item.key.includes("PAYMENT_")) {
             friendlyMsg = nextState
-              ? `Đã kích hoạt phương thức: ${item.description || item.key}`
-              : `Đã tạm ngừng phương thức: ${item.description || item.key}`;
+              ? t("settings.paymentOnToast", { name: item.description || item.key })
+              : t("settings.paymentOffToast", { name: item.description || item.key });
           }
           showSuccessToast(res.errMessage, friendlyMsg);
           if (typeof refetchSettings === "function") refetchSettings();
@@ -410,7 +410,7 @@ const SystemSettingsPage = () => {
                       }`}
                     >
                       <TabIcon iconType={tab.iconType} />
-                      <span>{tab.label}</span>
+                      <span>{t(`settings.tabs.${tab.id}`, tab.label)}</span>
                       <span
                         className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
                           isActive
@@ -471,8 +471,8 @@ const SystemSettingsPage = () => {
         onConfirm={handleFlushCache}
         title={t("settings.confirmClearCacheTitle")}
         message={t("settings.confirmClearCacheMsg")}
-        confirmText="Xác Nhận Xóa"
-        cancelText="Hủy Bỏ"
+        confirmText={t("settings.confirmClearCacheBtn")}
+        cancelText={t("settings.cancelBtn")}
         variant="warning"
         loading={flushingCache}
       />
@@ -485,10 +485,10 @@ const SystemSettingsPage = () => {
           setPendingMaintenanceItem(null);
           if (target) await executeToggleSetting(target);
         }}
-        title="Kích Hoạt Chế Độ Bảo Trì?"
-        message="Khi bật chế độ bảo trì, toàn bộ khách hàng sẽ tạm thời không thể truy cập hoặc đặt hàng trên website cho đến khi bạn tắt lại."
-        confirmText="Kích Hoạt Bảo Trì"
-        cancelText="Hủy Bỏ"
+        title={t("settings.confirmMaintenanceTitle")}
+        message={t("settings.confirmMaintenanceMsg")}
+        confirmText={t("settings.confirmMaintenanceBtn")}
+        cancelText={t("settings.cancelBtn")}
         variant="danger"
       />
     </AdminPageShell>

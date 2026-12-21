@@ -76,7 +76,9 @@
     "admin": "Quản trị",
     "login": "Đăng nhập",
     "register": "Đăng ký",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "supportTickets": "Phiếu hỗ trợ",
+    "fortuneProducts": "Chọn máy phong thủy"
   },
   "theme": {
     "light": "Chế độ sáng",
@@ -84,8 +86,7 @@
     "toggle": "Chuyển đổi giao diện sáng/tối"
   },
   "language": {
-    "vi": "Tiếng Việt",
-    "en": "English",
+    "label": "Ngôn ngữ",
     "switchLabel": "Chuyển đổi ngôn ngữ"
   },
   "rbac": {
@@ -970,9 +971,9 @@
     }
   },
   "fengShuiChat": {
-    "welcome1": "Xin chào bạn! Tôi là **AI Tech Color & Setup Advisor** của TienTech.",
-    "welcome2": "Để gợi ý bảng màu thiết bị & phong cách bàn làm việc hợp cá tính/bản mệnh, vui lòng cho biết năm sinh của bạn (Ví dụ: **1998**):",
-    "invalidYear": "Năm sinh không hợp lệ. Vui lòng nhập số năm hợp lệ (Ví dụ: **1995**):",
+    "welcome1": "Xin chào bạn! Tôi là AI Tech Color & Setup Advisor của TienTech.",
+    "welcome2": "Để gợi ý bảng màu thiết bị & phong cách bàn làm việc hợp cá tính/bản mệnh, vui lòng cho biết năm sinh của bạn (Ví dụ: 1998):",
+    "invalidYear": "Năm sinh không hợp lệ. Vui lòng nhập số năm hợp lệ (Ví dụ: 1995):",
     "askGender": "Năm sinh đã nhận. Xin hãy chọn giới tính để tôi tính toán Cung Phi chính xác nhất:",
     "confirmGender": "Đã xác nhận hồ sơ ({{gender}}). Bạn đang tìm dòng thiết bị hay phong cách setup nào?",
     "femaleLabel": "Nữ",
@@ -980,7 +981,7 @@
     "analyzing": "Đang phân tích bảng màu hợp cá tính & góc setup công nghệ...",
     "analyzeError": "Xin lỗi, tôi chưa thể phân tích gợi ý lúc này.",
     "connectError": "Xin lỗi, hiện tại không thể kết nối tới cố vấn AI. Vui lòng thử lại sau!",
-    "openAria": "Mở AI Tech Color & Setup Advisor",
+    "openAria": "Mở cố vấn AI Color & Setup",
     "resetTitle": "Tư vấn lại",
     "closeTitle": "Đóng",
     "statusHeader": "Cung {{cung}} • Mệnh {{element}}",
@@ -991,10 +992,12 @@
     "supportColorsTitle": "Màu Bình An",
     "recommendedTitle": "Thiết bị gợi ý theo AI Color & Setup:",
     "birthPlaceholder": "Nhập năm sinh (VD: 1998)...",
-    "answerPlaceholder": "Nhập câu trả lời..."
-  },
-  "language": {
-    "label": "Ngôn ngữ",
-    "switchLabel": "Chuyển đổi ngôn ngữ"
+    "answerPlaceholder": "Nhập câu trả lời...",
+    "title": "AI Color & Setup",
+    "subtitle": "Cố vấn màu sắc & góc setup công nghệ",
+    "buttonTooltip": "AI Color & Setup",
+    "dialogAria": "Cố vấn AI Color & Setup",
+    "sendAria": "Gửi tin nhắn",
+    "poweredBy": "Phát triển bởi AI Tech Color & Setup Advisor"
   }
 }

@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { userApi } from "../../../../api/userApi";
 import { useAdminCrud } from "../../../../hooks/useAdminCrud";
 import { useModalState } from "../../../../features/shared/hooks/useModalState";
@@ -11,6 +12,7 @@ import {
 import { showSuccessToast, showErrorToast } from "../../../../utils/toastHelper";
 
 export const useAdminUsers = () => {
+  const { t } = useTranslation("admin");
   const currentUser = useSelector((state) => state.user?.user);
 
   const [filters, setFilters] = useState({ status: "all", role: "all" });
@@ -25,7 +27,7 @@ export const useAdminUsers = () => {
   );
 
   const crud = useAdminCrud(userApi, {
-    itemName: "Người dùng",
+    itemName: t("usersUi.modalEntityTitle"),
     initialLimit: 8,
     filterParams,
   });
@@ -79,22 +81,22 @@ export const useAdminUsers = () => {
           showSuccessToast(
             res.errMessage ||
               (nextStatus === "active"
-                ? "Kích hoạt tài khoản thành công!"
-                : "Vô hiệu hóa tài khoản thành công!"),
+                ? t("usersUi.activateSuccess")
+                : t("usersUi.deactivateSuccess")),
           );
           modal.close();
           fetchData(page, searchTerm);
           invalidateMetrics();
         } else {
-          showErrorToast(res?.errMessage, "Thao tác thất bại");
+          showErrorToast(res?.errMessage, t("usersUi.actionFail"));
         }
       } catch (err) {
-        showErrorToast(err, "Không thể kết nối máy chủ");
+        showErrorToast(err, t("usersUi.networkError"));
       } finally {
         setProcessing(false);
       }
     },
-    [modal, fetchData, page, searchTerm, invalidateMetrics],
+    [modal, fetchData, page, searchTerm, invalidateMetrics, t],
   );
 
   const handleOpenBulkModal = useCallback(
@@ -112,21 +114,21 @@ export const useAdminUsers = () => {
       try {
         const res = await userApi.bulkUpdateStatus(selectedIds, action, reason);
         if (res?.errCode === 0) {
-          showSuccessToast(res.errMessage || "Đã xử lý hàng loạt thành công!");
+          showSuccessToast(res.errMessage || t("usersUi.bulkSuccess"));
           modal.close();
           clearSelection();
           fetchData(page, searchTerm);
           invalidateMetrics();
         } else {
-          showErrorToast(res?.errMessage, "Thao tác hàng loạt thất bại");
+          showErrorToast(res?.errMessage, t("usersUi.bulkFail"));
         }
       } catch (err) {
-        showErrorToast(err, "Lỗi kết nối máy chủ");
+        showErrorToast(err, t("usersUi.networkError"));
       } finally {
         setProcessing(false);
       }
     },
-    [modal, selectedIds, clearSelection, fetchData, page, searchTerm, invalidateMetrics],
+    [modal, selectedIds, clearSelection, fetchData, page, searchTerm, invalidateMetrics, t],
   );
 
   const handleOpenAuditModal = useCallback(
@@ -147,9 +149,7 @@ export const useAdminUsers = () => {
           /[0-9]/.test(pwd) &&
           /[^A-Za-z0-9]/.test(pwd);
         if (!isStrong) {
-          showErrorToast(
-            "Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt!",
-          );
+          showErrorToast(t("usersUi.weakPassword"));
           return;
         }
       }
@@ -166,7 +166,7 @@ export const useAdminUsers = () => {
       await handleSave(data);
       invalidateMetrics();
     },
-    [editUser, handleSave, invalidateMetrics],
+    [editUser, handleSave, invalidateMetrics, t],
   );
 
   return {

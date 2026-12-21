@@ -210,14 +210,14 @@ const ProductManage = () => {
     try {
       const res = await deleteProductApi(confirmModal.productId);
       if (res?.errCode === 0) {
-        showSuccessToast("Đã xóa sản phẩm khỏi hệ thống!");
+        showSuccessToast(t("admin:products.deleteSuccess"));
         fetchProducts(page);
       } else {
-        showErrorToast(res?.errMessage, "Xóa sản phẩm thất bại");
+        showErrorToast(res?.errMessage, t("admin:products.deleteError"));
       }
     } catch (err) {
       console.error(err);
-      showErrorToast(err, "Lỗi kết nối máy chủ khi xóa");
+      showErrorToast(err, t("admin:products.deleteNetworkError"));
     } finally {
       setIsDeleting(false);
       setConfirmModal({ show: false, productId: null, name: "" });
@@ -264,16 +264,16 @@ const ProductManage = () => {
       if (res?.errCode === 0) {
         showSuccessToast(
           res.message,
-          "Đồng bộ dữ liệu AI Vector thành công!",
+          t("admin:products.syncSuccess"),
         );
         fetchProducts(page);
         fetchVectorStatus();
       } else {
-        showErrorToast(res?.errMessage, "Đồng bộ thất bại");
+        showErrorToast(res?.errMessage, t("admin:products.syncError"));
       }
     } catch (error) {
       console.error("Sync AI error:", error);
-      showErrorToast(error, "Lỗi khi đồng bộ dữ liệu Vector AI");
+      showErrorToast(error, t("admin:products.syncException"));
     } finally {
       setIsSyncingAI(false);
     }
@@ -283,13 +283,13 @@ const ProductManage = () => {
     try {
       const res = await reloadVectorIndexApi();
       if (res?.errCode === 0) {
-        showSuccessToast(res.errMessage || "Đã nạp lại AI Vector vào RAM!");
+        showSuccessToast(res.errMessage || t("admin:products.reloadSuccess"));
         fetchVectorStatus();
       } else {
-        showErrorToast(res?.errMessage || "Không thể nạp lại Vector Index");
+        showErrorToast(res?.errMessage || t("admin:products.reloadError"));
       }
     } catch (error) {
-      showErrorToast(error, "Lỗi khi nạp lại AI Vector Index");
+      showErrorToast(error, t("admin:products.reloadException"));
     }
   };
 
@@ -321,10 +321,10 @@ const ProductManage = () => {
           <span className="size-9 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs shrink-0">
             <FiBox className="size-4.5" />
           </span>
-          <span>Quản lý Sản phẩm Kho hàng</span>
+          <span>{t("admin:products.pageTitle")}</span>
         </span>
       }
-      subtitle="Hệ thống tạo & phân loại sản phẩm siêu tốc tích hợp Trợ lý AI."
+      subtitle={t("admin:products.pageSubtitle")}
       actions={
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
           <button
@@ -334,7 +334,7 @@ const ProductManage = () => {
             className="flex items-center justify-center gap-2 px-4 h-11 rounded-xl bg-white dark:bg-dark-surface hover:bg-slate-50 dark:hover:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:text-primary font-black uppercase tracking-wider text-[11px] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
           >
             <FiCpu className={`size-4 shrink-0 ${isSyncingAI ? "animate-spin text-primary" : ""}`} />
-            <span>{isSyncingAI ? "Đang đồng bộ..." : "Đồng bộ thiếu/cũ"}</span>
+            <span>{isSyncingAI ? t("admin:products.syncing") : t("admin:products.syncMissing")}</span>
           </button>
 
           <button
@@ -344,7 +344,7 @@ const ProductManage = () => {
             className="flex items-center justify-center gap-2 px-4 h-11 rounded-xl bg-white dark:bg-dark-surface hover:bg-slate-50 dark:hover:bg-dark-bg border border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:text-amber-600 font-black uppercase tracking-wider text-[11px] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
           >
             <FiZap className="size-4 shrink-0" />
-            <span>Rebuild toàn bộ</span>
+            <span>{t("admin:products.rebuildAll")}</span>
           </button>
 
           <button
@@ -353,7 +353,7 @@ const ProductManage = () => {
             className="flex items-center justify-center gap-2 px-5 h-11 rounded-xl bg-primary hover:bg-primary-hover text-white font-black uppercase tracking-wider text-xs shadow-md shadow-primary/20 active:scale-95 transition-all cursor-pointer group"
           >
             <FiPlus className="size-4 group-hover:rotate-90 transition-transform duration-300" />
-            <span>Đăng sản phẩm mới</span>
+            <span>{t("admin:products.addNewBtn")}</span>
           </button>
         </div>
       }
@@ -368,20 +368,34 @@ const ProductManage = () => {
                   <FiCpu className="size-4 shrink-0" /> AI Vector Index ({vectorStatus.model})
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono">
-                  DB: {vectorStatus.counts?.ready || 0}/{vectorStatus.totalActiveProducts || 0} ({vectorStatus.coveragePct || 0}%)
+                  {t("admin:products.vectorDbLabel", {
+                    ready: vectorStatus.counts?.ready || 0,
+                    total: vectorStatus.totalActiveProducts || 0,
+                    pct: vectorStatus.coveragePct || 0,
+                  })}
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 text-[11px] font-mono">
-                  RAM: {vectorStatus.indexStats?.inMemoryCount || 0} vectors ({vectorStatus.dimensions || 768}d)
+                  {t("admin:products.vectorRamLabel", {
+                    count: vectorStatus.indexStats?.inMemoryCount || 0,
+                    dims: vectorStatus.dimensions || 768,
+                  })}
                 </span>
                 {vectorStatus.counts?.failed > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-[11px] font-mono">
-                    Lỗi: {vectorStatus.counts.failed}
+                    {t("admin:products.vectorFailedLabel", { count: vectorStatus.counts.failed })}
                   </span>
                 )}
               </div>
               {syncProgress?.running && (
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 break-words [overflow-wrap:anywhere]">
-                  Tiến trình đồng bộ ({syncProgress.mode}): {syncProgress.processed}/{syncProgress.total} SP — Thành công: {syncProgress.succeeded}, Bỏ qua: {syncProgress.skipped}, Lỗi: {syncProgress.failed}
+                  {t("admin:products.syncProgress", {
+                    mode: syncProgress.mode,
+                    processed: syncProgress.processed,
+                    total: syncProgress.total,
+                    succeeded: syncProgress.succeeded,
+                    skipped: syncProgress.skipped,
+                    failed: syncProgress.failed,
+                  })}
                 </p>
               )}
             </div>
@@ -390,7 +404,7 @@ const ProductManage = () => {
               onClick={handleReloadVector}
               className="shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-dark-border text-xs font-bold text-slate-600 dark:text-dark-text-secondary hover:text-primary hover:bg-slate-50 dark:hover:bg-dark-bg transition cursor-pointer"
             >
-              Nạp lại RAM
+              {t("admin:products.reloadRam")}
             </button>
           </div>
         )}

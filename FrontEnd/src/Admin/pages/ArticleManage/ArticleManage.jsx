@@ -30,7 +30,7 @@ const EMPTY_FORM = {
 };
 
 const ArticleManage = () => {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
   const [editingId, setEditingId] = useState(null);
@@ -71,7 +71,7 @@ const ArticleManage = () => {
       editingId ? updateArticleApi(editingId, form) : createArticleApi(form),
     onSuccess: (res) => {
       const saved = res?.data ?? res;
-      showSuccessToast(t("articles.saveSuccess", "Đã lưu bài viết."));
+      showSuccessToast(t("articles.saveSuccess"));
       if (saved && typeof saved === "object" && saved.id) {
         queryClient.setQueriesData({ queryKey: ["admin-articles"] }, (old) => {
           if (!old || !Array.isArray(old.items)) return old;
@@ -85,26 +85,26 @@ const ArticleManage = () => {
       setEditingId(null);
       setForm(EMPTY_FORM);
     },
-    onError: () => showErrorToast(t("articles.saveError", "Không thể lưu bài viết.")),
+    onError: () => showErrorToast(t("articles.saveError")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteArticleApi(id),
     onSuccess: (_res, id) => {
-      showSuccessToast(t("articles.deleteSuccess", "Đã xóa bài viết."));
+      showSuccessToast(t("articles.deleteSuccess"));
       queryClient.setQueriesData({ queryKey: ["admin-articles"] }, (old) => {
         if (!old || !Array.isArray(old.items)) return old;
         return { ...old, items: old.items.filter((a) => a.id !== id) };
       });
     },
-    onError: () => showErrorToast(t("articles.deleteError", "Không thể xóa bài viết.")),
+    onError: () => showErrorToast(t("articles.deleteError")),
   });
 
   const handleDeleteArticle = async (article) => {
     await confirm({
-      title: "Xóa bài viết?",
-      message: `Xác nhận xóa bài viết "${article.title}".`,
-      confirmText: "Xóa",
+      title: t("articles.deleteTitle"),
+      message: t("articles.deleteMessage", { title: article.title }),
+      confirmText: t("articles.deleteConfirm"),
       variant: "danger",
       onConfirm: () => deleteMutation.mutateAsync(article.id),
     });
@@ -128,8 +128,8 @@ const ArticleManage = () => {
 
   return (
     <AdminPageShell
-      title={t("articles.title", "Quản lý Tech Hub / Bài viết")}
-      subtitle={t("articles.subtitle", "Đăng tải tin tức công nghệ, hướng dẫn chọn mua, theo dõi lượt xem và tối ưu SEO.")}
+      title={t("articles.title")}
+      subtitle={t("articles.subtitle")}
       actions={
         <>
           <button
@@ -151,7 +151,7 @@ const ArticleManage = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-[var(--adm-accent-solid)] text-white hover:bg-[var(--adm-accent-hover)] cursor-pointer"
           >
             <Plus className="size-4" />
-            {t("articles.createBtn", "Tạo bài viết")}
+            {t("articles.createBtn")}
           </button>
         </>
       }
@@ -159,9 +159,9 @@ const ArticleManage = () => {
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
           <div className="flex gap-1.5">
             {[
-              { k: "all", label: "Tất cả" },
-              { k: "published", label: "Đã xuất bản" },
-              { k: "draft", label: "Bản nháp" },
+              { k: "all", label: t("articles.all") },
+              { k: "published", label: t("articles.published") },
+              { k: "draft", label: t("articles.draft") },
             ].map((s) => (
               <button
                 key={s.k}
@@ -183,7 +183,7 @@ const ArticleManage = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm tiêu đề hoặc slug..."
+              placeholder={t("articles.searchPlaceholder")}
               className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
           </div>
@@ -200,27 +200,27 @@ const ArticleManage = () => {
         <div className="p-6 space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-14 rounded-xl bg-[var(--adm-surface-2)] animate-pulse" />)}</div>
       ) : isError ? (
         <div className="p-8 text-center space-y-3">
-          <p className="text-sm text-rose-500">{t("articles.loadError", "Không thể tải danh sách bài viết.")}</p>
+          <p className="text-sm text-rose-500">{t("articles.loadError")}</p>
           <button type="button" onClick={() => refetch()} className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--adm-accent-solid)] text-white cursor-pointer">
-            {t("articles.retry", "Thử lại")}
+            {t("articles.retry")}
           </button>
         </div>
       ) : filteredArticles.length === 0 ? (
         <div className="p-12 text-center space-y-2">
           <FileText className="size-10 mx-auto text-[var(--adm-text-3)]" />
-          <p className="text-sm text-[var(--adm-text-2)]">{t("articles.empty", "Chưa có bài viết nào.")}</p>
+          <p className="text-sm text-[var(--adm-text-2)]">{t("articles.empty")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left border-collapse">
             <thead className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
               <tr>
-                <th className="px-4 py-3">{t("articles.colTitle", "Tiêu đề")}</th>
-                <th className="px-4 py-3">{t("articles.colCategory", "Danh mục")}</th>
-                <th className="px-4 py-3">Lượt xem</th>
-                <th className="px-4 py-3">Xuất bản</th>
-                <th className="px-4 py-3">{t("articles.colStatus", "Trạng thái")}</th>
-                <th className="px-4 py-3 text-right">{t("articles.colActions", "Thao tác")}</th>
+                <th className="px-4 py-3">{t("articles.colTitle")}</th>
+                <th className="px-4 py-3">{t("articles.colCategory")}</th>
+                <th className="px-4 py-3">{t("articles.colViews")}</th>
+                <th className="px-4 py-3">{t("articles.colPublished")}</th>
+                <th className="px-4 py-3">{t("articles.colStatus")}</th>
+                <th className="px-4 py-3 text-right">{t("articles.colActions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--adm-border)]">
@@ -234,22 +234,22 @@ const ArticleManage = () => {
                   <td className="px-4 py-3 text-xs text-[var(--adm-text-2)] tabular-nums">
                     <span className="inline-flex items-center gap-1">
                       <Eye className="size-3.5 text-[var(--adm-text-3)]" />
-                      {Number(a.viewCount || 0).toLocaleString("vi-VN")}
+                      {Number(a.viewCount || 0).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN")}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-xs text-[var(--adm-text-3)] whitespace-nowrap">
-                    {a.publishedAt ? new Date(a.publishedAt).toLocaleDateString("vi-VN") : "—"}
+                    {a.publishedAt ? new Date(a.publishedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN") : "—"}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${a.status === "published" ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/15 text-amber-600 dark:text-amber-400"}`}>
-                      {a.status === "published" ? "Đã xuất bản" : "Bản nháp"}
+                      {a.status === "published" ? t("articles.published") : t("articles.draft")}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                    <button type="button" onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer" aria-label="Chỉnh sửa bài viết">
+                    <button type="button" onClick={() => openEdit(a)} className="p-1.5 rounded-lg hover:bg-[var(--adm-surface-2)] cursor-pointer" aria-label={t("articles.editAria")}>
                       <Pencil className="size-4 text-blue-600" />
                     </button>
-                    <button type="button" disabled={deleteMutation.isPending} onClick={() => handleDeleteArticle(a)} className="p-1.5 rounded-lg hover:bg-rose-500/10 disabled:opacity-40 cursor-pointer" aria-label="Xóa bài viết">
+                    <button type="button" disabled={deleteMutation.isPending} onClick={() => handleDeleteArticle(a)} className="p-1.5 rounded-lg hover:bg-rose-500/10 disabled:opacity-40 cursor-pointer" aria-label={t("articles.deleteAria")}>
                       <Trash2 className="size-4 text-rose-600" />
                     </button>
                   </td>
@@ -273,17 +273,17 @@ const ArticleManage = () => {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingId ? t("articles.editTitle", "Chỉnh sửa bài viết") : t("articles.newTitle", "Tạo bài viết mới")}
-        subtitle="Quản lý bài viết tin tức, đánh giá và cẩm nang hiển thị trên Tech Hub."
+        title={editingId ? t("articles.editTitle") : t("articles.newTitle")}
+        subtitle={t("articles.modalSubtitle")}
         size="2xl"
         loading={saveMutation.isPending}
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
-              {t("attributes.cancel", "Hủy")}
+              {t("articles.cancel")}
             </Button>
             <Button type="submit" form="article-manage-form" loading={saveMutation.isPending}>
-              {t("attributes.save", "Lưu")}
+              {t("articles.save")}
             </Button>
           </>
         }
@@ -297,27 +297,27 @@ const ArticleManage = () => {
           className="space-y-3"
         >
           <ModalGuideBanner>
-            Nên đặt tiêu đề ngắn gọn (50–70 ký tự) để tối ưu SEO. Chọn <strong>draft</strong> để lưu nháp, <strong>published</strong> để xuất bản ngay ra Tech Hub.
+            {t("articles.guidePrefix")} <strong>draft</strong> {t("articles.guideOr")} <strong>published</strong> {t("articles.guideSuffix")}
           </ModalGuideBanner>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              {t("articles.colTitle", "Tiêu đề")} <span className="text-rose-500">*</span>
+              {t("articles.colTitle")} <span className="text-rose-500">*</span>
             </label>
             <input
               required
               minLength={5}
               maxLength={200}
-              placeholder="VD: Top 5 laptop gaming đáng mua nhất 2026"
+              placeholder={t("articles.titlePlaceholder")}
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
-            <FieldMeta helperText="5–200 ký tự." value={form.title} minLength={5} maxLength={200} />
+            <FieldMeta helperText={t("articles.titleHelper")} value={form.title} minLength={5} maxLength={200} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-                Slug URL (tùy chọn)
+                {t("articles.slugLabel")}
               </label>
               <input
                 placeholder="top-5-laptop-gaming-2026"
@@ -327,51 +327,51 @@ const ArticleManage = () => {
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
                 className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
               />
-              <FieldMeta helperText="Chữ thường, số và dấu gạch ngang (-)." value={form.slug} maxLength={200} />
+              <FieldMeta helperText={t("articles.slugHelper")} value={form.slug} maxLength={200} />
             </div>
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-                Trạng thái xuất bản
+                {t("articles.publishStatusLabel")}
               </label>
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
                 className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] dark:[color-scheme:dark]"
               >
-                <option value="draft">Bản nháp (draft)</option>
-                <option value="published">Xuất bản (published)</option>
+                <option value="draft">{t("articles.statusDraftOpt")}</option>
+                <option value="published">{t("articles.statusPublishedOpt")}</option>
               </select>
             </div>
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Tóm tắt ngắn (SEO description)
+              {t("articles.summaryLabel")}
             </label>
             <textarea
               rows={2}
               maxLength={500}
-              placeholder={t("articles.summary", "Tóm tắt nội dung chính hiển thị ngoài danh sách...")}
+              placeholder={t("articles.summary")}
               value={form.summary}
               onChange={(e) => setForm({ ...form, summary: e.target.value })}
               className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
-            <FieldMeta helperText="Khuyến nghị 120–160 ký tự cho thẻ meta SEO." value={form.summary} maxLength={500} />
+            <FieldMeta helperText={t("articles.summaryHelper")} value={form.summary} maxLength={500} />
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Nội dung bài viết <span className="text-rose-500">*</span>
+              {t("articles.contentLabel")} <span className="text-rose-500">*</span>
             </label>
             <textarea
               required
               minLength={20}
               maxLength={20000}
               rows={6}
-              placeholder={t("articles.content", "Nhập nội dung chi tiết bài viết...")}
+              placeholder={t("articles.content")}
               value={form.content}
               onChange={(e) => setForm({ ...form, content: e.target.value })}
               className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
-            <FieldMeta helperText="Tối thiểu 20 ký tự." value={form.content} minLength={20} maxLength={20000} />
+            <FieldMeta helperText={t("articles.contentHelper")} value={form.content} minLength={20} maxLength={20000} />
           </div>
         </form>
       </Modal>

@@ -17,7 +17,7 @@ import {
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
 const AbandonedCartsPage = () => {
-  const { t } = useTranslation(["features", "common"]);
+  const { t, i18n } = useTranslation(["features", "admin", "common"]);
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
   const [statusFilter, setStatusFilter] = useState("all");
@@ -28,50 +28,50 @@ const AbandonedCartsPage = () => {
     onSuccess: (res) => {
       const sent = res?.data?.sentCount ?? 0;
       const scanned = res?.data?.scanned ?? 0;
-      showSuccessToast(`Đã quét ${scanned} giỏ hàng bỏ quên, gửi ${sent} nhắc nhở.`);
+      showSuccessToast(t("admin:abandonedCarts.scanSuccess", { scanned, sent }));
       queryClient.invalidateQueries({ queryKey: ["admin-abandoned-carts"] });
     },
-    onError: () => showErrorToast("Không thể gửi nhắc nhở giỏ hàng lúc này."),
+    onError: () => showErrorToast(t("admin:abandonedCarts.scanError")),
   });
 
   const remindOneMutation = useMutation({
     mutationFn: (cartId) => sendAdminCartReminderApi(cartId),
     onSuccess: () => {
-      showSuccessToast("Đã gửi thông báo nhắc nhở cho khách hàng!");
+      showSuccessToast(t("admin:abandonedCarts.remindSuccess"));
       queryClient.invalidateQueries({ queryKey: ["admin-abandoned-carts"] });
     },
     onError: (err) => {
       const code =
         err?.response?.data?.error?.code || err?.response?.data?.errMessage;
       if (code === "CART_EMPTY") {
-        showErrorToast("Giỏ hàng này hiện đã trống, không thể gửi nhắc nhở.");
+        showErrorToast(t("admin:abandonedCarts.remindCartEmpty"));
         return;
       }
       if (code === "CART_NOT_FOUND") {
-        showErrorToast("Không tìm thấy giỏ hàng này.");
+        showErrorToast(t("admin:abandonedCarts.remindCartNotFound"));
         return;
       }
-      showErrorToast("Không thể gửi nhắc nhở cho giỏ hàng này.");
+      showErrorToast(t("admin:abandonedCarts.remindError"));
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAdminAbandonedCartLogApi(id),
     onSuccess: (_res, id) => {
-      showSuccessToast("Đã xóa bản ghi giỏ hàng bỏ quên.");
+      showSuccessToast(t("admin:abandonedCarts.deleteSuccess"));
       queryClient.setQueriesData({ queryKey: ["admin-abandoned-carts"] }, (old) => {
         if (!old || !Array.isArray(old.items)) return old;
         return { ...old, items: old.items.filter((row) => row.id !== id) };
       });
     },
-    onError: (err) => showErrorToast(err, "Không thể xóa bản ghi."),
+    onError: (err) => showErrorToast(err, t("admin:abandonedCarts.deleteError")),
   });
 
   const handleDelete = async (row) => {
     await confirm({
-      title: "Xóa lịch sử nhắc giỏ hàng?",
-      message: `Xác nhận xóa bản ghi nhắc giỏ hàng #${row.cartId}.`,
-      confirmText: "Xóa",
+      title: t("admin:abandonedCarts.deleteTitle"),
+      message: t("admin:abandonedCarts.deleteMessage", { cartId: row.cartId }),
+      confirmText: t("admin:abandonedCarts.deleteConfirm"),
       variant: "danger",
       onConfirm: () => deleteMutation.mutateAsync(row.id),
     });
@@ -115,7 +115,7 @@ const AbandonedCartsPage = () => {
           >
             <BellRing className="size-4" />
             {runRemindersMutation.isPending
-              ? t("common:loading", "Đang gửi...")
+              ? t("admin:abandonedCarts.sending")
               : t("features:adminAbandonedCarts.actions.remindAll")}
           </button>
           <button
@@ -125,7 +125,7 @@ const AbandonedCartsPage = () => {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? t("common:loading", "Đang tải...") : t("features:adminAbandonedCarts.refresh")}
+            {isFetching ? t("admin:commonActions.loading") : t("features:adminAbandonedCarts.refresh")}
           </button>
         </div>
       }
@@ -150,9 +150,9 @@ const AbandonedCartsPage = () => {
       filters={
         <div className="flex gap-1.5 bg-[var(--adm-surface-1)] p-3 rounded-xl border border-[var(--adm-border)]">
           {[
-            { k: "all", label: "Tất cả" },
-            { k: "pending", label: "Chưa mua" },
-            { k: "recovered", label: "Đã thu hồi" },
+            { k: "all", label: t("admin:abandonedCarts.filterAll") },
+            { k: "pending", label: t("admin:abandonedCarts.filterPending") },
+            { k: "recovered", label: t("admin:abandonedCarts.filterRecovered") },
           ].map((s) => (
             <button
               key={s.k}
@@ -186,47 +186,47 @@ const AbandonedCartsPage = () => {
             ))}
           </div>
         ) : isError ? (
-          <div className="p-10 text-center text-sm text-rose-500">Không thể tải dữ liệu giỏ hàng bỏ quên.</div>
+          <div className="p-10 text-center text-sm text-rose-500">{t("admin:abandonedCarts.loadError")}</div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <ShoppingCart className="size-9 mx-auto text-[var(--adm-text-3)]" />
-            <p className="text-sm text-[var(--adm-text-2)]">Chưa có lịch sử nhắc giỏ hàng nào.</p>
+            <p className="text-sm text-[var(--adm-text-2)]">{t("admin:abandonedCarts.empty")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
-                  <th className="py-3 px-4">Khách hàng</th>
-                  <th className="py-3 px-4">Giỏ hàng</th>
-                  <th className="py-3 px-4">Giai đoạn nhắc</th>
-                  <th className="py-3 px-4">Thời gian gửi</th>
-                  <th className="py-3 px-4">Trạng thái</th>
-                  <th className="py-3 px-4 text-right">Thao tác</th>
+                  <th className="py-3 px-4">{t("admin:abandonedCarts.colCustomer")}</th>
+                  <th className="py-3 px-4">{t("admin:abandonedCarts.colCart")}</th>
+                  <th className="py-3 px-4">{t("admin:abandonedCarts.colStage")}</th>
+                  <th className="py-3 px-4">{t("admin:abandonedCarts.colSentAt")}</th>
+                  <th className="py-3 px-4">{t("admin:abandonedCarts.colStatus")}</th>
+                  <th className="py-3 px-4 text-right">{t("admin:abandonedCarts.colActions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--adm-border)]">
                 {items.map((row) => (
                   <tr key={row.id} className="hover:bg-[var(--adm-surface-2)]/40">
                     <td className="py-3 px-4">
-                      <div className="font-medium text-[var(--adm-text-1)]">{row.user?.username || `User #${row.userId}`}</div>
+                      <div className="font-medium text-[var(--adm-text-1)]">{row.user?.username || t("admin:abandonedCarts.userFallback", { id: row.userId })}</div>
                       <div className="text-xs text-[var(--adm-text-3)]">{row.user?.email || "—"}</div>
                     </td>
                     <td className="py-3 px-4 font-mono text-xs text-[var(--adm-text-2)]">#{row.cartId}</td>
-                    <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">Lần {row.reminderStage}</td>
+                    <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">{t("admin:abandonedCarts.stageLabel", { stage: row.reminderStage })}</td>
                     <td className="py-3 px-4 text-xs text-[var(--adm-text-3)]">
-                      {row.sentAt ? new Date(row.sentAt).toLocaleString("vi-VN") : "—"}
+                      {row.sentAt ? new Date(row.sentAt).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN") : "—"}
                     </td>
                     <td className="py-3 px-4">
                       {row.recoveredOrderId ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                           <CheckCircle2 className="size-3" />
-                          Đã mua (#{row.recoveredOrderId})
+                          {t("admin:abandonedCarts.statusRecovered", { orderId: row.recoveredOrderId })}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
                           <Clock className="size-3" />
-                          Đang chờ
+                          {t("admin:abandonedCarts.statusPending")}
                         </span>
                       )}
                     </td>
@@ -239,14 +239,14 @@ const AbandonedCartsPage = () => {
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 disabled:opacity-40 cursor-pointer"
                         >
                           <Send className="size-3" />
-                          Nhắc lại
+                          {t("admin:abandonedCarts.remindAgain")}
                         </button>
                       )}
                       <button
                         type="button"
                         disabled={deleteMutation.isPending}
                         onClick={() => handleDelete(row)}
-                        aria-label="Xóa bản ghi"
+                        aria-label={t("admin:abandonedCarts.deleteAria")}
                         className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 disabled:opacity-40 cursor-pointer align-middle"
                       >
                         <Trash2 className="size-4" />

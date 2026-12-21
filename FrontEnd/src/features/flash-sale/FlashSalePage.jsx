@@ -170,10 +170,10 @@ const FlashSalePage = () => {
             <div className="space-y-2.5 max-w-2xl min-w-0">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-mono font-bold uppercase tracking-wider">
                 <Zap className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>FLASH SALE / LIVE DEALS</span>
+                <span>{t("flashSale.badgeLive")}</span>
               </span>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                Săn Deal Công Nghệ Giá Sốc
+                {t("flashSale.title")}
               </h1>
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                 {t(
@@ -201,9 +201,9 @@ const FlashSalePage = () => {
         <div className="rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {[
-              { id: "active", label: `Đang diễn ra (${activeList.length})` },
-              { id: "upcoming", label: `Sắp mở bán (${upcomingList.length})` },
-              { id: "all", label: `Tất cả Deal (${allFlashProducts.length})` },
+              { id: "active", label: t("flashSale.tabActive", { count: activeList.length }) },
+              { id: "upcoming", label: t("flashSale.tabUpcoming", { count: upcomingList.length }) },
+              { id: "all", label: t("flashSale.tabAll", { count: allFlashProducts.length }) },
             ].map((tab) => (
               <button
                 key={tab.id}

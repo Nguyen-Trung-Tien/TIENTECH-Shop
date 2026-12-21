@@ -40,7 +40,8 @@ const TIER_ACCENTS = {
 };
 
 const LoyaltyPage = () => {
-  const { t } = useTranslation("features");
+  const { t, i18n } = useTranslation("features");
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   const user = useSelector((state) => state.user.user);
   const queryClient = useQueryClient();
   const [simulatedOrder, setSimulatedOrder] = useState(5000000);
@@ -99,8 +100,8 @@ const LoyaltyPage = () => {
       const voucherCode = res?.data?.voucherCode;
       showSuccessToast(
         voucherCode
-          ? `Đổi thưởng thành công! Mã voucher: ${voucherCode}`
-          : "Đổi thưởng thành công!",
+          ? t("loyalty.redeemSuccessVoucher", { code: voucherCode })
+          : t("loyalty.redeemSuccess"),
       );
       queryClient.invalidateQueries({ queryKey: ["loyalty-summary"] });
       queryClient.invalidateQueries({ queryKey: ["loyalty-history"] });
@@ -110,10 +111,10 @@ const LoyaltyPage = () => {
       const code = err?.response?.data?.error?.code;
       showErrorToast(
         code === "INSUFFICIENT_POINTS"
-          ? "Bạn chưa đủ điểm để đổi phần thưởng này."
+          ? t("loyalty.errInsufficient")
           : code === "REWARD_OUT_OF_STOCK"
-            ? "Phần thưởng đã hết lượt đổi."
-            : "Không thể đổi thưởng lúc này.",
+            ? t("loyalty.errOutOfStock")
+            : t("loyalty.errGeneric"),
       );
     },
   });
@@ -161,22 +162,22 @@ const LoyaltyPage = () => {
                 <span>TIENTECH REWARDS</span>
               </span>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                {user ? progress.currentTier.label : "Chương trình Hạng Thành Viên"}
+                {user ? progress.currentTier.label : t("loyalty.guestTitle")}
               </h1>
               <p className="text-sm text-[var(--text-secondary)] max-w-xl">
                 {user
                   ? progress.currentTier.perk
-                  : "Đăng nhập để xem điểm tích lũy, theo dõi tiến trình thăng hạng và đổi ưu đãi trực tiếp khi thanh toán."}
+                  : t("loyalty.guestSubtitle")}
               </p>
             </div>
 
             {user ? (
               <div className="rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)] px-5 py-4 text-left sm:text-right shrink-0">
                 <p className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                  Điểm hiện có
+                  {t("loyalty.currentPoints")}
                 </p>
                 <p className="text-3xl font-extrabold font-mono tabular-nums text-[var(--accent-primary)]">
-                  {progress.points.toLocaleString("vi-VN")}
+                  {progress.points.toLocaleString(numLocale)}
                 </p>
                 <p className="text-xs font-mono tabular-nums text-[var(--text-secondary)] mt-0.5">
                   = {formatCurrency(progress.points * POINT_VALUE_VND)}
@@ -188,7 +189,7 @@ const LoyaltyPage = () => {
                 className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white font-semibold text-xs sm:text-sm shrink-0 transition-colors"
               >
                 <Lock className="size-4" aria-hidden="true" />
-                <span>Đăng nhập xem điểm</span>
+                <span>{t("loyalty.loginToView")}</span>
               </Link>
             )}
           </div>
@@ -199,8 +200,11 @@ const LoyaltyPage = () => {
                 <span>{progress.currentTier.label}</span>
                 <span className="font-mono tabular-nums">
                   {progress.nextTier
-                    ? `Còn ${progress.pointsToNext.toLocaleString("vi-VN")} điểm lên ${progress.nextTier.label}`
-                    : "Bạn đã đạt hạng cao nhất"}
+                    ? t("loyalty.pointsToNext", {
+                        points: progress.pointsToNext.toLocaleString(numLocale),
+                        tier: progress.nextTier.label,
+                      })
+                    : t("loyalty.maxTierReached")}
                 </span>
               </div>
               <div className="h-2 rounded-full bg-[var(--surface-2)] overflow-hidden">
@@ -221,7 +225,7 @@ const LoyaltyPage = () => {
               aria-hidden="true"
             />
             <h2 className="text-lg font-extrabold text-[var(--text-primary)] tracking-tight">
-              Đặc quyền 4 hạng thành viên
+              {t("loyalty.tierBenefitsTitle")}
             </h2>
           </div>
 
@@ -249,7 +253,7 @@ const LoyaltyPage = () => {
                     )}
                   </div>
                   <p className="text-xs font-mono font-semibold tabular-nums text-[var(--text-muted)]">
-                    Từ {tier.minPoints.toLocaleString("vi-VN")} điểm
+                    {t("loyalty.fromPoints", { points: tier.minPoints.toLocaleString(numLocale) })}
                   </p>
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                     {tier.perk}
@@ -269,18 +273,18 @@ const LoyaltyPage = () => {
                 aria-hidden="true"
               />
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                Tính nhanh điểm thưởng
+                {t("loyalty.simulatorTitle")}
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Mỗi {formatCurrency(EARN_UNIT_VND)} chi tiêu tích được{" "}
-              <strong>1 điểm</strong>. Mỗi điểm có giá trị{" "}
-              <strong>{formatCurrency(POINT_VALUE_VND)}</strong> (tối đa{" "}
-              {Math.round(MAX_POINTS_DISCOUNT_RATIO * 100)}% giá trị đơn hàng).
+              {t("loyalty.simulatorDescPrefix", { earn: formatCurrency(EARN_UNIT_VND) })}{" "}
+              <strong>{t("loyalty.simulatorOnePoint")}</strong>. {t("loyalty.simulatorDescMid")}{" "}
+              <strong>{formatCurrency(POINT_VALUE_VND)}</strong>{" "}
+              {t("loyalty.simulatorMaxRatio", { pct: Math.round(MAX_POINTS_DISCOUNT_RATIO * 100) })}
             </p>
             <div>
               <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-                Giá trị đơn hàng dự kiến (VNĐ)
+                {t("loyalty.orderValueLabel")}
               </label>
               <input
                 type="number"
@@ -294,21 +298,21 @@ const LoyaltyPage = () => {
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
                 <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-                  Điểm tích thêm
+                  {t("loyalty.pointsEarnedLabel")}
                 </p>
                 <p className="text-xl font-extrabold font-mono text-emerald-700 dark:text-emerald-300 tabular-nums mt-0.5">
-                  +{estimatedEarn.toLocaleString("vi-VN")}
+                  +{estimatedEarn.toLocaleString(numLocale)}
                 </p>
               </div>
               <div className="p-3.5 rounded-lg bg-[var(--accent-primary-subtle)] border border-blue-200/70 dark:border-blue-800/60">
                 <p className="text-xs text-[var(--accent-primary)] font-semibold">
-                  Giảm tối đa bằng điểm
+                  {t("loyalty.maxDiscountLabel")}
                 </p>
                 <p className="text-xl font-extrabold font-mono text-[var(--text-primary)] tabular-nums mt-0.5">
                   {formatCurrency(maxDiscount)}
                 </p>
                 <p className="text-[11px] font-mono text-[var(--text-muted)]">
-                  (~{maxPointsRedeem.toLocaleString("vi-VN")} điểm)
+                  {t("loyalty.approxPoints", { points: maxPointsRedeem.toLocaleString(numLocale) })}
                 </p>
               </div>
             </div>
@@ -319,7 +323,7 @@ const LoyaltyPage = () => {
               <div className="flex items-center gap-2">
                 <Gift className="size-4 text-rose-500" aria-hidden="true" />
                 <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                  Dùng điểm khi mua sắm
+                  {t("loyalty.howToUseTitle")}
                 </h2>
               </div>
               <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -328,27 +332,21 @@ const LoyaltyPage = () => {
                     className="size-4 text-emerald-500 mt-0.5 shrink-0"
                     aria-hidden="true"
                   />
-                  <span>
-                    Điểm tự động cộng vào tài khoản ngay khi đơn hàng giao thành công.
-                  </span>
+                  <span>{t("loyalty.perk1")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2
                     className="size-4 text-emerald-500 mt-0.5 shrink-0"
                     aria-hidden="true"
                   />
-                  <span>
-                    Có thể kết hợp điểm thưởng cùng mã giảm giá (voucher) ngay tại bước thanh toán.
-                  </span>
+                  <span>{t("loyalty.perk2")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2
                     className="size-4 text-emerald-500 mt-0.5 shrink-0"
                     aria-hidden="true"
                   />
-                  <span>
-                    Theo dõi bảo hành, thu cũ đổi mới và cảnh báo giá tại Trung tâm Quyền lợi.
-                  </span>
+                  <span>{t("loyalty.perk3")}</span>
                 </li>
               </ul>
             </div>
@@ -357,14 +355,14 @@ const LoyaltyPage = () => {
                 to="/flash-sale"
                 className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors"
               >
-                <span>Săn Flash Sale</span>
+                <span>{t("loyalty.flashSaleCta")}</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
               <Link
                 to="/my-hub"
                 className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
               >
-                Trung tâm Quyền lợi
+                {t("loyalty.myHubCta")}
               </Link>
             </div>
           </div>
@@ -376,7 +374,7 @@ const LoyaltyPage = () => {
             <div className="flex items-center gap-2">
               <Gift className="size-4 text-amber-500" aria-hidden="true" />
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                Đổi điểm lấy ưu đãi
+                {t("loyalty.rewardsTitle")}
               </h2>
             </div>
             {rewardsQuery.isLoading ? (
@@ -390,7 +388,7 @@ const LoyaltyPage = () => {
               </div>
             ) : rewards.length === 0 ? (
               <p className="text-xs sm:text-sm text-[var(--text-muted)] py-6 text-center">
-                Hiện chưa có phần thưởng đổi điểm nào đang mở.
+                {t("loyalty.rewardsEmpty")}
               </p>
             ) : (
               <div className="space-y-2.5">
@@ -409,8 +407,10 @@ const LoyaltyPage = () => {
                           {reward.title}
                         </p>
                         <p className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
-                          {Number(reward.pointsCost).toLocaleString("vi-VN")} điểm / Còn{" "}
-                          {reward.stock} lượt
+                          {t("loyalty.rewardMeta", {
+                            points: Number(reward.pointsCost).toLocaleString(numLocale),
+                            stock: reward.stock,
+                          })}
                         </p>
                       </div>
                       <button
@@ -419,7 +419,7 @@ const LoyaltyPage = () => {
                         onClick={() => redeemMutation.mutate(reward.id)}
                         className="h-8 px-3.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 cursor-pointer shrink-0 transition-colors"
                       >
-                        Đổi ngay
+                        {t("loyalty.redeemNow")}
                       </button>
                     </div>
                   );
@@ -435,22 +435,23 @@ const LoyaltyPage = () => {
                 aria-hidden="true"
               />
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                Lịch sử điểm gần đây
+                {t("loyalty.historyTitle")}
               </h2>
             </div>
             {expiringPoints > 0 && (
               <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
                 <span>
-                  Bạn có{" "}
-                  <strong>{expiringPoints.toLocaleString("vi-VN")} điểm</strong>{" "}
-                  sắp hết hạn trong vòng {expiringCutoffDays} ngày tới.
+                  {t("loyalty.expiringBanner", {
+                    points: expiringPoints.toLocaleString(numLocale),
+                    days: expiringCutoffDays,
+                  })}
                 </span>
               </div>
             )}
             {!user ? (
               <p className="text-xs sm:text-sm text-[var(--text-muted)] py-6 text-center">
-                Đăng nhập để xem lịch sử cộng / trừ điểm.
+                {t("loyalty.loginToViewHistory")}
               </p>
             ) : historyQuery.isLoading ? (
               <div className="space-y-2.5">
@@ -463,7 +464,7 @@ const LoyaltyPage = () => {
               </div>
             ) : historyItems.length === 0 ? (
               <p className="text-xs sm:text-sm text-[var(--text-muted)] py-6 text-center">
-                Bạn chưa có giao dịch điểm thưởng nào.
+                {t("loyalty.historyEmpty")}
               </p>
             ) : (
               <div className="space-y-2">
@@ -479,12 +480,12 @@ const LoyaltyPage = () => {
                         </p>
                         {tx.type === "expire" && (
                           <span className="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[10px] font-mono font-bold uppercase shrink-0">
-                            Hết hạn
+                            {t("loyalty.expiredBadge")}
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] font-mono text-[var(--text-muted)]">
-                        {new Date(tx.createdAt).toLocaleDateString("vi-VN")}
+                        {new Date(tx.createdAt).toLocaleDateString(numLocale)}
                       </p>
                     </div>
                     <span

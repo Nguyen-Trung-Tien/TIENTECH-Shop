@@ -39,46 +39,46 @@ const priceFormatter = new Intl.NumberFormat("vi-VN", {
 
 const QUICK_SUGGESTIONS = ["iPhone", "Laptop", "Samsung", "Tai nghe", "ORD-"];
 
-const QUICK_MODULES = [
+const getQuickModules = (t) => [
   {
     to: "/admin/orders",
-    label: "Quản lý đơn hàng",
-    desc: "Theo dõi, duyệt hủy & hoàn trả",
+    label: t("search.modules.orders.label"),
+    desc: t("search.modules.orders.desc"),
     icon: FiShoppingBag,
     tone: "text-[var(--adm-emerald)] bg-[var(--adm-emerald-soft)]",
   },
   {
     to: "/admin/products",
-    label: "Kho sản phẩm",
-    desc: "Cập nhật giá, SKU & tồn kho",
+    label: t("search.modules.products.label"),
+    desc: t("search.modules.products.desc"),
     icon: FiPackage,
     tone: "text-[var(--adm-accent)] bg-[var(--adm-accent-soft)]",
   },
   {
     to: "/admin/users",
-    label: "Khách hàng",
-    desc: "Phân quyền & lịch sử hoạt động",
+    label: t("search.modules.users.label"),
+    desc: t("search.modules.users.desc"),
     icon: FiUsers,
     tone: "text-[var(--adm-rose)] bg-[var(--adm-rose-soft)]",
   },
   {
     to: "/admin/revenue",
-    label: "Báo cáo doanh thu",
-    desc: "Phân tích biểu đồ & tăng trưởng",
+    label: t("search.modules.revenue.label"),
+    desc: t("search.modules.revenue.desc"),
     icon: BarChart3,
     tone: "text-[var(--adm-amber)] bg-[var(--adm-amber-soft)]",
   },
   {
     to: "/admin/payment",
-    label: "Giao dịch thanh toán",
-    desc: "Đối soát VNPay, COD & hoàn tiền",
+    label: t("search.modules.payment.label"),
+    desc: t("search.modules.payment.desc"),
     icon: CreditCard,
     tone: "text-[var(--adm-sky)] bg-[var(--adm-sky-soft)]",
   },
   {
     to: "/admin/vouchers",
-    label: "Mã giảm giá",
-    desc: "Thiết lập chiến dịch khuyến mãi",
+    label: t("search.modules.vouchers.label"),
+    desc: t("search.modules.vouchers.desc"),
     icon: TicketPercent,
     tone: "text-[var(--adm-accent)] bg-[var(--adm-accent-soft)]",
   },
@@ -121,7 +121,8 @@ const HighlightText = ({ text = "", keyword = "" }) => {
 };
 
 const AdminSearch = () => {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
+  const quickModules = useMemo(() => getQuickModules(t), [t]);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = searchParams.get("q") || "";
@@ -361,10 +362,10 @@ const AdminSearch = () => {
   const totalCount = prodCount + orderCount + userCount;
 
   const tabs = [
-    { id: "all", label: "Tất cả", count: totalCount },
-    { id: "products", label: "Sản phẩm", count: prodCount, icon: FiPackage },
-    { id: "orders", label: "Đơn hàng", count: orderCount, icon: FiShoppingBag },
-    { id: "users", label: "Khách hàng", count: userCount, icon: FiUsers },
+    { id: "all", label: t("search.tabs.all"), count: totalCount },
+    { id: "products", label: t("search.tabs.products"), count: prodCount, icon: FiPackage },
+    { id: "orders", label: t("search.tabs.orders"), count: orderCount, icon: FiShoppingBag },
+    { id: "users", label: t("search.tabs.users"), count: userCount, icon: FiUsers },
   ];
 
   const showProducts = activeTab === "all" || activeTab === "products";
@@ -383,14 +384,14 @@ const AdminSearch = () => {
           <span className="size-10 rounded-xl adm-btn-primary flex items-center justify-center shrink-0">
             <FiSearch className="size-5" />
           </span>
-          <span>Tìm kiếm toàn cục</span>
+          <span>{t("search.title")}</span>
         </span>
       }
-      subtitle="Tra cứu tức thì sản phẩm, đơn hàng, mã giao dịch và khách hàng với gợi ý thông minh."
+      subtitle={t("search.subtitle")}
       badge={
         trimmedQuery ? (
           <span className="px-3 py-1 rounded-full bg-[var(--adm-accent-soft)] border border-[var(--adm-accent-border)] text-xs font-semibold adm-mono text-[var(--adm-accent)]">
-            {totalCount} kết quả
+            {t("search.resultsBadge", { count: totalCount })}
           </span>
         ) : null
       }
@@ -415,7 +416,7 @@ const AdminSearch = () => {
                   setDropdownOpen(true);
                   setHighlightedIdx(-1);
                 }}
-                placeholder="Gõ để nhận gợi ý ngay: tên sản phẩm, SKU, mã đơn (#ORD-...), email, tên trang..."
+                placeholder={t("search.placeholder")}
                 className="w-full h-12 pl-12 pr-20 rounded-xl bg-[var(--adm-surface-2)] focus:bg-[var(--adm-surface-1)] border border-[var(--adm-border-strong)] focus:border-[var(--adm-accent)] focus:ring-4 focus:ring-[var(--adm-accent-soft)] text-sm font-medium text-[var(--adm-text-1)] placeholder:text-[var(--adm-text-3)] outline-none transition-all"
               />
               <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -430,7 +431,7 @@ const AdminSearch = () => {
                       setDebouncedInput("");
                       submitSearch("");
                     }}
-                    aria-label="Xóa từ khóa"
+                    aria-label={t("search.clearKeyword")}
                     className="size-7 rounded-lg flex items-center justify-center text-[var(--adm-text-3)] hover:text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-3)] transition-colors cursor-pointer"
                   >
                     <FiX className="size-4" />
@@ -444,7 +445,7 @@ const AdminSearch = () => {
               className="h-12 px-6 rounded-xl adm-btn-primary text-sm font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-2 shrink-0"
             >
               <FiSearch className="size-4" />
-              <span>Tìm kiếm</span>
+              <span>{t("search.submit")}</span>
             </button>
           </form>
 
@@ -459,14 +460,14 @@ const AdminSearch = () => {
                   <div className="px-3 py-1.5 flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">
                       <Clock className="size-3.5" />
-                      Tìm kiếm gần đây
+                      {t("search.recentTitle")}
                     </span>
                     <button
                       type="button"
                       onClick={clearRecentSearches}
                       className="text-[11px] font-medium text-[var(--adm-rose)] hover:underline cursor-pointer"
                     >
-                      Xóa tất cả
+                      {t("search.clearAll")}
                     </button>
                   </div>
                   <div className="space-y-0.5 mt-1">
@@ -489,7 +490,7 @@ const AdminSearch = () => {
                           </span>
                           <button
                             type="button"
-                            aria-label={`Xóa ${term}`}
+                            aria-label={t("search.removeRecent", { term })}
                             onClick={(e) => {
                               e.stopPropagation();
                               removeRecentSearch(term);
@@ -510,7 +511,7 @@ const AdminSearch = () => {
                     <div>
                       <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
                         <Compass className="size-3.5" />
-                        Trang quản trị
+                        {t("search.pagesTitle")}
                       </p>
                       <div className="space-y-0.5">
                         {matchedPages.map((pg, i) => {
@@ -565,7 +566,7 @@ const AdminSearch = () => {
                     <div>
                       <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
                         <FiPackage className="size-3.5 text-[var(--adm-accent)]" />
-                        Sản phẩm gợi ý
+                        {t("search.suggestedProducts")}
                       </p>
                       <div className="space-y-0.5">
                         {suggestData.products.slice(0, 4).map((p) => {
@@ -613,7 +614,7 @@ const AdminSearch = () => {
                     <div>
                       <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
                         <FiShoppingBag className="size-3.5 text-[var(--adm-emerald)]" />
-                        Đơn hàng gợi ý
+                        {t("search.suggestedOrders")}
                       </p>
                       <div className="space-y-0.5">
                         {suggestData.orders.slice(0, 3).map((o) => {
@@ -638,7 +639,7 @@ const AdminSearch = () => {
                                     #<HighlightText text={o.orderCode || String(o.id)} keyword={inputValue} />
                                   </span>
                                   <span className="block text-[11px] text-[var(--adm-text-3)] truncate">
-                                    {o.user?.username || "Khách hàng"} · {o.status}
+                                    {o.user?.username || t("search.customerFallback")} · {o.status}
                                   </span>
                                 </span>
                               </span>
@@ -657,7 +658,7 @@ const AdminSearch = () => {
                     <div>
                       <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)] inline-flex items-center gap-1.5">
                         <FiUsers className="size-3.5 text-[var(--adm-rose)]" />
-                        Khách hàng gợi ý
+                        {t("search.suggestedUsers")}
                       </p>
                       <div className="space-y-0.5">
                         {suggestData.users.slice(0, 3).map((u) => {
@@ -703,7 +704,7 @@ const AdminSearch = () => {
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <FiSearch className="size-3.5" />
-                        Xem tất cả kết quả cho &ldquo;{inputValue.trim()}&rdquo;
+                        {t("search.viewAllResults", { query: inputValue.trim() })}
                       </span>
                       <span className="text-[10px] adm-mono px-1.5 py-0.5 rounded bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-[var(--adm-text-3)]">
                         Enter ↵
@@ -720,7 +721,7 @@ const AdminSearch = () => {
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--adm-text-3)] mr-1">
             <Sparkles className="size-3.5 text-[var(--adm-accent)]" />
-            Gợi ý nhanh:
+            {t("search.quickSuggestionsLabel")}
           </span>
           {QUICK_SUGGESTIONS.map((chip) => (
             <button
@@ -744,12 +745,12 @@ const AdminSearch = () => {
           <div className="flex items-center gap-2 px-1">
             <Layers className="size-4 text-[var(--adm-accent)]" />
             <h2 className="text-sm font-semibold text-[var(--adm-text-1)]">
-              Truy cập nhanh phân hệ quản trị
+              {t("search.quickModulesTitle")}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {QUICK_MODULES.map((mod) => {
+            {quickModules.map((mod) => {
               const Icon = mod.icon;
               return (
                 <Link
@@ -794,9 +795,9 @@ const AdminSearch = () => {
         <div className="adm-panel p-10">
           <EmptyState
             icon={FiSearch}
-            title={`Không tìm thấy kết quả cho "${query}"`}
-            description="Hãy thử từ khóa ngắn hơn, kiểm tra lại mã đơn hàng hoặc chọn một gợi ý tìm kiếm ở phía trên."
-            actionLabel="Xóa tìm kiếm"
+            title={t("search.noResultsTitle", { query })}
+            description={t("search.noResultsDesc")}
+            actionLabel={t("search.clearSearch")}
             onAction={() => submitSearch("")}
           />
         </div>
@@ -840,14 +841,14 @@ const AdminSearch = () => {
               <div className="flex items-center justify-between px-1">
                 <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--adm-text-1)]">
                   <FiPackage className="size-4 text-[var(--adm-accent)]" />
-                  <span>Sản phẩm phù hợp</span>
+                  <span>{t("search.matchedProducts")}</span>
                   <span className="text-xs adm-mono text-[var(--adm-text-3)]">({prodCount})</span>
                 </h2>
                 <Link
                   to={`/admin/products?search=${encodeURIComponent(trimmedQuery)}`}
                   className="text-xs font-semibold text-[var(--adm-accent)] hover:underline inline-flex items-center gap-1"
                 >
-                  <span>Xem trong kho</span>
+                  <span>{t("search.viewInInventory")}</span>
                   <ArrowRight className="size-3.5" />
                 </Link>
               </div>
@@ -860,7 +861,7 @@ const AdminSearch = () => {
                   >
                     <MediaThumb
                       src={getProductImage(p)}
-                      alt={p.name || "Sản phẩm"}
+                      alt={p.name || t("search.productAlt")}
                       variant="table"
                       fallbackType="product"
                       className="size-16 rounded-xl shrink-0"
@@ -882,7 +883,7 @@ const AdminSearch = () => {
                           className="h-8 px-3 rounded-lg bg-[var(--adm-surface-2)] hover:bg-[var(--adm-accent-solid)] text-[var(--adm-text-2)] hover:text-white border border-[var(--adm-border)] hover:border-transparent text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer"
                         >
                           <FiEdit2 className="size-3.5" />
-                          <span>Sửa</span>
+                          <span>{t("search.edit")}</span>
                         </button>
                       </div>
                     </div>
@@ -898,14 +899,14 @@ const AdminSearch = () => {
               <div className="px-5 py-4 border-b border-[var(--adm-border)] flex items-center justify-between">
                 <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--adm-text-1)]">
                   <FiShoppingBag className="size-4 text-[var(--adm-emerald)]" />
-                  <span>Đơn hàng phù hợp</span>
+                  <span>{t("search.matchedOrders")}</span>
                   <span className="text-xs adm-mono text-[var(--adm-text-3)]">({orderCount})</span>
                 </h2>
                 <Link
                   to={`/admin/orders?search=${encodeURIComponent(trimmedQuery)}`}
                   className="text-xs font-semibold text-[var(--adm-accent)] hover:underline inline-flex items-center gap-1"
                 >
-                  <span>Quản lý đơn hàng</span>
+                  <span>{t("search.manageOrders")}</span>
                   <ArrowRight className="size-3.5" />
                 </Link>
               </div>
@@ -913,12 +914,12 @@ const AdminSearch = () => {
                 <table className="w-full text-left min-w-[640px]">
                   <thead>
                     <tr className="border-b border-[var(--adm-border)] bg-[var(--adm-surface-2)]/50">
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">Mã đơn</th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">Khách hàng</th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">Ngày đặt</th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-right">Tổng tiền</th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-center">Trạng thái</th>
-                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-right">Chi tiết</th>
+                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">{t("search.colOrderCode")}</th>
+                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">{t("search.colCustomer")}</th>
+                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">{t("search.colOrderDate")}</th>
+                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-right">{t("search.colTotal")}</th>
+                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-center">{t("search.colStatus")}</th>
+                      <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--adm-text-3)] text-right">{t("search.colDetails")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--adm-border)]">
@@ -932,10 +933,10 @@ const AdminSearch = () => {
                           #<HighlightText text={o.orderCode} keyword={trimmedQuery} />
                         </td>
                         <td className="px-5 py-3.5 text-sm font-medium text-[var(--adm-text-1)]">
-                          <HighlightText text={o.user?.username || "Ẩn danh"} keyword={trimmedQuery} />
+                          <HighlightText text={o.user?.username || t("search.anonymous")} keyword={trimmedQuery} />
                         </td>
                         <td className="px-5 py-3.5 text-xs adm-mono text-[var(--adm-text-3)]">
-                          {o.createdAt ? new Date(o.createdAt).toLocaleDateString("vi-VN") : "—"}
+                          {o.createdAt ? new Date(o.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN") : "—"}
                         </td>
                         <td className="px-5 py-3.5 text-sm font-bold adm-mono text-[var(--adm-text-1)] text-right">
                           {priceFormatter.format(o.totalPrice || 0)}
@@ -970,7 +971,7 @@ const AdminSearch = () => {
               <div className="flex items-center justify-between px-1">
                 <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--adm-text-1)]">
                   <FiUsers className="size-4 text-[var(--adm-rose)]" />
-                  <span>Khách hàng phù hợp</span>
+                  <span>{t("search.matchedUsers")}</span>
                   <span className="text-xs adm-mono text-[var(--adm-text-3)]">({userCount})</span>
                 </h2>
               </div>
@@ -999,7 +1000,7 @@ const AdminSearch = () => {
                       onClick={() => navigate(`/admin/users?editId=${u.id}`)}
                       className="h-9 px-3.5 rounded-xl bg-[var(--adm-surface-2)] hover:bg-[var(--adm-accent-solid)] text-[var(--adm-text-1)] hover:text-white border border-[var(--adm-border)] hover:border-transparent text-xs font-semibold transition-all cursor-pointer shrink-0"
                     >
-                      Quản lý
+                      {t("search.manage")}
                     </button>
                   </div>
                 ))}
