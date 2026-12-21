@@ -7,9 +7,12 @@ import { getAllBrandApi } from "../../../api/brandApi";
 import { getAllCategoryApi } from "../../../api/categoryApi";
 import { getAllAttributesApi } from "../../../api/attributeApi";
 import { fetchCompareProductsApi } from "../../compare/compareApi";
+import { listPublicArticlesApi } from "../../tech-hub/articleApi";
+import { TECH_ARTICLES } from "../../tech-hub/techArticles";
 
 export const catalogQueryKeys = {
   home: ["catalog", "home"] as const,
+  homeArticles: (limit: number) => ["catalog", "home-articles", limit] as const,
   personalizedRecs: (limit: number) =>
     ["catalog", "personalized-recs", limit] as const,
   brands: (limit?: number) => ["catalog", "brands", limit ?? "all"] as const,
@@ -127,5 +130,35 @@ export const useCompareProductsQuery = (ids: number[]) =>
         throw new Error(res?.errMessage || "Không thể tải dữ liệu so sánh.");
       }
       return res.data;
+    },
+  });
+
+export const useHomeArticlesQuery = (limit = 4) =>
+  useQuery({
+    queryKey: catalogQueryKeys.homeArticles(limit),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    queryFn: async () => {
+      try {
+        const res = (await listPublicArticlesApi({
+          limit,
+          page: 1,
+        })) as unknown as {
+          errCode?: number;
+          data?: unknown[];
+          articles?: unknown[];
+        };
+        const items = Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res?.articles)
+            ? res.articles
+            : [];
+        if (items.length > 0) {
+          return items.slice(0, limit);
+        }
+      } catch {
+        // Fallback to curated editorial articles when API is unavailable
+      }
+      return TECH_ARTICLES.slice(0, limit);
     },
   });

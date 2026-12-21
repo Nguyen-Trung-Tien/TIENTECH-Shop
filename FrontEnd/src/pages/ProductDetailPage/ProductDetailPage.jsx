@@ -12,6 +12,7 @@ import {
 } from "../../utils/priceHelper";
 import { formatCurrency } from "../../utils/format";
 import { DEFAULT_PRODUCT_IMAGE, handleImageError } from "../../utils/imageHelper";
+import { recordRecentlyViewed } from "../../utils/recentlyViewed";
 import { useProductDetail } from "../../hooks/useProductDetail";
 import { useProductVariants, getVariantStock } from "../../hooks/useProductVariants";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
@@ -120,6 +121,12 @@ const ProductDetailPage = () => {
       : undefined,
     canonicalPath: slug ? `/product-detail/${slug}` : undefined,
   });
+
+  useEffect(() => {
+    if (product?.id) {
+      recordRecentlyViewed(product);
+    }
+  }, [product]);
 
   const averageRating = useMemo(() => {
     if (

@@ -1,7 +1,14 @@
-import { Cpu as FiCpu, CheckCircle2 as FiCheckCircle } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Palette, Headphones, Gamepad2 } from "lucide-react";
+import {
+  Cpu,
+  CheckCircle2,
+  Sparkles,
+  Zap,
+  Palette,
+  Headphones,
+  Gamepad2,
+} from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import ProductCard from "../ProductCard/ProductCard";
 
@@ -64,80 +71,87 @@ const AISmartPicks = ({ products, title }) => {
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="py-8 md:py-12 relative overflow-hidden bg-gradient-to-b from-indigo-50/60 via-slate-50/50 to-white dark:from-dark-bg dark:via-indigo-950/20 dark:to-dark-bg border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
-      {/* Background Neural Glows */}
-      <div className="absolute top-1/4 -right-20 w-[450px] h-[300px] bg-indigo-500/10 dark:bg-indigo-600/15 blur-[120px] rounded-full pointer-events-none"></div>
-      <div className="absolute -bottom-10 left-10 w-[350px] h-[250px] bg-cyan-500/10 dark:bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+    <section className="py-6 sm:py-8 bg-[var(--surface-0)] border-b border-[var(--border-subtle)] transition-colors duration-200">
+      <div className="container-custom">
+        <div className="rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] p-4 sm:p-6 space-y-5">
+          {/* Header with Clean Technical AI Badge */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--accent-primary)]">
+                  <Cpu className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>AI VECTOR ENGINE</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-semibold">
+                  <CheckCircle2 className="size-3 shrink-0" aria-hidden="true" />
+                  <span>{t("aiSmartPicks.personalizedBadge")}</span>
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] tracking-tight">
+                {title || t("home.personalizedTitle")}
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                {t("aiSmartPicks.subtitle")}
+              </p>
+            </div>
 
-      <div className="container-custom relative z-10">
-        {/* Header with AI Badge */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-5">
-          <div className="min-w-0">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
-              <span>{title || t("home.personalizedTitle")}</span>
-              <span className="hidden sm:inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                <FiCheckCircle className="size-3.5 mr-1 shrink-0" /> {t("aiSmartPicks.personalizedBadge")}
-              </span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
-              {t("aiSmartPicks.subtitle")}
-            </p>
-          </div>
-
-          {/* AI Interactive Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full scrollbar-none">
-            {AI_FILTER_CHIPS.map((chip) => {
-              const ChipIcon = chip.icon;
-              return (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => setSelectedFilter(chip.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                  selectedFilter === chip.id
-                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25 scale-102"
-                    : "bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500"
-                }`}
-              >
-                <ChipIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{t(chip.labelKey)}</span>
-              </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Product Grid */}
-        <AnimatePresence mode="wait">
-          <Motion.div
-            key={selectedFilter}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5"
-          >
-            {(filteredProducts.length > 0 ? filteredProducts : products)
-              .slice(0, 6)
-              .map((product) => {
-                const badgeLabel =
-                  typeof product.similarity === "number" && product.similarity > 0
-                    ? t("aiSmartPicks.similarityLabel", { percent: Math.round(product.similarity * 100) })
-                    : product.reason || t("aiSmartPicks.recommendedLabel");
+            {/* Intent Filter Chips */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 max-w-full scrollbar-none">
+              {AI_FILTER_CHIPS.map((chip) => {
+                const ChipIcon = chip.icon;
+                const active = selectedFilter === chip.id;
                 return (
-                  <div key={product.id} className="relative group min-w-0">
-                    {/* Real recommendation signal badge */}
-                    <div className="absolute -top-2.5 left-3 z-10 pointer-events-none max-w-[calc(100%-1.5rem)]">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-600 text-[10px] font-black text-white font-mono shadow-xs uppercase tracking-wider truncate max-w-full">
-                        <FiCpu className="size-3 shrink-0" /> {badgeLabel}
-                      </span>
-                    </div>
-                    <ProductCard product={product} />
-                  </div>
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setSelectedFilter(chip.id)}
+                    className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-semibold border transition-colors shrink-0 cursor-pointer ${
+                      active
+                        ? "bg-[var(--text-primary)] text-[var(--surface-0)] border-[var(--text-primary)]"
+                        : "bg-[var(--surface-0)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <ChipIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{t(chip.labelKey)}</span>
+                  </button>
                 );
               })}
-          </Motion.div>
-        </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Product Grid */}
+          <AnimatePresence mode="wait">
+            <Motion.div
+              key={selectedFilter}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
+            >
+              {(filteredProducts.length > 0 ? filteredProducts : products)
+                .slice(0, 6)
+                .map((product) => {
+                  const badgeLabel =
+                    typeof product.similarity === "number" &&
+                    product.similarity > 0
+                      ? t("aiSmartPicks.similarityLabel", {
+                          percent: Math.round(product.similarity * 100),
+                        })
+                      : product.reason || t("aiSmartPicks.recommendedLabel");
+                  return (
+                    <div key={product.id} className="flex flex-col gap-1.5 min-w-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[10px] font-mono font-semibold text-[var(--text-secondary)] truncate">
+                        <Cpu className="size-3 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{badgeLabel}</span>
+                      </span>
+                      <ProductCard product={product} />
+                    </div>
+                  );
+                })}
+            </Motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );

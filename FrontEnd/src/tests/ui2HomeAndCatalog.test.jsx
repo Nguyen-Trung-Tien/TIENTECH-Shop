@@ -11,6 +11,10 @@ import compareReducer from "../features/compare/compareSlice";
 import { setAppLanguage } from "../i18n";
 import HeroSection from "../components/HomePageComponent/HeroSection";
 import ProductSection from "../components/HomePageComponent/ProductSection";
+import ShopByNeedSection from "../components/HomePageComponent/ShopByNeedSection";
+import EcosystemBentoSection from "../components/HomePageComponent/EcosystemBentoSection";
+import RecentlyViewedSection from "../components/HomePageComponent/RecentlyViewedSection";
+import { recordRecentlyViewed, clearRecentlyViewed } from "../utils/recentlyViewed";
 import AllProducts from "../components/AllProducts/AllProduct";
 import * as productApi from "../api/productApi";
 import * as brandApi from "../api/brandApi";
@@ -290,5 +294,76 @@ describe("UI-2 HomePage Bento & CatalogPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /Xóa lọc/i }));
     expect(screen.getByText("MacBook Pro M4")).toBeInTheDocument();
     expect(screen.getByText("Chuột MX Master 3S")).toBeInTheDocument();
+  });
+
+  it("HeroSection switches active flagship via interactive Dock Switcher", () => {
+    renderWithProviders(
+      <HeroSection
+        loading={false}
+        homeData={{
+          products: [
+            {
+              id: 10,
+              name: "MacBook Pro M4 Max",
+              slug: "macbook-pro-m4-max",
+              basePrice: 55000000,
+              image: "/img/mbp.png",
+            },
+            {
+              id: 11,
+              name: "iPhone 16 Pro Max",
+              slug: "iphone-16-pro-max",
+              basePrice: 34990000,
+              image: "/img/iphone.png",
+            },
+          ],
+          categories: [{ id: 1, name: "Laptop", slug: "laptop" }],
+        }}
+      />,
+    );
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.length).toBe(2);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.click(tabs[1]);
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByAltText("iPhone 16 Pro Max")).toBeInTheDocument();
+  });
+
+  it("ShopByNeedSection and EcosystemBentoSection render editorial links", () => {
+    renderWithProviders(
+      <>
+        <ShopByNeedSection />
+        <EcosystemBentoSection />
+      </>,
+    );
+
+    expect(screen.getByText("Chọn thiết bị đúng mục đích sử dụng")).toBeInTheDocument();
+    expect(screen.getByText("Tự dựng cấu hình PC chuẩn tương thích")).toBeInTheDocument();
+    expect(screen.getByText("Thu cũ đổi mới định giá bằng AI")).toBeInTheDocument();
+  });
+
+  it("RecentlyViewedSection stays hidden when empty and renders/clears stored products", () => {
+    clearRecentlyViewed();
+    const { unmount } = renderWithProviders(<RecentlyViewedSection />);
+    expect(screen.queryByText("Sản phẩm bạn vừa xem")).not.toBeInTheDocument();
+    unmount();
+
+    recordRecentlyViewed({
+      id: 99,
+      slug: "sony-wh1000xm5",
+      name: "Sony WH-1000XM5",
+      basePrice: 7990000,
+      totalStock: 8,
+      isActive: true,
+    });
+
+    renderWithProviders(<RecentlyViewedSection />);
+    expect(screen.getByText("Sản phẩm bạn vừa xem")).toBeInTheDocument();
+    expect(screen.getByText("Sony WH-1000XM5")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Xóa lịch sử/i }));
+    expect(screen.queryByText("Sony WH-1000XM5")).not.toBeInTheDocument();
   });
 });

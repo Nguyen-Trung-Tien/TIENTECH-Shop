@@ -68,6 +68,57 @@
       "loyaltySub": "Redeem points",
       "techHubTitle": "Tech Hub",
       "techHubSub": "News & guides"
+    },
+    "stage": {
+      "sectionAria": "Flagship Product Showcase",
+      "dockAria": "Select featured product",
+      "prevSlide": "Previous product",
+      "nextSlide": "Next product"
+    },
+    "shopByNeed": {
+      "eyebrow": "Curated Collections",
+      "title": "Shop by your workflow",
+      "subtitle": "Handpicked hardware configurations tailored to real-world productivity and play.",
+      "exploreCta": "Explore collection",
+      "devTag": "Coding & Office",
+      "devTitle": "Ultralight, long battery, effortless multitasking",
+      "devDesc": "Ultrabooks, tactile keyboards, and color-accurate displays built for all-day focus.",
+      "gamingTag": "High-Performance Gaming",
+      "gamingTitle": "High FPS, precision cooling",
+      "gamingDesc": "Gaming laptops, high-refresh gear, and low-latency peripherals for every match.",
+      "creatorTag": "Content Creation",
+      "creatorTitle": "Studio-grade display, rapid rendering",
+      "creatorDesc": "MacBook Pro, iPad, and high-speed storage built for designers and video editors.",
+      "audioTag": "Audio & Essentials",
+      "audioTitle": "Active noise cancellation, compact GaN power",
+      "audioDesc": "Hi-Res audio, multi-port GaN chargers, and minimalist accessories for daily carry."
+    },
+    "ecosystem": {
+      "eyebrow": "TIENTECH Smart Ecosystem",
+      "title": "Configure, compare & protect in one place",
+      "pcBuilderTitle": "Build your custom PC with compatibility checks",
+      "pcBuilderDesc": "Select parts visually, estimate PSU wattage automatically, and validate hardware synergy.",
+      "pcBuilderCta": "Launch PC Builder",
+      "tradeInTitle": "AI-powered Trade-In valuation",
+      "tradeInDesc": "Get transparent instant trade-in estimates in seconds with bonus credit toward upgrades.",
+      "tradeInCta": "Estimate value",
+      "compareTitle": "5-Axis Spec & Benchmark Comparison",
+      "compareDesc": "Compare up to 4 devices side by side across performance, display, battery, and AI verdicts.",
+      "warrantyTitle": "Instant Electronic Warranty Lookup",
+      "warrantyDesc": "Verify 24-month official warranty coverage anytime using your Serial number or IMEI.",
+      "loyaltyTitle": "Member Points & Exclusive Rewards",
+      "loyaltyDesc": "Earn loyalty points on every order to redeem discount vouchers and member perks.",
+      "loyaltyCta": "Explore rewards"
+    },
+    "techHub": {
+      "eyebrow": "Tech Hub Editorial",
+      "title": "In-depth reviews & buying guides",
+      "viewAll": "View all articles",
+      "readArticle": "Read full article"
+    },
+    "recentlyViewed": {
+      "title": "Recently viewed",
+      "clear": "Clear history"
     }
   },
   "products": {

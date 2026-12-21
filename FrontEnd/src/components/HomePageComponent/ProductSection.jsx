@@ -121,7 +121,10 @@ const ProductSection = ({
       list.sort((a, b) => calculateFinalPrice(a) - calculateFinalPrice(b));
     } else if (sortBy === "price_desc") {
       list.sort((a, b) => calculateFinalPrice(b) - calculateFinalPrice(a));
-    } else if (sortBy === "newest" || (sortBy === "default" && activeTab === "newest")) {
+    } else if (
+      sortBy === "newest" ||
+      (sortBy === "default" && activeTab === "newest")
+    ) {
       list.sort(
         (a, b) =>
           new Date(b.createdAt || 0).getTime() -
@@ -165,71 +168,73 @@ const ProductSection = ({
   return (
     <section
       aria-label={t("home.featured.title")}
-      className="py-4 sm:py-5 bg-[var(--surface-0)] border-b border-[var(--border-subtle)]"
+      className="py-6 sm:py-8 bg-[var(--surface-0)] border-b border-[var(--border-subtle)] transition-colors duration-200"
     >
       <div className="container-custom">
-        {/* Compact Header Row */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
-          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-              <SlidersHorizontal className="size-3.5 shrink-0" aria-hidden="true" />
-              {t("home.featured.badge")}
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+        {/* Editorial Header Row */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--accent-primary)]">
+                <SlidersHorizontal className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{t("home.featured.badge")}</span>
+              </span>
+              {!parentLoading && (
+                <span className="px-2 py-0.5 rounded-md bg-[var(--surface-1)] border border-[var(--border-subtle)] text-[11px] font-mono tabular-nums text-[var(--text-secondary)]">
+                  {t("home.featured.showingCount", {
+                    count: filteredProducts.length,
+                  })}
+                </span>
+              )}
+            </div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] tracking-tight">
               {t("home.featured.title")}
             </h2>
-            {!parentLoading && (
-              <span className="px-2 py-0.5 rounded-md bg-[var(--surface-1)] border border-[var(--border-subtle)] text-[11px] font-mono tabular-nums text-[var(--text-secondary)]">
-                {t("home.featured.showingCount", {
-                  count: filteredProducts.length,
-                })}
-              </span>
-            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="inline-flex p-0.5 rounded-md bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-dark-border">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="inline-flex p-1 rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)]">
               <button
                 type="button"
                 onClick={() => setActiveTab("featured")}
-                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "featured"
-                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <Sparkles className="size-3.5" aria-hidden="true" />
-                {t("home.featured.tabFeatured")}
+                <span>{t("home.featured.tabFeatured")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("newest")}
-                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "newest"
-                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <Clock className="size-3.5" aria-hidden="true" />
-                {t("home.featured.tabNewest")}
+                <span>{t("home.featured.tabNewest")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("discount")}
-                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "discount"
-                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <Tag className="size-3.5" aria-hidden="true" />
-                {t("home.featured.tabDiscount")}
+                <span>{t("home.featured.tabDiscount")}</span>
               </button>
             </div>
 
             <Link
               to={catalogLink}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-slate-200 dark:border-dark-border bg-white dark:bg-dark-surface text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/50 transition-colors"
+              className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-1)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
             >
               <span>{t("home.featured.viewAllProducts")}</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -237,17 +242,17 @@ const ProductSection = ({
           </div>
         </div>
 
-        {/* Top Filter Bar: Categories + Brand + Price + Sort + In-stock */}
-        <div className="rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)] p-2.5 sm:p-3 mb-4 space-y-2.5">
+        {/* Clean Filter Console */}
+        <div className="rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] p-3 sm:p-4 mb-5 space-y-3">
           {quickCategories.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-[var(--border-subtle)] scrollbar-none">
               <button
                 type="button"
                 onClick={() => setSelectedCategoryId("all")}
                 className={`h-8 px-3 rounded-md text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
                   selectedCategoryId === "all"
-                    ? "bg-primary text-white border-primary"
-                    : "bg-[var(--surface-0)] text-slate-600 dark:text-slate-300 border-[var(--border-subtle)] hover:border-primary/40"
+                    ? "bg-[var(--text-primary)] text-[var(--surface-0)] border-[var(--text-primary)]"
+                    : "bg-[var(--surface-0)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {t("home.featured.allCategories")}
@@ -259,8 +264,8 @@ const ProductSection = ({
                   onClick={() => setSelectedCategoryId(String(cat.id))}
                   className={`h-8 px-3 rounded-md text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
                     String(selectedCategoryId) === String(cat.id)
-                      ? "bg-primary text-white border-primary"
-                      : "bg-[var(--surface-0)] text-slate-600 dark:text-slate-300 border-[var(--border-subtle)] hover:border-primary/40"
+                      ? "bg-[var(--text-primary)] text-[var(--surface-0)] border-[var(--text-primary)]"
+                      : "bg-[var(--surface-0)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {cat.name}
@@ -275,7 +280,7 @@ const ProductSection = ({
               aria-label={t("home.featured.filterBrandAll")}
               value={selectedBrandId}
               onChange={(e) => setSelectedBrandId(e.target.value)}
-              className="h-9 px-2.5 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-primary cursor-pointer"
+              className="h-9 px-2.5 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] cursor-pointer"
             >
               <option value="all">{t("home.featured.filterBrandAll")}</option>
               {availableBrands.map((brand) => (
@@ -290,7 +295,7 @@ const ProductSection = ({
               aria-label={t("home.featured.filterPriceAll")}
               value={priceRange}
               onChange={(e) => setPriceRange(e.target.value)}
-              className="h-9 px-2.5 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-primary cursor-pointer"
+              className="h-9 px-2.5 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] cursor-pointer"
             >
               <option value="all">{t("home.featured.filterPriceAll")}</option>
               <option value="under5">{t("home.featured.priceUnder5")}</option>
@@ -304,7 +309,7 @@ const ProductSection = ({
               aria-label={t("home.featured.sortDefault")}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="h-9 px-2.5 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-primary cursor-pointer"
+              className="h-9 px-2.5 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] cursor-pointer"
             >
               <option value="default">{t("home.featured.sortDefault")}</option>
               <option value="price_asc">{t("home.featured.sortPriceAsc")}</option>
@@ -320,8 +325,8 @@ const ProductSection = ({
               aria-pressed={inStockOnly}
               className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
                 inStockOnly
-                  ? "bg-primary/10 border-primary text-primary"
-                  : "bg-[var(--surface-0)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-primary/40"
+                  ? "bg-[var(--accent-primary-subtle)] border-[var(--accent-primary)] text-[var(--accent-primary)]"
+                  : "bg-[var(--surface-0)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
               }`}
             >
               <Check
@@ -335,7 +340,7 @@ const ProductSection = ({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-950/50 transition-colors cursor-pointer ml-auto"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-500/15 transition-colors cursor-pointer ml-auto"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
                 <span>{t("home.featured.resetFilters")}</span>
@@ -365,11 +370,11 @@ const ProductSection = ({
               ))}
             </Motion.div>
             {filteredProducts.length > 12 && (
-              <div className="flex justify-center mt-4">
+              <div className="flex justify-center mt-5">
                 <button
                   type="button"
                   onClick={() => setShowAll((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-primary/50 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-[var(--accent-primary)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   {showAll
                     ? t("home.featured.showLess")

@@ -68,6 +68,57 @@
       "loyaltySub": "Đổi điểm nhận quà",
       "techHubTitle": "Tech Hub",
       "techHubSub": "Tin tức & tư vấn"
+    },
+    "stage": {
+      "sectionAria": "Trình diễn sản phẩm Flagship",
+      "dockAria": "Chọn sản phẩm nổi bật",
+      "prevSlide": "Sản phẩm trước",
+      "nextSlide": "Sản phẩm tiếp theo"
+    },
+    "shopByNeed": {
+      "eyebrow": "Bộ sưu tập theo nhu cầu",
+      "title": "Chọn thiết bị đúng mục đích sử dụng",
+      "subtitle": "Gợi ý cấu hình và dòng sản phẩm tối ưu cho từng nhóm công việc thực tế.",
+      "exploreCta": "Khám phá nhóm này",
+      "devTag": "Lập trình & Văn phòng",
+      "devTitle": "Mỏng nhẹ, pin bền, đa nhiệm mượt",
+      "devDesc": "Ultrabook, bàn phím cơ gọn và màn hình chuẩn màu cho hiệu suất làm việc cả ngày.",
+      "gamingTag": "Gaming hiệu năng cao",
+      "gamingTitle": "FPS mượt mà, tản nhiệt tối ưu",
+      "gamingDesc": "Laptop gaming, GPU mạnh và phụ kiện độ trễ thấp cho mọi tựa game AAA.",
+      "creatorTag": "Sáng tạo nội dung",
+      "creatorTitle": "Màn hình chuẩn màu, dựng phim nhanh",
+      "creatorDesc": "MacBook Pro, iPad và thiết bị lưu trữ tốc độ cao cho designer & editor.",
+      "audioTag": "Âm thanh & Phụ kiện",
+      "audioTitle": "Chống ồn chủ động, sạc GaN nhỏ gọn",
+      "audioDesc": "Tai nghe Hi-Res, củ sạc đa cổng và phụ kiện tinh gọn cho hệ sinh thái của bạn."
+    },
+    "ecosystem": {
+      "eyebrow": "Hệ sinh thái công cụ TIENTECH",
+      "title": "Tư vấn, so sánh & hậu mãi trong một nền tảng",
+      "pcBuilderTitle": "Tự dựng cấu hình PC chuẩn tương thích",
+      "pcBuilderDesc": "Chọn linh kiện trực quan, tự động ước tính công suất nguồn PSU và kiểm tra đồng bộ cấu hình.",
+      "pcBuilderCta": "Mở PC Builder",
+      "tradeInTitle": "Thu cũ đổi mới định giá bằng AI",
+      "tradeInDesc": "Ước tính giá thu thiết bị cũ minh bạch chỉ trong vài bước, trợ giá cao khi lên đời máy mới.",
+      "tradeInCta": "Định giá ngay",
+      "compareTitle": "So sánh thông số & Benchmark 5 trục",
+      "compareDesc": "Đặt tối đa 4 thiết bị cạnh nhau để đối chiếu hiệu năng, pin, màn hình và nhận định AI.",
+      "warrantyTitle": "Tra cứu bảo hành điện tử tức thì",
+      "warrantyDesc": "Kiểm tra thời hạn bảo hành chính hãng 24 tháng theo số Serial hoặc IMEI bất cứ lúc nào.",
+      "loyaltyTitle": "Tích điểm thành viên & Đổi ưu đãi",
+      "loyaltyDesc": "Nhận điểm thưởng sau mỗi đơn hàng để đổi voucher giảm giá và đặc quyền thành viên.",
+      "loyaltyCta": "Xem ưu đãi hội viên"
+    },
+    "techHub": {
+      "eyebrow": "Tạp chí công nghệ",
+      "title": "Đánh giá chuyên sâu & Hướng dẫn chọn mua",
+      "viewAll": "Xem tất cả bài viết",
+      "readArticle": "Đọc chi tiết bài viết"
+    },
+    "recentlyViewed": {
+      "title": "Sản phẩm bạn vừa xem",
+      "clear": "Xóa lịch sử"
     }
   },
   "products": {

@@ -1,7 +1,8 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";
 import { useCategoriesQuery } from "../../features/shared/queries/catalogQueries";
 
@@ -25,15 +26,14 @@ const CategorySection = React.memo(
 
     if (loading) {
       return (
-        <section className="py-8 bg-slate-50/50 dark:bg-black/50 transition-colors duration-300">
+        <section className="py-6 sm:py-8 bg-[var(--surface-0)] border-b border-[var(--border-subtle)]">
           <div className="container-custom">
-            <div className="flex flex-col items-center mb-8 text-center">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight uppercase">
+            <div className="mb-4">
+              <h2 className="text-lg font-extrabold text-[var(--text-primary)] tracking-tight">
                 {t("categoriesSection.loadingTitle")}
               </h2>
-              <div className="h-1.5 w-16 bg-blue-600 mt-2 rounded-full shadow-lg shadow-blue-500/20"></div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <SkeletonCard key={i} />
               ))}
@@ -46,55 +46,67 @@ const CategorySection = React.memo(
     if (!categories || categories.length === 0) return null;
 
     return (
-      <section className="py-5 sm:py-6 bg-white dark:bg-dark-bg border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200 relative overflow-hidden">
-        <div className="container-custom relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-4 gap-3">
+      <section className="py-6 sm:py-8 bg-[var(--surface-0)] border-b border-[var(--border-subtle)] transition-colors duration-200">
+        <div className="container-custom">
+          <div className="flex items-end justify-between mb-4 gap-3">
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--accent-primary)]">
+                {t("home.bento.categoriesSubtitle")}
+              </p>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] tracking-tight mt-0.5">
                 {t("categoriesSection.titlePrefix")}{" "}
-                <span className="text-primary dark:text-blue-400">
+                <span className="text-[var(--accent-primary)]">
                   {t("categoriesSection.titleHighlight")}
                 </span>
               </h2>
             </div>
+
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline shrink-0"
+            >
+              <span>{t("home.bento.viewAll")}</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {categories.map((cat, index) => (
-              <Motion.div
+              <Motion.button
                 key={cat.id || index}
-                initial={{ opacity: 0, y: 12 }}
+                type="button"
+                initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.03 }}
+                transition={{ delay: (index % 6) * 0.03 }}
                 onClick={() => navigate(`/category/${cat.slug}`)}
-                className="group cursor-pointer min-w-0"
+                className="group text-left cursor-pointer min-w-0 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] p-3 flex flex-col justify-between gap-2.5 transition-colors duration-200"
               >
-                <div className="relative p-2.5 glass-card hover:border-primary/40 transition-colors duration-200 flex flex-col justify-between h-full">
-                  <div className="relative w-full h-20 sm:h-24 rounded-md overflow-hidden bg-[var(--surface-0)] mb-2 flex items-center justify-center p-2 border border-[var(--border-subtle)]">
-                    <img
-                      src={cat.image || cat.imageUrl || "/images/no-image.png"}
-                      alt={cat.name}
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
-                      loading="lazy"
-                    />
-                    {cat.productCount > 0 && (
-                      <span className="absolute top-2 right-2 text-[10px] font-bold font-mono bg-slate-900/85 dark:bg-slate-800/90 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-full shadow-xs">
-                        {cat.productCount}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="text-center mt-auto min-w-0 px-1">
-                    <h3 className="text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm tracking-tight truncate group-hover:text-primary dark:group-hover:text-primary-light transition-colors">
-                      {cat.name}
-                    </h3>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block truncate mt-1 group-hover:text-primary transition-colors">
-                      {t("categoriesSection.viewProducts")} &rarr;
+                <div className="relative w-full h-20 rounded-lg overflow-hidden bg-[var(--surface-0)] flex items-center justify-center p-2 border border-[var(--border-subtle)]">
+                  <img
+                    src={cat.image || cat.imageUrl || "/images/no-image.png"}
+                    alt={cat.name}
+                    className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {cat.productCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 text-[10px] font-bold font-mono tabular-nums bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-1.5 py-0.5 rounded-md">
+                      {cat.productCount}
                     </span>
-                  </div>
+                  )}
                 </div>
-              </Motion.div>
+
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-primary)] transition-colors">
+                    {cat.name}
+                  </h3>
+                  <ArrowRight
+                    className="size-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] shrink-0 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+              </Motion.button>
             ))}
           </div>
         </div>
