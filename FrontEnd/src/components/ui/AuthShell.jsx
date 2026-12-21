@@ -374,7 +374,7 @@ const AuthShell = ({
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="col-span-2 p-4 rounded-xl bg-white/[0.04] border border-emerald-500/20 backdrop-blur-xs space-y-1.5">
+                <div className="col-span-2 p-4 rounded-xl bg-white/[0.04] border border-emerald-500/20 space-y-1.5">
                   <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
                     <Lock className="size-4 text-emerald-400" aria-hidden="true" />
                     {t("auth:showcase.adminF1Title")}

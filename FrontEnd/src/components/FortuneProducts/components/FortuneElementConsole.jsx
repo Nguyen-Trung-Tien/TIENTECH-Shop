@@ -14,7 +14,7 @@ const FortuneElementConsole = ({
 }) => {
   const { t } = useTranslation("catalog");
   return (
-    <section className="mb-10 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xl relative">
+    <section className="mb-8 bg-[var(--surface-1)] rounded-xl p-5 sm:p-7 border border-[var(--border-subtle)] relative">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">

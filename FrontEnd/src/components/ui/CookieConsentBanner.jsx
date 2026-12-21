@@ -36,7 +36,7 @@ export const CookieConsentBanner = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
           transition={SNAPPY_TRANSITION}
-          className="fixed z-40 left-4 right-4 sm:right-auto sm:max-w-sm bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-5 rounded-2xl bg-[var(--surface-1)]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-xl p-4 space-y-3"
+          className="fixed z-40 left-4 right-4 sm:right-auto sm:max-w-sm bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] shadow-lg p-4 space-y-3"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">

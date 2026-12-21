@@ -81,9 +81,9 @@ export const ErrorState = ({
   const resolvedRetryText = retryText ?? t("errorState.retry");
   return (
     <div
-      className={`w-full flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-3xl border border-rose-200/80 dark:border-rose-950/50 bg-rose-50/30 dark:bg-rose-950/10 ${className}`}
+      className={`w-full flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-[var(--radius-lg)] border border-rose-200/80 dark:border-rose-950/50 bg-rose-50/30 dark:bg-rose-950/10 ${className}`}
     >
-      <div className="size-14 sm:size-16 rounded-2xl bg-rose-100/80 dark:bg-rose-900/30 border border-rose-200/70 dark:border-rose-800/50 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4">
+      <div className="size-14 sm:size-16 rounded-[var(--radius-md)] bg-rose-100/80 dark:bg-rose-900/30 border border-rose-200/70 dark:border-rose-800/50 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4">
         <Icon className="size-7" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight mb-1">

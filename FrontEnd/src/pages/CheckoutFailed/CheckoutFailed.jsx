@@ -107,7 +107,7 @@ const CheckoutFailed = () => {
         initial={{ opacity: 0, scale: 0.92, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="relative z-10 w-full max-w-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[32px] shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 md:p-8 text-center"
+        className="relative z-10 w-full max-w-xl bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] p-6 md:p-8 text-center"
       >
         {/* FAILED ANIMATED ICON */}
         <Motion.div

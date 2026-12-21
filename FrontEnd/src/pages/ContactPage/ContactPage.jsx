@@ -104,7 +104,7 @@ const ContactPage = () => {
     >
       {/* Hero Banner */}
       <div className="mb-12">
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-blue-50/90 via-sky-50/60 to-slate-100/80 dark:from-blue-900/80 dark:via-indigo-950 dark:to-slate-900 text-slate-900 dark:text-white border border-blue-100 dark:border-slate-800 p-8 md:p-14 shadow-sm dark:shadow-2xl transition-colors duration-300">
+        <div className="relative rounded-xl overflow-hidden bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--border-subtle)] p-6 sm:p-10 transition-colors duration-200">
           <div className="absolute -right-10 -bottom-10 opacity-10 dark:opacity-15 text-blue-600 dark:text-white pointer-events-none">
             <FiHeadphones className="w-64 h-64" />
           </div>
@@ -113,7 +113,7 @@ const ContactPage = () => {
             <m.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-block px-3 py-1 bg-primary/10 text-primary border border-primary/20 dark:bg-white/20 dark:text-white dark:border-transparent backdrop-blur-md rounded-full text-xs font-black uppercase tracking-widest mb-4"
+              className="inline-block px-2.5 py-1 bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border border-blue-200/70 dark:border-blue-800/60 rounded-md text-[11px] font-mono font-bold uppercase tracking-widest mb-4"
             >
               {t("contact.badge")}
             </m.span>
@@ -142,7 +142,7 @@ const ContactPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           <m.div
             whileHover={{ y: -5 }}
-            className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start gap-4"
+            className="p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-start gap-4"
           >
             <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shrink-0">
               <FiPhone className="size-5" />
@@ -160,7 +160,7 @@ const ContactPage = () => {
 
           <m.div
             whileHover={{ y: -5 }}
-            className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start gap-4"
+            className="p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-start gap-4"
           >
             <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 shrink-0">
               <FiMail className="size-5" />
@@ -178,7 +178,7 @@ const ContactPage = () => {
 
           <m.div
             whileHover={{ y: -5 }}
-            className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start gap-4"
+            className="p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-start gap-4"
           >
             <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 shrink-0">
               <FiClock className="size-5" />
@@ -198,7 +198,7 @@ const ContactPage = () => {
         {/* Main Content Form & Store Locations */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Form Section */}
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 p-8 md:p-10 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div className="lg:col-span-7 bg-[var(--surface-1)] p-6 sm:p-8 rounded-xl border border-[var(--border-subtle)]">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-2 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl">
                 <FiMessageSquare size={20} />
@@ -335,7 +335,7 @@ const ContactPage = () => {
 
           {/* Store Location & Information Section */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+            <div className="bg-[var(--surface-1)] p-6 sm:p-7 rounded-xl border border-[var(--border-subtle)] space-y-5">
               <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <FiMapPin className="text-blue-600" /> {t("contact.storesTitle")}
               </h3>
@@ -375,7 +375,7 @@ const ContactPage = () => {
             </div>
 
             {/* Embedded Google Maps Placeholder / Visual Card */}
-            <div className="relative h-48 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-center p-6">
+            <div className="relative h-48 rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-2)] flex items-center justify-center text-center p-6">
               <div className="space-y-2">
                 <FiMapPin className="size-6 text-blue-600 mx-auto animate-bounce" />
                 <p className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">

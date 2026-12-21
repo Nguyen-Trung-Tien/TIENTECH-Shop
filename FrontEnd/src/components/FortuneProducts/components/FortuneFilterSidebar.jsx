@@ -23,7 +23,7 @@ const FortuneFilterSidebar = ({
 
   return (
     <aside className="lg:col-span-3 space-y-6">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm sticky top-24">
+      <div className="bg-[var(--surface-1)] rounded-xl p-5 border border-[var(--border-subtle)] sticky top-24">
         <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <Filter className="text-blue-600 dark:text-blue-400 size-4.5" />

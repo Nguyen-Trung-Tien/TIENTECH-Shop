@@ -76,7 +76,7 @@ const CheckoutSuccess = () => {
         initial={{ opacity: 0, scale: 0.94, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative z-10 w-full max-w-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 text-center"
+        className="relative z-10 w-full max-w-xl bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] p-6 sm:p-8 text-center"
       >
         <div className="relative mx-auto mb-5 w-fit">
           <SuccessBurst active />

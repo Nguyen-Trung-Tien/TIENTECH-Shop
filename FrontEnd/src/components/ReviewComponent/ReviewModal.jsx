@@ -147,7 +147,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
                         <span className="text-[11px] font-semibold text-slate-500 dark:text-dark-text-secondary">
                           {t("reviews.qtyLabel", { qty: item.quantity })}
                         </span>
-                        <span className="text-slate-300 dark:text-slate-600">•</span>
+                        <span className="text-slate-300 dark:text-slate-600">/</span>
                         <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                           {t("reviews.deliveredSuccess")}
                         </span>

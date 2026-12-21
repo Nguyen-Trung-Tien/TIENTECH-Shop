@@ -73,7 +73,7 @@ const DataTable = ({
   return (
     <div
       className={clsx(
-        "bg-white dark:bg-dark-surface rounded-lg border border-slate-200 dark:border-dark-border overflow-hidden",
+        "bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] overflow-hidden",
         className,
       )}
     >
@@ -139,7 +139,7 @@ const DataTable = ({
                 </th>
               ))}
               {hasActionsCol && (
-                <th className="sticky right-0 bg-slate-50/95 dark:bg-dark-surface/95 backdrop-blur-xs px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-dark-text-secondary text-right border-l border-slate-200/50 dark:border-dark-border z-10">
+                <th className="sticky right-0 bg-[var(--surface-2)] px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] text-right border-l border-[var(--border-subtle)] z-10">
                   {actionsHeader || t("table.actions")}
                 </th>
               )}
@@ -210,7 +210,7 @@ const DataTable = ({
                       </td>
                     ))}
                     {hasActionsCol && (
-                      <td className="sticky right-0 bg-white/95 dark:bg-dark-surface/95 backdrop-blur-xs group-hover:bg-slate-50/95 dark:group-hover:bg-dark-surface/95 px-4 py-3 text-right border-l border-slate-100 dark:border-dark-border z-10">
+                      <td className="sticky right-0 bg-[var(--surface-1)] group-hover:bg-[var(--surface-2)] px-4 py-3 text-right border-l border-[var(--border-subtle)] z-10 transition-colors">
                         {renderActions(row, rowIdx)}
                       </td>
                     )}

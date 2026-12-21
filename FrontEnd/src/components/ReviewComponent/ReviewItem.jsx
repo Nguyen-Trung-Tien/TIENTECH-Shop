@@ -244,7 +244,7 @@ const ReviewItem = ({ review, user }) => {
       {/* Lightbox Modal for Review Image */}
       {selectedImage && (
         <div
-          className="fixed inset-0 z-[99999] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[99999] bg-black/85 flex items-center justify-center p-4 animate-in fade-in duration-200"
           onClick={() => setSelectedImage(null)}
         >
           <div
@@ -254,7 +254,7 @@ const ReviewItem = ({ review, user }) => {
             <button
               type="button"
               onClick={() => setSelectedImage(null)}
-              className="absolute top-4 right-4 z-[100000] size-10 bg-black/60 hover:bg-black text-white rounded-full flex items-center justify-center backdrop-blur-sm transition-all shadow-lg cursor-pointer border border-white/20"
+              className="absolute top-4 right-4 z-[100000] size-10 bg-black/75 hover:bg-black text-white rounded-full flex items-center justify-center transition-colors cursor-pointer border border-white/20"
               title={t("reviews.close")}
             >
               <FiX size={20} />

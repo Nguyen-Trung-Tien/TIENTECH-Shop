@@ -71,7 +71,7 @@ const ReviewComponent = ({
       className={
         embedded
           ? "transition-all duration-300"
-          : "bg-white dark:bg-dark-surface rounded-3xl border border-slate-100 dark:border-dark-border p-5 sm:p-8 shadow-soft transition-all duration-300"
+          : "bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] p-5 sm:p-7 transition-colors duration-200"
       }
     >
       {/* Header */}
@@ -95,7 +95,7 @@ const ReviewComponent = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
         {/* Rating Summary */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-gradient-to-br from-slate-50 to-white dark:from-dark-bg dark:to-dark-surface rounded-3xl p-6 text-center border border-slate-100 dark:border-dark-border shadow-inner relative overflow-hidden group">
+          <div className="bg-[var(--surface-0)] rounded-xl p-6 text-center border border-[var(--border-subtle)] relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 blur-2xl group-hover:bg-primary/10 transition-all duration-700"></div>
             <p className="text-5xl md:text-6xl font-display font-black text-slate-900 dark:text-white mb-2 tracking-tighter tabular-nums">
               {averageRating}

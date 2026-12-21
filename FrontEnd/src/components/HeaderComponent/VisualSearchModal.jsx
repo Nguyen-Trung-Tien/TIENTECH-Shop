@@ -118,7 +118,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[110] bg-slate-950/65"
             onClick={!isSearching ? onClose : undefined}
           />
 
@@ -166,7 +166,7 @@ export default function VisualSearchModal({ isOpen, onClose }) {
 
               <div className="overflow-y-auto overscroll-contain space-y-5 pr-1">
                 <div
-                  className={`relative flex ${hasSearched ? "h-36" : "h-52"} w-full cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed transition-all duration-300 group overflow-hidden ${
+                  className={`relative flex ${hasSearched ? "h-36" : "h-52"} w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed transition-colors duration-200 group overflow-hidden ${
                     isSearching
                       ? "border-indigo-400 bg-indigo-50/50 dark:bg-indigo-900/10 pointer-events-none"
                       : "border-slate-200 dark:border-dark-border hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-dark-bg"

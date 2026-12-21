@@ -1,4 +1,5 @@
-export { Button, IconButton, buttonVariants } from "./Button";
+export { Button, IconButton } from "./Button";
+export { buttonVariants, badgeVariants } from "./variants";
 export { default as Input } from "./Input";
 export { default as Select } from "./Select";
 export { default as Textarea } from "./Textarea";
@@ -16,7 +17,7 @@ export {
   SizePill,
 } from "./FormControls";
 export { Combobox } from "./Combobox";
-export { Badge, badgeVariants } from "./Badge";
+export { Badge } from "./Badge";
 export { StatusBadge, StatusBadge as StatusPill } from "./StatusBadge";
 export {
   Card,

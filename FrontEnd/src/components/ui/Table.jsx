@@ -21,7 +21,7 @@ const Table = ({
   return (
     <div
       className={clsx(
-        "bg-white dark:bg-dark-surface rounded-3xl shadow-soft border border-slate-100 dark:border-dark-border overflow-hidden",
+        "bg-[var(--surface-1)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] overflow-hidden",
         className,
       )}
     >
@@ -29,8 +29,8 @@ const Table = ({
         <table className="w-full min-w-[580px] md:min-w-[640px] text-left text-sm text-slate-700 dark:text-slate-300 border-collapse">
           <thead
             className={clsx(
-              "bg-slate-50/80 dark:bg-dark-bg/80 text-slate-400 dark:text-dark-text-secondary text-[10px] md:text-[11px] font-black uppercase tracking-widest border-b border-slate-100 dark:border-dark-border",
-              stickyHeader && "sticky top-0 z-10 backdrop-blur-md",
+              "bg-[var(--surface-2)] text-[var(--text-muted)] text-[10px] md:text-[11px] font-bold uppercase tracking-widest border-b border-[var(--border-subtle)]",
+              stickyHeader && "sticky top-0 z-10",
             )}
           >
             <tr>

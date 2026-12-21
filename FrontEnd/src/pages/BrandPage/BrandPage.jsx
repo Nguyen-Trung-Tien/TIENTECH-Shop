@@ -245,7 +245,7 @@ const BrandPage = () => {
                     <Link
                       key={`featured-${brand.id}`}
                       to={`/brand/${brand.slug}`}
-                      className="group relative rounded-2xl p-5 bg-white/85 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 hover:border-cyan-500/50 dark:hover:border-cyan-400/50 shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between min-w-0"
+                      className="group relative rounded-xl p-5 bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors duration-200 flex flex-col justify-between min-w-0"
                     >
                       <div className="flex items-start justify-between gap-3 mb-4">
                         <div className="h-11 px-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center shrink-0 max-w-[130px]">
@@ -288,7 +288,7 @@ const BrandPage = () => {
             )}
 
             {/* Search, Sort & A-Z Filter Toolbar */}
-            <section className="p-4 sm:p-5 rounded-2xl bg-white/85 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
+            <section className="p-4 sm:p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 {/* Search */}
                 <div className="relative flex-1 max-w-md min-w-0">
@@ -408,7 +408,7 @@ const BrandPage = () => {
                     <Link
                       key={brand.id}
                       to={`/brand/${brand.slug}`}
-                      className="group rounded-2xl p-4 bg-white/85 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 hover:border-cyan-500/50 dark:hover:border-cyan-400/50 shadow-2xs hover:shadow-md transition-all duration-300 flex flex-col justify-between min-w-0"
+                      className="group rounded-xl p-4 bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors duration-200 flex flex-col justify-between min-w-0"
                     >
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <div className="h-10 px-2.5 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center shrink-0 max-w-[120px]">

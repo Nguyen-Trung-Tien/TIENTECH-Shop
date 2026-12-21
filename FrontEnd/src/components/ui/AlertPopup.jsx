@@ -93,7 +93,7 @@ export const AlertPopup = ({
           initial={{ scale: 0.6, opacity: 0, rotate: -6 }}
           animate={{ scale: 1, opacity: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 450, damping: 22 }}
-          className={`size-16 sm:size-20 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl mb-4 border shadow-inner ${config.style}`}
+          className={`size-16 sm:size-20 rounded-xl flex items-center justify-center text-3xl sm:text-4xl mb-4 border ${config.style}`}
         >
           {React.isValidElement(IconComponent) ? (
             IconComponent

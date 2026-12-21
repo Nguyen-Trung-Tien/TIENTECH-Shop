@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
+  AlertBanner,
   Badge,
   Button,
   Modal,
@@ -117,7 +118,7 @@ export const SupportTicketsPage = () => {
     [page, activeFilter, debouncedSearch]
   );
 
-  const { data: ticketsRes, isLoading, isFetching, refetch } = useMyContactTicketsQuery(queryParams, Boolean(user));
+  const { data: ticketsRes, isLoading, isFetching, isError, error: ticketsError, refetch } = useMyContactTicketsQuery(queryParams, Boolean(user));
   const tickets = useMemo(() => ticketsRes?.data || [], [ticketsRes]);
   const totalPages = ticketsRes?.pagination?.totalPages || 1;
   const totalCount = ticketsRes?.pagination?.total || tickets.length;
@@ -384,6 +385,13 @@ export const SupportTicketsPage = () => {
       }
     >
       <div className="space-y-4">
+        {isError && (
+          <AlertBanner
+            variant="error"
+            message={ticketsError?.message || "Không thể tải danh sách yêu cầu hỗ trợ. Vui lòng thử lại."}
+            onRetry={() => fetchTickets()}
+          />
+        )}
         {/* Filter bar & Search */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)]">
           {/* Status Tabs */}

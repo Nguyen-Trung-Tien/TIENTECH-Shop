@@ -3,7 +3,7 @@ import React, { useState, useCallback } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 // Unified notifications via toastHelper
-import { Button, PageShell, EmptyState } from "../../components/ui";
+import { Button, PageShell, EmptyState, ErrorState } from "../../components/ui";
 import { updateOrderStatus, changePaymentMethod } from "../../api/orderApi";
 import { requestReturn, cancelReturnRequest } from "../../api/orderItemApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
@@ -41,7 +41,7 @@ const OrderDetail = () => {
   const invalidateOrders = useInvalidateOrders();
   const cancelOrderMutation = useCancelOrderMutation();
 
-  const { data: order = null, isLoading: loading, refetch } = useOrderDetailQuery(id);
+  const { data: order = null, isLoading: loading, isError, error: orderError, refetch } = useOrderDetailQuery(id);
   const fetchOrderDetail = useCallback(() => {
     invalidateOrders();
     refetch();
@@ -166,10 +166,25 @@ const OrderDetail = () => {
     return <OrderDetailSkeleton />;
   }
 
+  if (isError && !order) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-[var(--surface-0)] p-6">
+        <div className="max-w-md w-full">
+          <ErrorState
+            title={t("detail.loadErrorTitle", { defaultValue: "Không thể tải chi tiết đơn hàng" })}
+            description={orderError?.message || t("detail.loadErrorDesc", { defaultValue: "Đã xảy ra lỗi kết nối máy chủ. Vui lòng thử lại." })}
+            retryText={t("common:actions.retry", { defaultValue: "Thử lại" })}
+            onRetry={() => refetch()}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (!order) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-surface-50 dark:bg-dark-bg p-6">
-        <div className="bg-white dark:bg-dark-surface rounded-[32px] p-12 text-center shadow-soft max-w-md">
+      <div className="flex-1 flex flex-col items-center justify-center bg-[var(--surface-0)] p-6">
+        <div className="bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-xl p-10 text-center max-w-md">
           <FiXCircle className="size-10 text-danger mx-auto mb-4" />
           <h2 className="text-2xl font-display font-bold text-surface-900 dark:text-white mb-2">
             {t("detail.notFound")}

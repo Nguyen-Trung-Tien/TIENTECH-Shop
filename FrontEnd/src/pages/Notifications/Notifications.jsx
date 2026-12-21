@@ -16,7 +16,7 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { NotificationListSkeleton } from "../../components/Loading";
-import { ConfirmModal, Modal, Button, EmptyState } from "../../components/ui";
+import { AlertBanner, ConfirmModal, Modal, Button, EmptyState } from "../../components/ui";
 import AccountLayout from "../../components/LayoutComponent/AccountLayout";
 import {
   extractVoucherCode,
@@ -329,6 +329,15 @@ const Notifications = () => {
         </div>
 
         {/* Notifications Card List */}
+        {notificationsQuery.isError && (
+          <div className="mb-4">
+            <AlertBanner
+              variant="error"
+              message={notificationsQuery.error?.message || "Không thể tải danh sách thông báo. Vui lòng thử lại."}
+              onRetry={() => notificationsQuery.refetch()}
+            />
+          </div>
+        )}
         <div className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] overflow-hidden">
           {loading && notifications.length === 0 ? (
             <NotificationListSkeleton count={5} />

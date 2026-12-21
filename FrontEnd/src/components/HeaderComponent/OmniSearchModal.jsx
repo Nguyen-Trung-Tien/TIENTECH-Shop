@@ -208,7 +208,7 @@ export default function OmniSearchModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-md transition-opacity"
+            className="fixed inset-0 bg-slate-950/65 transition-opacity"
           />
 
           {/* Modal Window */}
@@ -217,7 +217,7 @@ export default function OmniSearchModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="relative w-full max-w-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl overflow-hidden z-10 border border-slate-200/80 dark:border-slate-800"
+            className="relative w-full max-w-3xl bg-[var(--surface-1)] rounded-xl shadow-2xl overflow-hidden z-10 border border-[var(--border-subtle)]"
           >
             {/* Top Search Bar Input Area */}
             <div className="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">

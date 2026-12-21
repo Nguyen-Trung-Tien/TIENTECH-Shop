@@ -91,7 +91,7 @@ const AccountLockedModal = () => {
           aria-modal="true"
           aria-labelledby="locked-modal-title"
           aria-describedby="locked-modal-desc"
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md select-none"
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/75 select-none"
         >
           <Motion.div
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -102,7 +102,7 @@ const AccountLockedModal = () => {
           >
             {/* Header with Danger Accent */}
             <div className="bg-gradient-to-r from-red-600 to-rose-600 px-6 py-5 text-white flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-inner">
+              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                 <FiLock className="w-6 h-6 text-white animate-pulse" />
               </div>
               <div className="min-w-0 flex-1">

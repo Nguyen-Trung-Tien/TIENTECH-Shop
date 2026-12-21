@@ -5,7 +5,7 @@ import { Compass, Zap } from "lucide-react";
 const FortuneHeroBanner = ({ allElements, activeElement }) => {
   const { t } = useTranslation("catalog");
   return (
-    <section className="relative mb-10 overflow-hidden rounded-3xl md:rounded-[2.5rem] bg-gradient-to-br from-indigo-50/90 via-sky-50/60 to-amber-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 text-slate-900 dark:text-white p-6 sm:p-10 md:p-14 border border-indigo-100 dark:border-slate-800 shadow-lg dark:shadow-2xl transition-colors duration-300">
+    <section className="relative mb-8 overflow-hidden rounded-xl bg-[var(--surface-1)] text-[var(--text-primary)] p-6 sm:p-8 md:p-10 border border-[var(--border-subtle)] transition-colors duration-200">
       <div className="absolute top-0 right-0 p-8 opacity-15 dark:opacity-10 select-none pointer-events-none transform translate-x-8 -translate-y-8">
         <Compass className="size-[280px] text-indigo-500/30 dark:text-blue-400 animate-spin-slow" />
       </div>

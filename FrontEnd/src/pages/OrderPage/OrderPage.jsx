@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { m as Motion } from "framer-motion";
 
-import { EmptyState, Tabs } from "../../components/ui";
+import { AlertBanner, EmptyState, Tabs } from "../../components/ui";
 import AccountLayout from "../../components/LayoutComponent/AccountLayout";
 import ConfirmDialog from "../../components/shared/ConfirmDialog";
 import { updateOrderStatus } from "../../api/orderApi";
@@ -55,7 +55,7 @@ const OrderPage = () => {
   const limit = 5;
   const filterStatus = activeTab === "all" ? "" : activeTab;
 
-  const { data: ordersRes, isLoading, isFetching, refetch } = useUserOrdersQuery(
+  const { data: ordersRes, isLoading, isFetching, isError, error: ordersError, refetch } = useUserOrdersQuery(
     user?.id,
     page,
     limit,
@@ -217,7 +217,17 @@ const OrderPage = () => {
           disabled={loading}
           className="inline-flex items-center justify-center gap-2 min-h-[38px] px-4 py-2 bg-white dark:bg-dark-surface border border-surface-200 dark:border-dark-border rounded-xl text-xs font-semibold text-surface-600 dark:text-dark-text-secondary hover:text-primary dark:hover:text-brand hover:border-primary/30 transition-all group active:scale-95 cursor-pointer"
         >
-          {loading ? (
+          {isError && (
+          <div className="mb-4">
+            <AlertBanner
+              variant="error"
+              message={ordersError?.message || t("list.loadError", { defaultValue: "Không thể tải danh sách đơn hàng. Vui lòng thử lại." })}
+              onRetry={() => refetch()}
+            />
+          </div>
+        )}
+
+        {loading ? (
             <UnifiedSpinner size="xs" variant="primary" />
           ) : (
             <FiRefreshCw className="size-4 group-hover:rotate-180 transition-transform duration-500" />
@@ -246,6 +256,16 @@ const OrderPage = () => {
             />
           </div>
         </div>
+
+        {isError && (
+          <div className="mb-4">
+            <AlertBanner
+              variant="error"
+              message={ordersError?.message || t("list.loadError", { defaultValue: "Không thể tải danh sách đơn hàng. Vui lòng thử lại." })}
+              onRetry={() => refetch()}
+            />
+          </div>
+        )}
 
         {loading ? (
           <OrderCardSkeleton count={3} />

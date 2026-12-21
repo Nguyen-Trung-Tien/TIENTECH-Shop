@@ -26,7 +26,7 @@ const StatCard = ({
   reliability,
 }) => (
   <div
-    className={`p-6 rounded-3xl border ${advice?.border || "border-slate-100 dark:border-slate-800"} ${advice?.bg || "bg-white dark:bg-slate-800/50"} flex flex-col justify-between transition-all hover:shadow-lg shadow-sm ${className}`}
+    className={`p-5 rounded-xl border ${advice?.border || "border-[var(--border-subtle)]"} ${advice?.bg || "bg-[var(--surface-1)]"} flex flex-col justify-between transition-colors ${className}`}
   >
     <div>
       <div
@@ -168,7 +168,7 @@ const AnalysisDetail = ({ icon: Icon, title, content, colorClass }) => (
         ))}{" "}
       {title}
     </h4>
-    <div className="p-6 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-3xl shadow-sm text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+    <div className="p-5 bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-xl text-sm text-[var(--text-secondary)] font-medium leading-relaxed">
       {content}
     </div>
   </div>
@@ -261,7 +261,7 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-slate-900/40 backdrop-blur-md"
+          className="absolute inset-0 bg-slate-950/55"
         />
 
         <Motion.div

@@ -23,7 +23,7 @@ const BrandLoader = ({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.94, y: 8 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className={`relative flex flex-col items-center p-8 sm:p-10 rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-2xl shadow-2xl max-w-sm w-full mx-4 text-center select-none overflow-hidden ${className}`}
+      className={`relative flex flex-col items-center p-7 sm:p-8 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] shadow-xl max-w-sm w-full mx-4 text-center select-none overflow-hidden ${className}`}
     >
       {/* Ambient Radial Glow Effect */}
       <div
@@ -95,7 +95,7 @@ const BrandLoader = ({
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 dark:bg-slate-950/80 backdrop-blur-md p-4 transition-all">
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 dark:bg-slate-950/80 p-4 transition-colors">
         {content}
       </div>
     );
