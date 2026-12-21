@@ -11,6 +11,7 @@ import BackToTopButton from "../ui/BackToTopButton";
 import CookieConsentBanner from "../ui/CookieConsentBanner";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { selectCompareItems } from "../../features/compare/compareSlice";
 import { useSystemSettings } from "../../context/useSystemSettings";
 
 const ChatBot = lazy(() => import("../ChatBot/ChatBot"));
@@ -22,6 +23,12 @@ const LayoutComponent = ({
 }) => {
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
+  const compareItems = useSelector(selectCompareItems);
+  const isCompareBarVisible =
+    compareItems.length > 0 &&
+    !["/compare", "/checkout", "/admin"].some((prefix) =>
+      location.pathname.startsWith(prefix),
+    );
   const { isMaintenance, maintenanceMessage, storeHotline, storeEmail } = useSystemSettings();
   const isAdmin = user?.role === "admin" || user?.role === "root";
 
@@ -124,7 +131,7 @@ const LayoutComponent = ({
         </Suspense>
       )}
       {isShowHeader && <MobileBottomNav />}
-      <BackToTopButton />
+      <BackToTopButton isCompareBarVisible={isCompareBarVisible} />
       <CookieConsentBanner />
       <CartDrawer />
     </div>
