@@ -263,7 +263,25 @@
     "subtitle": "Ưu đãi giảm sâu số lượng có hạn — chốt nhanh trước khi hết suất.",
     "emptyTitle": "Chưa có chương trình Flash Sale đang diễn ra",
     "emptyDesc": "Hãy quay lại sau hoặc khám phá sản phẩm bán chạy tại cửa hàng.",
-    "exploreProducts": "Khám phá sản phẩm"
+    "exploreProducts": "Khám phá sản phẩm",
+    "hours": "Giờ",
+    "minutes": "Phút",
+    "seconds": "Giây",
+    "allDealsAvailable": "Xem tất cả ưu đãi đang có",
+    "endsIn": "Kết thúc sau",
+    "nextSlot": "Khung giờ tiếp theo",
+    "sortLabel": "Sắp xếp ưu đãi",
+    "sortDefault": "Sắp xếp: Mặc định",
+    "sortDiscount": "Giảm sâu nhất",
+    "sortPriceAsc": "Giá: Thấp đến cao",
+    "sortPriceDesc": "Giá: Cao đến thấp",
+    "refresh": "Làm mới",
+    "loadError": "Không thể tải danh sách Flash Sale.",
+    "retry": "Thử lại",
+    "viewAllProducts": "Xem tất cả sản phẩm",
+    "soldOut": "Đã hết suất",
+    "soldCount": "Đã bán {{count}}",
+    "stockLeft": "Còn {{count}}"
   },
   "loyalty": {
     "title": "Tích Điểm & Đổi Quà Loyalty",
@@ -281,7 +299,8 @@
     "totalEstimated": "Tổng cấu hình dự kiến",
     "addAllToCart": "Thêm trọn bộ vào giỏ",
     "resetBuild": "Làm mới cấu hình",
-    "selectPart": "Chọn linh kiện"
+    "selectPart": "Chọn linh kiện",
+    "completionLabel": "Tiến độ hoàn thiện"
   },
   "techHub": {
     "title": "Góc Công Nghệ, Cẩm Nang & Đánh Giá",
@@ -291,7 +310,11 @@
     "emptyDesc": "Thử từ khóa khác hoặc quay lại danh sách tất cả bài viết.",
     "backToHub": "Quay lại Tech Hub",
     "readMore": "Đọc tiếp",
-    "views": "lượt xem"
+    "views": "lượt xem",
+    "shareBtn": "Chia sẻ",
+    "copiedBtn": "Đã sao chép",
+    "copiedLink": "Đã sao chép liên kết bài viết!",
+    "relatedArticles": "Bài viết liên quan"
   },
   "warrantyClaim": {
     "title": "Gửi yêu cầu bảo hành",

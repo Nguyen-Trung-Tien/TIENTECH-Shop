@@ -140,7 +140,7 @@ export function Carousel<T>({
         }
       }
     },
-    [activeIndex, items.length],
+    [activeIndex, items.length, t],
   );
 
   useEffect(() => {

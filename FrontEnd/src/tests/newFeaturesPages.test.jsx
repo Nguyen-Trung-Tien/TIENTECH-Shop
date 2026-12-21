@@ -10,6 +10,7 @@ import LoyaltyPage from "../features/loyalty/LoyaltyPage";
 import PCBuilderPage from "../features/pc-builder/PCBuilderPage";
 import TechHubPage from "../features/tech-hub/TechHubPage";
 import ArticleDetailPage from "../features/tech-hub/ArticleDetailPage";
+import WarrantyLookupPage from "../features/warranty/WarrantyLookupPage";
 
 vi.mock("../utils/axiosClient", () => ({
   default: {
@@ -85,5 +86,31 @@ describe("Phase 2 & 3 Storefront Feature Pages", () => {
       { route: "/tech-hub/not-found-slug" },
     );
     expect(await screen.findByText(/Không tìm thấy bài viết/i)).toBeTruthy();
+  });
+
+  it("PCBuilderPage restores saved draft from localStorage and resets cleanly", () => {
+    window.localStorage.setItem(
+      "tientech_pc_builder_draft_v1",
+      JSON.stringify({
+        cpu: {
+          id: 501,
+          name: "AMD Ryzen 7 9800X3D",
+          slug: "ryzen-7-9800x3d",
+          basePrice: 12500000,
+        },
+      }),
+    );
+
+    renderWithProviders(<PCBuilderPage />, { route: "/pc-builder" });
+    expect(screen.getByText("AMD Ryzen 7 9800X3D")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Làm mới/i }));
+    expect(screen.queryByText("AMD Ryzen 7 9800X3D")).toBeNull();
+    expect(window.localStorage.getItem("tientech_pc_builder_draft_v1")).toBeNull();
+  });
+
+  it("WarrantyLookupPage renders quick IMEI/Serial guide before lookup", () => {
+    renderWithProviders(<WarrantyLookupPage />, { route: "/warranty-lookup" });
+    expect(screen.getByText(/Cách tìm nhanh mã IMEI/i)).toBeTruthy();
   });
 });

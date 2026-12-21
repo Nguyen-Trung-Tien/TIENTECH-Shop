@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -27,6 +27,9 @@ import SafeImage from "../../components/ui/SafeImage";
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
+import { useDocumentMeta } from "../shared/hooks/useDocumentMeta";
+
+const DRAFT_STORAGE_KEY = "tientech_pc_builder_draft_v1";
 
 const BUILD_SLOTS = [
   { id: "cpu", label: "CPU — Vi xử lý", keyword: "cpu", estWatts: 105, icon: Cpu },
@@ -43,15 +46,50 @@ const getProductThumb = (product) =>
   product?.image ||
   "";
 
+const readDraft = () => {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
 const PCBuilderPage = () => {
   const { t } = useTranslation("features");
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
-  const [selected, setSelected] = useState({});
+  const [selected, setSelected] = useState(() => readDraft());
   const [pickerSlot, setPickerSlot] = useState(null);
   const [search, setSearch] = useState("");
   const [showAllInPicker, setShowAllInPicker] = useState(false);
   const [addingAll, setAddingAll] = useState(false);
+
+  useDocumentMeta({
+    title: t("pcBuilder.title", "Xây dựng cấu hình PC & Combo thông minh"),
+    description: t(
+      "pcBuilder.subtitle",
+      "Chọn từng linh kiện hoặc thiết bị, tự động ước tính công suất nguồn và tổng chi phí.",
+    ),
+    canonicalPath: "/pc-builder",
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const hasItems = Object.values(selected).some(Boolean);
+      if (hasItems) {
+        window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(selected));
+      } else {
+        window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, [selected]);
 
   const resolveVariantId = async (product) => {
     if (!product?.hasVariants) return undefined;
@@ -169,7 +207,7 @@ const PCBuilderPage = () => {
       (sum, slot) => (selected[slot.id] ? sum + slot.estWatts : sum),
       0,
     );
-    return base > 0 ? base + 50 : 0; // headroom
+    return base > 0 ? base + 50 : 0;
   }, [selected]);
 
   const recommendedPsu = useMemo(() => {
@@ -178,6 +216,11 @@ const PCBuilderPage = () => {
   }, [estimatedWattage]);
 
   const chosenCount = Object.values(selected).filter(Boolean).length;
+  const completionPct = Math.round((chosenCount / BUILD_SLOTS.length) * 100);
+  const psuLoadPct =
+    recommendedPsu > 0
+      ? Math.min(100, Math.round((estimatedWattage / recommendedPsu) * 100))
+      : 0;
   const hasPowerCheckIssue = chosenCount > 0 && !selected.psu;
 
   const handleSelectProduct = (slotId, product) => {
@@ -192,6 +235,15 @@ const PCBuilderPage = () => {
       delete next[slotId];
       return next;
     });
+  };
+
+  const handleReset = () => {
+    setSelected({});
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
   };
 
   const handleCopySummary = async () => {
@@ -213,314 +265,384 @@ const PCBuilderPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider">
-            <Cpu className="size-3.5" />
-            PC & Combo Builder
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            Xây dựng cấu hình PC & Combo thông minh
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Chọn từng linh kiện hoặc thiết bị, tự động ước tính công suất nguồn và tổng chi phí.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSelected({})}
-            disabled={chosenCount === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
-          >
-            <RotateCcw className="size-4" />
-            Làm mới
-          </button>
-          <button
-            type="button"
-            onClick={handleCopySummary}
-            disabled={chosenCount === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
-          >
-            <Share2 className="size-4" />
-            Sao chép cấu hình
-          </button>
-        </div>
-      </div>
-
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Slots */}
-        <div className="lg:col-span-2 space-y-3">
-          {BUILD_SLOTS.map((slot) => {
-            const Icon = slot.icon;
-            const picked = selected[slot.id];
-            const thumb = picked ? getProductThumb(picked) : "";
-            return (
-              <div
-                key={slot.id}
-                className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-4 min-w-0 flex-1">
-                  <div className="size-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
-                    {thumb ? (
-                      <img src={thumb} alt={picked.name} className="w-full h-full object-contain p-1" />
-                    ) : (
-                      <Icon className="size-5 text-slate-500 dark:text-slate-400" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      {slot.label}
-                    </p>
-                    {picked ? (
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                          {picked.name}
-                        </p>
-                        <Link
-                          to={`/product-detail/${picked.slug || picked.id}`}
-                          className="text-blue-600 dark:text-blue-400 hover:underline"
-                          title="Xem chi tiết"
-                        >
-                          <ExternalLink className="size-3.5" />
-                        </Link>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-slate-400 dark:text-slate-500">Chưa chọn thiết bị</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 shrink-0 justify-end">
-                  {picked && (
-                    <span className="text-sm font-bold text-blue-600 dark:text-blue-400 tabular-nums">
-                      {formatCurrency(calculateFinalPrice(picked))}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPickerSlot(slot);
-                      setSearch("");
-                      setShowAllInPicker(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
-                  >
-                    <Plus className="size-3.5" />
-                    {picked ? "Đổi" : "Chọn"}
-                  </button>
-                  {picked && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(slot.id)}
-                      aria-label={`Xóa ${slot.label}`}
-                      className="p-2 rounded-xl text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 cursor-pointer"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Summary Card */}
-        <aside className="lg:sticky lg:top-24 h-fit rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Tóm tắt cấu hình</h2>
-
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500 dark:text-slate-400">Số hạng mục đã chọn</span>
-              <span className="font-bold text-slate-900 dark:text-white tabular-nums">
-                {chosenCount} / {BUILD_SLOTS.length}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500 dark:text-slate-400">Công suất ước tính</span>
-              <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                {estimatedWattage > 0 ? `~${estimatedWattage}W` : "0W"}
-              </span>
-            </div>
-            {recommendedPsu > 0 && (
-              <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Nguồn khuyến nghị</span>
-                <span className="font-bold text-slate-900 dark:text-white tabular-nums">
-                  Từ {recommendedPsu}W
-                </span>
-              </div>
-            )}
-          </div>
-
-          {chosenCount > 0 && (
-            <div
-              className={`p-3.5 rounded-xl text-xs flex items-start gap-2.5 ${
-                hasPowerCheckIssue
-                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
-                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
-              }`}
-            >
-              {hasPowerCheckIssue ? (
-                <>
-                  <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-                  <span>Gợi ý: Bạn chưa chọn PSU (Nguồn). Nên chọn nguồn tối thiểu {recommendedPsu}W.</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
-                  <span>Cấu hình đã có nguồn điện. Vui lòng đối chiếu socket CPU & Mainboard trước khi đặt.</span>
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Tổng chi phí dự kiến</p>
-            <p className="text-2xl font-black text-blue-600 dark:text-blue-400 tabular-nums">
-              {formatCurrency(totalPrice)}
+    <div className="bg-[var(--surface-0)] flex-1 py-6 sm:py-8">
+      <div className="container-custom space-y-6">
+        {/* Editorial Header */}
+        <section className="rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] p-5 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--accent-primary-subtle)] border border-blue-200/70 dark:border-blue-800/60 text-[var(--accent-primary)] text-[11px] font-mono font-bold uppercase tracking-wider">
+              <Cpu className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>PC BUILDER STUDIO</span>
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+              Xây dựng cấu hình PC & Combo thông minh
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Chọn từng linh kiện hoặc thiết bị, tự động lưu bản nháp, ước tính công suất nguồn và tổng chi phí.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-2 shrink-0">
             <button
               type="button"
-              disabled={chosenCount === 0 || addingAll}
-              onClick={handleAddAllToCart}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
+              onClick={handleReset}
+              disabled={chosenCount === 0}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] disabled:opacity-40 cursor-pointer transition-colors"
             >
-              <ShoppingCart className="size-4" />
-              {addingAll ? "Đang thêm..." : "Thêm tất cả vào giỏ"}
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              <span>Làm mới</span>
             </button>
-            <Link
-              to="/compare"
-              className="w-full text-center py-2.5 px-4 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            <button
+              type="button"
+              onClick={handleCopySummary}
+              disabled={chosenCount === 0}
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 cursor-pointer transition-colors"
             >
-              So sánh sản phẩm
-            </Link>
-            <Link
-              to="/contact"
-              className="w-full text-center py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90"
-            >
-              Nhờ kỹ thuật viên tư vấn
-            </Link>
+              <Share2 className="size-3.5" aria-hidden="true" />
+              <span>Sao chép cấu hình</span>
+            </button>
           </div>
-        </aside>
-      </div>
+        </section>
 
-      {/* Picker Modal */}
-      <Modal
-        isOpen={Boolean(pickerSlot)}
-        onClose={() => setPickerSlot(null)}
-        title={pickerSlot ? `Chọn ${pickerSlot.label}` : ""}
-        subtitle="Chọn từ danh mục sản phẩm hiện có của TienTech"
-        size="2xl"
-        bodyClassName="!p-0 flex flex-col"
-      >
-        {pickerSlot && (
-          <>
-            <div className="p-4 border-b border-[var(--border-subtle)] space-y-2 shrink-0">
-              <div className="relative">
-                <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  autoFocus
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Tìm tên sản phẩm, thương hiệu..."
-                  className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Slots */}
+          <div className="lg:col-span-8 space-y-2.5 min-w-0">
+            {BUILD_SLOTS.map((slot, idx) => {
+              const Icon = slot.icon;
+              const picked = selected[slot.id];
+              const thumb = picked ? getProductThumb(picked) : "";
+              return (
+                <div
+                  key={slot.id}
+                  className={`p-4 rounded-xl bg-[var(--surface-1)] border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                    picked
+                      ? "border-[var(--accent-primary)]/40"
+                      : "border-[var(--border-subtle)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div className="size-12 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 overflow-hidden">
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt={picked.name}
+                          className="w-full h-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal"
+                        />
+                      ) : (
+                        <Icon
+                          className="size-5 text-[var(--text-muted)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono font-bold text-[var(--text-muted)]">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-secondary)] truncate">
+                          {slot.label}
+                        </p>
+                      </div>
+                      {picked ? (
+                        <div className="flex items-center gap-2 mt-0.5 min-w-0">
+                          <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                            {picked.name}
+                          </p>
+                          <Link
+                            to={`/product-detail/${picked.slug || picked.id}`}
+                            className="text-[var(--accent-primary)] hover:underline shrink-0"
+                            title="Xem chi tiết"
+                          >
+                            <ExternalLink className="size-3.5" aria-hidden="true" />
+                          </Link>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                          Chưa chọn thiết bị
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0 justify-end">
+                    {picked && (
+                      <span className="text-sm font-bold font-mono tabular-nums text-[var(--accent-primary)]">
+                        {formatCurrency(calculateFinalPrice(picked))}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPickerSlot(slot);
+                        setSearch("");
+                        setShowAllInPicker(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold bg-[var(--text-primary)] text-[var(--surface-0)] hover:opacity-90 cursor-pointer"
+                    >
+                      <Plus className="size-3.5" aria-hidden="true" />
+                      <span>{picked ? "Đổi" : "Chọn"}</span>
+                    </button>
+                    {picked && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(slot.id)}
+                        aria-label={`Xóa ${slot.label}`}
+                        className="size-8 rounded-lg inline-flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 cursor-pointer"
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Summary Card */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 h-fit rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] p-5 space-y-5">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
+              <h2 className="text-base font-extrabold text-[var(--text-primary)]">
+                Tóm tắt cấu hình
+              </h2>
+              <span className="text-[11px] font-mono font-bold tabular-nums px-2 py-0.5 rounded-md bg-[var(--surface-2)] text-[var(--text-primary)]">
+                {chosenCount}/{BUILD_SLOTS.length}
+              </span>
+            </div>
+
+            {/* Completion Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[var(--text-secondary)]">
+                  {t("pcBuilder.completionLabel", "Tiến độ hoàn thiện")}
+                </span>
+                <span className="font-mono font-bold tabular-nums text-[var(--text-primary)]">
+                  {completionPct}%
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden">
+                <div
+                  className="h-full bg-[var(--accent-primary)] rounded-full transition-all duration-300"
+                  style={{ width: `${completionPct}%` }}
                 />
               </div>
-              <label className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={showAllInPicker}
-                  onChange={(e) => setShowAllInPicker(e.target.checked)}
-                  className="rounded border-slate-300"
-                />
-                Hiển thị tất cả sản phẩm (bỏ lọc theo nhóm linh kiện)
-              </label>
-              {usedSlotFallback && !showAllInPicker && (
-                <p className="text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
-                  Kho hiện chưa có linh kiện nhóm <strong>{pickerSlot.keyword.toUpperCase()}</strong>. Hãy tick “Hiển thị tất cả sản phẩm” nếu bạn muốn ghép combo thủ công từ sản phẩm khác.
-                </p>
+            </div>
+
+            {/* PSU Wattage Meter */}
+            <div className="p-3.5 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[var(--text-secondary)]">Công suất ước tính</span>
+                <span className="font-mono font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                  {estimatedWattage > 0 ? `~${estimatedWattage}W` : "0W"}
+                </span>
+              </div>
+              {recommendedPsu > 0 && (
+                <>
+                  <div className="h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden">
+                    <div
+                      className="h-full bg-amber-500 rounded-full transition-all duration-300"
+                      style={{ width: `${psuLoadPct}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
+                    <span>Nguồn khuyến nghị</span>
+                    <span className="font-bold text-[var(--text-primary)]">
+                      Từ {recommendedPsu}W
+                    </span>
+                  </div>
+                </>
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-2">
-              {isLoading ? (
-                <div className="space-y-2">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
-                  ))}
-                </div>
-              ) : isError ? (
-                <div className="py-10 text-center space-y-3">
-                  <p className="text-sm text-rose-500">Không thể tải danh sách linh kiện.</p>
-                  <button
-                    type="button"
-                    onClick={() => refetch()}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
-                  >
-                    Thử lại
-                  </button>
-                </div>
-              ) : filteredProducts.length === 0 ? (
-                <div className="py-10 text-center space-y-2">
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    {usedSlotFallback && !showAllInPicker
-                      ? `Chưa có dữ liệu linh kiện nhóm ${pickerSlot.keyword.toUpperCase()} trong kho`
-                      : "Không tìm thấy sản phẩm phù hợp."}
-                  </p>
-                  {usedSlotFallback && !showAllInPicker && (
-                    <button
-                      type="button"
-                      onClick={() => setShowAllInPicker(true)}
-                      className="mt-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                    >
-                      Hiển thị tất cả sản phẩm để ghép combo
-                    </button>
-                  )}
-                </div>
-              ) : (
-                filteredProducts.slice(0, 40).map((product) => {
-                  const thumb = getProductThumb(product);
-                  return (
-                    <button
-                      key={product.id}
-                      type="button"
-                      onClick={() => handleSelectProduct(pickerSlot.id, product)}
-                      className="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="size-11 rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0 overflow-hidden">
-                          {thumb && (
-                            <SafeImage src={thumb} alt={product.name} className="w-full h-full object-contain p-1" />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                            {product.name}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            Còn hàng: {product.totalStock ?? 0}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400 shrink-0 tabular-nums">
-                        {formatCurrency(calculateFinalPrice(product))}
-                      </span>
-                    </button>
-                  );
-                })
-              )}
+            {chosenCount > 0 && (
+              <div
+                className={`p-3 rounded-lg text-xs flex items-start gap-2.5 ${
+                  hasPowerCheckIssue
+                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
+                    : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                }`}
+              >
+                {hasPowerCheckIssue ? (
+                  <>
+                    <AlertTriangle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      Gợi ý: Bạn chưa chọn PSU (Nguồn). Nên chọn nguồn tối thiểu{" "}
+                      {recommendedPsu}W.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      Cấu hình đã có nguồn điện. Vui lòng đối chiếu socket CPU & Mainboard trước khi đặt.
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+
+            <div className="pt-4 border-t border-[var(--border-subtle)] space-y-1">
+              <p className="text-xs text-[var(--text-secondary)]">
+                Tổng chi phí dự kiến
+              </p>
+              <p className="text-2xl font-extrabold font-mono tabular-nums text-[var(--accent-primary)]">
+                {formatCurrency(totalPrice)}
+              </p>
             </div>
-          </>
-        )}
-      </Modal>
+
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={chosenCount === 0 || addingAll}
+                onClick={handleAddAllToCart}
+                className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 cursor-pointer transition-colors"
+              >
+                <ShoppingCart className="size-4" aria-hidden="true" />
+                <span>{addingAll ? "Đang thêm..." : "Thêm tất cả vào giỏ"}</span>
+              </button>
+              <Link
+                to="/compare"
+                className="w-full text-center h-9 inline-flex items-center justify-center px-4 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
+              >
+                So sánh sản phẩm
+              </Link>
+              <Link
+                to="/contact"
+                className="w-full text-center h-9 inline-flex items-center justify-center px-4 rounded-lg text-xs font-semibold bg-[var(--text-primary)] text-[var(--surface-0)] hover:opacity-90 transition-opacity"
+              >
+                Nhờ kỹ thuật viên tư vấn
+              </Link>
+            </div>
+          </aside>
+        </div>
+
+        {/* Picker Modal */}
+        <Modal
+          isOpen={Boolean(pickerSlot)}
+          onClose={() => setPickerSlot(null)}
+          title={pickerSlot ? `Chọn ${pickerSlot.label}` : ""}
+          subtitle="Chọn từ danh mục sản phẩm hiện có của TienTech"
+          size="2xl"
+          bodyClassName="!p-0 flex flex-col"
+        >
+          {pickerSlot && (
+            <>
+              <div className="p-4 border-b border-[var(--border-subtle)] space-y-2 shrink-0">
+                <div className="relative">
+                  <Search
+                    className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Tìm tên sản phẩm, thương hiệu..."
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)]"
+                  />
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showAllInPicker}
+                    onChange={(e) => setShowAllInPicker(e.target.checked)}
+                    className="rounded border-[var(--border-strong)]"
+                  />
+                  Hiển thị tất cả sản phẩm (bỏ lọc theo nhóm linh kiện)
+                </label>
+                {usedSlotFallback && !showAllInPicker && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
+                    Kho hiện chưa có linh kiện nhóm{" "}
+                    <strong>{pickerSlot.keyword.toUpperCase()}</strong>. Hãy tick
+                    “Hiển thị tất cả sản phẩm” nếu bạn muốn ghép combo thủ công từ
+                    sản phẩm khác.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                {isLoading ? (
+                  <div className="space-y-2">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div
+                        key={i}
+                        className="h-16 rounded-lg bg-[var(--surface-2)] animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : isError ? (
+                  <div className="py-10 text-center space-y-3">
+                    <p className="text-sm text-rose-500">
+                      Không thể tải danh sách linh kiện.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => refetch()}
+                      className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-white cursor-pointer"
+                    >
+                      Thử lại
+                    </button>
+                  </div>
+                ) : filteredProducts.length === 0 ? (
+                  <div className="py-10 text-center space-y-2">
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">
+                      {usedSlotFallback && !showAllInPicker
+                        ? `Chưa có dữ liệu linh kiện nhóm ${pickerSlot.keyword.toUpperCase()} trong kho`
+                        : "Không tìm thấy sản phẩm phù hợp."}
+                    </p>
+                    {usedSlotFallback && !showAllInPicker && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllInPicker(true)}
+                        className="mt-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+                      >
+                        Hiển thị tất cả sản phẩm để ghép combo
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  filteredProducts.slice(0, 40).map((product) => {
+                    const thumb = getProductThumb(product);
+                    return (
+                      <button
+                        key={product.id}
+                        type="button"
+                        onClick={() => handleSelectProduct(pickerSlot.id, product)}
+                        className="w-full text-left p-3 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary-subtle)]/40 flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="size-11 rounded-md bg-[var(--surface-0)] border border-[var(--border-subtle)] shrink-0 overflow-hidden">
+                            {thumb && (
+                              <SafeImage
+                                src={thumb}
+                                alt={product.name}
+                                className="w-full h-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal"
+                              />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                              {product.name}
+                            </p>
+                            <p className="text-xs font-mono text-[var(--text-muted)]">
+                              Còn hàng: {product.totalStock ?? 0}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-sm font-bold font-mono text-[var(--accent-primary)] shrink-0 tabular-nums">
+                          {formatCurrency(calculateFinalPrice(product))}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </>
+          )}
+        </Modal>
+      </div>
     </div>
   );
 };

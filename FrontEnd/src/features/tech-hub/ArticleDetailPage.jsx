@@ -1,15 +1,27 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Clock, CheckCircle2, Cpu, ArrowRight, Eye } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  CheckCircle2,
+  Cpu,
+  ArrowRight,
+  Eye,
+  Share2,
+  Check,
+  ArrowUpRight,
+} from "lucide-react";
 import { getArticleBySlugApi } from "./articleApi";
 import { TECH_ARTICLES } from "./techArticles";
 import SeoHead from "../../components/shared/SeoHead";
+import { showSuccessToast } from "../../utils/toastHelper";
 
 const ArticleDetailPage = () => {
   const { t } = useTranslation("features");
   const { slug } = useParams();
+  const [copied, setCopied] = useState(false);
 
   const fallbackArticle = useMemo(
     () => TECH_ARTICLES.find((a) => a.slug === slug) || null,
@@ -38,146 +50,225 @@ const ArticleDetailPage = () => {
     return fallbackArticle;
   }, [cmsArticle, fallbackArticle]);
 
+  const relatedArticles = useMemo(
+    () => TECH_ARTICLES.filter((a) => a.slug !== slug).slice(0, 3),
+    [slug],
+  );
+
+  const handleShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      showSuccessToast(t("techHub.copiedLink", "Đã sao chép liên kết bài viết!"));
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard errors in unsupported contexts
+    }
+  };
+
   if (isLoading && !article) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-4">
-        <div className="h-8 w-3/4 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
-        <div className="h-5 w-full rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
-        <div className="h-48 w-full rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
+      <div className="bg-[var(--surface-0)] flex-1 py-10">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-4">
+          <div className="h-8 w-3/4 rounded-lg bg-[var(--surface-2)] animate-pulse" />
+          <div className="h-5 w-full rounded-lg bg-[var(--surface-2)] animate-pulse" />
+          <div className="h-48 w-full rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] animate-pulse" />
+        </div>
       </div>
     );
   }
 
   if (!article) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          {t("techHub.emptyTitle")}
-        </h1>
-        <Link
-          to="/tech-hub"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700"
-        >
-          <ArrowLeft className="size-4" />
-          {t("techHub.backToHub")}
-        </Link>
+      <div className="bg-[var(--surface-0)] flex-1 py-16">
+        <div className="max-w-3xl mx-auto px-4 text-center space-y-4">
+          <h1 className="text-2xl font-extrabold text-[var(--text-primary)]">
+            {t("techHub.emptyTitle")}
+          </h1>
+          <Link
+            to="/tech-hub"
+            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-sm font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)]"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span>{t("techHub.backToHub")}</span>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
-      <SeoHead
-        title={`${article.metaTitle || article.title} | TienTech Tech Hub`}
-        description={article.metaDescription || article.summary || ""}
-        image={article.thumbnail || undefined}
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: article.title,
-          description: article.summary || "",
-          datePublished: article.publishedAt || article.createdAt,
-        }}
-      />
-      <Link
-        to="/tech-hub"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
-      >
-        <ArrowLeft className="size-4" />
-        Quay lại Góc Công Nghệ
-      </Link>
+    <div className="bg-[var(--surface-0)] flex-1 py-6 sm:py-10">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 space-y-7">
+        <SeoHead
+          title={`${article.metaTitle || article.title} | TienTech Tech Hub`}
+          description={article.metaDescription || article.summary || ""}
+          image={article.thumbnail || undefined}
+          jsonLd={{
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: article.title,
+            description: article.summary || "",
+            datePublished: article.publishedAt || article.createdAt,
+          }}
+        />
 
-      <header className="space-y-4">
-        <div className="flex items-center gap-3 text-xs">
-          <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">
-            {article.category}
-          </span>
-          <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-            <Clock className="size-3.5" />
-            {article.readTime}
-          </span>
-          {Number(article.viewCount) > 0 && (
-            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 tabular-nums">
-              <Eye className="size-3.5" />
-              {Number(article.viewCount).toLocaleString("vi-VN")} lượt xem
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/tech-hub"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span>Quay lại Góc Công Nghệ</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleShareLink}
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-[var(--accent-primary)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            {copied ? (
+              <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
+            ) : (
+              <Share2 className="size-3.5" aria-hidden="true" />
+            )}
+            <span>
+              {copied
+                ? t("techHub.copiedBtn", "Đã sao chép")
+                : t("techHub.shareBtn", "Chia sẻ")}
             </span>
-          )}
-          <span className="text-slate-400">
-            {new Date(article.publishedAt).toLocaleDateString("vi-VN")}
-          </span>
+          </button>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-          {article.title}
-        </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-          {article.summary}
-        </p>
-      </header>
 
-      {Array.isArray(article.takeaways) && article.takeaways.length > 0 && (
-        <div className="p-5 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-            Tóm tắt nhanh
-          </h2>
-          <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200">
-            {article.takeaways.map((point) => (
-              <li key={point} className="flex items-start gap-2">
-                <CheckCircle2 className="size-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                <span>{point}</span>
-              </li>
+        <header className="space-y-4 pb-6 border-b border-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+            <span className="px-2.5 py-1 rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-bold">
+              {article.category}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+              <Clock className="size-3.5" aria-hidden="true" />
+              <span>{article.readTime}</span>
+            </span>
+            {Number(article.viewCount) > 0 && (
+              <span className="inline-flex items-center gap-1 text-[var(--text-muted)] tabular-nums">
+                <Eye className="size-3.5" aria-hidden="true" />
+                <span>
+                  {Number(article.viewCount).toLocaleString("vi-VN")} lượt xem
+                </span>
+              </span>
+            )}
+            <span className="text-[var(--text-muted)] tabular-nums">
+              {new Date(article.publishedAt).toLocaleDateString("vi-VN")}
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+            {article.title}
+          </h1>
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+            {article.summary}
+          </p>
+        </header>
+
+        {Array.isArray(article.takeaways) && article.takeaways.length > 0 && (
+          <div className="p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] space-y-3">
+            <h2 className="text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--accent-primary)]">
+              Tóm tắt nhanh
+            </h2>
+            <ul className="space-y-2 text-sm text-[var(--text-primary)]">
+              {article.takeaways.map((point) => (
+                <li key={point} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="size-4 text-[var(--accent-primary)] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {Array.isArray(article.sections) && article.sections.length > 0 ? (
+          <div className="space-y-6">
+            {article.sections.map((section) => (
+              <section key={section.heading} className="space-y-2.5">
+                <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)]">
+                  {section.heading}
+                </h2>
+                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                  {section.body}
+                </p>
+              </section>
             ))}
-          </ul>
-        </div>
-      )}
+          </div>
+        ) : (
+          <div className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
+            {article.content}
+          </div>
+        )}
 
-      {Array.isArray(article.sections) && article.sections.length > 0 ? (
-        <div className="space-y-6">
-          {article.sections.map((section) => (
-            <section key={section.heading} className="space-y-2.5">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {section.heading}
-              </h2>
-              <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                {section.body}
+        {/* Action Banner */}
+        <div className="p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="size-10 rounded-lg bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] flex items-center justify-center shrink-0">
+              <Cpu className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[var(--text-primary)]">
+                Sẵn sàng chọn cấu hình phù hợp?
               </p>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <div className="text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
-          {article.content}
-        </div>
-      )}
-
-      <div className="p-6 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="size-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-            <Cpu className="size-5" />
-          </span>
-          <div>
-            <p className="font-bold text-slate-900 dark:text-white">Sẵn sàng chọn cấu hình phù hợp?</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Thử ngay công cụ Build PC hoặc so sánh thông số trực tiếp.
-            </p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Thử ngay công cụ Build PC hoặc so sánh thông số trực tiếp.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <Link
+              to="/pc-builder"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] transition-colors"
+            >
+              <span>Build PC</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/products"
+              className="h-9 px-4 inline-flex items-center rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
+            >
+              Xem sản phẩm
+            </Link>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Link
-            to="/pc-builder"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700"
-          >
-            Build PC
-            <ArrowRight className="size-4" />
-          </Link>
-          <Link
-            to="/product-list"
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
-          >
-            Xem sản phẩm
-          </Link>
-        </div>
-      </div>
-    </article>
+
+        {/* Related Articles */}
+        {relatedArticles.length > 0 && (
+          <section className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
+            <h2 className="text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">
+              {t("techHub.relatedArticles", "Bài viết liên quan")}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {relatedArticles.map((item) => (
+                <Link
+                  key={item.slug}
+                  to={`/tech-hub/${item.slug}`}
+                  className="group p-4 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex flex-col justify-between gap-2.5 transition-colors"
+                >
+                  <span className="text-[10px] font-mono font-bold uppercase text-[var(--accent-primary)]">
+                    {item.category}
+                  </span>
+                  <p className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] line-clamp-2">
+                    {item.title}
+                  </p>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]">
+                    <span>{item.readTime}</span>
+                    <ArrowUpRight className="size-3" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+    </div>
   );
 };
 

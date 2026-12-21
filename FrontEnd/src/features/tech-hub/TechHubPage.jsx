@@ -2,7 +2,16 @@ import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Search, Clock, ArrowRight, Cpu, Zap, ArrowLeftRight } from "lucide-react";
+import {
+  BookOpen,
+  Search,
+  Clock,
+  ArrowRight,
+  ArrowUpRight,
+  Cpu,
+  Zap,
+  ArrowLeftRight,
+} from "lucide-react";
 import { listPublicArticlesApi } from "./articleApi";
 import { TECH_ARTICLES, TECH_CATEGORIES } from "./techArticles";
 import SeoHead from "../../components/shared/SeoHead";
@@ -38,7 +47,9 @@ const TechHubPage = () => {
   }, [apiArticles]);
 
   const categories = useMemo(() => {
-    const dyn = Array.from(new Set(sourceArticles.map((a) => a.category).filter(Boolean)));
+    const dyn = Array.from(
+      new Set(sourceArticles.map((a) => a.category).filter(Boolean)),
+    );
     return dyn.length > 0 ? ["Tất cả", ...dyn] : TECH_CATEGORIES;
   }, [sourceArticles]);
 
@@ -55,156 +66,184 @@ const TechHubPage = () => {
   }, [sourceArticles, category, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE));
-  const pagedArticles = filteredArticles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pagedArticles = filteredArticles.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      <SeoHead
-        title={t("techHub.title")}
-        description={t("techHub.subtitle")}
-      />
-      {/* Hero */}
-      <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-6 sm:p-10 space-y-4">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-blue-300 text-xs font-bold uppercase tracking-wider">
-          <BookOpen className="size-3.5" />
-          TienTech Tech Hub
-        </span>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              {t("techHub.title")}
-            </h1>
-            <p className="text-sm sm:text-base text-slate-300">
-              {t("techHub.subtitle")}
-            </p>
+    <div className="bg-[var(--surface-0)] flex-1 py-6 sm:py-8">
+      <div className="container-custom space-y-6">
+        <SeoHead title={t("techHub.title")} description={t("techHub.subtitle")} />
+
+        {/* Editorial Magazine Header */}
+        <section className="relative overflow-hidden rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] p-5 sm:p-8 space-y-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.3] dark:opacity-[0.15]"
+            style={{
+              backgroundImage:
+                "radial-gradient(var(--border-strong) 1px, transparent 1px)",
+              backgroundSize: "20px 20px",
+            }}
+          />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div className="space-y-2 max-w-2xl min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--accent-primary-subtle)] border border-blue-200/70 dark:border-blue-800/60 text-[var(--accent-primary)] text-[11px] font-mono font-bold uppercase tracking-wider">
+                <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>TIENTECH TECH HUB</span>
+              </span>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                {t("techHub.title")}
+              </h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                {t("techHub.subtitle")}
+              </p>
+            </div>
+
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search
+                className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={t("techHub.searchPlaceholder")}
+                className="w-full h-10 pl-10 pr-3.5 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              />
+            </div>
           </div>
-          <div className="relative w-full lg:w-72">
-            <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
+        </section>
+
+        {/* Quick Ecosystem Links */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <Link
+            to="/pc-builder"
+            className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-[var(--accent-primary)] flex items-center gap-3 transition-colors"
+          >
+            <span className="size-9 rounded-lg bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] flex items-center justify-center shrink-0">
+              <Cpu className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                PC & Combo Builder
+              </p>
+              <p className="text-xs text-[var(--text-secondary)] truncate">
+                Tự xây cấu hình & tính công suất
+              </p>
+            </div>
+          </Link>
+          <Link
+            to="/flash-sale"
+            className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-rose-500/60 flex items-center gap-3 transition-colors"
+          >
+            <span className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <Zap className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                Flash Sale Hôm Nay
+              </p>
+              <p className="text-xs text-[var(--text-secondary)] truncate">
+                Săn deal công nghệ giảm sâu
+              </p>
+            </div>
+          </Link>
+          <Link
+            to="/trade-in"
+            className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-emerald-500/60 flex items-center gap-3 transition-colors"
+          >
+            <span className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <ArrowLeftRight className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                Thu cũ đổi mới AI
+              </p>
+              <p className="text-xs text-[var(--text-secondary)] truncate">
+                Định giá máy cũ trong 30 giây
+              </p>
+            </div>
+          </Link>
+        </div>
+
+        {/* Category Filter */}
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => {
+                setCategory(cat);
                 setPage(1);
               }}
-              placeholder={t("techHub.searchPlaceholder")}
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Feature Links */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link
-          to="/pc-builder"
-          className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 flex items-center gap-3 transition-colors"
-        >
-          <span className="size-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <Cpu className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">PC & Combo Builder</p>
-            <p className="text-xs text-slate-500">Tự xây cấu hình & tính công suất</p>
-          </div>
-        </Link>
-        <Link
-          to="/flash-sale"
-          className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-rose-500 flex items-center gap-3 transition-colors"
-        >
-          <span className="size-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-            <Zap className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">Flash Sale Hôm Nay</p>
-            <p className="text-xs text-slate-500">Săn deal công nghệ giảm sâu</p>
-          </div>
-        </Link>
-        <Link
-          to="/trade-in"
-          className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 flex items-center gap-3 transition-colors"
-        >
-          <span className="size-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <ArrowLeftRight className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">Thu cũ đổi mới AI</p>
-            <p className="text-xs text-slate-500">Định giá máy cũ trong 30 giây</p>
-          </div>
-        </Link>
-      </div>
-
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => {
-              setCategory(cat);
-              setPage(1);
-            }}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-              category === cat
-                ? "bg-blue-600 text-white"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* Articles Grid */}
-      {filteredArticles.length === 0 ? (
-        <div className="py-16 text-center rounded-2xl border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
-          Không tìm thấy bài viết phù hợp với bộ lọc hiện tại.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {pagedArticles.map((article) => (
-            <Link
-              key={article.slug}
-              to={`/tech-hub/${article.slug}`}
-              className="group p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 hover:shadow-lg transition-all flex flex-col justify-between gap-4"
+              className={`h-9 px-3.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                category === cat
+                  ? "bg-[var(--text-primary)] text-[var(--surface-0)] border-[var(--text-primary)]"
+                  : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+              }`}
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                  <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">
-                    {article.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3.5" />
-                    {article.readTime}
-                  </span>
-                </div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  {article.title}
-                </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {article.summary}
-                </p>
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
-                <span className="text-slate-400">
-                  {new Date(article.publishedAt).toLocaleDateString("vi-VN")}
-                </span>
-                <span className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400">
-                  Đọc chi tiết
-                  <ArrowRight className="size-3.5" />
-                </span>
-              </div>
-            </Link>
+              {cat}
+            </button>
           ))}
         </div>
-      )}
 
-      <AppPagination
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-        className="flex items-center justify-center gap-2 mt-4"
-      />
+        {/* Articles Grid */}
+        {filteredArticles.length === 0 ? (
+          <div className="py-14 text-center rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] text-sm text-[var(--text-muted)]">
+            Không tìm thấy bài viết phù hợp với bộ lọc hiện tại.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {pagedArticles.map((article) => (
+              <Link
+                key={article.slug}
+                to={`/tech-hub/${article.slug}`}
+                className="group p-5 sm:p-6 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between gap-4 min-w-0"
+              >
+                <div className="space-y-3 min-w-0">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="px-2 py-0.5 rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-bold">
+                      {article.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                      <Clock className="size-3.5" aria-hidden="true" />
+                      <span>{article.readTime}</span>
+                    </span>
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors break-words">
+                    {article.title}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3">
+                    {article.summary}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] text-xs">
+                  <span className="font-mono text-[var(--text-muted)]">
+                    {new Date(article.publishedAt).toLocaleDateString("vi-VN")}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)]">
+                    <span>Đọc chi tiết</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <AppPagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          className="flex items-center justify-center gap-2 mt-4"
+        />
+      </div>
     </div>
   );
 };

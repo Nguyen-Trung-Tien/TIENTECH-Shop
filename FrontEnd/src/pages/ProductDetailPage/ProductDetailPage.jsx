@@ -167,7 +167,7 @@ const ProductDetailPage = () => {
 
   const [mainImage, setMainImage] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [timeLeft, setTimeLeft] = useState(0);
+  const [flashSaleExpired, setFlashSaleExpired] = useState(false);
   const [showPrediction, setShowPrediction] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
 
@@ -349,24 +349,25 @@ const ProductDetailPage = () => {
     }
   }, [product]);
 
-  useEffect(() => {
-    const flashSaleActive = product?.flashSale?.isActive ?? product?.flashSaleActive;
-    const flashSaleEndDate = product?.flashSale?.endDate ?? product?.flashSaleEnd;
+  const flashSaleEndDate = product?.flashSale?.endDate ?? product?.flashSaleEnd ?? null;
+  const rawFlashSaleActive = Boolean(
+    product?.flashSale?.isActive ?? product?.flashSaleActive,
+  );
 
-    if (flashSaleActive && flashSaleEndDate) {
-      const calculateTimeLeft = () => {
-        const diff = new Date(flashSaleEndDate) - new Date();
-        return diff > 0 ? Math.floor(diff / 1000) : 0;
-      };
-      setTimeLeft(calculateTimeLeft());
-      const timer = setInterval(() => {
-        const remaining = calculateTimeLeft();
-        setTimeLeft(remaining);
-        if (remaining <= 0) clearInterval(timer);
-      }, 1000);
-      return () => clearInterval(timer);
+  useEffect(() => {
+    setFlashSaleExpired(false);
+    if (!rawFlashSaleActive || !flashSaleEndDate) return undefined;
+    const msRemaining = new Date(flashSaleEndDate).getTime() - Date.now();
+    if (msRemaining <= 0) {
+      setFlashSaleExpired(true);
+      return undefined;
     }
-  }, [product]);
+    const timeoutId = window.setTimeout(
+      () => setFlashSaleExpired(true),
+      Math.min(msRemaining, 2_147_483_647),
+    );
+    return () => window.clearTimeout(timeoutId);
+  }, [rawFlashSaleActive, flashSaleEndDate]);
 
   useEffect(() => {
     if (displayVariant) {
@@ -479,7 +480,10 @@ const ProductDetailPage = () => {
   };
 
   const isFlashSale = Boolean(
-    (product?.flashSale?.isActive ?? product?.flashSaleActive) && timeLeft > 0,
+    rawFlashSaleActive &&
+      flashSaleEndDate &&
+      !flashSaleExpired &&
+      new Date(flashSaleEndDate).getTime() > Date.now(),
   );
   const flashSalePrice = Number(
     product?.flashSale?.price ?? product?.flashSalePrice ?? 0,
@@ -579,7 +583,7 @@ const ProductDetailPage = () => {
         <ProductInfo
           product={product}
           isFlashSale={isFlashSale}
-          timeLeft={timeLeft}
+          flashSaleEndDate={flashSaleEndDate}
           currentPrice={currentPrice}
           originalPrice={originalPrice}
           discountPercent={discountPercent}

@@ -129,7 +129,7 @@ const Profile = () => {
     } finally {
       setEmailToggleLoading(false);
     }
-  }, [user, receiveEmail, dispatch]);
+  }, [user, receiveEmail, dispatch, t]);
 
   const handleSave = useCallback(async () => {
     if (!user?.id) return;
@@ -165,7 +165,7 @@ const Profile = () => {
     } finally {
       setLoading(false);
     }
-  }, [user, formData, receiveEmail, dispatch]);
+  }, [user, formData, receiveEmail, dispatch, t]);
 
   const handleFileChange = useCallback((e) => {
     const file = e.target.files[0];
@@ -200,7 +200,7 @@ const Profile = () => {
       }
     };
     reader.readAsDataURL(selectedFile);
-  }, [selectedFile, user, dispatch]);
+  }, [selectedFile, user, dispatch, t]);
 
   if (loading && !formData.username) {
     return (

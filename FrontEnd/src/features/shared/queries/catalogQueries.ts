@@ -145,14 +145,19 @@ export const useHomeArticlesQuery = (limit = 4) =>
           page: 1,
         })) as unknown as {
           errCode?: number;
-          data?: unknown[];
+          data?: unknown[] | { items?: unknown[] };
           articles?: unknown[];
+          items?: unknown[];
         };
         const items = Array.isArray(res?.data)
           ? res.data
-          : Array.isArray(res?.articles)
-            ? res.articles
-            : [];
+          : res?.data && "items" in res.data && Array.isArray(res.data.items)
+            ? res.data.items
+            : Array.isArray(res?.articles)
+              ? res.articles
+              : Array.isArray(res?.items)
+                ? res.items
+                : [];
         if (items.length > 0) {
           return items.slice(0, limit);
         }

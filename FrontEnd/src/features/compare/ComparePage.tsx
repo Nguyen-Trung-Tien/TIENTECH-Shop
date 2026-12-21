@@ -197,16 +197,16 @@ const ComparePage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Header Bar */}
-      <div className="bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary">
+          <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--accent-primary)]">
             <ArrowLeftRight className="w-4 h-4" />
             <span>TECH COMPARE &amp; BENCHMARK LAB</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight break-words [overflow-wrap:anywhere]">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] tracking-tight break-words [overflow-wrap:anywhere]">
             {t("compare.heroTitle")}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-dark-text-secondary break-words [overflow-wrap:anywhere]">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] break-words [overflow-wrap:anywhere]">
             {t("compare.heroSubtitle")}
           </p>
         </div>
@@ -216,7 +216,7 @@ const ComparePage: React.FC = () => {
             type="button"
             disabled={activeIds.length >= MAX_COMPARE_ITEMS}
             onClick={() => setIsDrawerOpen(true)}
-            className="inline-flex items-center gap-2 px-4 h-9 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md shadow-primary/15 transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 h-9 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-xs font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>
@@ -227,7 +227,7 @@ const ComparePage: React.FC = () => {
             <button
               type="button"
               onClick={handleClearAll}
-              className="inline-flex items-center gap-2 px-4 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] hover:border-rose-500/40 text-[var(--text-primary)] text-xs font-semibold transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
               <span>{t("compare.clearAll")}</span>
@@ -257,9 +257,9 @@ const ComparePage: React.FC = () => {
             onSecondaryAction={() => setIsDrawerOpen(true)}
           />
 
-          <div className="bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+              <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
                 {t("compare.starterHeading")}
               </h2>
               <Link

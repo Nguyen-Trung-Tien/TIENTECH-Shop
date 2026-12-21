@@ -130,7 +130,7 @@ const SystemSettingsPage = () => {
     if (res.data) {
       showSuccessToast(t("settings.refreshedToast"));
     }
-  }, [healthQuery]);
+  }, [healthQuery, t]);
 
   const handleFieldChange = useCallback((key, value) => {
     setFormValues((prev) => ({ ...prev, [key]: value }));
@@ -182,7 +182,7 @@ const SystemSettingsPage = () => {
         setSavingKey(null);
       }
     },
-    [formValues, handleFieldChange, refetchSettings],
+    [formValues, handleFieldChange, refetchSettings, t],
   );
 
   const handleToggleSetting = useCallback(
@@ -223,7 +223,7 @@ const SystemSettingsPage = () => {
         setSavingKey(null);
       }
     },
-    [formValues, refetchSettings],
+    [formValues, refetchSettings, t],
   );
 
   const handleRevertSingle = useCallback(

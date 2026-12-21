@@ -14,10 +14,63 @@ import { showInfoToast, showSuccessToast } from "../../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { getFengShuiDetailApi, fengShuiChatApi } from "../../../api/chatApi";
 
+const ProductFlashSaleTimer = ({ flashSaleEndDate, fallbackSeconds = 0 }) => {
+  const computeRemaining = () => {
+    if (flashSaleEndDate) {
+      const diff = Math.floor(
+        (new Date(flashSaleEndDate).getTime() - Date.now()) / 1000,
+      );
+      return Math.max(0, diff);
+    }
+    return Math.max(0, Number(fallbackSeconds) || 0);
+  };
+
+  const [secondsLeft, setSecondsLeft] = useState(computeRemaining);
+
+  useEffect(() => {
+    setSecondsLeft(computeRemaining());
+    if (!flashSaleEndDate) return undefined;
+    const timer = window.setInterval(() => {
+      const next = computeRemaining();
+      setSecondsLeft(next);
+      if (next <= 0) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flashSaleEndDate, fallbackSeconds]);
+
+  const h = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
+  const m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
+  const s = String(secondsLeft % 60).padStart(2, "0");
+
+  return (
+    <div className="bg-[var(--surface-1)] border border-rose-500/30 p-3.5 sm:p-4 rounded-xl flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider text-rose-600 dark:text-rose-400">
+        <FiClock className="size-4 shrink-0" aria-hidden="true" />
+        <span>FLASH SALE KẾT THÚC SAU:</span>
+      </div>
+      <div className="flex items-center gap-1.5 font-mono font-bold tabular-nums text-xs sm:text-sm">
+        <span className="min-w-[32px] text-center bg-[var(--text-primary)] text-[var(--surface-0)] px-2 py-1 rounded-md">
+          {h}
+        </span>
+        <span className="text-rose-500">:</span>
+        <span className="min-w-[32px] text-center bg-[var(--text-primary)] text-[var(--surface-0)] px-2 py-1 rounded-md">
+          {m}
+        </span>
+        <span className="text-rose-500">:</span>
+        <span className="min-w-[32px] text-center bg-[var(--text-primary)] text-[var(--surface-0)] px-2 py-1 rounded-md">
+          {s}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 const ProductInfo = ({
   product,
   isFlashSale,
-  timeLeft,
+  timeLeft = 0,
+  flashSaleEndDate = null,
   currentPrice,
   originalPrice,
   discountPercent,
@@ -168,18 +221,6 @@ const ProductInfo = ({
     return isMatch;
   }, [fsData, selectedAttributes, selectedVariant]);
 
-  const formatTime = (seconds) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return {
-      h: String(h).padStart(2, "0"),
-      m: String(m).padStart(2, "0"),
-      s: String(s).padStart(2, "0"),
-    };
-  };
-
-  const { h, m, s } = formatTime(timeLeft);
   const savingsAmount = Math.max(0, originalPrice - currentPrice);
 
   // Smart Variant Selection: suggest nearest in-stock variant when current selection is out of stock
@@ -258,27 +299,12 @@ const ProductInfo = ({
         </div>
       </div>
 
-      {/* Flash Sale Banner */}
+      {/* Flash Sale Banner (Isolated Countdown Timer) */}
       {isFlashSale && (
-        <div className="bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 text-white p-3.5 sm:p-4 rounded-2xl flex items-center justify-between shadow-lg shadow-red-500/15">
-          <div className="flex items-center gap-2 font-black text-xs sm:text-sm uppercase tracking-wider">
-            <FiClock className="size-4 sm:size-4.5 animate-bounce" /> FLASH
-            SALE KẾT THÚC SAU:
-          </div>
-          <div className="flex gap-1.5 font-mono font-black text-xs sm:text-sm">
-            <span className="bg-black/35 backdrop-blur-xs text-white px-2 py-1 rounded-lg">
-              {h}
-            </span>
-            <span className="flex items-center">:</span>
-            <span className="bg-black/35 backdrop-blur-xs text-white px-2 py-1 rounded-lg">
-              {m}
-            </span>
-            <span className="flex items-center">:</span>
-            <span className="bg-black/35 backdrop-blur-xs text-white px-2 py-1 rounded-lg">
-              {s}
-            </span>
-          </div>
-        </div>
+        <ProductFlashSaleTimer
+          flashSaleEndDate={flashSaleEndDate}
+          fallbackSeconds={timeLeft}
+        />
       )}
 
       {/* Wealth Accumulation Price Box (Hộp Giá Tụ Tài) */}

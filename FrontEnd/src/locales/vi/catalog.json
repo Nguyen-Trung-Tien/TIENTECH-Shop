@@ -289,9 +289,16 @@
     "title": "Tra cứu bảo hành điện tử",
     "subtitle": "Kiểm tra thời hạn bảo hành chính hãng theo số Serial / IMEI",
     "serialPlaceholder": "Nhập số Serial hoặc IMEI...",
-    "lookupBtn": "Tra cứu",
+    "lookupBtn": "Kiểm tra ngay",
     "searching": "Đang tra cứu...",
-    "notFound": "Không tìm thấy thông tin bảo hành cho mã này."
+    "notFound": "Không tìm thấy thông tin bảo hành cho mã này.",
+    "guideHeading": "Cách tìm nhanh mã IMEI / Serial",
+    "guidePhoneTitle": "Điện thoại / Tablet",
+    "guidePhoneDesc": "Mở ứng dụng Gọi điện và bấm *#06# hoặc kiểm tra trong Cài đặt > Giới thiệu.",
+    "guideLaptopTitle": "Laptop / Linh kiện PC",
+    "guideLaptopDesc": "Xem tem Serial Number (S/N) ở mặt đáy máy hoặc vỏ hộp chính hãng.",
+    "guideInvoiceTitle": "Hóa đơn TIENTECH",
+    "guideInvoiceDesc": "Tra cứu mã Serial in trực tiếp trên hóa đơn điện tử hoặc mục Đơn hàng của bạn."
   },
   "alerts": {
     "priceAlert": "Báo giá giảm",

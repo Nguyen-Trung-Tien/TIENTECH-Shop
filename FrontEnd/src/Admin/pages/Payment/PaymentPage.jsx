@@ -117,7 +117,7 @@ const PaymentPage = () => {
         modal.close();
       }
     },
-    [modal, invalidatePayments],
+    [modal, invalidatePayments, t],
   );
 
   const actionModal = modal.isOpen("action")

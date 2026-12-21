@@ -291,7 +291,14 @@
     "serialPlaceholder": "Enter Serial or IMEI number...",
     "lookupBtn": "Check Warranty",
     "searching": "Checking...",
-    "notFound": "No warranty record found for this serial number."
+    "notFound": "No warranty record found for this serial number.",
+    "guideHeading": "How to find your IMEI / Serial",
+    "guidePhoneTitle": "Smartphone / Tablet",
+    "guidePhoneDesc": "Open the Phone app and dial *#06# or check Settings > About device.",
+    "guideLaptopTitle": "Laptop / PC Parts",
+    "guideLaptopDesc": "Check the Serial Number (S/N) sticker on the bottom chassis or original box.",
+    "guideInvoiceTitle": "TIENTECH Invoice",
+    "guideInvoiceDesc": "Find the Serial printed directly on your e-invoice or inside My Orders."
   },
   "alerts": {
     "priceAlert": "Price drop alert",

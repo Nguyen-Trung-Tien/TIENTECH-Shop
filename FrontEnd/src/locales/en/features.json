@@ -263,7 +263,25 @@
     "subtitle": "Limited-time deep discounts — grab yours before stock runs out.",
     "emptyTitle": "No active Flash Sale right now",
     "emptyDesc": "Check back soon or browse our bestselling products.",
-    "exploreProducts": "Explore products"
+    "exploreProducts": "Explore products",
+    "hours": "Hrs",
+    "minutes": "Min",
+    "seconds": "Sec",
+    "allDealsAvailable": "Browse all available deals",
+    "endsIn": "Ends in",
+    "nextSlot": "Next slot",
+    "sortLabel": "Sort deals",
+    "sortDefault": "Sort: Default",
+    "sortDiscount": "Biggest discount",
+    "sortPriceAsc": "Price: Low to High",
+    "sortPriceDesc": "Price: High to Low",
+    "refresh": "Refresh",
+    "loadError": "Unable to load Flash Sale deals.",
+    "retry": "Retry",
+    "viewAllProducts": "View all products",
+    "soldOut": "Sold out",
+    "soldCount": "Sold {{count}}",
+    "stockLeft": "{{count}} left"
   },
   "loyalty": {
     "title": "Loyalty Points & Rewards",
@@ -281,7 +299,8 @@
     "totalEstimated": "Estimated total",
     "addAllToCart": "Add build to cart",
     "resetBuild": "Reset build",
-    "selectPart": "Select part"
+    "selectPart": "Select part",
+    "completionLabel": "Build completion"
   },
   "techHub": {
     "title": "Tech Hub — News & Guides",
@@ -291,7 +310,11 @@
     "emptyDesc": "Try another keyword or return to all articles.",
     "backToHub": "Back to Tech Hub",
     "readMore": "Read more",
-    "views": "views"
+    "views": "views",
+    "shareBtn": "Share",
+    "copiedBtn": "Copied",
+    "copiedLink": "Article link copied to clipboard!",
+    "relatedArticles": "Related articles"
   },
   "warrantyClaim": {
     "title": "Submit warranty claim",
