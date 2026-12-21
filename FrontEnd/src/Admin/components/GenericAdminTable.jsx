@@ -96,15 +96,15 @@ const GenericAdminTable = ({
       type="button"
       onClick={onRefresh}
       disabled={isFetching}
-      title={t("actions.refresh", "Làm mới")}
-      aria-label={t("actions.refresh", "Làm mới")}
+      title={t("actions.refresh")}
+      aria-label={t("actions.refresh")}
       className="h-9 px-3 rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-1)] hover:border-[var(--adm-accent-border)] text-xs font-semibold text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
     >
       <RefreshCw
         className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
         aria-hidden="true"
       />
-      <span className="hidden sm:inline">{t("actions.refresh", "Làm mới")}</span>
+      <span className="hidden sm:inline">{t("actions.refresh")}</span>
     </button>
   ) : null;
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { setAppLanguage } from "../../../i18n";
 import {
   Sun,
   Moon,
@@ -116,7 +117,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       link.href = url;
       link.setAttribute(
         "download",
-        `Bao-cao-doanh-thu-${new Date().toLocaleDateString("vi-VN")}.xlsx`,
+        `Bao-cao-doanh-thu-${new Date().toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}.xlsx`,
       );
       document.body.appendChild(link);
       link.click();
@@ -130,8 +131,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
 
   const toggleLanguage = () => {
     const nextLang = i18n.language?.startsWith("vi") ? "en" : "vi";
-    i18n.changeLanguage(nextLang);
-    localStorage.setItem("lang", nextLang);
+    setAppLanguage(nextLang);
   };
 
   return (

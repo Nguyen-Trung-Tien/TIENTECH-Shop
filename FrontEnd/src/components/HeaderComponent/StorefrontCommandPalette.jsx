@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { setAppLanguage } from "../../i18n";
 import {
   ShoppingBag,
   Layers,
@@ -92,8 +93,7 @@ const StorefrontCommandPalette = ({
 
   const toggleLanguage = () => {
     const nextLang = i18n.language?.startsWith("vi") ? "en" : "vi";
-    i18n.changeLanguage(nextLang);
-    localStorage.setItem("lang", nextLang);
+    setAppLanguage(nextLang);
   };
 
   return (
