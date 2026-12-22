@@ -50,7 +50,7 @@ const generateUuid = () =>
     : `checkout_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
 const CheckoutPage = () => {
-  const { t, i18n } = useTranslation(["checkout", "errors", "common"]);
+  const { t, i18n } = useTranslation(["checkout", "errors", "common", "orders"]);
   useDocumentMeta({
     title: t("checkout:title"),
     description: t("checkout:subtitle"),
@@ -88,6 +88,70 @@ const CheckoutPage = () => {
     companyAddress: "",
     invoiceEmail: "",
   });
+  const [vatErrors, setVatErrors] = useState({});
+
+  const validateVatForm = (form = vatForm) => {
+    const nextErrors = {};
+    const companyName = form.companyName.trim();
+    const taxCode = form.taxCode.trim();
+    const companyAddress = form.companyAddress.trim();
+    const invoiceEmail = form.invoiceEmail.trim();
+
+    if (!companyName || companyName.length < 2) {
+      nextErrors.companyName = t("orders:vatInvoices.modal.errorRequired");
+    }
+    if (!taxCode) {
+      nextErrors.taxCode = t("orders:vatInvoices.modal.errorRequired");
+    } else if (!/^[0-9]{10}(-[0-9]{3})?$/.test(taxCode)) {
+      nextErrors.taxCode = t("orders:vatInvoices.modal.errorTaxCode");
+    }
+    if (!companyAddress || companyAddress.length < 5) {
+      nextErrors.companyAddress = t("orders:vatInvoices.modal.errorRequired");
+    }
+    if (!invoiceEmail) {
+      nextErrors.invoiceEmail = t("orders:vatInvoices.modal.errorRequired");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invoiceEmail)) {
+      nextErrors.invoiceEmail = t("orders:vatInvoices.modal.errorEmail");
+    }
+
+    return nextErrors;
+  };
+
+  const submitVatInvoiceIfNeeded = async (orderId) => {
+    if (!needVatInvoice || !orderId) return;
+    const payload = {
+      orderId: Number(orderId),
+      companyName: vatForm.companyName.trim(),
+      taxCode: vatForm.taxCode.trim(),
+      companyAddress: vatForm.companyAddress.trim(),
+      invoiceEmail: vatForm.invoiceEmail.trim(),
+    };
+    try {
+      const invRes = await requestInvoiceApi(payload);
+      if (invRes?.errCode !== 0 && invRes?.success !== true) {
+        const detail =
+          invRes?.errMessage ||
+          invRes?.error?.code ||
+          t("orders:vatInvoices.modal.errorGeneric");
+        showWarningToast(
+          `Đơn hàng đã tạo thành công, nhưng chưa thể gửi yêu cầu hóa đơn VAT (${detail}). Bạn có thể gửi lại tại mục Hóa đơn VAT.`,
+        );
+      }
+    } catch (invErr) {
+      const errData = invErr?.response?.data;
+      const issueMsg = Array.isArray(errData?.error?.details) && errData.error.details[0]
+        ? `${errData.error.details[0].field}: ${errData.error.details[0].issue}`
+        : null;
+      const detail =
+        issueMsg ||
+        errData?.errMessage ||
+        errData?.error?.code ||
+        t("orders:vatInvoices.modal.errorGeneric");
+      showWarningToast(
+        `Đơn hàng đã tạo thành công, nhưng chưa thể gửi yêu cầu hóa đơn VAT (${detail}). Bạn có thể gửi lại tại mục Hóa đơn VAT.`,
+      );
+    }
+  };
   const isSubmittingRef = useRef(false);
   const orderCompletedRef = useRef(false);
   const pendingPaypalOrderIdRef = useRef(null);
@@ -264,6 +328,16 @@ const CheckoutPage = () => {
       return;
     }
 
+    if (needVatInvoice) {
+      const nextVatErrors = validateVatForm(vatForm);
+      setVatErrors(nextVatErrors);
+      const firstVatError = Object.values(nextVatErrors)[0];
+      if (firstVatError) {
+        showErrorToast(firstVatError);
+        return;
+      }
+    }
+
     setCheckoutBannerError(null);
     isSubmittingRef.current = true;
 
@@ -290,26 +364,8 @@ const CheckoutPage = () => {
       });
 
       if (res && res.errCode === 0) {
-        if (
-          needVatInvoice &&
-          vatForm.companyName.trim() &&
-          vatForm.taxCode.trim() &&
-          vatForm.companyAddress.trim() &&
-          vatForm.invoiceEmail.trim() &&
-          res.data?.id
-        ) {
-          try {
-            await requestInvoiceApi({
-              orderId: res.data.id,
-              companyName: vatForm.companyName.trim(),
-              taxCode: vatForm.taxCode.trim(),
-              companyAddress: vatForm.companyAddress.trim(),
-              invoiceEmail: vatForm.invoiceEmail.trim(),
-            });
-          } catch {
-            showWarningToast("Đơn hàng đã tạo thành công, nhưng chưa thể gửi yêu cầu hóa đơn VAT.");
-          }
-        }
+        const createdOrderId = res.data?.id ?? res.data?.order?.id;
+        await submitVatInvoiceIfNeeded(createdOrderId);
         await handleAfterOrderSuccess();
 
         if (values.paymentMethod === "VNPAY") {
@@ -378,6 +434,16 @@ const CheckoutPage = () => {
       const msg = currentErrors[0]?.message || t("errors:VALIDATION_ERROR");
       showErrorToast(msg);
       throw new Error(msg);
+    }
+
+    if (needVatInvoice) {
+      const nextVatErrors = validateVatForm(vatForm);
+      setVatErrors(nextVatErrors);
+      const firstVatError = Object.values(nextVatErrors)[0];
+      if (firstVatError) {
+        showErrorToast(firstVatError);
+        throw new Error(firstVatError);
+      }
     }
 
     const ctx = latestCheckoutContextRef.current;
@@ -450,6 +516,7 @@ const CheckoutPage = () => {
       );
       if (res && res.errCode === 0) {
         pendingPaypalOrderIdRef.current = null;
+        await submitVatInvoiceIfNeeded(res.data?.id ?? orderId);
         await handleAfterOrderSuccess();
         showSuccessToast(t("checkout:success.title"));
         navigate("/checkout-success", { state: { order: res.data } });
@@ -597,44 +664,131 @@ const CheckoutPage = () => {
               <input
                 type="checkbox"
                 checked={needVatInvoice}
-                onChange={(e) => setNeedVatInvoice(e.target.checked)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setNeedVatInvoice(checked);
+                  if (!checked) setVatErrors({});
+                }}
                 className="size-4 rounded border-slate-300"
               />
               <span className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
                 <ReceiptText className="size-4 text-primary shrink-0" />
-                <span>Yêu cầu xuất hóa đơn VAT điện tử</span>
+                <span>{t("orders:vatInvoices.modal.title")}</span>
               </span>
             </label>
             {needVatInvoice && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <input
-                  type="text"
-                  placeholder="Tên công ty / đơn vị"
-                  value={vatForm.companyName}
-                  onChange={(e) => setVatForm((p) => ({ ...p, companyName: e.target.value }))}
-                  className="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
-                />
-                <input
-                  type="text"
-                  placeholder="Mã số thuế"
-                  value={vatForm.taxCode}
-                  onChange={(e) => setVatForm((p) => ({ ...p, taxCode: e.target.value }))}
-                  className="px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
-                />
-                <input
-                  type="text"
-                  placeholder="Địa chỉ xuất hóa đơn"
-                  value={vatForm.companyAddress}
-                  onChange={(e) => setVatForm((p) => ({ ...p, companyAddress: e.target.value }))}
-                  className="sm:col-span-2 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
-                />
-                <input
-                  type="email"
-                  placeholder="Email nhận hóa đơn điện tử"
-                  value={vatForm.invoiceEmail}
-                  onChange={(e) => setVatForm((p) => ({ ...p, invoiceEmail: e.target.value }))}
-                  className="sm:col-span-2 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
-                />
+                <div className="space-y-1">
+                  <label htmlFor="checkout-vat-company" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t("orders:vatInvoices.modal.companyNameLabel")}
+                  </label>
+                  <input
+                    id="checkout-vat-company"
+                    type="text"
+                    aria-invalid={Boolean(vatErrors.companyName)}
+                    placeholder={t("orders:vatInvoices.modal.companyNamePlaceholder")}
+                    value={vatForm.companyName}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setVatForm((p) => ({ ...p, companyName: val }));
+                      if (vatErrors.companyName) setVatErrors((p) => ({ ...p, companyName: "" }));
+                    }}
+                    className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                      vatErrors.companyName
+                        ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                        : "border-slate-200 dark:border-dark-border"
+                    }`}
+                  />
+                  {vatErrors.companyName && (
+                    <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                      {vatErrors.companyName}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="checkout-vat-taxcode" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t("orders:vatInvoices.modal.taxCodeLabel")}
+                  </label>
+                  <input
+                    id="checkout-vat-taxcode"
+                    type="text"
+                    aria-invalid={Boolean(vatErrors.taxCode)}
+                    placeholder={t("orders:vatInvoices.modal.taxCodePlaceholder")}
+                    value={vatForm.taxCode}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setVatForm((p) => ({ ...p, taxCode: val }));
+                      if (vatErrors.taxCode) setVatErrors((p) => ({ ...p, taxCode: "" }));
+                    }}
+                    className={`w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                      vatErrors.taxCode
+                        ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                        : "border-slate-200 dark:border-dark-border"
+                    }`}
+                  />
+                  {vatErrors.taxCode && (
+                    <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                      {vatErrors.taxCode}
+                    </p>
+                  )}
+                </div>
+
+                <div className="sm:col-span-2 space-y-1">
+                  <label htmlFor="checkout-vat-address" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t("orders:vatInvoices.modal.companyAddressLabel")}
+                  </label>
+                  <input
+                    id="checkout-vat-address"
+                    type="text"
+                    aria-invalid={Boolean(vatErrors.companyAddress)}
+                    placeholder={t("orders:vatInvoices.modal.companyAddressPlaceholder")}
+                    value={vatForm.companyAddress}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setVatForm((p) => ({ ...p, companyAddress: val }));
+                      if (vatErrors.companyAddress) setVatErrors((p) => ({ ...p, companyAddress: "" }));
+                    }}
+                    className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                      vatErrors.companyAddress
+                        ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                        : "border-slate-200 dark:border-dark-border"
+                    }`}
+                  />
+                  {vatErrors.companyAddress && (
+                    <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                      {vatErrors.companyAddress}
+                    </p>
+                  )}
+                </div>
+
+                <div className="sm:col-span-2 space-y-1">
+                  <label htmlFor="checkout-vat-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t("orders:vatInvoices.modal.invoiceEmailLabel")}
+                  </label>
+                  <input
+                    id="checkout-vat-email"
+                    type="email"
+                    aria-invalid={Boolean(vatErrors.invoiceEmail)}
+                    placeholder={t("orders:vatInvoices.modal.invoiceEmailPlaceholder")}
+                    value={vatForm.invoiceEmail}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setVatForm((p) => ({ ...p, invoiceEmail: val }));
+                      if (vatErrors.invoiceEmail) setVatErrors((p) => ({ ...p, invoiceEmail: "" }));
+                    }}
+                    className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                      vatErrors.invoiceEmail
+                        ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                        : "border-slate-200 dark:border-dark-border"
+                    }`}
+                  />
+                  {vatErrors.invoiceEmail && (
+                    <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                      {vatErrors.invoiceEmail}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
           </div>
