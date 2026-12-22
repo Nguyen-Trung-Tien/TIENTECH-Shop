@@ -20,6 +20,15 @@ const handleGetInvoiceByOrder = async (req, res) => {
   }
 };
 
+const handleListMyInvoices = async (req, res) => {
+  try {
+    const result = await InvoiceService.listMyInvoices(req.user.id, req.query);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "InvoiceController.handleListMyInvoices");
+  }
+};
+
 const handleListAdminInvoices = async (req, res) => {
   try {
     const result = await InvoiceService.listAdminInvoices(req.query);
@@ -51,6 +60,7 @@ const handleDeleteInvoice = async (req, res) => {
 module.exports = {
   handleRequestInvoice,
   handleGetInvoiceByOrder,
+  handleListMyInvoices,
   handleListAdminInvoices,
   handleIssueInvoice,
   handleDeleteInvoice,

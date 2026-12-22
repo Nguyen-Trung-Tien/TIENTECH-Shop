@@ -162,11 +162,13 @@ const LoyaltyPage = () => {
                 <span>TIENTECH REWARDS</span>
               </span>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                {user ? progress.currentTier.label : t("loyalty.guestTitle")}
+                {user
+                  ? t(progress.currentTier.labelKey, progress.currentTier.label)
+                  : t("loyalty.guestTitle")}
               </h1>
               <p className="text-sm text-[var(--text-secondary)] max-w-xl">
                 {user
-                  ? progress.currentTier.perk
+                  ? t(progress.currentTier.perkKey, progress.currentTier.perk)
                   : t("loyalty.guestSubtitle")}
               </p>
             </div>
@@ -197,12 +199,12 @@ const LoyaltyPage = () => {
           {user && (
             <div className="relative z-10 space-y-2 pt-2 border-t border-[var(--border-subtle)]">
               <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)]">
-                <span>{progress.currentTier.label}</span>
+                <span>{t(progress.currentTier.labelKey, progress.currentTier.label)}</span>
                 <span className="font-mono tabular-nums">
                   {progress.nextTier
                     ? t("loyalty.pointsToNext", {
                         points: progress.pointsToNext.toLocaleString(numLocale),
-                        tier: progress.nextTier.label,
+                        tier: t(progress.nextTier.labelKey, progress.nextTier.label),
                       })
                     : t("loyalty.maxTierReached")}
                 </span>
@@ -243,7 +245,7 @@ const LoyaltyPage = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
-                      {tier.label}
+                      {t(tier.labelKey, tier.label)}
                     </span>
                     {isCurrent && (
                       <CheckCircle2
@@ -256,7 +258,7 @@ const LoyaltyPage = () => {
                     {t("loyalty.fromPoints", { points: tier.minPoints.toLocaleString(numLocale) })}
                   </p>
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {tier.perk}
+                    {t(tier.perkKey, tier.perk)}
                   </p>
                 </div>
               );

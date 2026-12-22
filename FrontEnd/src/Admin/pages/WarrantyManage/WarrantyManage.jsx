@@ -18,16 +18,19 @@ import {
 } from "../../../api/phase1AdminApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
-const STATUS_META = {
-  active: { label: "Còn hạn", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
-  in_repair: { label: "Đang bảo hành", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
-  replaced: { label: "Đã đổi máy", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
-  expired: { label: "Hết hạn", cls: "bg-slate-500/15 text-slate-600 dark:text-slate-400" },
-  void: { label: "Từ chối BH", cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
+const STATUS_STYLE = {
+  active: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  in_repair: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  replaced: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+  expired: "bg-slate-500/15 text-slate-600 dark:text-slate-400",
+  void: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
 };
 
+const STATUS_KEYS = ["active", "in_repair", "replaced", "expired", "void"];
+
 const WarrantyManage = () => {
-  const { t } = useTranslation(["features", "common"]);
+  const { t, i18n } = useTranslation(["admin", "features", "common"]);
+  const dateLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { confirm } = useDialog();
@@ -71,13 +74,13 @@ const WarrantyManage = () => {
   const registerMutation = useMutation({
     mutationFn: registerAdminWarrantyApi,
     onSuccess: () => {
-      showSuccessToast("Đã kích hoạt bảo hành điện tử.");
+      showSuccessToast(t("admin:warranties.toasts.registerSuccess"));
       queryClient.invalidateQueries({ queryKey: ["admin-warranties"] });
       setRegisterOpen(false);
       setRegForm({ orderItemId: "", serialOrImei: "", warrantyMonths: 12 });
     },
     onError: (err) => {
-      showErrorToast(err?.response?.data?.errMessage || "Không thể kích hoạt bảo hành.");
+      showErrorToast(err?.response?.data?.errMessage || t("admin:warranties.toasts.registerError"));
     },
   });
 
@@ -85,7 +88,7 @@ const WarrantyManage = () => {
     mutationFn: ({ id, payload }) => updateAdminWarrantyClaimApi(id, payload),
     onSuccess: (res, vars) => {
       const updated = res?.data ?? res;
-      showSuccessToast("Đã cập nhật trạng thái bảo hành.");
+      showSuccessToast(t("admin:warranties.toasts.updateSuccess"));
       queryClient.setQueriesData({ queryKey: ["admin-warranties"] }, (old) => {
         if (!old || !Array.isArray(old.items)) return old;
         return {
@@ -99,27 +102,27 @@ const WarrantyManage = () => {
       setClaimTarget(null);
     },
     onError: (err) => {
-      showErrorToast(err?.response?.data?.errMessage || "Không thể cập nhật phiếu bảo hành.");
+      showErrorToast(err?.response?.data?.errMessage || t("admin:warranties.toasts.updateError"));
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => deleteAdminWarrantyApi(id),
     onSuccess: (_res, id) => {
-      showSuccessToast("Đã xóa phiếu bảo hành.");
+      showSuccessToast(t("admin:warranties.toasts.deleteSuccess"));
       queryClient.setQueriesData({ queryKey: ["admin-warranties"] }, (old) => {
         if (!old || !Array.isArray(old.items)) return old;
         return { ...old, items: old.items.filter((w) => w.id !== id) };
       });
     },
-    onError: (err) => showErrorToast(err, "Không thể xóa phiếu bảo hành."),
+    onError: (err) => showErrorToast(err, t("admin:warranties.toasts.deleteError")),
   });
 
   const handleDelete = async (w) => {
     await confirm({
-      title: "Xóa phiếu bảo hành?",
-      message: `Xác nhận xóa phiếu bảo hành Serial/IMEI ${w.serialOrImei}. Hành động này sẽ được ghi vào Audit Log.`,
-      confirmText: "Xóa",
+      title: t("admin:warranties.deleteDialog.title"),
+      message: t("admin:warranties.deleteDialog.message", { serial: w.serialOrImei }),
+      confirmText: t("admin:warranties.deleteDialog.confirm"),
       variant: "danger",
       onConfirm: () => deleteMutation.mutateAsync(w.id),
     });
@@ -138,7 +141,7 @@ const WarrantyManage = () => {
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] hover:bg-[var(--adm-surface-2)] disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {isFetching ? t("common:loading", "Đang tải...") : t("features:adminWarranty.refresh")}
+            {isFetching ? t("common:loading") : t("features:adminWarranty.refresh")}
           </button>
           <button
             type="button"
@@ -153,7 +156,7 @@ const WarrantyManage = () => {
       filters={
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-[var(--adm-surface-1)] p-3.5 rounded-xl border border-[var(--adm-border)]">
           <div className="flex flex-wrap gap-1.5">
-            {["all", "active", "in_repair", "replaced", "expired", "void"].map((k) => (
+            {["all", ...STATUS_KEYS].map((k) => (
               <button
                 key={k}
                 type="button"
@@ -167,7 +170,7 @@ const WarrantyManage = () => {
                     : "bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] hover:text-[var(--adm-text-1)]"
                 }`}
               >
-                {t(`features:adminWarranty.status.${k}`, STATUS_META[k]?.label || k)}
+                {t(`admin:warranties.status.${k}`)}
               </button>
             ))}
           </div>
@@ -180,7 +183,7 @@ const WarrantyManage = () => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Tìm mã IMEI / Serial..."
+              placeholder={t("admin:warranties.searchPlaceholder")}
               className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
           </div>
@@ -200,28 +203,33 @@ const WarrantyManage = () => {
             ))}
           </div>
         ) : isError ? (
-          <div className="p-10 text-center text-sm text-rose-500">Không thể tải dữ liệu bảo hành.</div>
+          <div className="p-10 text-center space-y-3">
+            <p className="text-sm text-rose-500">{t("admin:warranties.loadError")}</p>
+            <Button type="button" size="sm" onClick={() => refetch()}>
+              {t("admin:warranties.retry")}
+            </Button>
+          </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <ShieldCheck className="size-9 mx-auto text-[var(--adm-text-3)]" />
-            <p className="text-sm text-[var(--adm-text-2)]">Chưa có phiếu bảo hành nào.</p>
+            <p className="text-sm text-[var(--adm-text-2)]">{t("admin:warranties.empty")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
-                  <th className="py-3 px-4">IMEI / Serial</th>
-                  <th className="py-3 px-4">Sản phẩm</th>
-                  <th className="py-3 px-4">Đơn hàng</th>
-                  <th className="py-3 px-4">Hết hạn</th>
-                  <th className="py-3 px-4">Trạng thái</th>
-                  <th className="py-3 px-4 text-right">Thao tác</th>
+                  <th className="py-3 px-4">{t("admin:warranties.table.serial")}</th>
+                  <th className="py-3 px-4">{t("admin:warranties.table.product")}</th>
+                  <th className="py-3 px-4">{t("admin:warranties.table.order")}</th>
+                  <th className="py-3 px-4">{t("admin:warranties.table.expiresAt")}</th>
+                  <th className="py-3 px-4">{t("admin:warranties.table.status")}</th>
+                  <th className="py-3 px-4 text-right">{t("admin:warranties.table.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--adm-border)]">
                 {items.map((w) => {
-                  const meta = STATUS_META[w.status] || STATUS_META.active;
+                  const statusCls = STATUS_STYLE[w.status] || STATUS_STYLE.active;
                   return (
                     <tr key={w.id} className="hover:bg-[var(--adm-surface-2)]/40">
                       <td className="py-3 px-4 font-mono text-xs font-bold text-[var(--adm-text-1)]">
@@ -232,11 +240,11 @@ const WarrantyManage = () => {
                         {w.order?.orderCode || `#${w.orderId}`}
                       </td>
                       <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">
-                        {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString("vi-VN") : "—"}
+                        {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString(dateLocale) : "—"}
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>
-                          {meta.label}
+                        <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${statusCls}`}>
+                          {t(`admin:warranties.status.${w.status}`, w.status)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
@@ -246,7 +254,7 @@ const WarrantyManage = () => {
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:bg-[var(--adm-surface-2)] cursor-pointer"
                         >
                           <History className="size-3" />
-                          Lịch sử
+                          {t("admin:warranties.actions.history")}
                         </button>
                         <button
                           type="button"
@@ -257,13 +265,13 @@ const WarrantyManage = () => {
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] hover:bg-[var(--adm-accent-solid)] hover:text-white cursor-pointer"
                         >
                           <Wrench className="size-3" />
-                          Xử lý
+                          {t("admin:warranties.actions.process")}
                         </button>
                         <button
                           type="button"
                           disabled={deleteMutation.isPending}
                           onClick={() => handleDelete(w)}
-                          aria-label="Xóa phiếu bảo hành"
+                          aria-label={t("admin:warranties.actions.deleteAria")}
                           className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 disabled:opacity-40 cursor-pointer align-middle"
                         >
                           <Trash2 className="size-4" />
@@ -290,17 +298,17 @@ const WarrantyManage = () => {
       <Modal
         isOpen={registerOpen}
         onClose={() => setRegisterOpen(false)}
-        title="Kích hoạt bảo hành mới"
-        subtitle="Gắn mã Serial/IMEI với sản phẩm trong đơn hàng để khách hàng tra cứu."
+        title={t("admin:warranties.registerModal.title")}
+        subtitle={t("admin:warranties.registerModal.subtitle")}
         size="md"
         loading={registerMutation.isPending}
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setRegisterOpen(false)}>
-              Hủy
+              {t("admin:warranties.registerModal.cancel")}
             </Button>
             <Button type="submit" form="warranty-register-form" loading={registerMutation.isPending}>
-              Kích hoạt
+              {t("admin:warranties.registerModal.submit")}
             </Button>
           </>
         }
@@ -318,17 +326,19 @@ const WarrantyManage = () => {
           className="space-y-3"
         >
           <ModalGuideBanner>
-            Lấy <strong>orderItemId</strong> từ chi tiết đơn hàng đã giao. Mỗi mã Serial/IMEI phải duy nhất (4–120 ký tự).
+            {t("admin:warranties.registerModal.guidePrefix")}
+            <strong>orderItemId</strong>
+            {t("admin:warranties.registerModal.guideSuffix")}
           </ModalGuideBanner>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              ID sản phẩm trong đơn hàng (orderItemId) <span className="text-rose-500">*</span>
+              {t("admin:warranties.registerModal.orderItemIdLabel")} <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
               required
               min={1}
-              placeholder="VD: 1024"
+              placeholder={t("admin:warranties.registerModal.orderItemIdPlaceholder")}
               value={regForm.orderItemId}
               onChange={(e) => setRegForm((s) => ({ ...s, orderItemId: e.target.value }))}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
@@ -336,23 +346,23 @@ const WarrantyManage = () => {
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Mã IMEI / Serial <span className="text-rose-500">*</span>
+              {t("admin:warranties.registerModal.serialLabel")} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               minLength={4}
               maxLength={120}
-              placeholder="VD: SN-2026-ABCDEF"
+              placeholder={t("admin:warranties.registerModal.serialPlaceholder")}
               value={regForm.serialOrImei}
               onChange={(e) => setRegForm((s) => ({ ...s, serialOrImei: e.target.value }))}
               className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
-            <FieldMeta helperText="4–120 ký tự." value={regForm.serialOrImei} minLength={4} maxLength={120} />
+            <FieldMeta helperText={t("admin:warranties.registerModal.serialHelper")} value={regForm.serialOrImei} minLength={4} maxLength={120} />
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              Thời hạn bảo hành (tháng) <span className="text-rose-500">*</span>
+              {t("admin:warranties.registerModal.monthsLabel")} <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -363,7 +373,7 @@ const WarrantyManage = () => {
               onChange={(e) => setRegForm((s) => ({ ...s, warrantyMonths: e.target.value }))}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
             />
-            <FieldMeta helperText="Từ 1–60 tháng." />
+            <FieldMeta helperText={t("admin:warranties.registerModal.monthsHelper")} />
           </div>
         </form>
       </Modal>
@@ -371,17 +381,17 @@ const WarrantyManage = () => {
       <Modal
         isOpen={Boolean(claimTarget)}
         onClose={() => setClaimTarget(null)}
-        title="Cập nhật bảo hành"
+        title={t("admin:warranties.claimModal.title")}
         subtitle={claimTarget?.serialOrImei}
         size="md"
         loading={claimMutation.isPending}
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setClaimTarget(null)}>
-              Hủy
+              {t("admin:warranties.claimModal.cancel")}
             </Button>
             <Button type="submit" form="warranty-claim-update-form" loading={claimMutation.isPending}>
-              Lưu cập nhật
+              {t("admin:warranties.claimModal.submit")}
             </Button>
           </>
         }
@@ -400,16 +410,16 @@ const WarrantyManage = () => {
             onChange={(e) => setClaimForm((s) => ({ ...s, status: e.target.value }))}
             className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
           >
-            {Object.entries(STATUS_META).map(([k, v]) => (
+            {STATUS_KEYS.map((k) => (
               <option key={k} value={k}>
-                {v.label}
+                {t(`admin:warranties.status.${k}`)}
               </option>
             ))}
           </select>
           {claimForm.status === "replaced" && (
             <input
               type="text"
-              placeholder="Mã IMEI / Serial máy đổi mới (tùy chọn)"
+              placeholder={t("admin:warranties.claimModal.replacementPlaceholder")}
               value={claimForm.replacementSerial}
               onChange={(e) => setClaimForm((s) => ({ ...s, replacementSerial: e.target.value }))}
               className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
@@ -418,21 +428,21 @@ const WarrantyManage = () => {
           <Textarea
             label={
               claimForm.status === "void"
-                ? t("warranties.voidReasonLabel", "Lý do từ chối bảo hành")
-                : t("warranties.techNoteLabel", "Ghi chú xử lý kỹ thuật")
+                ? t("admin:warranties.claimModal.voidReasonLabel")
+                : t("admin:warranties.claimModal.techNoteLabel")
             }
             required
             minLength={2}
             rows={4}
             placeholder={
               claimForm.status === "void"
-                ? t("warranties.voidReasonPlaceholder", "Bắt buộc nhập lý do từ chối bảo hành...")
-                : t("warranties.techNotePlaceholder", "Ghi chú xử lý kỹ thuật...")
+                ? t("admin:warranties.claimModal.voidReasonPlaceholder")
+                : t("admin:warranties.claimModal.techNotePlaceholder")
             }
             value={claimForm.note}
             onChange={(e) => setClaimForm((s) => ({ ...s, note: e.target.value }))}
-            suggestionsLabel={t("textareaSuggestions.label")}
-            suggestions={t("textareaSuggestions.warrantyNote", { returnObjects: true })}
+            suggestionsLabel={t("admin:textareaSuggestions.label")}
+            suggestions={t("admin:textareaSuggestions.warrantyNote", { returnObjects: true })}
             onSelectSuggestion={(val) => setClaimForm((s) => ({ ...s, note: val }))}
           />
         </form>
@@ -441,7 +451,7 @@ const WarrantyManage = () => {
       <Modal
         isOpen={Boolean(historyTarget)}
         onClose={() => setHistoryTarget(null)}
-        title="Lịch sử bảo hành"
+        title={t("admin:warranties.historyModal.title")}
         subtitle={historyTarget?.serialOrImei}
         size="lg"
       >
@@ -455,13 +465,13 @@ const WarrantyManage = () => {
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold uppercase text-[var(--adm-text-1)]">{entry.action || "UPDATE"}</span>
                   <span className="text-[var(--adm-text-3)]">
-                    {entry.at ? new Date(entry.at).toLocaleString("vi-VN") : "—"}
+                    {entry.at ? new Date(entry.at).toLocaleString(dateLocale) : "—"}
                   </span>
                 </div>
                 {entry.note && <p className="text-[var(--adm-text-2)] break-words">{entry.note}</p>}
                 {entry.replacementSerial && (
                   <p className="font-mono text-[var(--adm-accent)]">
-                    Serial đổi mới: {entry.replacementSerial}
+                    {t("admin:warranties.historyModal.replacementPrefix")} {entry.replacementSerial}
                   </p>
                 )}
               </div>
@@ -469,7 +479,7 @@ const WarrantyManage = () => {
           </div>
         ) : (
           <p className="text-sm text-[var(--adm-text-2)] text-center py-6">
-            Chưa có lịch sử xử lý bảo hành nào.
+            {t("admin:warranties.historyModal.empty")}
           </p>
         )}
       </Modal>

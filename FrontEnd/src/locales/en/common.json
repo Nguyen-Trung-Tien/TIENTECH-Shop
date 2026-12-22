@@ -103,7 +103,8 @@
     "wishlist": "Wishlist",
     "notifications": "Notifications",
     "tickets": "Support Tickets",
-    "memberRank": "Member Rank"
+    "memberRank": "Member Rank",
+    "invoices": "VAT Invoices"
   },
   "footer": {
     "about": "About TienTech",

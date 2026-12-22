@@ -94,23 +94,23 @@ const AuditLogManage = () => {
             ))}
           </div>
         ) : isError ? (
-          <div className="p-10 text-center text-sm text-rose-500">Không thể tải nhật ký kiểm toán.</div>
+          <div className="p-10 text-center text-sm text-rose-500">{t("features:adminAuditLogs.loadError")}</div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <ShieldAlert className="size-9 mx-auto text-[var(--adm-text-3)]" />
-            <p className="text-sm text-[var(--adm-text-2)]">Chưa có bản ghi kiểm toán nào.</p>
+            <p className="text-sm text-[var(--adm-text-2)]">{t("features:adminAuditLogs.empty")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-3)] bg-[var(--adm-surface-2)]/50">
-                  <th className="py-3 px-4">Thời gian</th>
-                  <th className="py-3 px-4">Hành động</th>
-                  <th className="py-3 px-4">Quản trị viên</th>
-                  <th className="py-3 px-4">Trạng thái</th>
-                  <th className="py-3 px-4">IP</th>
-                  <th className="py-3 px-4 text-right">Chi tiết</th>
+                  <th className="py-3 px-4">{t("features:adminAuditLogs.table.time")}</th>
+                  <th className="py-3 px-4">{t("features:adminAuditLogs.table.action")}</th>
+                  <th className="py-3 px-4">{t("features:adminAuditLogs.table.admin")}</th>
+                  <th className="py-3 px-4">{t("features:adminAuditLogs.table.status")}</th>
+                  <th className="py-3 px-4">{t("features:adminAuditLogs.table.ip")}</th>
+                  <th className="py-3 px-4 text-right">{t("features:adminAuditLogs.table.details")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--adm-border)]">

@@ -6,30 +6,38 @@ export const LOYALTY_TIERS = [
   {
     name: "Bronze",
     label: "Thành viên Đồng",
+    labelKey: "loyalty.tiers.Bronze.label",
     minPoints: 0,
     color: "amber",
     perk: "Tích 1 điểm mỗi 10.000đ chi tiêu & đổi điểm giảm trực tiếp tới 10% đơn hàng",
+    perkKey: "loyalty.tiers.Bronze.perk",
   },
   {
     name: "Silver",
     label: "Thành viên Bạc",
+    labelKey: "loyalty.tiers.Silver.label",
     minPoints: 1000,
     color: "slate",
     perk: "Ưu tiên hỗ trợ bảo hành nhanh & tích lũy ưu đãi sinh nhật",
+    perkKey: "loyalty.tiers.Silver.perk",
   },
   {
     name: "Gold",
     label: "Thành viên Vàng",
+    labelKey: "loyalty.tiers.Gold.label",
     minPoints: 5000,
     color: "yellow",
     perk: "Ưu đãi voucher độc quyền hàng tháng & miễn phí vận chuyển ưu tiên",
+    perkKey: "loyalty.tiers.Gold.perk",
   },
   {
     name: "Platinum",
     label: "Thành viên Bạch Kim",
+    labelKey: "loyalty.tiers.Platinum.label",
     minPoints: 10000,
     color: "cyan",
     perk: "Đặc quyền VIP hỗ trợ kỹ thuật 1-1 & tiếp cận sớm Flash Sale",
+    perkKey: "loyalty.tiers.Platinum.perk",
   },
 ];
 

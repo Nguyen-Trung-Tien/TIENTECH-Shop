@@ -17,6 +17,7 @@ import {
   MonitorSmartphone,
   Award,
   Sparkles,
+  ReceiptText,
 } from "lucide-react";
 import { Modal, Button } from "../../components/ui";
 import { ModalGuideBanner, FieldMeta } from "../../components/shared/ModalFieldHelpers";
@@ -200,6 +201,13 @@ const CustomerHubPage = () => {
           >
             <ArrowLeftRight className="size-3.5 text-emerald-500" aria-hidden="true" />
             <span>{t("customerHub.smartBanner.startTradeIn")}</span>
+          </Link>
+          <Link
+            to="/my-invoices"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-primary/50"
+          >
+            <ReceiptText className="size-3.5 text-cyan-500" aria-hidden="true" />
+            <span>{t("orders:vatInvoices.manageLink")}</span>
           </Link>
         </div>
       </div>

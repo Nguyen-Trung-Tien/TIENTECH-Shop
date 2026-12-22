@@ -1,9 +1,12 @@
-import { XCircle as FiXCircle } from "lucide-react";
+import { XCircle as FiXCircle, ReceiptText, ExternalLink } from "lucide-react";
 import React, { useState, useCallback } from "react";
-import { useParams, useLocation, useNavigate } from "react-router-dom";
+import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 // Unified notifications via toastHelper
-import { Button, PageShell, EmptyState, ErrorState } from "../../components/ui";
+import { Button, PageShell, EmptyState, ErrorState, Card, CardContent, StatusBadge, AlertBanner } from "../../components/ui";
+import { getInvoiceByOrderApi } from "../../api/invoiceApi";
+import { InvoiceRequestModal } from "../../components/Order/InvoiceRequestModal";
 import { updateOrderStatus, changePaymentMethod } from "../../api/orderApi";
 import { requestReturn, cancelReturnRequest } from "../../api/orderItemApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
@@ -38,10 +41,20 @@ const OrderDetail = () => {
   const modal = useModalState();
   const [submitting, setSubmitting] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+  const queryClient = useQueryClient();
   const invalidateOrders = useInvalidateOrders();
   const cancelOrderMutation = useCancelOrderMutation();
 
   const { data: order = null, isLoading: loading, isError, error: orderError, refetch } = useOrderDetailQuery(id);
+  const { data: orderInvoice = null } = useQuery({
+    queryKey: ["order-invoice", id],
+    enabled: Boolean(id) && !isAdmin,
+    queryFn: async () => {
+      const res = await getInvoiceByOrderApi(id);
+      return res?.data ?? res ?? null;
+    },
+  });
   const fetchOrderDetail = useCallback(() => {
     invalidateOrders();
     refetch();
@@ -262,8 +275,80 @@ const OrderDetail = () => {
             }}
             onPrintInvoice={() => printInvoice(order)}
           />
+          {!isAdmin && (
+            <Card className="print:hidden">
+              <CardContent className="p-4 sm:p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                    <ReceiptText className="size-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>{t("vatInvoices.title")}</span>
+                  </div>
+                  {orderInvoice?.status && (
+                    <StatusBadge
+                      map={{
+                        requested: { labelKey: "orders:vatInvoices.status.requested", variant: "warning" },
+                        issued: { labelKey: "orders:vatInvoices.status.issued", variant: "success" },
+                        rejected: { labelKey: "orders:vatInvoices.status.rejected", variant: "danger" },
+                      }}
+                      status={orderInvoice.status}
+                    />
+                  )}
+                </div>
+                {orderInvoice?.status === "rejected" && orderInvoice?.rejectReason && (
+                  <AlertBanner
+                    variant="error"
+                    title={t("vatInvoices.rejectedBannerTitle")}
+                    message={orderInvoice.rejectReason}
+                  />
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {orderInvoice?.status === "issued" && orderInvoice?.invoiceUrl ? (
+                    <a
+                      href={orderInvoice.invoiceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                    >
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                      <span>{t("vatInvoices.downloadPdf")}</span>
+                    </a>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setInvoiceModalOpen(true)}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <ReceiptText className="size-3.5" aria-hidden="true" />
+                      <span>
+                        {orderInvoice ? t("vatInvoices.viewBtn") : t("vatInvoices.requestBtn")}
+                      </span>
+                    </Button>
+                  )}
+                  <Link
+                    to="/my-invoices"
+                    className="text-xs font-semibold text-[var(--accent-primary)] hover:underline ml-auto"
+                  >
+                    {t("vatInvoices.manageLink")}
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
+
+      <InvoiceRequestModal
+        open={invoiceModalOpen}
+        onClose={() => setInvoiceModalOpen(false)}
+        orderId={order.id}
+        existingInvoice={orderInvoice}
+        onSubmitted={() => {
+          queryClient.invalidateQueries({ queryKey: ["order-invoice", id] });
+          queryClient.invalidateQueries({ queryKey: ["my-invoices"] });
+        }}
+      />
 
       <OrderReturnModal
         isOpen={modal.isOpen("return")}

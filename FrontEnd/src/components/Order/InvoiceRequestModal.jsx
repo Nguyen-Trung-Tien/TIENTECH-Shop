@@ -1,6 +1,8 @@
-import React, { useState } from "react";
-import { FileText, ExternalLink, AlertCircle, CheckCircle2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FileText, ExternalLink, CheckCircle2 } from "lucide-react";
 import Modal from "../ui/Modal";
+import { Button, Input, AlertBanner } from "../ui";
 import { requestInvoiceApi } from "../../api/invoiceApi";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 
@@ -11,12 +13,23 @@ export const InvoiceRequestModal = ({
   existingInvoice = null,
   onSubmitted,
 }) => {
+  const { t } = useTranslation("orders");
   const [companyName, setCompanyName] = useState(existingInvoice?.companyName || "");
   const [taxCode, setTaxCode] = useState(existingInvoice?.taxCode || "");
   const [companyAddress, setCompanyAddress] = useState(existingInvoice?.companyAddress || "");
   const [invoiceEmail, setInvoiceEmail] = useState(existingInvoice?.invoiceEmail || "");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setCompanyName(existingInvoice?.companyName || "");
+      setTaxCode(existingInvoice?.taxCode || "");
+      setCompanyAddress(existingInvoice?.companyAddress || "");
+      setInvoiceEmail(existingInvoice?.invoiceEmail || "");
+      setError("");
+    }
+  }, [open, existingInvoice]);
 
   const isIssued = existingInvoice?.status === "issued";
 
@@ -25,15 +38,15 @@ export const InvoiceRequestModal = ({
     setError("");
 
     if (!companyName.trim() || !taxCode.trim() || !companyAddress.trim() || !invoiceEmail.trim()) {
-      setError("Vui lòng điền đầy đủ thông tin xuất hóa đơn VAT.");
+      setError(t("vatInvoices.modal.errorRequired"));
       return;
     }
     if (!/^[0-9]{10}(-[0-9]{3})?$/.test(taxCode.trim())) {
-      setError("Mã số thuế không hợp lệ (10 hoặc 13 chữ số, ví dụ 0123456789).");
+      setError(t("vatInvoices.modal.errorTaxCode"));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invoiceEmail.trim())) {
-      setError("Email nhận hóa đơn không hợp lệ.");
+      setError(t("vatInvoices.modal.errorEmail"));
       return;
     }
 
@@ -47,14 +60,14 @@ export const InvoiceRequestModal = ({
         invoiceEmail: invoiceEmail.trim(),
       });
       if (res?.errCode === 0 || res?.success) {
-        showSuccessToast("Đã gửi yêu cầu xuất hóa đơn VAT.");
+        showSuccessToast(t("vatInvoices.modal.successToast"));
         onSubmitted?.(res?.data || null);
         onClose?.();
       } else {
-        setError(res?.errMessage || "Không thể gửi yêu cầu xuất hóa đơn.");
+        setError(res?.errMessage || t("vatInvoices.modal.errorGeneric"));
       }
     } catch (err) {
-      const msg = err?.response?.data?.errMessage || "Không thể gửi yêu cầu xuất hóa đơn.";
+      const msg = err?.response?.data?.errMessage || t("vatInvoices.modal.errorGeneric");
       setError(msg);
       showErrorToast(msg);
     } finally {
@@ -63,16 +76,16 @@ export const InvoiceRequestModal = ({
   };
 
   return (
-    <Modal isOpen={open} onClose={onClose} title="Yêu cầu xuất hóa đơn VAT" size="lg">
+    <Modal isOpen={open} onClose={onClose} title={t("vatInvoices.modal.title")} size="lg">
       <div className="space-y-4">
         {isIssued ? (
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2">
             <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
               <CheckCircle2 className="size-4" aria-hidden="true" />
-              <span>Hóa đơn điện tử đã được phát hành</span>
+              <span>{t("vatInvoices.modal.issuedTitle")}</span>
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
-              {existingInvoice.companyName} — MST: {existingInvoice.taxCode}
+              {existingInvoice.companyName} — {t("vatInvoices.taxCode")}: {existingInvoice.taxCode}
             </p>
             {existingInvoice.invoiceUrl && (
               <a
@@ -82,68 +95,65 @@ export const InvoiceRequestModal = ({
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
-                <span>Tải hóa đơn PDF</span>
+                <span>{t("vatInvoices.modal.downloadPdf")}</span>
               </a>
             )}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             {existingInvoice?.status === "rejected" && existingInvoice?.rejectReason && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300">
-                <AlertCircle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Yêu cầu trước bị từ chối: {existingInvoice.rejectReason}</span>
-              </div>
+              <AlertBanner
+                variant="error"
+                message={`${t("vatInvoices.modal.rejectedPrefix")} ${existingInvoice.rejectReason}`}
+              />
             )}
 
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-[var(--text-primary)]">
-                Tên công ty / đơn vị *
+                {t("vatInvoices.modal.companyNameLabel")}
               </label>
-              <input
+              <Input
                 type="text"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Công ty TNHH ABC"
-                className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                placeholder={t("vatInvoices.modal.companyNamePlaceholder")}
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-[var(--text-primary)]">
-                Mã số thuế *
+                {t("vatInvoices.modal.taxCodeLabel")}
               </label>
-              <input
+              <Input
                 type="text"
                 value={taxCode}
                 onChange={(e) => setTaxCode(e.target.value)}
-                placeholder="0123456789"
-                className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-sm font-mono text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                placeholder={t("vatInvoices.modal.taxCodePlaceholder")}
+                className="font-mono"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-[var(--text-primary)]">
-                Địa chỉ đăng ký kinh doanh *
+                {t("vatInvoices.modal.companyAddressLabel")}
               </label>
-              <input
+              <Input
                 type="text"
                 value={companyAddress}
                 onChange={(e) => setCompanyAddress(e.target.value)}
-                placeholder="Số 1 Đường ABC, Quận 1, TP.HCM"
-                className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                placeholder={t("vatInvoices.modal.companyAddressPlaceholder")}
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-[var(--text-primary)]">
-                Email nhận hóa đơn *
+                {t("vatInvoices.modal.invoiceEmailLabel")}
               </label>
-              <input
+              <Input
                 type="email"
                 value={invoiceEmail}
                 onChange={(e) => setInvoiceEmail(e.target.value)}
-                placeholder="ketoan@congty.vn"
-                className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                placeholder={t("vatInvoices.modal.invoiceEmailPlaceholder")}
               />
             </div>
 
@@ -154,21 +164,23 @@ export const InvoiceRequestModal = ({
             )}
 
             <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-9 px-4 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-2)] cursor-pointer"
-              >
-                Đóng
-              </button>
-              <button
+              <Button type="button" variant="outline" size="sm" onClick={onClose}>
+                {t("vatInvoices.modal.close")}
+              </Button>
+              <Button
                 type="submit"
+                size="sm"
+                loading={submitting}
                 disabled={submitting}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5"
               >
                 <FileText className="size-3.5" aria-hidden="true" />
-                <span>{submitting ? "Đang gửi..." : "Gửi yêu cầu"}</span>
-              </button>
+                <span>
+                  {submitting
+                    ? t("vatInvoices.modal.submitting")
+                    : t("vatInvoices.modal.submit")}
+                </span>
+              </Button>
             </div>
           </form>
         )}

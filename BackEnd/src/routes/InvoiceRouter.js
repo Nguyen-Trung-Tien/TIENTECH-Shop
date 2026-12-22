@@ -32,6 +32,7 @@ router.post(
   validate(requestInvoiceSchema),
   InvoiceController.handleRequestInvoice,
 );
+router.get("/my", authenticateToken, InvoiceController.handleListMyInvoices);
 router.get("/order/:orderId", authenticateToken, InvoiceController.handleGetInvoiceByOrder);
 router.get(
   "/admin/all",

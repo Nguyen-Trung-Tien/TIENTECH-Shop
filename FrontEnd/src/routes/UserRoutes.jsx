@@ -40,6 +40,7 @@ const FAQPage = lazy(() => import("../pages/SupportPage/FAQPage"));
 const WarrantyLookupPage = lazy(() => import("../features/warranty/WarrantyLookupPage"));
 const TradeInPage = lazy(() => import("../features/trade-in/TradeInPage"));
 const CustomerHubPage = lazy(() => import("../features/account/CustomerHubPage"));
+const MyInvoicesPage = lazy(() => import("../features/invoices/MyInvoicesPage"));
 const FlashSalePage = lazy(() => import("../features/flash-sale/FlashSalePage"));
 const LoyaltyPage = lazy(() => import("../features/loyalty/LoyaltyPage"));
 const PCBuilderPage = lazy(() => import("../features/pc-builder/PCBuilderPage"));
@@ -217,6 +218,14 @@ const UserRoutes = () => {
           element={
             <LayoutComponent isShowHeader={true} isShowFooter={true}>
               <CustomerHubPage />
+            </LayoutComponent>
+          }
+        />
+        <Route
+          path="my-invoices"
+          element={
+            <LayoutComponent isShowHeader={true} isShowFooter={true}>
+              <MyInvoicesPage />
             </LayoutComponent>
           }
         />

@@ -145,9 +145,13 @@
       "actor": "Actor",
       "action": "Action",
       "resource": "Resource",
-      "ip": "IP Address",
-      "details": "Details"
-    }
+      "ip": "IP",
+      "details": "Details",
+      "admin": "Admin",
+      "status": "Status"
+    },
+    "loadError": "Failed to load audit logs.",
+    "empty": "No audit log records yet."
   },
   "adminInventory": {
     "title": "Inventory Management",
@@ -376,7 +380,25 @@
     "expiringBanner": "You have {{points}} points expiring within the next {{days}} days.",
     "loginToViewHistory": "Sign in to view your points transaction history.",
     "historyEmpty": "No points transactions yet.",
-    "expiredBadge": "Expired"
+    "expiredBadge": "Expired",
+    "tiers": {
+      "Bronze": {
+        "label": "Bronze Member",
+        "perk": "Earn 1 point per 10,000₫ spent & redeem up to 10% off your order"
+      },
+      "Silver": {
+        "label": "Silver Member",
+        "perk": "Priority warranty support & birthday bonus rewards"
+      },
+      "Gold": {
+        "label": "Gold Member",
+        "perk": "Exclusive monthly vouchers & priority free shipping"
+      },
+      "Platinum": {
+        "label": "Platinum Member",
+        "perk": "VIP 1-on-1 tech support & early access to Flash Sales"
+      }
+    }
   },
   "pcBuilder": {
     "title": "Smart PC Builder",

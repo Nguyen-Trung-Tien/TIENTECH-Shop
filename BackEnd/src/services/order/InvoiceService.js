@@ -71,6 +71,67 @@ const getInvoiceByOrder = async (orderId, currentUser) => {
   return { errCode: 0, data: invoice || null };
 };
 
+const listMyInvoices = async (userId, { page = 1, limit = 10, status } = {}) => {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeLimit = Math.min(50, Math.max(1, Number(limit) || 10));
+  const invoiceWhere = {};
+  if (status && status !== "all" && ["requested", "issued", "rejected"].includes(status)) {
+    invoiceWhere.status = status;
+  }
+
+  const orderInclude = {
+    model: db.Order,
+    as: "order",
+    attributes: ["id", "orderCode", "totalPrice", "status", "createdAt", "userId"],
+    where: { userId },
+    required: true,
+  };
+
+  const [{ rows, count }, allForCounts] = await Promise.all([
+    db.OrderInvoice.findAndCountAll({
+      where: invoiceWhere,
+      include: [orderInclude],
+      order: [["updatedAt", "DESC"], ["createdAt", "DESC"]],
+      offset: (safePage - 1) * safeLimit,
+      limit: safeLimit,
+    }),
+    db.OrderInvoice.findAll({
+      attributes: ["status"],
+      include: [
+        {
+          model: db.Order,
+          as: "order",
+          attributes: [],
+          where: { userId },
+          required: true,
+        },
+      ],
+      raw: true,
+    }),
+  ]);
+
+  const counts = { all: allForCounts.length, requested: 0, issued: 0, rejected: 0 };
+  for (const row of allForCounts) {
+    if (row.status === "requested") counts.requested += 1;
+    else if (row.status === "issued") counts.issued += 1;
+    else if (row.status === "rejected") counts.rejected += 1;
+  }
+
+  return {
+    errCode: 0,
+    data: {
+      items: rows,
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total: count,
+        totalPages: Math.max(1, Math.ceil(count / safeLimit)),
+      },
+      counts,
+    },
+  };
+};
+
 const listAdminInvoices = async ({ page = 1, limit = 20, status } = {}) => {
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
@@ -203,6 +264,7 @@ const deleteInvoice = async (id, adminId) => {
 module.exports = {
   requestInvoice,
   getInvoiceByOrder,
+  listMyInvoices,
   listAdminInvoices,
   updateInvoiceStatus,
   deleteInvoice,

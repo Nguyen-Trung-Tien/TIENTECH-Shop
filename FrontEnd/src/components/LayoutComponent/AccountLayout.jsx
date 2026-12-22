@@ -11,6 +11,7 @@ import {
   Heart,
   Bell,
   LifeBuoy,
+  ReceiptText,
 } from "lucide-react";
 
 const AccountLayout = ({ title, subtitle, actions, children }) => {
@@ -30,15 +31,18 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
         ? "notifications"
         : location.pathname.startsWith("/support-tickets")
           ? "tickets"
-          : ["info", "password", "address"].includes(normalizedTab)
-            ? normalizedTab
-            : "info";
+          : location.pathname.startsWith("/my-invoices")
+            ? "invoices"
+            : ["info", "password", "address"].includes(normalizedTab)
+              ? normalizedTab
+              : "info";
 
   const navItems = [
     { key: "info", label: t("account.info"), to: "/profile?tab=info", icon: User },
     { key: "password", label: t("account.password"), to: "/profile?tab=password", icon: KeyRound },
     { key: "address", label: t("account.address"), to: "/profile?tab=address", icon: MapPin },
     { key: "orders", label: t("account.orders"), to: "/orders", icon: Package },
+    { key: "invoices", label: t("account.invoices"), to: "/my-invoices", icon: ReceiptText },
     { key: "wishlist", label: t("account.wishlist"), to: "/wishlist", icon: Heart },
     { key: "notifications", label: t("account.notifications"), to: "/notifications", icon: Bell },
     { key: "tickets", label: t("account.tickets"), to: "/support-tickets", icon: LifeBuoy },

@@ -145,9 +145,13 @@
       "actor": "Người thực hiện",
       "action": "Hành động",
       "resource": "Tài nguyên",
-      "ip": "Địa chỉ IP",
-      "details": "Chi tiết"
-    }
+      "ip": "IP",
+      "details": "Chi tiết",
+      "admin": "Quản trị viên",
+      "status": "Trạng thái"
+    },
+    "loadError": "Không thể tải nhật ký kiểm toán.",
+    "empty": "Chưa có bản ghi kiểm toán nào."
   },
   "adminInventory": {
     "title": "Quản lý Kho hàng & Tồn kho",
@@ -376,7 +380,25 @@
     "expiringBanner": "Bạn có {{points}} điểm sắp hết hạn trong vòng {{days}} ngày tới.",
     "loginToViewHistory": "Đăng nhập để xem lịch sử cộng / trừ điểm.",
     "historyEmpty": "Bạn chưa có giao dịch điểm thưởng nào.",
-    "expiredBadge": "Hết hạn"
+    "expiredBadge": "Hết hạn",
+    "tiers": {
+      "Bronze": {
+        "label": "Thành viên Đồng",
+        "perk": "Tích 1 điểm mỗi 10.000đ chi tiêu & đổi điểm giảm trực tiếp tới 10% đơn hàng"
+      },
+      "Silver": {
+        "label": "Thành viên Bạc",
+        "perk": "Ưu tiên hỗ trợ bảo hành nhanh & tích lũy ưu đãi sinh nhật"
+      },
+      "Gold": {
+        "label": "Thành viên Vàng",
+        "perk": "Ưu đãi voucher độc quyền hàng tháng & miễn phí vận chuyển ưu tiên"
+      },
+      "Platinum": {
+        "label": "Thành viên Bạch Kim",
+        "perk": "Đặc quyền VIP hỗ trợ kỹ thuật 1-1 & tiếp cận sớm Flash Sale"
+      }
+    }
   },
   "pcBuilder": {
     "title": "Build PC Thông Minh",

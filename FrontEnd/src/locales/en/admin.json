@@ -806,7 +806,12 @@
     "resolveUnlockBtn": "Unlock Account & Mark Resolved",
     "resolveActivateBtn": "Activate Account & Mark Resolved",
     "resolveAccountSuccess": "Account unlocked/activated and ticket marked as resolved!",
-    "resolveAccountFail": "Unable to resolve account ticket."
+    "resolveAccountFail": "Unable to resolve account ticket.",
+    "emptyTitle": "No contact requests yet",
+    "emptyFilteredDesc": "No requests match the current filters.",
+    "emptyDefaultDesc": "All customer support requests will appear here.",
+    "deleteSingleConfirmMsg": "This will permanently delete this contact request from the system. This action cannot be undone.",
+    "deleteBulkConfirmMsg": "This will permanently delete {{count}} selected contact requests from the system. This action cannot be undone."
   },
   "reviews": {
     "loadError": "Unable to load reviews",
@@ -1570,5 +1575,131 @@
     "warehouse": "Warehouse Keeper",
     "content": "Content Editor",
     "customer": "Customer"
+  },
+  "attributes": {
+    "title": "Product Attributes",
+    "subtitle": "Define technical specifications (CPU, RAM, Socket, VRAM) for filters and PC Builder.",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "addBtn": "Add attribute",
+    "createSuccess": "Attribute created successfully.",
+    "createError": "Could not create attribute.",
+    "deleteSuccess": "Attribute deleted.",
+    "deleteError": "Could not delete attribute.",
+    "inUseError": "This attribute is currently used by products.",
+    "valueAdded": "Value added.",
+    "valueAddError": "Could not add value.",
+    "valueDeleted": "Value deleted.",
+    "valueDeleteError": "Could not delete value.",
+    "valueInUse": "This value is attached to products.",
+    "loadError": "Failed to load attributes.",
+    "empty": "No attributes yet.",
+    "emptyDesc": "Define technical specifications for catalog filters and PC Builder.",
+    "delete": "Delete",
+    "deleteTitle": "Delete attribute?",
+    "deleteMessage": "Confirm deleting attribute \"{{name}}\".",
+    "deleteValueTitle": "Delete attribute value?",
+    "deleteValueMessage": "Confirm deleting value \"{{value}}\" from attribute \"{{name}}\".",
+    "removeValueAria": "Remove value {{value}}",
+    "valuePlaceholder": "Add new value...",
+    "addValueBtn": "Add",
+    "modalTitle": "Add new attribute",
+    "modalSubtitle": "Define technical specifications used for filters and product variants.",
+    "guideBeforeRam": "After creating an attribute (e.g., ",
+    "guideBetween": ", ",
+    "guideAfterColor": "), you can add its values directly on the card.",
+    "ramExample": "RAM",
+    "colorExample": "Color",
+    "nameLabel": "Attribute name",
+    "namePlaceholder": "e.g. CPU Socket",
+    "nameHelper": "2–100 characters.",
+    "codeLabel": "Code (optional)",
+    "codePlaceholder": "cpu_socket",
+    "codeHelper": "Lowercase letters, numbers, and underscores (_). Leave blank to auto-generate.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Created!",
+    "validation": {
+      "nameRequired": "Please enter an attribute name.",
+      "nameMin": "Attribute name must be at least 2 characters.",
+      "nameMax": "Attribute name must not exceed 100 characters.",
+      "nameDuplicate": "An attribute with this name already exists.",
+      "codeInvalid": "Code may only contain lowercase letters, numbers, and underscores (_).",
+      "codeMax": "Code must not exceed 60 characters.",
+      "codeDuplicate": "An attribute with this code already exists.",
+      "valueRequired": "Please enter an attribute value.",
+      "valueMax": "Value must not exceed 80 characters.",
+      "valueDuplicate": "This value already exists in the attribute."
+    }
+  },
+  "warranties": {
+    "searchPlaceholder": "Search IMEI / Serial...",
+    "loadError": "Failed to load warranty records.",
+    "empty": "No warranty records yet.",
+    "retry": "Retry",
+    "status": {
+      "all": "All",
+      "active": "Active",
+      "in_repair": "In repair",
+      "replaced": "Replaced",
+      "expired": "Expired",
+      "void": "Void"
+    },
+    "table": {
+      "serial": "IMEI / Serial",
+      "product": "Product",
+      "order": "Order",
+      "expiresAt": "Expires",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "actions": {
+      "history": "History",
+      "process": "Process",
+      "deleteAria": "Delete warranty record"
+    },
+    "toasts": {
+      "registerSuccess": "E-warranty activated successfully.",
+      "registerError": "Could not activate warranty.",
+      "updateSuccess": "Warranty status updated.",
+      "updateError": "Could not update warranty record.",
+      "deleteSuccess": "Warranty record deleted.",
+      "deleteError": "Could not delete warranty record."
+    },
+    "deleteDialog": {
+      "title": "Delete warranty record?",
+      "message": "Confirm deleting warranty record for Serial/IMEI {{serial}}. This action will be recorded in Audit Log.",
+      "confirm": "Delete"
+    },
+    "registerModal": {
+      "title": "Activate new warranty",
+      "subtitle": "Link a Serial/IMEI number to an order item for customer lookup.",
+      "guidePrefix": "Get ",
+      "guideSuffix": " from delivered order details. Each Serial/IMEI must be unique (4–120 characters).",
+      "orderItemIdLabel": "Order item ID (orderItemId)",
+      "orderItemIdPlaceholder": "e.g. 1024",
+      "serialLabel": "IMEI / Serial number",
+      "serialPlaceholder": "e.g. SN-2026-ABCDEF",
+      "serialHelper": "4–120 characters.",
+      "monthsLabel": "Warranty period (months)",
+      "monthsHelper": "1–60 months.",
+      "cancel": "Cancel",
+      "submit": "Activate"
+    },
+    "claimModal": {
+      "title": "Update warranty",
+      "replacementPlaceholder": "Replacement unit IMEI / Serial (optional)",
+      "voidReasonLabel": "Reason for rejecting warranty",
+      "techNoteLabel": "Technical handling note",
+      "voidReasonPlaceholder": "Rejection reason is required...",
+      "techNotePlaceholder": "Technical handling note...",
+      "cancel": "Cancel",
+      "submit": "Save update"
+    },
+    "historyModal": {
+      "title": "Warranty history",
+      "empty": "No warranty handling history yet.",
+      "replacementPrefix": "Replacement serial:"
+    }
   }
 }

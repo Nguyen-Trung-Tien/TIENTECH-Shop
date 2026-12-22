@@ -376,11 +376,11 @@ const STATUS_OPTIONS = [
       ) : tickets.length === 0 ? (
         <EmptyState
           icon={FiMail}
-          title="Chưa có yêu cầu liên hệ nào"
+          title={t("contacts.emptyTitle")}
           description={
             debouncedSearch || statusFilter !== "all"
-              ? "Không tìm thấy yêu cầu phù hợp với bộ lọc hiện tại."
-              : "Khi khách hàng gửi biểu mẫu Liên hệ, yêu cầu sẽ xuất hiện tại đây."
+              ? t("contacts.emptyFilteredDesc")
+              : t("contacts.emptyDefaultDesc")
           }
           actionText={
             debouncedSearch || statusFilter !== "all" ? "Xóa bộ lọc" : undefined
@@ -672,8 +672,8 @@ const STATUS_OPTIONS = [
         }
         message={
           deleteModalState.type === "single"
-            ? "Thao tác này sẽ xóa vĩnh viễn yêu cầu liên hệ này khỏi hệ thống. Không thể hoàn tác."
-            : `Thao tác này sẽ xóa vĩnh viễn ${selectedIds.length} yêu cầu liên hệ đã chọn khỏi hệ thống. Không thể hoàn tác.`
+            ? t("contacts.deleteSingleConfirmMsg")
+            : t("contacts.deleteBulkConfirmMsg", { count: selectedIds.length })
         }
         confirmText="Xóa vĩnh viễn"
         cancelText="Hủy bỏ"

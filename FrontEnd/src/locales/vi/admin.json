@@ -806,7 +806,12 @@
     "resolveUnlockBtn": "Mở khóa TK & Đánh dấu đã xử lý",
     "resolveActivateBtn": "Kích hoạt TK & Đánh dấu đã xử lý",
     "resolveAccountSuccess": "Đã mở khóa / kích hoạt tài khoản và cập nhật ticket thành công!",
-    "resolveAccountFail": "Không thể xử lý mở khóa tài khoản."
+    "resolveAccountFail": "Không thể xử lý mở khóa tài khoản.",
+    "emptyTitle": "Chưa có yêu cầu liên hệ nào",
+    "emptyFilteredDesc": "Không tìm thấy yêu cầu phù hợp với bộ lọc hiện tại.",
+    "emptyDefaultDesc": "Tất cả yêu cầu hỗ trợ từ khách hàng sẽ hiển thị tại đây.",
+    "deleteSingleConfirmMsg": "Thao tác này sẽ xóa vĩnh viễn yêu cầu liên hệ này khỏi hệ thống. Không thể hoàn tác.",
+    "deleteBulkConfirmMsg": "Thao tác này sẽ xóa vĩnh viễn {{count}} yêu cầu liên hệ đã chọn khỏi hệ thống. Không thể hoàn tác."
   },
   "reviews": {
     "loadError": "Không thể tải bình luận",
@@ -1570,5 +1575,131 @@
     "warehouse": "Thủ kho",
     "content": "Biên tập nội dung",
     "customer": "Khách hàng"
+  },
+  "attributes": {
+    "title": "Quản lý thuộc tính sản phẩm",
+    "subtitle": "Định nghĩa thông số kỹ thuật (CPU, RAM, Socket, VRAM) cho bộ lọc và PC Builder.",
+    "refresh": "Làm mới",
+    "retry": "Thử lại",
+    "addBtn": "Thêm thuộc tính",
+    "createSuccess": "Đã tạo thuộc tính mới.",
+    "createError": "Không thể tạo thuộc tính.",
+    "deleteSuccess": "Đã xóa thuộc tính.",
+    "deleteError": "Không thể xóa thuộc tính.",
+    "inUseError": "Thuộc tính đang được sử dụng bởi sản phẩm.",
+    "valueAdded": "Đã thêm giá trị.",
+    "valueAddError": "Không thể thêm giá trị.",
+    "valueDeleted": "Đã xóa giá trị.",
+    "valueDeleteError": "Không thể xóa giá trị.",
+    "valueInUse": "Giá trị đang gắn với sản phẩm.",
+    "loadError": "Không thể tải danh sách thuộc tính.",
+    "empty": "Chưa có thuộc tính nào.",
+    "emptyDesc": "Định nghĩa thông số kỹ thuật cho bộ lọc và PC Builder.",
+    "delete": "Xóa",
+    "deleteTitle": "Xóa thuộc tính?",
+    "deleteMessage": "Xác nhận xóa thuộc tính \"{{name}}\".",
+    "deleteValueTitle": "Xóa giá trị thuộc tính?",
+    "deleteValueMessage": "Xác nhận xóa giá trị \"{{value}}\" khỏi thuộc tính \"{{name}}\".",
+    "removeValueAria": "Xóa giá trị {{value}}",
+    "valuePlaceholder": "Thêm giá trị mới...",
+    "addValueBtn": "Thêm",
+    "modalTitle": "Thêm thuộc tính mới",
+    "modalSubtitle": "Định nghĩa thông số kỹ thuật dùng cho bộ lọc và biến thể sản phẩm.",
+    "guideBeforeRam": "Sau khi tạo thuộc tính (VD: ",
+    "guideBetween": ", ",
+    "guideAfterColor": "), bạn có thể thêm các giá trị con ngay ngoài bảng.",
+    "ramExample": "RAM",
+    "colorExample": "Màu sắc",
+    "nameLabel": "Tên thuộc tính",
+    "namePlaceholder": "VD: Socket CPU",
+    "nameHelper": "2–100 ký tự.",
+    "codeLabel": "Mã (tùy chọn)",
+    "codePlaceholder": "socket_cpu",
+    "codeHelper": "Chữ thường không dấu, số và dấu gạch dưới (_). Bỏ trống để tự sinh.",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "saved": "Đã tạo!",
+    "validation": {
+      "nameRequired": "Vui lòng nhập tên thuộc tính.",
+      "nameMin": "Tên thuộc tính phải có ít nhất 2 ký tự.",
+      "nameMax": "Tên thuộc tính không được vượt quá 100 ký tự.",
+      "nameDuplicate": "Tên thuộc tính này đã tồn tại.",
+      "codeInvalid": "Mã chỉ gồm chữ thường không dấu, số và dấu gạch dưới (_).",
+      "codeMax": "Mã không được vượt quá 60 ký tự.",
+      "codeDuplicate": "Mã thuộc tính này đã tồn tại.",
+      "valueRequired": "Vui lòng nhập giá trị thuộc tính.",
+      "valueMax": "Giá trị không được vượt quá 80 ký tự.",
+      "valueDuplicate": "Giá trị này đã tồn tại trong thuộc tính."
+    }
+  },
+  "warranties": {
+    "searchPlaceholder": "Tìm mã IMEI / Serial...",
+    "loadError": "Không thể tải dữ liệu bảo hành.",
+    "empty": "Chưa có phiếu bảo hành nào.",
+    "retry": "Thử lại",
+    "status": {
+      "all": "Tất cả",
+      "active": "Còn hạn",
+      "in_repair": "Đang bảo hành",
+      "replaced": "Đã đổi máy",
+      "expired": "Hết hạn",
+      "void": "Từ chối BH"
+    },
+    "table": {
+      "serial": "IMEI / Serial",
+      "product": "Sản phẩm",
+      "order": "Đơn hàng",
+      "expiresAt": "Hết hạn",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "actions": {
+      "history": "Lịch sử",
+      "process": "Xử lý",
+      "deleteAria": "Xóa phiếu bảo hành"
+    },
+    "toasts": {
+      "registerSuccess": "Đã kích hoạt bảo hành điện tử.",
+      "registerError": "Không thể kích hoạt bảo hành.",
+      "updateSuccess": "Đã cập nhật trạng thái bảo hành.",
+      "updateError": "Không thể cập nhật phiếu bảo hành.",
+      "deleteSuccess": "Đã xóa phiếu bảo hành.",
+      "deleteError": "Không thể xóa phiếu bảo hành."
+    },
+    "deleteDialog": {
+      "title": "Xóa phiếu bảo hành?",
+      "message": "Xác nhận xóa phiếu bảo hành Serial/IMEI {{serial}}. Hành động này sẽ được ghi vào Audit Log.",
+      "confirm": "Xóa"
+    },
+    "registerModal": {
+      "title": "Kích hoạt bảo hành mới",
+      "subtitle": "Gắn mã Serial/IMEI với sản phẩm trong đơn hàng để khách hàng tra cứu.",
+      "guidePrefix": "Lấy ",
+      "guideSuffix": " từ chi tiết đơn hàng đã giao. Mỗi mã Serial/IMEI phải duy nhất (4–120 ký tự).",
+      "orderItemIdLabel": "ID sản phẩm trong đơn hàng (orderItemId)",
+      "orderItemIdPlaceholder": "VD: 1024",
+      "serialLabel": "Mã IMEI / Serial",
+      "serialPlaceholder": "VD: SN-2026-ABCDEF",
+      "serialHelper": "4–120 ký tự.",
+      "monthsLabel": "Thời hạn bảo hành (tháng)",
+      "monthsHelper": "Từ 1–60 tháng.",
+      "cancel": "Hủy",
+      "submit": "Kích hoạt"
+    },
+    "claimModal": {
+      "title": "Cập nhật bảo hành",
+      "replacementPlaceholder": "Mã IMEI / Serial máy đổi mới (tùy chọn)",
+      "voidReasonLabel": "Lý do từ chối bảo hành",
+      "techNoteLabel": "Ghi chú xử lý kỹ thuật",
+      "voidReasonPlaceholder": "Bắt buộc nhập lý do từ chối bảo hành...",
+      "techNotePlaceholder": "Ghi chú xử lý kỹ thuật...",
+      "cancel": "Hủy",
+      "submit": "Lưu cập nhật"
+    },
+    "historyModal": {
+      "title": "Lịch sử bảo hành",
+      "empty": "Chưa có lịch sử xử lý bảo hành nào.",
+      "replacementPrefix": "Serial đổi mới:"
+    }
   }
 }
