@@ -105,6 +105,34 @@ const handleCreateOrder = async (req, res) => {
   }
 };
 
+const emitOrderStatusNotification = async ({ io, order, reason = "" }) => {
+  const statusText = ORDER_STATUS_LABELS[order.status] || order.status;
+  let userMessage = `Đơn hàng #${order.orderCode} của bạn đã chuyển sang trạng thái: "${statusText}".`;
+  if (reason) userMessage += ` (Ghi chú: ${reason})`;
+
+  await NotificationService.createNotification(
+    {
+      userId: order.userId,
+      title: `Cập nhật đơn hàng #${order.orderCode}`,
+      message: userMessage,
+      type: "order",
+      link: `/orders-detail/${order.id}`,
+    },
+    null,
+    io,
+  );
+
+  if (io) {
+    io.to(`user_${order.userId}`).emit("order_status_updated", {
+      orderId: order.id,
+      orderCode: order.orderCode,
+      status: order.status,
+      statusText,
+      message: userMessage,
+    });
+  }
+};
+
 const handleUpdateOrderStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -119,25 +147,10 @@ const handleUpdateOrderStatus = async (req, res) => {
     if (result.errCode === 0) {
       const io = req.app.get("io");
       const order = result.data;
-      const statusText = ORDER_STATUS_LABELS[order.status] || order.status;
 
-      // 1. Lưu thông báo thân thiện và chính xác cho User vào DB
-      let userMessage = `Đơn hàng #${order.orderCode} của bạn đã chuyển sang trạng thái: "${statusText}".`;
-      if (reason) userMessage += ` (Ghi chú: ${reason})`;
+      await emitOrderStatusNotification({ io, order, reason });
 
-      await NotificationService.createNotification(
-        {
-          userId: order.userId,
-          title: `Cập nhật đơn hàng #${order.orderCode}`,
-          message: userMessage,
-          type: "order",
-          link: `/orders-detail/${id}`,
-        },
-        null,
-        io,
-      );
-
-      // 2. Nếu đơn hàng chuyển sang trạng thái yêu cầu hủy đơn, gửi thông báo trực tiếp cho Admin
+      // Nếu đơn hàng chuyển sang trạng thái yêu cầu hủy đơn, gửi thông báo trực tiếp cho Admin
       if (order.status === "cancel_requested") {
         await NotificationService.createNotification(
           {
@@ -158,22 +171,48 @@ const handleUpdateOrderStatus = async (req, res) => {
           });
         }
       }
-
-      // 3. Gửi real-time tới đúng User phòng riêng (kiểm soát chặt chẽ dữ liệu gửi đi)
-      if (io) {
-        io.to(`user_${order.userId}`).emit("order_status_updated", {
-          orderId: id,
-          orderCode: order.orderCode,
-          status: order.status,
-          statusText,
-          message: userMessage,
-        });
-      }
     }
 
     return handleResponse(res, result, 200);
   } catch (error) {
     return handleError(res, error, "handleUpdateOrderStatus");
+  }
+};
+
+const handleBulkUpdateOrderStatus = async (req, res) => {
+  try {
+    const { orderIds, status, reason = "" } = req.body;
+    const result = await OrderService.bulkUpdateOrderStatus(
+      orderIds,
+      status,
+      req.user,
+      reason,
+    );
+
+    if (result.errCode === 0 && Array.isArray(result.data?.results)) {
+      const io = req.app.get("io");
+      for (const item of result.data.results) {
+        if (!item.success || !item.userId || !item.orderCode) continue;
+        try {
+          await emitOrderStatusNotification({
+            io,
+            order: {
+              id: item.id,
+              orderCode: item.orderCode,
+              userId: item.userId,
+              status: item.status,
+            },
+            reason,
+          });
+        } catch (_notifErr) {
+          // Notification failure should not fail the bulk response
+        }
+      }
+    }
+
+    return handleResponse(res, result, result.errCode === 0 ? 200 : 400);
+  } catch (error) {
+    return handleError(res, error, "handleBulkUpdateOrderStatus");
   }
 };
 
@@ -314,6 +353,7 @@ module.exports = {
   handleGetOrderById,
   handleCreateOrder,
   handleUpdateOrderStatus,
+  handleBulkUpdateOrderStatus,
   handleDeleteOrder,
   handleUpdatePaymentStatus,
   handleGetOrdersByUserId,

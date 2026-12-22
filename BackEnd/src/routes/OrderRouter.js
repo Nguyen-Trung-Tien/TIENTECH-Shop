@@ -20,6 +20,7 @@ const {
   trackOrderSchema,
   changePaymentMethodSchema,
   updateOrderStatusSchema,
+  bulkUpdateOrderStatusSchema,
   updateOrderPaymentStatusSchema,
   returnRequestSchema,
   returnActionSchema,
@@ -55,6 +56,15 @@ router.post(
   idempotencyGuard({ required: true }),
   validate(orderSchema),
   OrderController.handleCreateOrder
+);
+router.put(
+  "/bulk-update-status",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.ORDERS_UPDATE),
+  orderActionLimiter,
+  idempotencyGuard({ required: false, ttlSeconds: 300 }),
+  validate(bulkUpdateOrderStatusSchema),
+  OrderController.handleBulkUpdateOrderStatus
 );
 router.put(
   "/update-status-order/:id/status",

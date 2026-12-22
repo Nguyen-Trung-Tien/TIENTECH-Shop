@@ -11,6 +11,8 @@ import OrderFiltersBar from "./components/OrderFiltersBar";
 import OrderDesktopTable from "./components/OrderDesktopTable";
 import OrderMobileList from "./components/OrderMobileList";
 import OrderStatusModal from "./components/OrderStatusModal";
+import OrderBulkActionsBar from "./components/OrderBulkActionsBar";
+import OrderBulkStatusModal from "./components/OrderBulkStatusModal";
 import OrderActionModals from "./components/OrderActionModals";
 
 const OrderManage = () => {
@@ -23,12 +25,23 @@ const OrderManage = () => {
     setConfirmModal,
     statusModal,
     setStatusModal,
+    bulkStatusModal,
+    setBulkStatusModal,
+    selectedOrders,
+    selectedCount,
+    allSelected,
+    someSelected,
+    isSelected,
+    toggleSelect,
+    toggleSelectAll,
+    clearSelection,
     loading,
     isFetching,
     isError,
     errorMessage,
     loadingId,
     isUpdating,
+    isBulkUpdating,
     isDeleting,
     page,
     totalPages,
@@ -45,6 +58,9 @@ const OrderManage = () => {
     openStatusModal,
     closeStatusModal,
     handleConfirmStatusModal,
+    openBulkStatusModal,
+    closeBulkStatusModal,
+    handleConfirmBulkStatus,
     openConfirmModal,
     closeConfirmModal,
     handleConfirmModalAction,
@@ -115,11 +131,22 @@ const OrderManage = () => {
         onClearDateRange={clearDateRange}
       />
 
+      <OrderBulkActionsBar
+        selectedCount={selectedCount}
+        onOpenBulkModal={openBulkStatusModal}
+        onClearSelection={clearSelection}
+      />
+
       <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-100 dark:border-dark-border shadow-2xs overflow-hidden">
         <OrderDesktopTable
           orders={orders}
           loading={loading}
           loadingId={loadingId}
+          isSelected={isSelected}
+          onToggleSelect={toggleSelect}
+          onToggleSelectAll={toggleSelectAll}
+          allSelected={allSelected}
+          someSelected={someSelected}
           onSelectDetail={setSelectedDetailOrder}
           onOpenStatusModal={openStatusModal}
           onOpenConfirmModal={openConfirmModal}
@@ -128,6 +155,10 @@ const OrderManage = () => {
         <OrderMobileList
           orders={orders}
           loading={loading}
+          isSelected={isSelected}
+          onToggleSelect={toggleSelect}
+          onToggleSelectAll={toggleSelectAll}
+          allSelected={allSelected}
           onSelectDetail={setSelectedDetailOrder}
           onOpenStatusModal={openStatusModal}
           onOpenConfirmModal={openConfirmModal}
@@ -151,6 +182,15 @@ const OrderManage = () => {
         isUpdating={isUpdating}
         onClose={closeStatusModal}
         onConfirm={handleConfirmStatusModal}
+      />
+
+      <OrderBulkStatusModal
+        bulkStatusModal={bulkStatusModal}
+        setBulkStatusModal={setBulkStatusModal}
+        selectedOrders={selectedOrders}
+        isUpdating={isBulkUpdating}
+        onClose={closeBulkStatusModal}
+        onConfirm={handleConfirmBulkStatus}
       />
 
       <OrderActionModals

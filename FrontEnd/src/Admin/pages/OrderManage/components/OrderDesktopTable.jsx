@@ -22,16 +22,35 @@ const OrderDesktopTable = ({
   orders,
   loading,
   loadingId,
+  isSelected,
+  onToggleSelect,
+  onToggleSelectAll,
+  allSelected,
+  someSelected,
   onSelectDetail,
   onOpenStatusModal,
   onOpenConfirmModal,
 }) => {
   const { t } = useTranslation("admin");
+  const selectableIds = orders.map((o) => o.id);
   return (
     <div className="hidden lg:block overflow-x-auto adm-scrollbar">
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-[var(--adm-surface-2)]/60 border-b border-[var(--adm-border)] text-[10px] font-semibold uppercase tracking-wider text-[var(--adm-text-3)]">
+            <th className="pl-4 pr-2 py-2.5 w-10">
+              <input
+                type="checkbox"
+                checked={Boolean(allSelected)}
+                ref={(el) => {
+                  if (el) el.indeterminate = Boolean(someSelected);
+                }}
+                onChange={() => onToggleSelectAll?.(selectableIds)}
+                disabled={loading || orders.length === 0}
+                aria-label={t("ordersUi.bulk.selectAllAria", "Chọn tất cả đơn hàng trên trang")}
+                className="size-4 rounded border-[var(--adm-border)] text-[var(--adm-accent)] focus:ring-[var(--adm-accent)] cursor-pointer accent-primary"
+              />
+            </th>
             <th className="px-4 py-2.5">{t("ordersUi.colCodeDate")}</th>
             <th className="px-4 py-2.5">{t("ordersUi.colCustomer")}</th>
             <th className="px-4 py-2.5">{t("ordersUi.colProducts")}</th>
@@ -44,7 +63,7 @@ const OrderDesktopTable = ({
           {loading ? (
             Array.from({ length: 5 }).map((_, i) => (
               <tr key={i}>
-                <td colSpan="6" className="px-4 py-4 animate-pulse">
+                <td colSpan="7" className="px-4 py-4 animate-pulse">
                   <div className="h-9 bg-[var(--adm-surface-2)] rounded-md w-full" />
                 </td>
               </tr>
@@ -54,11 +73,28 @@ const OrderDesktopTable = ({
               const returnCount =
                 order.orderItems?.filter((i) => i.returnStatus === "requested")
                   .length || 0;
+              const selected = isSelected ? isSelected(order.id) : false;
               return (
                 <tr
                   key={order.id}
-                  className="hover:bg-[var(--adm-surface-2)]/50 transition-colors"
+                  className={`transition-colors ${
+                    selected
+                      ? "bg-primary/5 dark:bg-primary/10"
+                      : "hover:bg-[var(--adm-surface-2)]/50"
+                  }`}
                 >
+                  <td className="pl-4 pr-2 py-3 w-10">
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => onToggleSelect?.(order.id)}
+                      aria-label={t("ordersUi.bulk.selectOneAria", {
+                        code: order.orderCode,
+                        defaultValue: `Chọn đơn hàng #${order.orderCode}`,
+                      })}
+                      className="size-4 rounded border-[var(--adm-border)] text-[var(--adm-accent)] focus:ring-[var(--adm-accent)] cursor-pointer accent-primary"
+                    />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col">
                       <button
@@ -227,7 +263,7 @@ const OrderDesktopTable = ({
           ) : (
             <tr>
               <td
-                colSpan="6"
+                colSpan="7"
                 className="px-5 py-16 text-center text-[var(--adm-text-3)]"
               >
                 {t("ordersUi.emptyOrders")}

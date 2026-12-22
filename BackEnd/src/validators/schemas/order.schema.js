@@ -106,6 +106,35 @@ const updateOrderStatusSchema = z.object({
   }),
 });
 
+const bulkUpdateOrderStatusSchema = z.object({
+  body: z
+    .object({
+      orderIds: z
+        .array(z.union([z.string().min(1), z.number().int().positive()]))
+        .min(1, "Vui lòng chọn ít nhất một đơn hàng")
+        .max(50, "Tối đa chỉ xử lý 50 đơn hàng mỗi lần"),
+      status: z.enum([
+        "confirmed",
+        "processing",
+        "shipped",
+        "shipping",
+        "delivered",
+        "completed",
+        "cancelled",
+      ]),
+      reason: z.string().max(500).optional(),
+    })
+    .refine(
+      (data) =>
+        data.status !== "cancelled" ||
+        (typeof data.reason === "string" && data.reason.trim().length > 0),
+      {
+        message: "Vui lòng nhập lý do khi hủy đơn hàng hàng loạt",
+        path: ["reason"],
+      }
+    ),
+});
+
 const returnRequestSchema = z.object({
   body: z.object({
     orderId: z.union([z.string().min(1), z.number().int().positive()]),
@@ -242,6 +271,7 @@ module.exports = {
   updateCartSchema,
   validateCartSchema,
   updateOrderStatusSchema,
+  bulkUpdateOrderStatusSchema,
   returnRequestSchema,
   returnActionSchema,
   createOrderItemSchema,

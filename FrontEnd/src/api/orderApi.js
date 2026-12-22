@@ -55,6 +55,33 @@ export const updateOrderStatus = async (orderId, status, reason = "") => {
   }
 };
 
+export const bulkUpdateOrderStatus = async (
+  orderIds,
+  status,
+  reason = "",
+  idempotencyKey = "",
+) => {
+  try {
+    const headers = {};
+    if (idempotencyKey) {
+      headers["X-Idempotency-Key"] = idempotencyKey;
+    }
+    const res = await axiosClient.put(
+      "/order/bulk-update-status",
+      {
+        orderIds,
+        status,
+        reason,
+      },
+      { headers },
+    );
+    return res;
+  } catch (error) {
+    console.error("Error bulk updating order status:", error);
+    throw error;
+  }
+};
+
 export const deleteOrder = async (orderId) => {
   try {
     const res = await axiosClient.delete(`/order/delete-order/${orderId}`);

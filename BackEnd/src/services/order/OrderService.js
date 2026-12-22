@@ -14,6 +14,7 @@ const { createOrder } = require("./use-cases/OrderCreationUseCase");
 
 const {
   updateOrderStatus,
+  bulkUpdateOrderStatus,
   deleteOrder,
   updatePaymentStatus,
   changePaymentMethod,
@@ -31,6 +32,7 @@ module.exports = {
   getOrderById,
   createOrder,
   updateOrderStatus,
+  bulkUpdateOrderStatus,
   deleteOrder,
   updatePaymentStatus,
   changePaymentMethod,

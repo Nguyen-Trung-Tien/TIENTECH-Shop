@@ -557,12 +557,123 @@ const changePaymentMethod = async (
   }
 };
 
+const bulkUpdateOrderStatus = async (
+  orderIds,
+  status,
+  currentUser = null,
+  reason = "",
+) => {
+  if (!Array.isArray(orderIds) || orderIds.length === 0) {
+    return {
+      errCode: 1,
+      errMessage: "Danh sách đơn hàng không được để trống.",
+    };
+  }
+  if (orderIds.length > 50) {
+    return {
+      errCode: 1,
+      errMessage: "Tối đa chỉ xử lý 50 đơn hàng mỗi lần.",
+    };
+  }
+  if (
+    status === "cancelled" &&
+    (typeof reason !== "string" || !reason.trim())
+  ) {
+    return {
+      errCode: 1,
+      errMessage: "Vui lòng nhập lý do khi hủy đơn hàng hàng loạt.",
+    };
+  }
+
+  const seen = new Set();
+  const uniqueIds = [];
+  for (const rawId of orderIds) {
+    const key = String(rawId).trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    uniqueIds.push(rawId);
+  }
+
+  if (uniqueIds.length === 0) {
+    return {
+      errCode: 1,
+      errMessage: "Danh sách đơn hàng không hợp lệ.",
+    };
+  }
+
+  const results = [];
+  let successCount = 0;
+  let failureCount = 0;
+
+  // Sort unique IDs deterministically to reduce deadlock risk across concurrent bulk requests
+  const sortedIds = [...uniqueIds].sort((a, b) => {
+    const na = Number(a);
+    const nb = Number(b);
+    if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+    return String(a).localeCompare(String(b));
+  });
+
+  for (const rawId of sortedIds) {
+    try {
+      // Each order runs in its own ACID transaction with row-level LOCK.UPDATE inside updateOrderStatus
+      const res = await updateOrderStatus(rawId, status, currentUser, reason);
+      if (res && res.errCode === 0 && res.data) {
+        results.push({
+          id: res.data.id ?? rawId,
+          orderCode: res.data.orderCode || null,
+          userId: res.data.userId || null,
+          status: res.data.status || status,
+          success: true,
+          message: res.errMessage,
+        });
+        successCount++;
+      } else {
+        results.push({
+          id: rawId,
+          orderCode: null,
+          userId: null,
+          status: null,
+          success: false,
+          message: res?.errMessage || "Không thể cập nhật trạng thái đơn hàng.",
+        });
+        failureCount++;
+      }
+    } catch (itemErr) {
+      logger.error(
+        `Error in bulkUpdateOrderStatus for order ${rawId}:`,
+        itemErr,
+      );
+      results.push({
+        id: rawId,
+        orderCode: null,
+        userId: null,
+        status: null,
+        success: false,
+        message: itemErr?.message || "Lỗi hệ thống khi cập nhật đơn hàng.",
+      });
+      failureCount++;
+    }
+  }
+
+  return {
+    errCode: 0,
+    errMessage: `Đã xử lý ${successCount}/${uniqueIds.length} đơn hàng (${failureCount} thất bại).`,
+    data: {
+      total: uniqueIds.length,
+      successCount,
+      failureCount,
+      results,
+    },
+  };
+};
+
 module.exports = {
   VALID_ADMIN_TRANSITIONS,
   validateCustomerStatusTransition,
   validateAdminStatusTransition,
   syncOrderCancellationSideEffects,
   updateOrderStatus,
+  bulkUpdateOrderStatus,
   deleteOrder,
   updatePaymentStatus,
   changePaymentMethod,

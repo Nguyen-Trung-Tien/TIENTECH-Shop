@@ -10,10 +10,12 @@ import {
 import {
   getAllOrders,
   updateOrderStatus,
+  bulkUpdateOrderStatus,
   deleteOrder,
 } from "../../../../api/orderApi";
 import { processReturn } from "../../../../api/orderItemApi";
 import { statusMap } from "../../../../utils/StatusMap";
+import { useBulkSelection } from "../../../../features/shared/hooks/useBulkSelection";
 
 const INITIAL_CONFIRM_MODAL = {
   show: false,
@@ -29,6 +31,13 @@ const INITIAL_STATUS_MODAL = {
   order: null,
   selectedStatus: "",
   reason: "",
+};
+
+const INITIAL_BULK_STATUS_MODAL = {
+  show: false,
+  selectedStatus: "",
+  reason: "",
+  result: null,
 };
 
 export const formatOrderCurrency = (v) =>
@@ -68,10 +77,24 @@ export const useAdminOrders = () => {
   const [selectedDetailOrderId, setSelectedDetailOrderId] = useState(null);
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM_MODAL);
   const [statusModal, setStatusModal] = useState(INITIAL_STATUS_MODAL);
+  const [bulkStatusModal, setBulkStatusModal] = useState(INITIAL_BULK_STATUS_MODAL);
   const [loadingId, setLoadingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState(urlSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
   const limit = 10;
+
+  const {
+    selectedIds,
+    selectedCount,
+    isSelected,
+    toggle: toggleSelect,
+    toggleAll: toggleSelectAll,
+    clear: clearSelection,
+  } = useBulkSelection();
+
+  useEffect(() => {
+    clearSelection();
+  }, [page, activeTab, debouncedSearch, startDate, endDate, clearSelection]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -153,6 +176,21 @@ export const useAdminOrders = () => {
   );
   const totalPages = ordersQuery.data?.totalPages ?? 1;
 
+  const selectedOrders = useMemo(
+    () => orders.filter((o) => isSelected(o.id)),
+    [orders, isSelected],
+  );
+
+  const allSelected = useMemo(
+    () => orders.length > 0 && orders.every((o) => isSelected(o.id)),
+    [orders, isSelected],
+  );
+
+  const someSelected = useMemo(
+    () => selectedCount > 0 && !allSelected,
+    [selectedCount, allSelected],
+  );
+
   const selectedDetailOrder = useMemo(
     () =>
       selectedDetailOrderId
@@ -198,6 +236,107 @@ export const useAdminOrders = () => {
   const closeStatusModal = useCallback(() => {
     setStatusModal(INITIAL_STATUS_MODAL);
   }, []);
+
+  const openBulkStatusModal = useCallback(() => {
+    if (selectedCount === 0) return;
+    setBulkStatusModal({
+      show: true,
+      selectedStatus: "",
+      reason: "",
+      result: null,
+    });
+  }, [selectedCount]);
+
+  const closeBulkStatusModal = useCallback(() => {
+    setBulkStatusModal(INITIAL_BULK_STATUS_MODAL);
+  }, []);
+
+  const bulkUpdateStatusMutation = useMutation({
+    mutationFn: async ({ orderIds, selectedStatus, reason }) => {
+      const idempotencyKey =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `bulk-order-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const res = await bulkUpdateOrderStatus(
+        orderIds,
+        selectedStatus,
+        reason,
+        idempotencyKey,
+      );
+      if (res?.errCode !== 0 && res?.success !== true) {
+        throw toOrderApiError(res, "Lỗi cập nhật trạng thái hàng loạt");
+      }
+      return res;
+    },
+    onSuccess: (res, { selectedStatus }) => {
+      const payload = res?.data || {};
+      const successCount = Number(payload.successCount || 0);
+      const failureCount = Number(payload.failureCount || 0);
+      const targetLabel = statusMap[selectedStatus]?.label || selectedStatus;
+
+      queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
+
+      if (failureCount > 0) {
+        showInfoToast(
+          t("admin:ordersUi.bulk.partialToast", {
+            success: successCount,
+            failed: failureCount,
+            status: targetLabel,
+            defaultValue: `Đã cập nhật ${successCount} đơn sang "${targetLabel}", bỏ qua ${failureCount} đơn.`,
+          }),
+        );
+        setBulkStatusModal((prev) => ({ ...prev, result: payload }));
+      } else {
+        showSuccessToast(
+          t("admin:ordersUi.bulk.successToast", {
+            count: successCount,
+            status: targetLabel,
+            defaultValue: `Đã cập nhật ${successCount} đơn hàng sang "${targetLabel}".`,
+          }),
+        );
+        setBulkStatusModal(INITIAL_BULK_STATUS_MODAL);
+        clearSelection();
+      }
+    },
+    onError: (err) => {
+      console.error(err);
+      showErrorToast(err, "Lỗi cập nhật trạng thái hàng loạt");
+    },
+  });
+
+  const handleConfirmBulkStatus = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    if (selectedIds.length > 50) {
+      showErrorToast(
+        t("admin:ordersUi.bulk.maxLimitError", {
+          defaultValue: "Tối đa chỉ xử lý 50 đơn hàng mỗi lần.",
+        }),
+      );
+      return;
+    }
+    const { selectedStatus, reason } = bulkStatusModal;
+    if (!selectedStatus) {
+      showErrorToast(
+        t("admin:ordersUi.bulk.selectStatusError", {
+          defaultValue: "Vui lòng chọn trạng thái cần chuyển.",
+        }),
+      );
+      return;
+    }
+    if (selectedStatus === "cancelled" && !reason.trim()) {
+      showErrorToast(
+        t("admin:ordersUi.bulk.cancelReasonRequired", {
+          defaultValue: "Vui lòng nhập lý do hủy đơn hàng.",
+        }),
+      );
+      return;
+    }
+    await bulkUpdateStatusMutation.mutateAsync({
+      orderIds: selectedIds,
+      selectedStatus,
+      reason: reason.trim(),
+    });
+  }, [selectedIds, bulkStatusModal, bulkUpdateStatusMutation, t]);
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ orderId, selectedStatus, reason }) => {
@@ -388,12 +527,24 @@ export const useAdminOrders = () => {
     setConfirmModal,
     statusModal,
     setStatusModal,
+    bulkStatusModal,
+    setBulkStatusModal,
+    selectedIds,
+    selectedOrders,
+    selectedCount,
+    allSelected,
+    someSelected,
+    isSelected,
+    toggleSelect,
+    toggleSelectAll,
+    clearSelection,
     loading: ordersQuery.isLoading,
     isFetching: ordersQuery.isFetching,
     isError: ordersQuery.isError,
     errorMessage: ordersQuery.error?.message || "",
     loadingId,
     isUpdating: updateStatusMutation.isPending,
+    isBulkUpdating: bulkUpdateStatusMutation.isPending,
     isDeleting: confirmActionMutation.isPending,
     page,
     totalPages,
@@ -410,6 +561,9 @@ export const useAdminOrders = () => {
     openStatusModal,
     closeStatusModal,
     handleConfirmStatusModal,
+    openBulkStatusModal,
+    closeBulkStatusModal,
+    handleConfirmBulkStatus,
     openConfirmModal,
     closeConfirmModal,
     handleConfirmModalAction,
