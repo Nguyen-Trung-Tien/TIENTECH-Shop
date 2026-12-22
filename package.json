@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3"
+    "lint-staged": "^17.7.0"
   },
   "overrides": {
     "glob": "^14.0.9",
