@@ -57,7 +57,7 @@ const QuickShortcutDock = () => {
   return (
     <aside
       aria-label={t("quickDock.ariaLabel")}
-      className="hidden lg:flex fixed right-3 top-1/2 -translate-y-1/2 z-[85] flex-col items-center gap-1 p-1.5 rounded-2xl bg-white/85 dark:bg-[#0f1523]/85 backdrop-blur-md border border-slate-200/80 dark:border-[#1e2638] shadow-lg"
+      className="hidden lg:flex fixed right-3 top-24 z-[85] flex-col items-center gap-1 p-1.5 rounded-2xl bg-white/85 dark:bg-[#0f1523]/85 backdrop-blur-md border border-slate-200/80 dark:border-[#1e2638] shadow-lg"
     >
       <button
         type="button"
