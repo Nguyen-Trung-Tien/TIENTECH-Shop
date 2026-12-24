@@ -18,6 +18,8 @@ import {
   Award,
   Sparkles,
   ReceiptText,
+  History,
+  Clock,
 } from "lucide-react";
 import { Modal, Button } from "../../components/ui";
 import { ModalGuideBanner, FieldMeta } from "../../components/shared/ModalFieldHelpers";
@@ -63,6 +65,7 @@ const CustomerHubPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [claimTarget, setClaimTarget] = useState(null);
+  const [historyTarget, setHistoryTarget] = useState(null);
   const [claimNote, setClaimNote] = useState("");
 
   const activeTab = useMemo(() => {
@@ -360,8 +363,10 @@ const CustomerHubPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {warranties.map((w) => {
                   const meta = WARRANTY_STATUS[w.status] || WARRANTY_STATUS.active;
+                  const historyList = Array.isArray(w.claimHistory) ? w.claimHistory : [];
+                  const latestEntry = historyList.length > 0 ? historyList[historyList.length - 1] : null;
                   return (
-                    <div key={w.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+                    <div key={w.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5 flex flex-col">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-semibold text-slate-900 dark:text-white truncate">{w.product?.name || t("customerHub.productAlt")}</p>
@@ -369,24 +374,59 @@ const CustomerHubPage = () => {
                         </div>
                         <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.cls}`}>{t(`customerHub.warrantyStatus.${WARRANTY_STATUS[w.status] ? w.status : "active"}`)}</span>
                       </div>
-                      <div className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
+
+                      {latestEntry && (
+                        <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-xs space-y-0.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
+                              <Clock className="size-3 shrink-0" aria-hidden="true" />
+                              {t(`customerHub.warrantyHistoryActions.${latestEntry.action}`, { defaultValue: latestEntry.action || t("customerHub.warrantyHistoryUpdate") })}
+                            </span>
+                            <span className="font-mono shrink-0">
+                              {latestEntry.at ? new Date(latestEntry.at).toLocaleDateString(dateLocale) : ""}
+                            </span>
+                          </div>
+                          {latestEntry.note && (
+                            <p className="text-slate-600 dark:text-slate-300 line-clamp-2 break-words">
+                              {latestEntry.note}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
                         <div className="flex flex-wrap gap-x-4 gap-y-1">
                           <span>{t("customerHub.orderPrefix")} {w.order?.orderCode || `#${w.orderId}`}</span>
                           <span>{t("customerHub.expiresPrefix")} {w.expiresAt ? new Date(w.expiresAt).toLocaleDateString(dateLocale) : "—"}</span>
                         </div>
-                        {w.status === "active" && (
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => {
-                              setClaimTarget(w);
-                              setClaimNote("");
-                            }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25 cursor-pointer"
+                            onClick={() => setHistoryTarget(w)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                           >
-                            <Wrench className="size-3" />
-                            {t("customerHub.sendWarrantyClaim")}
+                            <History className="size-3" />
+                            <span>{t("customerHub.warrantyHistoryBtn")}</span>
+                            {historyList.length > 0 && (
+                              <span className="px-1 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-mono">
+                                {historyList.length}
+                              </span>
+                            )}
                           </button>
-                        )}
+                          {w.status === "active" && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setClaimTarget(w);
+                                setClaimNote("");
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25 cursor-pointer"
+                            >
+                              <Wrench className="size-3" />
+                              {t("customerHub.sendWarrantyClaim")}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -587,6 +627,45 @@ const CustomerHubPage = () => {
             <FieldMeta helperText={t("customerHub.claimHelper")} value={claimNote} minLength={5} maxLength={500} />
           </div>
         </form>
+      </Modal>
+      <Modal
+        isOpen={Boolean(historyTarget)}
+        onClose={() => setHistoryTarget(null)}
+        title={t("customerHub.warrantyHistoryTitle")}
+        subtitle={historyTarget?.serialOrImei}
+        size="lg"
+      >
+        {Array.isArray(historyTarget?.claimHistory) && historyTarget.claimHistory.length > 0 ? (
+          <div className="space-y-2.5">
+            {[...historyTarget.claimHistory].reverse().map((entry, idx) => (
+              <div
+                key={idx}
+                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {t(`customerHub.warrantyHistoryActions.${entry.action}`, { defaultValue: entry.action || t("customerHub.warrantyHistoryUpdate") })}
+                  </span>
+                  <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                    {entry.at ? new Date(entry.at).toLocaleString(dateLocale) : "—"}
+                  </span>
+                </div>
+                {entry.note && (
+                  <p className="text-slate-600 dark:text-slate-300 break-words">{entry.note}</p>
+                )}
+                {entry.replacementSerial && (
+                  <p className="font-mono text-blue-600 dark:text-blue-400">
+                    {t("customerHub.warrantyReplacementPrefix")} {entry.replacementSerial}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-8">
+            {t("customerHub.warrantyHistoryEmpty")}
+          </p>
+        )}
       </Modal>
     </div>
   );
