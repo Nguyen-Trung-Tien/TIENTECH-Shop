@@ -71,6 +71,7 @@ describe("NotificationBell Component Tests", () => {
       preloadedState: {
         user: {
           user: { id: 1, role: "admin", username: "admin" },
+          isAuthenticated: true,
           isInitializing: false,
         },
       },

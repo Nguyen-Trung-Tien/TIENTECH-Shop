@@ -29,6 +29,7 @@ import {
   UserCheck,
   Ticket,
   Compass,
+  LayoutDashboard,
 } from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { isStaffRole } from "../../utils/rbac";
@@ -372,6 +373,20 @@ function Header() {
                 )}
               </button>
             </Tooltip>
+
+            {/* Admin Portal Shortcut (Staff/Admin only) */}
+            {user && isStaffRole(user.role) && (
+              <Tooltip content={t("header.adminDashboard")} side="bottom">
+                <Link
+                  to="/admin/dashboard"
+                  aria-label={t("header.adminDashboard")}
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200/70 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white transition-colors text-xs font-bold whitespace-nowrap shrink-0"
+                >
+                  <LayoutDashboard className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="hidden md:inline">{t("header.adminShortcut")}</span>
+                </Link>
+              </Tooltip>
+            )}
 
             {/* User Profile Menu */}
             {user ? (

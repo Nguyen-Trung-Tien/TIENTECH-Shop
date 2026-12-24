@@ -38,7 +38,9 @@ export const useNotificationBell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
+  const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
   const isInitializing = useSelector((state) => state.user.isInitializing);
+  const authBlockedRef = useRef(false);
   const dropdownRef = useRef(null);
 
   const [notifications, setNotifications] = useState([]);
@@ -65,7 +67,7 @@ export const useNotificationBell = () => {
   }, []);
 
   const fetchNotifications = useCallback(async () => {
-    if (!user || isInitializing) return;
+    if (!user?.id || !isAuthenticated || isInitializing || authBlockedRef.current) return;
     try {
       setLoading(true);
       const res = await getNotificationsApi(1, 15, activeFilter);
@@ -80,11 +82,21 @@ export const useNotificationBell = () => {
         setUnreadCount(nextUnread);
       }
     } catch (error) {
+      if (error?.response?.status === 401 || error?.statusCode === 401) {
+        authBlockedRef.current = true;
+        return;
+      }
       console.error(error);
     } finally {
       setLoading(false);
     }
-  }, [user, isInitializing, activeFilter]);
+  }, [user?.id, isAuthenticated, isInitializing, activeFilter]);
+
+  useEffect(() => {
+    if (user?.id && isAuthenticated) {
+      authBlockedRef.current = false;
+    }
+  }, [user?.id, isAuthenticated]);
 
   const triggerDebouncedFetch = useCallback(() => {
     if (fetchDebounceRef.current) clearTimeout(fetchDebounceRef.current);

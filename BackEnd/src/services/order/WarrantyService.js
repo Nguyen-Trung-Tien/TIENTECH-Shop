@@ -33,19 +33,37 @@ class WarrantyService {
   async registerWarranty({ orderItemId, serialOrImei, warrantyMonths = 12 }, io = null) {
     const cleanSerial = String(serialOrImei || "").trim().toUpperCase();
     if (!cleanSerial) {
-      return { errCode: 1, statusCode: 400, errMessage: "Mã IMEI / Serial không hợp lệ." };
+      return {
+        errCode: 1,
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        details: [{ field: "serialOrImei", issue: "REQUIRED" }],
+        errMessage: "Mã IMEI / Serial không hợp lệ.",
+      };
     }
 
     const orderItem = await db.OrderItem.findByPk(orderItemId, {
       include: [{ model: db.Order, as: "order" }],
     });
     if (!orderItem || !orderItem.order) {
-      return { errCode: 2, statusCode: 404, errMessage: "Không tìm thấy sản phẩm trong đơn hàng." };
+      return {
+        errCode: 2,
+        statusCode: 404,
+        code: "WARRANTY_ORDER_ITEM_NOT_FOUND",
+        details: [{ field: "orderItemId", value: orderItemId }],
+        errMessage: "Không tìm thấy sản phẩm trong đơn hàng.",
+      };
     }
 
     const existingSerial = await db.WarrantyRecord.findOne({ where: { serialOrImei: cleanSerial } });
     if (existingSerial) {
-      return { errCode: 3, statusCode: 409, errMessage: "Mã IMEI / Serial này đã được kích hoạt trước đó." };
+      return {
+        errCode: 3,
+        statusCode: 409,
+        code: "WARRANTY_SERIAL_EXISTS",
+        details: [{ field: "serialOrImei", value: cleanSerial }],
+        errMessage: "Mã IMEI / Serial này đã được kích hoạt trước đó.",
+      };
     }
 
     const activatedAt = new Date();
@@ -185,13 +203,13 @@ class WarrantyService {
   async addWarrantyClaim(id, { status, note, replacementSerial }, adminId, io = null) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {
-      return { errCode: 1, statusCode: 404, errMessage: "WARRANTY_NOT_FOUND" };
+      return { errCode: 1, statusCode: 404, code: "WARRANTY_NOT_FOUND", errMessage: "WARRANTY_NOT_FOUND" };
     }
 
     const cleanNote = String(note || "").trim();
     const targetStatus = status || record.status;
     if (targetStatus === "void" && !cleanNote) {
-      return { errCode: 1, statusCode: 400, errMessage: "WARRANTY_VOID_REASON_REQUIRED" };
+      return { errCode: 1, statusCode: 400, code: "VALIDATION_ERROR", details: [{ field: "note", issue: "REQUIRED" }], errMessage: "WARRANTY_VOID_REASON_REQUIRED" };
     }
 
     const history = Array.isArray(record.claimHistory) ? [...record.claimHistory] : [];
@@ -273,7 +291,7 @@ class WarrantyService {
   async deleteWarranty(id, adminId) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {
-      return { errCode: 1, statusCode: 404, errMessage: "WARRANTY_NOT_FOUND" };
+      return { errCode: 1, statusCode: 404, code: "WARRANTY_NOT_FOUND", errMessage: "WARRANTY_NOT_FOUND" };
     }
     const snapshot = {
       id: record.id,
@@ -298,13 +316,13 @@ class WarrantyService {
   async requestCustomerClaim(id, { note, issueImages = [] }, userId, io = null) {
     const record = await db.WarrantyRecord.findByPk(id);
     if (!record) {
-      return { errCode: 2, statusCode: 404, errMessage: "WARRANTY_NOT_FOUND" };
+      return { errCode: 2, statusCode: 404, code: "WARRANTY_NOT_FOUND", errMessage: "WARRANTY_NOT_FOUND" };
     }
     if (String(record.userId) !== String(userId)) {
-      return { errCode: 403, statusCode: 403, errMessage: "FORBIDDEN" };
+      return { errCode: 403, statusCode: 403, code: "FORBIDDEN_RESOURCE_ACCESS", errMessage: "FORBIDDEN" };
     }
     if (["expired", "void", "replaced"].includes(record.status)) {
-      return { errCode: 1, statusCode: 409, errMessage: "WARRANTY_NOT_ELIGIBLE" };
+      return { errCode: 1, statusCode: 409, code: "WARRANTY_NOT_ELIGIBLE", errMessage: "WARRANTY_NOT_ELIGIBLE" };
     }
 
     const history = Array.isArray(record.claimHistory) ? [...record.claimHistory] : [];

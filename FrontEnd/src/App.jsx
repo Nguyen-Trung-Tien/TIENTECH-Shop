@@ -46,6 +46,7 @@ const App = () => {
   const dispatch = useDispatch();
   const { theme } = useTheme();
   const user = useSelector((state) => state.user.user);
+  const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
 
   useEffect(() => {
     if (user?.id) {
@@ -70,8 +71,13 @@ const App = () => {
 
   useEffect(() => {
     const checkAuth = async () => {
+      if (!user?.id) {
+        dispatch(hydrateGuestCart());
+        dispatch(setInitializing(false));
+        return;
+      }
       try {
-        const res = await getMeApi({ skipAuthRefresh: !user?.id });
+        const res = await getMeApi({ skipAuthRefresh: true });
         if (res.errCode === 0) {
           dispatch(setUser(res.data));
         } else {
@@ -93,7 +99,7 @@ const App = () => {
   const isInitializing = useSelector((state) => state.user.isInitializing);
 
   useEffect(() => {
-    if (isInitializing || !user?.id) return;
+    if (isInitializing || !isAuthenticated || !user?.id) return;
     let isCancelled = false;
 
     const syncCartAfterLogin = async () => {
@@ -133,7 +139,7 @@ const App = () => {
     return () => {
       isCancelled = true;
     };
-  }, [user?.id, isInitializing, dispatch]);
+  }, [user?.id, isAuthenticated, isInitializing, dispatch]);
 
   return (
     <div className="min-h-dvh bg-surface-50 dark:bg-dark-bg text-surface-900 dark:text-dark-text-primary transition-colors duration-300">

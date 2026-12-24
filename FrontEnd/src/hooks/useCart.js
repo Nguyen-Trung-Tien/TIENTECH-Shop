@@ -26,6 +26,7 @@ export const useCart = () => {
   const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.cartItems);
   const userId = useSelector((state) => state.user.user?.id);
+  const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
 
   const cartItemsRef = useRef(cartItems);
   cartItemsRef.current = cartItems;
@@ -43,7 +44,7 @@ export const useCart = () => {
 
   const fetchCart = useCallback(
     async (page = 1, limit = 100) => {
-      if (!userId) {
+      if (!userId || !isAuthenticated) {
         dispatch(hydrateGuestCart());
         return loadGuestCart();
       }
@@ -62,7 +63,7 @@ export const useCart = () => {
         throw err;
       }
     },
-    [dispatch, userId],
+    [dispatch, userId, isAuthenticated],
   );
 
   const handleUpdateQty = useCallback(

@@ -43,6 +43,10 @@ const authenticateToken = async (req, res, next) => {
   if (userId) {
     const { notFound, userStatus, dbError } = await resolveUserStatus(userId);
     if (dbError) {
+      logger.warn(
+        { requestId: req.requestId, userId, path: req.originalUrl },
+        "authenticateToken fail-closed 503 due to auth_database error",
+      );
       return sendError(res, "SERVICE_UNAVAILABLE", 503, [
         { component: "auth_database" },
       ]);
@@ -215,6 +219,10 @@ const checkMaintenanceMode = async (req, res, next) => {
         }
       }
 
+      logger.info(
+        { requestId: req.requestId, path: normalizedPath },
+        "checkMaintenanceMode blocked request with 503",
+      );
       return sendError(res, "SERVICE_UNAVAILABLE", 503, [
         { component: "maintenance" },
       ]);

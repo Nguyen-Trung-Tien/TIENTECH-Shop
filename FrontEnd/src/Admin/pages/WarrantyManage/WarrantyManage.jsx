@@ -16,6 +16,7 @@ import {
   updateAdminWarrantyClaimApi,
   deleteAdminWarrantyApi,
 } from "../../../api/phase1AdminApi";
+import { getAllOrders, getOrderById } from "../../../api/orderApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 
 const STATUS_STYLE = {
@@ -49,14 +50,21 @@ const WarrantyManage = () => {
     }
   }, [searchParams, setSearchParams]);
   const [regForm, setRegForm] = useState({ orderItemId: "", serialOrImei: "", warrantyMonths: 12 });
+  const [orderSearch, setOrderSearch] = useState("");
+  const [selectedOrderId, setSelectedOrderId] = useState("");
 
   const [claimTarget, setClaimTarget] = useState(null);
   const [claimForm, setClaimForm] = useState({ status: "in_repair", note: "", replacementSerial: "" });
   const [historyTarget, setHistoryTarget] = useState(null);
 
-  const { data, isLoading, isFetching, isError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, error: warrantiesError, refetch } = useQuery({
     queryKey: ["admin-warranties", statusFilter, search, page],
     placeholderData: keepPreviousData,
+    retry: (failureCount, err) => {
+      const status = err?.statusCode ?? err?.response?.status;
+      return status === 503 && failureCount < 2;
+    },
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
     queryFn: async () => {
       const res = await getAdminWarrantiesApi({
         page,
@@ -68,6 +76,40 @@ const WarrantyManage = () => {
     },
   });
 
+  const { data: ordersRes, isFetching: ordersLoading } = useQuery({
+    queryKey: ["admin-warranty-orders", orderSearch],
+    enabled: registerOpen,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const res = await getAllOrders(1, 30, orderSearch.trim());
+      const list = res?.data?.orders || res?.data?.items || res?.orders || res?.data || [];
+      return Array.isArray(list) ? list : [];
+    },
+  });
+  const orderOptions = Array.isArray(ordersRes) ? ordersRes : [];
+
+  const { data: selectedOrderDetail, isFetching: orderItemsLoading } = useQuery({
+    queryKey: ["admin-warranty-order-detail", selectedOrderId],
+    enabled: registerOpen && Boolean(selectedOrderId),
+    staleTime: 30_000,
+    queryFn: async () => {
+      const matched = orderOptions.find((o) => String(o.id) === String(selectedOrderId));
+      const embeddedItems = matched?.orderItems || matched?.OrderItems || matched?.items;
+      if (Array.isArray(embeddedItems) && embeddedItems.length > 0) {
+        return embeddedItems;
+      }
+      const res = await getOrderById(selectedOrderId);
+      const orderObj = res?.data?.order || res?.data || res;
+      const items = orderObj?.orderItems || orderObj?.OrderItems || orderObj?.items || [];
+      return Array.isArray(items) ? items : [];
+    },
+  });
+  const orderItemOptions = Array.isArray(selectedOrderDetail) ? selectedOrderDetail : [];
+
+  const warrantiesStatus = warrantiesError?.statusCode ?? warrantiesError?.response?.status;
+  const warrantiesDetails = warrantiesError?.details || warrantiesError?.response?.data?.error?.details || [];
+  const warrantiesComponent = Array.isArray(warrantiesDetails) ? warrantiesDetails[0]?.component : undefined;
+
   const items = data?.items || [];
   const pagination = data?.pagination || { page: 1, totalPages: 1 };
 
@@ -78,9 +120,11 @@ const WarrantyManage = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-warranties"] });
       setRegisterOpen(false);
       setRegForm({ orderItemId: "", serialOrImei: "", warrantyMonths: 12 });
+      setOrderSearch("");
+      setSelectedOrderId("");
     },
     onError: (err) => {
-      showErrorToast(err?.response?.data?.errMessage || t("admin:warranties.toasts.registerError"));
+      showErrorToast(err, t("admin:warranties.toasts.registerError"));
     },
   });
 
@@ -102,7 +146,7 @@ const WarrantyManage = () => {
       setClaimTarget(null);
     },
     onError: (err) => {
-      showErrorToast(err?.response?.data?.errMessage || t("admin:warranties.toasts.updateError"));
+      showErrorToast(err, t("admin:warranties.toasts.updateError"));
     },
   });
 
@@ -204,7 +248,15 @@ const WarrantyManage = () => {
           </div>
         ) : isError ? (
           <div className="p-10 text-center space-y-3">
-            <p className="text-sm text-rose-500">{t("admin:warranties.loadError")}</p>
+            <p className="text-sm text-rose-500">
+              {warrantiesStatus === 503
+                ? warrantiesComponent === "maintenance"
+                  ? t("admin:warranties.error503Maintenance")
+                  : warrantiesComponent === "auth_database"
+                    ? t("admin:warranties.error503AuthDb")
+                    : t("admin:warranties.error503Generic")
+                : t("admin:warranties.loadError")}
+            </p>
             <Button type="button" size="sm" onClick={() => refetch()}>
               {t("admin:warranties.retry")}
             </Button>
@@ -326,23 +378,78 @@ const WarrantyManage = () => {
           className="space-y-3"
         >
           <ModalGuideBanner>
-            {t("admin:warranties.registerModal.guidePrefix")}
-            <strong>orderItemId</strong>
-            {t("admin:warranties.registerModal.guideSuffix")}
+            {t("admin:warranties.registerModal.guidePicker")}
           </ModalGuideBanner>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
-              {t("admin:warranties.registerModal.orderItemIdLabel")} <span className="text-rose-500">*</span>
+              {t("admin:warranties.registerModal.searchOrderLabel")}
             </label>
-            <input
-              type="number"
+            <div className="relative">
+              <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-text-3)]" />
+              <input
+                type="text"
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                placeholder={t("admin:warranties.registerModal.searchOrderPlaceholder")}
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              {t("admin:warranties.registerModal.orderLabel")} <span className="text-rose-500">*</span>
+            </label>
+            <select
               required
-              min={1}
-              placeholder={t("admin:warranties.registerModal.orderItemIdPlaceholder")}
+              value={selectedOrderId}
+              onChange={(e) => {
+                setSelectedOrderId(e.target.value);
+                setRegForm((s) => ({ ...s, orderItemId: "" }));
+              }}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
+            >
+              <option value="">
+                {ordersLoading
+                  ? t("common:loading")
+                  : t("admin:warranties.registerModal.selectOrderPlaceholder")}
+              </option>
+              {orderOptions.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {`${o.orderCode || `#${o.id}`} — ${o.receiverName || o.user?.username || "Khách"}`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
+              {t("admin:warranties.registerModal.orderItemLabel")} <span className="text-rose-500">*</span>
+            </label>
+            <select
+              required
+              disabled={!selectedOrderId || orderItemsLoading}
               value={regForm.orderItemId}
               onChange={(e) => setRegForm((s) => ({ ...s, orderItemId: e.target.value }))}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)]"
-            />
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--adm-border)] bg-[var(--adm-surface-2)] text-[var(--adm-text-1)] disabled:opacity-60"
+            >
+              <option value="">
+                {orderItemsLoading
+                  ? t("common:loading")
+                  : !selectedOrderId
+                    ? t("admin:warranties.registerModal.selectOrderFirst")
+                    : orderItemOptions.length === 0
+                      ? t("admin:warranties.registerModal.noOrderItems")
+                      : t("admin:warranties.registerModal.selectOrderItemPlaceholder")}
+              </option>
+              {orderItemOptions.map((it) => {
+                const productName = it.product?.name || it.productName || `#${it.productId}`;
+                const variantLabel = it.variant?.name || it.variantName || "";
+                return (
+                  <option key={it.id} value={it.id}>
+                    {`${productName}${variantLabel ? ` (${variantLabel})` : ""} × ${it.quantity || 1} — ID: ${it.id}`}
+                  </option>
+                );
+              })}
+            </select>
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)] mb-1">
