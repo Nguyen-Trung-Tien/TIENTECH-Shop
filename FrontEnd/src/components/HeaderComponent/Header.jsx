@@ -336,17 +336,6 @@ function Header() {
             {/* Notification Bell */}
             <NotificationBell />
 
-            {/* Wishlist Icon Button (Desktop/Tablet) */}
-            <Tooltip content={t("nav.wishlist")} side="bottom">
-              <Link
-                to="/wishlist"
-                className="hidden sm:flex size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 transition-colors items-center justify-center group shrink-0"
-                aria-label={t("nav.wishlist")}
-              >
-                <FiHeart className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-            </Tooltip>
-
             {/* Cart Icon Button - Opens CartDrawer */}
             <Tooltip content={t("nav.cart")} side="bottom">
               <button
