@@ -165,15 +165,10 @@ function Header() {
   ];
 
   const utilityLinks = [
-    { name: t("nav.pcBuilder"), path: "/pc-builder", icon: <Cpu className="size-4 text-blue-500" /> },
-    { name: t("nav.tradeIn"), path: "/trade-in", icon: <ArrowLeftRight className="size-4 text-emerald-500" /> },
     { name: t("nav.fortuneProducts"), path: "/fortune-products", icon: <Compass className="size-4 text-violet-500" /> },
-    { name: t("nav.warranty"), path: "/warranty-lookup", icon: <ShieldCheck className="size-4 text-indigo-500" /> },
     { name: t("nav.loyalty"), path: "/loyalty", icon: <Award className="size-4 text-amber-500" /> },
     { name: t("nav.techHub"), path: "/tech-hub", icon: <BookOpen className="size-4 text-cyan-500" /> },
     { name: t("nav.myHub"), path: "/my-hub", icon: <UserCheck className="size-4 text-teal-500" /> },
-    { name: t("nav.supportTickets"), path: "/support-tickets", icon: <Ticket className="size-4 text-rose-500" /> },
-    { name: t("nav.trackOrder"), path: "/track-order", icon: <Truck className="size-4 text-slate-500" /> },
     { name: t("nav.support"), path: "/support", icon: <FiHelpCircle className="size-4 text-slate-500" /> },
   ];
 
@@ -436,35 +431,11 @@ function Header() {
                           <Link
                             to="/admin/dashboard"
                             onClick={() => setIsUserMenuOpen(false)}
-                            className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
+                            className="sm:hidden flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                           >
-                            <FiBox className="size-4 text-blue-500 shrink-0" /> {t("header.adminDashboard")}
+                            <LayoutDashboard className="size-4 text-blue-500 shrink-0" /> {t("header.adminDashboard")}
                           </Link>
                         )}
-
-                        <Link
-                          to="/my-hub"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
-                        >
-                          <ShieldCheck className="size-4 text-indigo-500 shrink-0" /> {t("nav.myHub")}
-                        </Link>
-
-                        <Link
-                          to="/loyalty"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
-                        >
-                          <Award className="size-4 text-amber-500 shrink-0" /> {t("nav.loyalty")}
-                        </Link>
-
-                        <Link
-                          to="/track-order"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
-                        >
-                          <Truck className="size-4 text-slate-400 shrink-0" /> {t("nav.trackOrder")}
-                        </Link>
 
                         <Link
                           to="/profile"
@@ -480,22 +451,6 @@ function Header() {
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
                           <FiShoppingBag className="size-4 text-slate-400 shrink-0" /> {t("header.myOrders")}
-                        </Link>
-
-                        <Link
-                          to="/warranty-lookup"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
-                        >
-                          <ShieldCheck className="size-4 text-slate-400 shrink-0" /> {t("nav.warranty")}
-                        </Link>
-
-                        <Link
-                          to="/trade-in"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
-                        >
-                          <ArrowLeftRight className="size-4 text-slate-400 shrink-0" /> {t("nav.tradeIn")}
                         </Link>
 
                         <Link
