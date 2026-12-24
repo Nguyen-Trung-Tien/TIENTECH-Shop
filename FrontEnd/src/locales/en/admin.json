@@ -422,7 +422,15 @@
       "all": "All",
       "products": "Products",
       "orders": "Orders",
-      "users": "Customers"
+      "users": "Customers",
+      "warranties": "Warranties",
+      "vouchers": "Vouchers",
+      "articles": "Articles",
+      "brands": "Brands",
+      "categories": "Categories",
+      "invoices": "VAT Invoices",
+      "tickets": "Support Tickets",
+      "tradeIns": "Trade-In"
     },
     "matchedProducts": "Matching products",
     "viewInInventory": "View in inventory",
@@ -463,6 +471,42 @@
       "vouchers": {
         "label": "Vouchers",
         "desc": "Configure promotional campaigns"
+      },
+      "warranties": {
+        "label": "E-Warranties",
+        "desc": "Activate & track Serial/IMEI"
+      },
+      "tradeIn": {
+        "label": "Trade-In",
+        "desc": "Quote & approve Trade-In requests"
+      },
+      "invoices": {
+        "label": "VAT Invoices",
+        "desc": "Manage electronic invoice requests"
+      },
+      "contacts": {
+        "label": "Support Tickets",
+        "desc": "Respond to customer inquiries"
+      },
+      "liveChat": {
+        "label": "Live Chat",
+        "desc": "Real-time customer support console"
+      },
+      "articles": {
+        "label": "Tech Hub Articles",
+        "desc": "Manage news & technical guides"
+      },
+      "inventory": {
+        "label": "Inventory",
+        "desc": "Stock logs & adjustments"
+      },
+      "loyalty": {
+        "label": "Loyalty Program",
+        "desc": "Manage points & rewards"
+      },
+      "settings": {
+        "label": "System Settings",
+        "desc": "Store config & maintenance mode"
       }
     }
   },
@@ -1271,8 +1315,17 @@
     "groups": {
       "products": "Products",
       "orders": "Orders",
-      "users": "Customers & Accounts"
+      "users": "Customers & Accounts",
+      "warranties": "Warranties (IMEI / Serial)",
+      "vouchers": "Vouchers",
+      "articles": "Tech Hub Articles",
+      "brands": "Brands",
+      "categories": "Categories",
+      "invoices": "VAT Invoices",
+      "tickets": "Support Tickets",
+      "tradeIns": "Trade-In"
     },
+    "backToStore": "Back to Storefront",
     "stockLabel": "Stock: {{count}}",
     "exportReportLabel": "Export Revenue Report (.xlsx)",
     "exportGenerating": "Generating revenue report...",

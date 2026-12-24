@@ -422,7 +422,15 @@
       "all": "Tất cả",
       "products": "Sản phẩm",
       "orders": "Đơn hàng",
-      "users": "Khách hàng"
+      "users": "Khách hàng",
+      "warranties": "Bảo hành",
+      "vouchers": "Mã giảm giá",
+      "articles": "Bài viết",
+      "brands": "Thương hiệu",
+      "categories": "Danh mục",
+      "invoices": "Hóa đơn VAT",
+      "tickets": "Phiếu hỗ trợ",
+      "tradeIns": "Thu cũ đổi mới"
     },
     "matchedProducts": "Sản phẩm phù hợp",
     "viewInInventory": "Xem trong kho",
@@ -463,6 +471,42 @@
       "vouchers": {
         "label": "Mã giảm giá",
         "desc": "Thiết lập chiến dịch khuyến mãi"
+      },
+      "warranties": {
+        "label": "Bảo hành điện tử",
+        "desc": "Kích hoạt & tra cứu Serial/IMEI"
+      },
+      "tradeIn": {
+        "label": "Thu cũ đổi mới",
+        "desc": "Định giá & duyệt yêu cầu Trade-In"
+      },
+      "invoices": {
+        "label": "Hóa đơn VAT",
+        "desc": "Quản lý yêu cầu xuất hóa đơn điện tử"
+      },
+      "contacts": {
+        "label": "Phiếu hỗ trợ",
+        "desc": "Phản hồi yêu cầu & khiếu nại khách"
+      },
+      "liveChat": {
+        "label": "Live Chat",
+        "desc": "Tư vấn trực tuyến thời gian thực"
+      },
+      "articles": {
+        "label": "Bài viết Tech Hub",
+        "desc": "Quản lý tin tức & hướng dẫn kỹ thuật"
+      },
+      "inventory": {
+        "label": "Kho hàng",
+        "desc": "Nhật ký nhập xuất & điều chỉnh tồn"
+      },
+      "loyalty": {
+        "label": "Khách hàng thân thiết",
+        "desc": "Quản lý điểm thưởng & đổi quà"
+      },
+      "settings": {
+        "label": "Cài đặt hệ thống",
+        "desc": "Cấu hình cửa hàng & chế độ bảo trì"
       }
     }
   },
@@ -1271,8 +1315,17 @@
     "groups": {
       "products": "Sản phẩm",
       "orders": "Đơn hàng",
-      "users": "Khách hàng & Tài khoản"
+      "users": "Khách hàng & Tài khoản",
+      "warranties": "Bảo hành (IMEI / Serial)",
+      "vouchers": "Mã giảm giá",
+      "articles": "Bài viết Tech Hub",
+      "brands": "Thương hiệu",
+      "categories": "Danh mục",
+      "invoices": "Hóa đơn VAT",
+      "tickets": "Phiếu hỗ trợ",
+      "tradeIns": "Thu cũ đổi mới"
     },
+    "backToStore": "Về cửa hàng (Storefront)",
     "stockLabel": "Tồn kho: {{count}}",
     "exportReportLabel": "Xuất báo cáo doanh thu (.xlsx)",
     "exportGenerating": "Đang tạo file báo cáo doanh thu...",

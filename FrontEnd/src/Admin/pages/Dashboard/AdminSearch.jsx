@@ -15,6 +15,17 @@ import {
   Clock,
   Loader2,
   Compass,
+  ShieldCheck,
+  ArrowLeftRight,
+  Receipt,
+  MessageSquareText,
+  Newspaper,
+  Tag,
+  FolderTree,
+  Boxes,
+  Settings,
+  Award,
+  Headphones,
 } from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import MediaThumb from "../../components/MediaThumb";
@@ -81,6 +92,69 @@ const getQuickModules = (t) => [
     desc: t("search.modules.vouchers.desc"),
     icon: TicketPercent,
     tone: "text-[var(--adm-accent)] bg-[var(--adm-accent-soft)]",
+  },
+  {
+    to: "/admin/warranties",
+    label: t("search.modules.warranties.label"),
+    desc: t("search.modules.warranties.desc"),
+    icon: ShieldCheck,
+    tone: "text-[var(--adm-emerald)] bg-[var(--adm-emerald-soft)]",
+  },
+  {
+    to: "/admin/trade-in",
+    label: t("search.modules.tradeIn.label"),
+    desc: t("search.modules.tradeIn.desc"),
+    icon: ArrowLeftRight,
+    tone: "text-[var(--adm-sky)] bg-[var(--adm-sky-soft)]",
+  },
+  {
+    to: "/admin/invoices",
+    label: t("search.modules.invoices.label"),
+    desc: t("search.modules.invoices.desc"),
+    icon: Receipt,
+    tone: "text-[var(--adm-amber)] bg-[var(--adm-amber-soft)]",
+  },
+  {
+    to: "/admin/contacts",
+    label: t("search.modules.contacts.label"),
+    desc: t("search.modules.contacts.desc"),
+    icon: MessageSquareText,
+    tone: "text-[var(--adm-rose)] bg-[var(--adm-rose-soft)]",
+  },
+  {
+    to: "/admin/live-chat",
+    label: t("search.modules.liveChat.label"),
+    desc: t("search.modules.liveChat.desc"),
+    icon: Headphones,
+    tone: "text-[var(--adm-accent)] bg-[var(--adm-accent-soft)]",
+  },
+  {
+    to: "/admin/articles",
+    label: t("search.modules.articles.label"),
+    desc: t("search.modules.articles.desc"),
+    icon: Newspaper,
+    tone: "text-[var(--adm-sky)] bg-[var(--adm-sky-soft)]",
+  },
+  {
+    to: "/admin/inventory",
+    label: t("search.modules.inventory.label"),
+    desc: t("search.modules.inventory.desc"),
+    icon: Boxes,
+    tone: "text-[var(--adm-amber)] bg-[var(--adm-amber-soft)]",
+  },
+  {
+    to: "/admin/loyalty",
+    label: t("search.modules.loyalty.label"),
+    desc: t("search.modules.loyalty.desc"),
+    icon: Award,
+    tone: "text-[var(--adm-emerald)] bg-[var(--adm-emerald-soft)]",
+  },
+  {
+    to: "/admin/settings",
+    label: t("search.modules.settings.label"),
+    desc: t("search.modules.settings.desc"),
+    icon: Settings,
+    tone: "text-[var(--adm-text-2)] bg-[var(--adm-surface-2)]",
   },
 ];
 
@@ -359,18 +433,53 @@ const AdminSearch = () => {
   const prodCount = results?.products?.length || 0;
   const orderCount = results?.orders?.length || 0;
   const userCount = results?.users?.length || 0;
-  const totalCount = prodCount + orderCount + userCount;
+  const warrantyCount = results?.warranties?.length || 0;
+  const voucherCount = results?.vouchers?.length || 0;
+  const articleCount = results?.articles?.length || 0;
+  const brandCount = results?.brands?.length || 0;
+  const categoryCount = results?.categories?.length || 0;
+  const invoiceCount = results?.invoices?.length || 0;
+  const ticketCount = results?.tickets?.length || 0;
+  const tradeInCount = results?.tradeIns?.length || 0;
+  const totalCount =
+    prodCount +
+    orderCount +
+    userCount +
+    warrantyCount +
+    voucherCount +
+    articleCount +
+    brandCount +
+    categoryCount +
+    invoiceCount +
+    ticketCount +
+    tradeInCount;
 
   const tabs = [
     { id: "all", label: t("search.tabs.all"), count: totalCount },
     { id: "products", label: t("search.tabs.products"), count: prodCount, icon: FiPackage },
     { id: "orders", label: t("search.tabs.orders"), count: orderCount, icon: FiShoppingBag },
     { id: "users", label: t("search.tabs.users"), count: userCount, icon: FiUsers },
+    ...(warrantyCount > 0 ? [{ id: "warranties", label: t("search.tabs.warranties"), count: warrantyCount, icon: ShieldCheck }] : []),
+    ...(voucherCount > 0 ? [{ id: "vouchers", label: t("search.tabs.vouchers"), count: voucherCount, icon: TicketPercent }] : []),
+    ...(articleCount > 0 ? [{ id: "articles", label: t("search.tabs.articles"), count: articleCount, icon: Newspaper }] : []),
+    ...(brandCount > 0 ? [{ id: "brands", label: t("search.tabs.brands"), count: brandCount, icon: Tag }] : []),
+    ...(categoryCount > 0 ? [{ id: "categories", label: t("search.tabs.categories"), count: categoryCount, icon: FolderTree }] : []),
+    ...(invoiceCount > 0 ? [{ id: "invoices", label: t("search.tabs.invoices"), count: invoiceCount, icon: Receipt }] : []),
+    ...(ticketCount > 0 ? [{ id: "tickets", label: t("search.tabs.tickets"), count: ticketCount, icon: MessageSquareText }] : []),
+    ...(tradeInCount > 0 ? [{ id: "tradeIns", label: t("search.tabs.tradeIns"), count: tradeInCount, icon: ArrowLeftRight }] : []),
   ];
 
   const showProducts = activeTab === "all" || activeTab === "products";
   const showOrders = activeTab === "all" || activeTab === "orders";
   const showUsers = activeTab === "all" || activeTab === "users";
+  const showWarranties = activeTab === "all" || activeTab === "warranties";
+  const showVouchers = activeTab === "all" || activeTab === "vouchers";
+  const showArticles = activeTab === "all" || activeTab === "articles";
+  const showBrands = activeTab === "all" || activeTab === "brands";
+  const showCategories = activeTab === "all" || activeTab === "categories";
+  const showInvoices = activeTab === "all" || activeTab === "invoices";
+  const showTickets = activeTab === "all" || activeTab === "tickets";
+  const showTradeIns = activeTab === "all" || activeTab === "tradeIns";
 
   const showDropdown =
     dropdownOpen &&
@@ -1007,6 +1116,53 @@ const AdminSearch = () => {
               </div>
             </section>
           )}
+
+          {/* Extra Matched Entities */}
+          {[
+            { show: showWarranties, count: warrantyCount, list: results?.warranties, title: t("search.tabs.warranties"), icon: ShieldCheck, path: (x) => `/admin/warranties?search=${encodeURIComponent(x.serialOrImei || "")}`, primary: (x) => x.serialOrImei, secondary: (x) => `${x.status} • #${x.orderId}` },
+            { show: showVouchers, count: voucherCount, list: results?.vouchers, title: t("search.tabs.vouchers"), icon: TicketPercent, path: (x) => `/admin/vouchers?search=${encodeURIComponent(x.code || "")}`, primary: (x) => x.code, secondary: (x) => x.name || x.type },
+            { show: showArticles, count: articleCount, list: results?.articles, title: t("search.tabs.articles"), icon: Newspaper, path: (x) => `/admin/articles?search=${encodeURIComponent(x.title || "")}`, primary: (x) => x.title, secondary: (x) => `${x.category} • ${x.status}` },
+            { show: showBrands, count: brandCount, list: results?.brands, title: t("search.tabs.brands"), icon: Tag, path: (x) => `/admin/brands?search=${encodeURIComponent(x.name || "")}`, primary: (x) => x.name, secondary: (x) => x.slug },
+            { show: showCategories, count: categoryCount, list: results?.categories, title: t("search.tabs.categories"), icon: FolderTree, path: (x) => `/admin/categories?search=${encodeURIComponent(x.name || "")}`, primary: (x) => x.name, secondary: (x) => x.slug },
+            { show: showInvoices, count: invoiceCount, list: results?.invoices, title: t("search.tabs.invoices"), icon: Receipt, path: (x) => `/admin/invoices?search=${encodeURIComponent(x.taxCode || "")}`, primary: (x) => x.companyName, secondary: (x) => `${x.taxCode} • ${x.status}` },
+            { show: showTickets, count: ticketCount, list: results?.tickets, title: t("search.tabs.tickets"), icon: MessageSquareText, path: (x) => `/admin/contacts?search=${encodeURIComponent(x.ticketCode || "")}`, primary: (x) => x.subject, secondary: (x) => `${x.ticketCode} • ${x.name}` },
+            { show: showTradeIns, count: tradeInCount, list: results?.tradeIns, title: t("search.tabs.tradeIns"), icon: ArrowLeftRight, path: (x) => `/admin/trade-in?search=${encodeURIComponent(x.requestCode || "")}`, primary: (x) => x.deviceModel, secondary: (x) => `${x.requestCode} • ${x.customerName}` },
+          ]
+            .filter((g) => g.show && g.count > 0)
+            .map((g) => {
+              const GroupIcon = g.icon;
+              return (
+                <section key={g.title} className="space-y-3">
+                  <div className="flex items-center justify-between px-1">
+                    <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--adm-text-1)]">
+                      <GroupIcon className="size-4 text-[var(--adm-accent)]" />
+                      <span>{g.title}</span>
+                      <span className="text-xs adm-mono text-[var(--adm-text-3)]">({g.count})</span>
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {g.list.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => navigate(g.path(item))}
+                        className="adm-panel p-4 text-left flex items-center justify-between gap-3 hover:-translate-y-0.5 hover:border-[var(--adm-accent-border)] transition-all cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[var(--adm-text-1)] truncate">
+                            <HighlightText text={g.primary(item)} keyword={trimmedQuery} />
+                          </p>
+                          <p className="text-xs text-[var(--adm-text-3)] truncate">
+                            {g.secondary(item)}
+                          </p>
+                        </div>
+                        <ArrowRight className="size-4 text-[var(--adm-text-3)] shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
         </div>
       )}
     </AdminPageShell>

@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { setAppLanguage } from "../../i18n";
+import { isStaffRole } from "../../utils/rbac";
 import {
   ShoppingBag,
   Layers,
@@ -14,6 +16,21 @@ import {
   ClipboardList,
   User,
   Sparkles,
+  LayoutDashboard,
+  Zap,
+  Cpu,
+  ShieldCheck,
+  ArrowLeftRight,
+  Truck,
+  BookOpen,
+  Award,
+  Ticket,
+  UserCheck,
+  HelpCircle,
+  Receipt,
+  Compass,
+  Phone,
+  Info,
 } from "lucide-react";
 import CommandPalette, {
   CommandGroup,
@@ -34,6 +51,7 @@ const StorefrontCommandPalette = ({
   const { t, i18n } = useTranslation("common");
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const user = useSelector((state) => state.user.user);
 
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState([]);
@@ -190,6 +208,17 @@ const StorefrontCommandPalette = ({
       </CommandGroup>
 
       <CommandGroup heading={t("commandPalette.groups.navigation")}>
+        {user && isStaffRole(user.role) && (
+          <CommandItem
+            value="nav-admin-dashboard"
+            keywords={["admin", "dashboard", "quan tri", "panel"]}
+            icon={LayoutDashboard}
+            badge="Admin"
+            onSelect={() => runAndClose(() => navigate("/admin/dashboard"))}
+          >
+            <span>{t("header.adminDashboard")}</span>
+          </CommandItem>
+        )}
         <CommandItem
           value="nav-products"
           keywords={["products", "san pham", "shop"]}
@@ -197,6 +226,118 @@ const StorefrontCommandPalette = ({
           onSelect={() => runAndClose(() => navigate("/product-list"))}
         >
           <span>{t("nav.products")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-flash-sale"
+          keywords={["flash sale", "khuyen mai", "giam gia", "deal"]}
+          icon={Zap}
+          onSelect={() => runAndClose(() => navigate("/flash-sale"))}
+        >
+          <span>{t("nav.flashSale")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-pc-builder"
+          keywords={["pc builder", "build pc", "cau hinh"]}
+          icon={Cpu}
+          onSelect={() => runAndClose(() => navigate("/pc-builder"))}
+        >
+          <span>{t("nav.pcBuilder")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-warranty-lookup"
+          keywords={["warranty", "imei", "serial", "bao hanh"]}
+          icon={ShieldCheck}
+          onSelect={() => runAndClose(() => navigate("/warranty-lookup"))}
+        >
+          <span>{t("nav.warranty")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-trade-in"
+          keywords={["trade in", "thu cu", "doi moi"]}
+          icon={ArrowLeftRight}
+          onSelect={() => runAndClose(() => navigate("/trade-in"))}
+        >
+          <span>{t("nav.tradeIn")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-track-order"
+          keywords={["track order", "theo doi", "van chuyen"]}
+          icon={Truck}
+          onSelect={() => runAndClose(() => navigate("/track-order"))}
+        >
+          <span>{t("nav.trackOrder")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-tech-hub"
+          keywords={["tech hub", "blog", "article", "tin tuc"]}
+          icon={BookOpen}
+          onSelect={() => runAndClose(() => navigate("/tech-hub"))}
+        >
+          <span>{t("nav.techHub")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-loyalty"
+          keywords={["loyalty", "diem thuong", "hang thanh vien"]}
+          icon={Award}
+          onSelect={() => runAndClose(() => navigate("/loyalty"))}
+        >
+          <span>{t("nav.loyalty")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-my-hub"
+          keywords={["my hub", "khach hang", "trung tam"]}
+          icon={UserCheck}
+          onSelect={() => runAndClose(() => navigate("/my-hub"))}
+        >
+          <span>{t("nav.myHub")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-support-tickets"
+          keywords={["ticket", "support", "ho tro", "khieu nai"]}
+          icon={Ticket}
+          onSelect={() => runAndClose(() => navigate("/support-tickets"))}
+        >
+          <span>{t("nav.supportTickets")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-my-invoices"
+          keywords={["invoice", "vat", "hoa don", "tax"]}
+          icon={Receipt}
+          onSelect={() => runAndClose(() => navigate("/my-invoices"))}
+        >
+          <span>{t("nav.myInvoices", { defaultValue: "Hóa đơn VAT của tôi" })}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-fortune-products"
+          keywords={["fortune", "phong thuy", "van menh", "ai"]}
+          icon={Compass}
+          onSelect={() => runAndClose(() => navigate("/fortune-products"))}
+        >
+          <span>{t("nav.fortuneProducts")}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-contact"
+          keywords={["contact", "lien he", "hotline"]}
+          icon={Phone}
+          onSelect={() => runAndClose(() => navigate("/contact"))}
+        >
+          <span>{t("nav.contact", { defaultValue: "Liên hệ" })}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-about"
+          keywords={["about", "gioi thieu", "tientech"]}
+          icon={Info}
+          onSelect={() => runAndClose(() => navigate("/about"))}
+        >
+          <span>{t("nav.about", { defaultValue: "Giới thiệu" })}</span>
+        </CommandItem>
+        <CommandItem
+          value="nav-support"
+          keywords={["help", "faq", "huong dan", "ho tro"]}
+          icon={HelpCircle}
+          onSelect={() => runAndClose(() => navigate("/support"))}
+        >
+          <span>{t("nav.support")}</span>
         </CommandItem>
         <CommandItem
           value="nav-cart"

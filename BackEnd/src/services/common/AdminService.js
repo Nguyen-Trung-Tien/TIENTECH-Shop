@@ -449,9 +449,44 @@ const exportRevenueExcel = async () => {
 
 const globalSearch = async (query) => {
   const q = (query || "").trim();
-  if (!q) return { errCode: 0, data: { products: [], orders: [], users: [] } };
+  const emptyResult = {
+    products: [],
+    orders: [],
+    users: [],
+    warranties: [],
+    vouchers: [],
+    articles: [],
+    brands: [],
+    categories: [],
+    invoices: [],
+    tickets: [],
+    tradeIns: [],
+  };
+  if (!q) return { errCode: 0, data: emptyResult };
 
-  const [products, orders, users] = await Promise.all([
+  const safeFindAll = (model, options) => {
+    if (!model || typeof model.findAll !== "function") {
+      return Promise.resolve([]);
+    }
+    return model.findAll(options).catch((err) => {
+      logger.warn({ err: err?.message }, "globalSearch partial entity error");
+      return [];
+    });
+  };
+
+  const [
+    products,
+    orders,
+    users,
+    warranties,
+    vouchers,
+    articles,
+    brands,
+    categories,
+    invoices,
+    tickets,
+    tradeIns,
+  ] = await Promise.all([
     db.Product.findAll({
       where: {
         [Op.or]: [
@@ -485,7 +520,7 @@ const globalSearch = async (query) => {
           model: db.User,
           as: "user",
           attributes: ["username", "email", "phone"],
-          required: false
+          required: false,
         },
       ],
       attributes: ["id", "orderCode", "totalPrice", "status", "createdAt"],
@@ -501,6 +536,96 @@ const globalSearch = async (query) => {
         ],
       },
       attributes: ["id", "username", "email", "phone", "role", "isActive"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.WarrantyRecord, {
+      where: { serialOrImei: { [Op.like]: `%${q}%` } },
+      attributes: ["id", "serialOrImei", "status", "orderId", "expiresAt"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.Voucher, {
+      where: {
+        [Op.or]: [
+          { code: { [Op.like]: `%${q}%` } },
+          { name: { [Op.like]: `%${q}%` } },
+          { description: { [Op.like]: `%${q}%` } },
+        ],
+      },
+      attributes: ["id", "code", "name", "type", "value", "isActive"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.Article, {
+      where: {
+        [Op.or]: [
+          { title: { [Op.like]: `%${q}%` } },
+          { slug: { [Op.like]: `%${q}%` } },
+          { summary: { [Op.like]: `%${q}%` } },
+        ],
+      },
+      attributes: ["id", "title", "slug", "category", "status", "publishedAt"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.Brand, {
+      where: {
+        [Op.or]: [
+          { name: { [Op.like]: `%${q}%` } },
+          { slug: { [Op.like]: `%${q}%` } },
+        ],
+      },
+      attributes: ["id", "name", "slug", "image"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.Category, {
+      where: {
+        [Op.or]: [
+          { name: { [Op.like]: `%${q}%` } },
+          { slug: { [Op.like]: `%${q}%` } },
+        ],
+      },
+      attributes: ["id", "name", "slug", "image"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.OrderInvoice, {
+      where: {
+        [Op.or]: [
+          { companyName: { [Op.like]: `%${q}%` } },
+          { taxCode: { [Op.like]: `%${q}%` } },
+          { invoiceEmail: { [Op.like]: `%${q}%` } },
+        ],
+      },
+      attributes: ["id", "orderId", "companyName", "taxCode", "status"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.ContactTicket, {
+      where: {
+        [Op.or]: [
+          { ticketCode: { [Op.like]: `%${q}%` } },
+          { name: { [Op.like]: `%${q}%` } },
+          { email: { [Op.like]: `%${q}%` } },
+          { subject: { [Op.like]: `%${q}%` } },
+        ],
+      },
+      attributes: ["id", "ticketCode", "name", "email", "subject", "status"],
+      limit: 5,
+    }),
+
+    safeFindAll(db.TradeInRequest, {
+      where: {
+        [Op.or]: [
+          { requestCode: { [Op.like]: `%${q}%` } },
+          { customerName: { [Op.like]: `%${q}%` } },
+          { customerPhone: { [Op.like]: `%${q}%` } },
+          { deviceModel: { [Op.like]: `%${q}%` } },
+        ],
+      },
+      attributes: ["id", "requestCode", "customerName", "deviceModel", "status"],
       limit: 5,
     }),
   ]);
@@ -523,6 +648,14 @@ const globalSearch = async (query) => {
       products: formattedProducts,
       orders,
       users,
+      warranties,
+      vouchers,
+      articles,
+      brands,
+      categories,
+      invoices,
+      tickets,
+      tradeIns,
     },
   };
 };

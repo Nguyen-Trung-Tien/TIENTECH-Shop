@@ -620,7 +620,21 @@
     "openSearch": "Open Quick Command / Search",
     "showShortcuts": "Show Keyboard Shortcuts",
     "closeModal": "Close Modal / Drawer / Palette",
-    "printInvoice": "Print Order Invoice"
+    "printInvoice": "Print Order Invoice",
+    "goHome": "Go to Storefront Home",
+    "goAdminDashboard": "Open Admin Dashboard (Staff/Admin)",
+    "goOrders": "Go to Orders",
+    "goProducts": "Go to Products",
+    "goWarranty": "Go to Warranties",
+    "goCartOrContacts": "Cart (Customer) / Support Tickets (Admin)",
+    "goFlashSaleOrChat": "Flash Sale (Customer) / Live Chat (Admin)",
+    "goSupportOrSettings": "Support Tickets (Customer) / Settings (Admin)",
+    "goVouchers": "Manage Vouchers (Staff/Admin)"
+  },
+  "quickDock": {
+    "ariaLabel": "Quick shortcuts bar",
+    "expand": "Expand shortcuts",
+    "collapse": "Collapse shortcuts"
   },
   "pricePrediction": {
     "title": "AI Price Analytics",

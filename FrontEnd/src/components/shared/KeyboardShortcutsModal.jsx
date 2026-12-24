@@ -28,8 +28,13 @@ const KeyboardShortcutsModal = () => {
         setOpen((prev) => !prev);
       }
     };
+    const handleOpen = () => setOpen(true);
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("tientech:open_shortcuts", handleOpen);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("tientech:open_shortcuts", handleOpen);
+    };
   }, []);
 
   const shortcuts = [
@@ -49,6 +54,42 @@ const KeyboardShortcutsModal = () => {
     {
       keys: ["Ctrl", "P"],
       label: t("shortcuts.printInvoice"),
+    },
+    {
+      keys: ["G", "H"],
+      label: t("shortcuts.goHome"),
+    },
+    {
+      keys: ["G", "D"],
+      label: t("shortcuts.goAdminDashboard"),
+    },
+    {
+      keys: ["G", "O"],
+      label: t("shortcuts.goOrders"),
+    },
+    {
+      keys: ["G", "P"],
+      label: t("shortcuts.goProducts"),
+    },
+    {
+      keys: ["G", "W"],
+      label: t("shortcuts.goWarranty"),
+    },
+    {
+      keys: ["G", "C"],
+      label: t("shortcuts.goCartOrContacts"),
+    },
+    {
+      keys: ["G", "F"],
+      label: t("shortcuts.goFlashSaleOrChat"),
+    },
+    {
+      keys: ["G", "S"],
+      label: t("shortcuts.goSupportOrSettings"),
+    },
+    {
+      keys: ["G", "V"],
+      label: t("shortcuts.goVouchers"),
     },
   ];
 

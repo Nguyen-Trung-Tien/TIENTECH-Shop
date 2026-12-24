@@ -16,6 +16,13 @@ import {
   ShieldCheck,
   DatabaseZap,
   RefreshCw,
+  Store,
+  Tag,
+  Receipt,
+  MessageSquareText,
+  ArrowLeftRight,
+  Newspaper,
+  FolderTree,
 } from "lucide-react";
 import CommandPalette, {
   CommandGroup,
@@ -34,13 +41,27 @@ import { getAdminDomains, filterAdminDomainsByRole } from "../../config/adminNav
 import { useSelector } from "react-redux";
 import { hasPermission, isAdminRole, PERMISSIONS } from "../../../utils/rbac";
 
+const EMPTY_SEARCH_RESULTS = {
+  products: [],
+  orders: [],
+  users: [],
+  warranties: [],
+  vouchers: [],
+  articles: [],
+  brands: [],
+  categories: [],
+  invoices: [],
+  tickets: [],
+  tradeIns: [],
+};
+
 const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
   const { t, i18n } = useTranslation(["common", "admin"]);
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
 
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState({ products: [], orders: [], users: [] });
+  const [results, setResults] = useState(EMPTY_SEARCH_RESULTS);
   const [isLoading, setIsLoading] = useState(false);
 
   const navItems = useMemo(() => {
@@ -62,7 +83,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
   useEffect(() => {
     if (!isOpen) return;
     setQuery("");
-    setResults({ products: [], orders: [], users: [] });
+    setResults(EMPTY_SEARCH_RESULTS);
     setIsLoading(false);
   }, [isOpen]);
 
@@ -70,7 +91,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
     () =>
       debounce(async (val) => {
         if (!val.trim()) {
-          setResults({ products: [], orders: [], users: [] });
+          setResults(EMPTY_SEARCH_RESULTS);
           setIsLoading(false);
           return;
         }
@@ -81,10 +102,18 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
               products: res.data?.products || [],
               orders: res.data?.orders || [],
               users: res.data?.users || [],
+              warranties: res.data?.warranties || [],
+              vouchers: res.data?.vouchers || [],
+              articles: res.data?.articles || [],
+              brands: res.data?.brands || [],
+              categories: res.data?.categories || [],
+              invoices: res.data?.invoices || [],
+              tickets: res.data?.tickets || [],
+              tradeIns: res.data?.tradeIns || [],
             });
           }
         } catch {
-          setResults({ products: [], orders: [], users: [] });
+          setResults(EMPTY_SEARCH_RESULTS);
         } finally {
           setIsLoading(false);
         }
@@ -98,7 +127,7 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       setIsLoading(true);
       debouncedSearch(val);
     } else {
-      setResults({ products: [], orders: [], users: [] });
+      setResults(EMPTY_SEARCH_RESULTS);
       setIsLoading(false);
     }
   };
@@ -222,6 +251,163 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
                   {u.username || u.email}
                 </p>
                 <p className="text-xs text-[var(--adm-text-3)] truncate">{u.email}</p>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.warranties.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.warranties")}>
+          {results.warranties.map((w) => (
+            <CommandItem
+              key={`admin-warranty-${w.id}`}
+              value={`warranty-${w.id}-${w.serialOrImei}`}
+              icon={ShieldCheck}
+              badge={w.status}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/warranties?search=${encodeURIComponent(w.serialOrImei || "")}`))
+              }
+            >
+              <div className="min-w-0">
+                <p className="truncate font-medium text-[var(--adm-text-1)] adm-mono">{w.serialOrImei}</p>
+                <p className="text-xs text-[var(--adm-text-3)] truncate">#{w.orderId}</p>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.vouchers.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.vouchers")}>
+          {results.vouchers.map((v) => (
+            <CommandItem
+              key={`admin-voucher-${v.id}`}
+              value={`voucher-${v.id}-${v.code}`}
+              icon={TicketPercent}
+              badge={v.code}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/vouchers?search=${encodeURIComponent(v.code || "")}`))
+              }
+            >
+              <div className="min-w-0">
+                <p className="truncate font-medium text-[var(--adm-text-1)]">{v.name || v.code}</p>
+                <p className="text-xs text-[var(--adm-text-3)] truncate">{v.type}</p>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.articles.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.articles")}>
+          {results.articles.map((a) => (
+            <CommandItem
+              key={`admin-article-${a.id}`}
+              value={`article-${a.id}-${a.title}`}
+              icon={Newspaper}
+              badge={a.status}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/articles?search=${encodeURIComponent(a.title || "")}`))
+              }
+            >
+              <p className="truncate font-medium text-[var(--adm-text-1)]">{a.title}</p>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.brands.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.brands")}>
+          {results.brands.map((b) => (
+            <CommandItem
+              key={`admin-brand-${b.id}`}
+              value={`brand-${b.id}-${b.name}`}
+              icon={Tag}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/brands?search=${encodeURIComponent(b.name || "")}`))
+              }
+            >
+              <p className="truncate font-medium text-[var(--adm-text-1)]">{b.name}</p>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.categories.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.categories")}>
+          {results.categories.map((c) => (
+            <CommandItem
+              key={`admin-category-${c.id}`}
+              value={`category-${c.id}-${c.name}`}
+              icon={FolderTree}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/categories?search=${encodeURIComponent(c.name || "")}`))
+              }
+            >
+              <p className="truncate font-medium text-[var(--adm-text-1)]">{c.name}</p>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.invoices.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.invoices")}>
+          {results.invoices.map((inv) => (
+            <CommandItem
+              key={`admin-invoice-${inv.id}`}
+              value={`invoice-${inv.id}-${inv.taxCode}`}
+              icon={Receipt}
+              badge={inv.status}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/invoices?search=${encodeURIComponent(inv.taxCode || inv.companyName || "")}`))
+              }
+            >
+              <div className="min-w-0">
+                <p className="truncate font-medium text-[var(--adm-text-1)]">{inv.companyName}</p>
+                <p className="text-xs text-[var(--adm-text-3)] adm-mono">{inv.taxCode}</p>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.tickets.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.tickets")}>
+          {results.tickets.map((tk) => (
+            <CommandItem
+              key={`admin-ticket-${tk.id}`}
+              value={`ticket-${tk.id}-${tk.ticketCode}`}
+              icon={MessageSquareText}
+              badge={tk.status}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/contacts?search=${encodeURIComponent(tk.ticketCode || "")}`))
+              }
+            >
+              <div className="min-w-0">
+                <p className="truncate font-medium text-[var(--adm-text-1)]">{tk.subject}</p>
+                <p className="text-xs text-[var(--adm-text-3)] truncate">{tk.ticketCode} — {tk.name}</p>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+
+      {results.tradeIns.length > 0 && (
+        <CommandGroup heading={t("admin:commandPalette.groups.tradeIns")}>
+          {results.tradeIns.map((ti) => (
+            <CommandItem
+              key={`admin-tradein-${ti.id}`}
+              value={`tradein-${ti.id}-${ti.requestCode}`}
+              icon={ArrowLeftRight}
+              badge={ti.status}
+              onSelect={() =>
+                runAndClose(() => navigate(`/admin/trade-in?search=${encodeURIComponent(ti.requestCode || "")}`))
+              }
+            >
+              <div className="min-w-0">
+                <p className="truncate font-medium text-[var(--adm-text-1)]">{ti.deviceModel}</p>
+                <p className="text-xs text-[var(--adm-text-3)] truncate">{ti.requestCode} — {ti.customerName}</p>
               </div>
             </CommandItem>
           ))}
@@ -356,6 +542,22 @@ const CommandPaletteModal = ({ isOpen, onClose, theme, toggleTheme }) => {
       )}
 
       <CommandGroup heading={t("commandPalette.groups.quickActions")}>
+        <CommandItem
+          value="admin-action-global-search-page"
+          keywords={["search", "global", "tim kiem", "toan cuc"]}
+          icon={FileText}
+          onSelect={() => runAndClose(() => navigate("/admin/search"))}
+        >
+          <span>{t("admin:search.title")}</span>
+        </CommandItem>
+        <CommandItem
+          value="admin-action-back-storefront"
+          keywords={["store", "home", "shop", "storefront", "cua hang", "trang chu"]}
+          icon={Store}
+          onSelect={() => runAndClose(() => navigate("/"))}
+        >
+          <span>{t("admin:commandPalette.backToStore")}</span>
+        </CommandItem>
         <CommandItem
           value="admin-action-theme"
           keywords={["theme", "dark", "light"]}

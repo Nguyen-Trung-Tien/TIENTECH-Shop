@@ -22,6 +22,7 @@ import ScrollToTop from "./components/LayoutComponent/ScrollToTop";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { useTheme } from "./context/useTheme";
 import { KeyboardShortcutsModal } from "./components/shared";
+import { useChordShortcuts } from "./hooks/useChordShortcuts";
 
 const UserRoutes = lazy(() => import("./routes/UserRoutes"));
 const AdminRoutes = lazy(() => import("./routes/AdminRoutes"));
@@ -47,6 +48,7 @@ const App = () => {
   const { theme } = useTheme();
   const user = useSelector((state) => state.user.user);
   const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
+  useChordShortcuts();
 
   useEffect(() => {
     if (user?.id) {

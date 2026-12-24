@@ -10,6 +10,8 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Store,
+  Keyboard,
 } from "lucide-react";
 import { LanguageSwitcher } from "../../../components/shared";
 import NotificationBell from "../../../components/HeaderComponent/NotificationBell";
@@ -146,6 +148,25 @@ const AdminTopbar = ({
           <Plus className="size-4" />
           <span>{t("header.addProductShort")}</span>
         </Link>
+
+        <Link
+          to="/"
+          title={t("header.storefrontHomeTitle")}
+          aria-label={t("header.storefrontHomeTitle")}
+          className="hidden sm:flex size-9 rounded-xl items-center justify-center bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:text-[var(--adm-accent)] cursor-pointer shrink-0 transition-colors"
+        >
+          <Store className="size-4" />
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent("tientech:open_shortcuts"))}
+          title={t("common:shortcuts.title")}
+          aria-label={t("common:shortcuts.title")}
+          className="hidden sm:flex size-9 rounded-xl items-center justify-center bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] border border-[var(--adm-border)] text-[var(--adm-text-2)] hover:text-[var(--adm-accent)] cursor-pointer shrink-0 transition-colors"
+        >
+          <Keyboard className="size-4" />
+        </button>
 
         <LanguageSwitcher compact className="hidden sm:inline-flex" />
 

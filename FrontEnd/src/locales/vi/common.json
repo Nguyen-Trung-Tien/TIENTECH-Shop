@@ -620,7 +620,21 @@
     "openSearch": "Mở tìm kiếm nhanh / Command Palette",
     "showShortcuts": "Xem danh sách phím tắt",
     "closeModal": "Đóng hộp thoại / Ngăn kéo / Bảng lệnh",
-    "printInvoice": "In hóa đơn đơn hàng"
+    "printInvoice": "In hóa đơn đơn hàng",
+    "goHome": "Về trang chủ cửa hàng",
+    "goAdminDashboard": "Mở Dashboard Quản trị (Staff/Admin)",
+    "goOrders": "Đi tới Đơn hàng",
+    "goProducts": "Đi tới Sản phẩm",
+    "goWarranty": "Đi tới Bảo hành",
+    "goCartOrContacts": "Giỏ hàng (Khách) / Phiếu hỗ trợ (Admin)",
+    "goFlashSaleOrChat": "Flash Sale (Khách) / Live Chat (Admin)",
+    "goSupportOrSettings": "Yêu cầu hỗ trợ (Khách) / Cài đặt (Admin)",
+    "goVouchers": "Quản lý Mã giảm giá (Staff/Admin)"
+  },
+  "quickDock": {
+    "ariaLabel": "Thanh lối tắt nhanh",
+    "expand": "Mở rộng lối tắt",
+    "collapse": "Thu gọn lối tắt"
   },
   "pricePrediction": {
     "title": "AI Price Analytics",

@@ -30,6 +30,7 @@ import {
   Ticket,
   Compass,
   LayoutDashboard,
+  Receipt,
 } from "lucide-react";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { isStaffRole } from "../../utils/rbac";
@@ -479,6 +480,30 @@ function Header() {
                           className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
                         >
                           <FiShoppingBag className="size-4 text-slate-400 shrink-0" /> {t("header.myOrders")}
+                        </Link>
+
+                        <Link
+                          to="/warranty-lookup"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
+                        >
+                          <ShieldCheck className="size-4 text-slate-400 shrink-0" /> {t("nav.warranty")}
+                        </Link>
+
+                        <Link
+                          to="/trade-in"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
+                        >
+                          <ArrowLeftRight className="size-4 text-slate-400 shrink-0" /> {t("nav.tradeIn")}
+                        </Link>
+
+                        <Link
+                          to="/my-invoices"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl transition-all"
+                        >
+                          <Receipt className="size-4 text-slate-400 shrink-0" /> {t("nav.myInvoices", { defaultValue: "Hóa đơn VAT" })}
                         </Link>
 
                         <Link
