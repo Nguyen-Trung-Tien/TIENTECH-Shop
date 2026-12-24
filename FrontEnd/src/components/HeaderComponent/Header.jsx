@@ -66,11 +66,9 @@ function Header() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const userMenuRef = useRef(null);
-  const toolsMenuRef = useRef(null);
   
   const { theme, toggleTheme } = useTheme();
 
@@ -95,18 +93,14 @@ function Header() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
     setIsUserMenuOpen(false);
-    setIsToolsMenuOpen(false);
   }, [location.pathname]);
 
   // Click outside to close dropdowns
   useEffect(() => {
-    if (!isUserMenuOpen && !isToolsMenuOpen) return;
+    if (!isUserMenuOpen) return;
     const handleClickOutside = (event) => {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
         setIsUserMenuOpen(false);
-      }
-      if (toolsMenuRef.current && !toolsMenuRef.current.contains(event.target)) {
-        setIsToolsMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -115,7 +109,7 @@ function Header() {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
-  }, [isUserMenuOpen, isToolsMenuOpen]);
+  }, [isUserMenuOpen]);
 
   // Global Ctrl+K / Cmd+K & Escape listener
   useEffect(() => {
@@ -190,70 +184,8 @@ function Header() {
             <Logo size="sm" />
           </Link>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-[#0f1523] p-1 rounded-xl border border-slate-200/80 dark:border-[#1e2638] shrink-0">
-            {navLinks.map((link) => {
-              const isActive = location.pathname === link.path;
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  className={`relative px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? "text-blue-600 dark:text-blue-400 bg-white dark:bg-[#131926] shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  <span className="shrink-0 relative z-10 flex items-center">{link.icon}</span>
-                  <span className="whitespace-nowrap relative z-10">{link.name}</span>
-                </Link>
-              );
-            })}
-
-            {/* Explore / Utilities Dropdown */}
-            <div className="relative" ref={toolsMenuRef}>
-              <button
-                type="button"
-                onClick={() => setIsToolsMenuOpen((v) => !v)}
-                aria-expanded={isToolsMenuOpen}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors duration-150 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
-                  isToolsMenuOpen
-                    ? "text-blue-600 dark:text-blue-400 bg-white dark:bg-[#131926] shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                <Sparkles className="size-3.5 shrink-0" />
-                <span>{t("nav.tools")}</span>
-                <FiChevronDown className={`size-3 transition-transform ${isToolsMenuOpen ? "rotate-180" : ""}`} />
-              </button>
-              <AnimatePresence>
-                {isToolsMenuOpen && (
-                  <Motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                    transition={{ duration: 0.14 }}
-                    className="absolute left-0 mt-2 w-60 rounded-2xl bg-white dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] shadow-xl p-2 z-[120]"
-                  >
-                    {utilityLinks.map((u) => (
-                      <Link
-                        key={u.path}
-                        to={u.path}
-                        onClick={() => setIsToolsMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"
-                      >
-                        <span className="shrink-0">{u.icon}</span>
-                        <span className="truncate">{u.name}</span>
-                      </Link>
-                    ))}
-                  </Motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </nav>
-
           {/* Search Trigger Bar (Desktop) */}
-          <div className="hidden lg:block flex-1 max-w-md relative">
+          <div className="hidden lg:block flex-1 max-w-xl mx-auto relative">
             <div
               onClick={() => setIsOmniSearchOpen(true)}
               className="relative group cursor-pointer"
