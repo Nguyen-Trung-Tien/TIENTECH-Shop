@@ -1,6 +1,6 @@
-import { Zap as FiZap, Clock as FiClock, ShoppingCart as FiShoppingCart, CreditCard as FiCreditCard, Heart as FiHeart, TrendingUp as FiTrendingUp, Check as FiCheck, Shield as FiShield, Truck as FiTruck, RefreshCw as FiRefreshCw, Award as FiAward, Heart as FaHeart } from "lucide-react";
-import React, { useState, useEffect, useMemo } from "react";
-import { ArrowLeftRight, Minus, Plus, Hash } from "lucide-react";
+import { Zap as FiZap, Clock as FiClock, ShoppingCart as FiShoppingCart, CreditCard as FiCreditCard, Heart as FiHeart, TrendingUp as FiTrendingUp, Check as FiCheck, Shield as FiShield, Truck as FiTruck, RefreshCw as FiRefreshCw, Compass as FiCompass, Award as FiAward, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp, Search as FiSearch, MessageSquare as FiMessageSquare, Heart as FaHeart } from "lucide-react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { ArrowLeftRight, Sparkles, Palette, Lightbulb, Compass, User, Minus, Plus, Hash } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { formatCurrency } from "../../../utils/format";
@@ -11,6 +11,8 @@ import {
   MAX_COMPARE_ITEMS,
 } from "../../../features/compare/compareSlice";
 import { showInfoToast, showSuccessToast } from "../../../utils/toastHelper";
+import { m as Motion, AnimatePresence } from "framer-motion";
+import { getFengShuiDetailApi, fengShuiChatApi } from "../../../api/chatApi";
 
 const ProductFlashSaleTimer = ({ flashSaleEndDate, fallbackSeconds = 0 }) => {
   const computeRemaining = () => {
@@ -126,6 +128,98 @@ const ProductInfo = ({
       isInCompare ? "Đã bỏ khỏi danh sách so sánh" : "Đã thêm vào khay so sánh",
     );
   };
+
+  const [isFengShuiOpen, setIsFengShuiOpen] = useState(false);
+  const [birthYear, setBirthYear] = useState("1998");
+  const [gender, setGender] = useState("male");
+  const [fsData, setFsData] = useState(null);
+  const [loadingFs, setLoadingFs] = useState(false);
+
+  // AI Master Chat Consultation
+  const [aiAdvice, setAiAdvice] = useState(null);
+  const [askingAi, setAskingAi] = useState(false);
+
+  // Fetch Feng Shui Data from Backend API
+  const fetchFengShuiData = useCallback(async (yr, gd) => {
+    setLoadingFs(true);
+    try {
+      const res = await getFengShuiDetailApi(yr, gd);
+      if (res?.errCode === 0 && res.data) {
+        setFsData(res.data);
+      }
+    } catch (err) {
+      console.error("Lỗi tải phong thủy từ máy chủ:", err);
+    } finally {
+      setLoadingFs(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isFengShuiOpen) return;
+    fetchFengShuiData(birthYear, gender);
+  }, [isFengShuiOpen, birthYear, gender, fetchFengShuiData]);
+
+  const handleYearChange = (e) => {
+    const yr = e.target.value;
+    setBirthYear(yr);
+    setAiAdvice(null);
+  };
+
+  const handleGenderToggle = () => {
+    const nextGd = gender === "male" ? "female" : "male";
+    setGender(nextGd);
+    setAiAdvice(null);
+  };
+
+  // Ask AI Tech Color & Setup Advisor
+  const handleAskFengShuiMaster = async () => {
+    setAskingAi(true);
+    try {
+      const prompt = `Tôi sinh năm ${birthYear} (${gender === "male" ? "Nam" : "Nữ"}), đang tìm hiểu đặt mua sản phẩm "${product?.name}". Xin AI Tech Color & Setup Advisor tư vấn ngắn gọn về màu sắc thiết bị hợp mệnh/cá tính và gợi ý setup góc làm việc!`;
+      const res = await fengShuiChatApi({
+        birthYear: Number(birthYear),
+        gender,
+        message: prompt,
+      });
+      if (res?.errCode === 0 && res.data?.reply) {
+        setAiAdvice(res.data.reply);
+      } else {
+        setAiAdvice(
+          "AI Tech Color & Setup Advisor đang bận xử lý, vui lòng thử lại sau ít phút.",
+        );
+      }
+    } catch {
+      setAiAdvice(
+        "Không thể kết nối với AI Tech Color & Setup Advisor lúc này.",
+      );
+    } finally {
+      setAskingAi(false);
+    }
+  };
+
+  // Dynamic Color Matching (Đối chiếu từ dữ liệu Backend trả về)
+  const variantColorMatch = useMemo(() => {
+    if (!fsData || !selectedAttributes) return null;
+    const variantColor = (
+      selectedAttributes["Màu sắc"] ||
+      selectedAttributes["Color"] ||
+      selectedVariant?.name ||
+      ""
+    ).toLowerCase();
+    if (!variantColor) return null;
+
+    const allGoodColors = [
+      ...(fsData.luckyColors || []),
+      ...(fsData.supportColors || []),
+    ];
+
+    const isMatch = allGoodColors.some(
+      (c) =>
+        variantColor.includes(c.toLowerCase()) ||
+        c.toLowerCase().includes(variantColor),
+    );
+    return isMatch;
+  }, [fsData, selectedAttributes, selectedVariant]);
 
   const savingsAmount = Math.max(0, originalPrice - currentPrice);
 
@@ -303,6 +397,228 @@ const ProductInfo = ({
       </div>
 
       {/* Góc Phong Thuỷ Công Nghệ Số (Kết nối API Backend động - Không hardcode) */}
+      <div className="rounded-3xl bg-gradient-to-r from-amber-50/60 via-white to-blue-50/40 dark:from-dark-card dark:to-dark-surface border border-amber-200/80 dark:border-dark-border overflow-hidden transition-all shadow-xs">
+        {/* Widget Header with Toggle */}
+        <div className="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-9 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-600 text-white flex items-center justify-center text-base shadow-sm shadow-amber-500/20 shrink-0">
+              <FiCompass className="size-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5 truncate">
+                <span>AI Tech Color &amp; Setup Advisor</span>
+                <span className="text-[9px] bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-300 px-2 py-0.5 rounded-full font-bold">
+                  AI Color &amp; Setup
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-dark-text-secondary truncate">
+                {loadingFs
+                  ? "Đang tải hồ sơ màu sắc & setup..."
+                  : fsData
+                    ? `Năm ${fsData.year} (${fsData.gender}) • Hệ ${fsData.element} • ${fsData.menhNien}`
+                    : "AI Tech Color & Setup Advisor: chọn màu thiết bị hợp cá tính & góc bàn làm việc"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsFengShuiOpen(!isFengShuiOpen)}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-xs font-bold text-primary dark:text-primary-light hover:shadow-xs transition shrink-0 cursor-pointer"
+          >
+            <span>{isFengShuiOpen ? "Thu gọn" : "Xem chi tiết"}</span>
+            {isFengShuiOpen ? (
+              <FiChevronUp size={14} />
+            ) : (
+              <FiChevronDown size={14} />
+            )}
+          </button>
+        </div>
+
+        {/* Collapsed Compact Preview Bar */}
+        {!isFengShuiOpen && fsData && (
+          <div className="px-4 pb-3 pt-0 flex items-center justify-between flex-wrap gap-2 text-xs border-t border-slate-100/80 dark:border-dark-border/40 mt-1">
+            <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+              <span className="font-bold text-amber-700 dark:text-amber-400">
+                Màu hợp mệnh:
+              </span>
+              <span className="font-medium">
+                {fsData.luckyColors?.slice(0, 3).join(", ")}...
+              </span>
+            </div>
+            {variantColorMatch !== null && (
+              <span
+                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                  variantColorMatch
+                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    : "bg-slate-100 text-slate-600 dark:bg-dark-card dark:text-slate-400"
+                }`}
+              >
+                {variantColorMatch ? (
+                  <>
+                    <Sparkles className="size-3 shrink-0" aria-hidden="true" />
+                    <span>Màu đang chọn cực hợp mệnh!</span>
+                  </>
+                ) : (
+                  <>
+                    <Compass className="size-3 shrink-0" aria-hidden="true" />
+                    <span>Có thể phối thêm ốp lưng tương sinh</span>
+                  </>
+                )}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Expanded Detailed Interactive Panel */}
+        <AnimatePresence>
+          {isFengShuiOpen && (
+            <Motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25 }}
+              className="border-t border-amber-200/60 dark:border-dark-border p-4 sm:p-5 space-y-4 bg-white/70 dark:bg-dark-surface/70"
+            >
+              {/* Year & Gender Selector Grid */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2">
+                  <label className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <FiSearch className="size-3.5 text-primary shrink-0" /> Năm sinh:
+                  </label>
+                  <select
+                    value={birthYear}
+                    onChange={handleYearChange}
+                    className="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20"
+                  >
+                    {Array.from({ length: 45 }, (_, i) => 2012 - i).map(
+                      (yr) => (
+                        <option key={yr} value={yr}>
+                          Năm {yr}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-slate-700 dark:text-slate-300">
+                    Giới tính:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleGenderToggle}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-dark-border bg-white dark:bg-dark-card text-xs font-bold text-slate-800 dark:text-white hover:border-primary cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <User className="size-3.5 text-primary" aria-hidden="true" />
+                      <span>{gender === "male" ? "Nam" : "Nữ"} (Đổi)</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Dynamic Feng Shui Result Card từ Backend */}
+              {fsData && (
+                <div className="p-4 rounded-2xl border border-amber-300 bg-amber-50/80 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs space-y-2.5">
+                  <div className="flex items-center justify-between flex-wrap gap-2 border-b border-black/10 dark:border-white/10 pb-2">
+                    <div className="font-extrabold flex items-center gap-2 text-sm">
+                      <span>
+                        Cung Phi {fsData.cungPhi} (Hành {fsData.element})
+                      </span>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full font-bold bg-black/10 dark:bg-white/10 text-[10px]">
+                      Mệnh Niên: {fsData.menhNien}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs leading-relaxed">
+                    <div>
+                      <strong className="flex items-center gap-1 mb-0.5">
+                        <Sparkles className="size-3.5 text-amber-500 shrink-0" aria-hidden="true" />
+                        <span>Màu Đại Cát (Tương sinh):</span>
+                      </strong>
+                      <p className="opacity-90">
+                        {fsData.supportColors?.join(", ")}
+                      </p>
+                    </div>
+                    <div>
+                      <strong className="flex items-center gap-1 mb-0.5">
+                        <Palette className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+                        <span>Màu Bình An (Bản mệnh):</span>
+                      </strong>
+                      <p className="opacity-90">
+                        {fsData.luckyColors?.join(", ")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-1 text-[11px] leading-relaxed border-t border-black/5 dark:border-white/5 space-y-1">
+                    <p className="flex items-start gap-1.5">
+                      <Lightbulb className="size-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        <strong>Lời khuyên thiết bị:</strong> {fsData.advice}
+                      </span>
+                    </p>
+                    <p className="flex items-start gap-1.5">
+                      <Compass className="size-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        <strong>Bố trí bàn làm việc:</strong>{" "}
+                        {fsData.workspaceTip}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* TienTech FengShui Master AI Consultation Button */}
+              <div className="pt-2 border-t border-slate-100 dark:border-dark-border">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-xs text-slate-600 dark:text-slate-300">
+                    Bạn muốn nghe lời khuyên riêng cho sản phẩm này?
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAskFengShuiMaster}
+                    disabled={askingAi}
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold text-xs shadow-sm hover:opacity-95 transition cursor-pointer"
+                  >
+                    <FiMessageSquare className="size-3.5" />
+                    <span>
+                      {askingAi
+                        ? "AI đang phân tích..."
+                        : "Hỏi AI Tech Color & Setup"}
+                    </span>
+                  </button>
+                </div>
+
+                {/* AI Tech Color & Setup Consultation Response */}
+                <AnimatePresence>
+                  {aiAdvice && (
+                    <Motion.div
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -5 }}
+                      className="mt-3 p-3.5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/40 text-xs text-slate-800 dark:text-slate-200 leading-relaxed space-y-1.5"
+                    >
+                      <div className="font-extrabold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
+                        <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>
+                          Tư vấn từ AI Tech Color &amp; Setup Advisor:
+                        </span>
+                      </div>
+                      <p className="text-[11px] whitespace-pre-line leading-relaxed">
+                        {aiAdvice}
+                      </p>
+                    </Motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </Motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
       {/* AI Price Insight Callout */}
       <div className="p-3.5 bg-gradient-to-r from-blue-50/70 to-indigo-50/40 dark:from-dark-card dark:to-dark-surface border border-blue-100 dark:border-dark-border rounded-2xl flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">

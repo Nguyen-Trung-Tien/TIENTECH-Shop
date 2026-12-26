@@ -3,6 +3,7 @@ import React, { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import Header from "../HeaderComponent/Header";
 import AnnouncementBar from "../HeaderComponent/AnnouncementBar";
+import CartReminderBanner from "../Cart/CartReminderBanner";
 import Footer from "../FooterComponent/Footer";
 import MobileBottomNav from "./MobileBottomNav";
 import QuickShortcutDock from "./QuickShortcutDock";
@@ -110,6 +111,7 @@ const LayoutComponent = ({
     <div className={`flex flex-col min-h-[100dvh] bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary ${hasMobileBottomNav ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
       {isShowHeader && <AnnouncementBar />}
       {isShowHeader && <Header />}
+      {isShowHeader && <CartReminderBanner />}
       
       <main
         id="main-content"
@@ -123,7 +125,9 @@ const LayoutComponent = ({
 
       {isShowFooter && !shouldHideFooter && <Footer />}
       <FloatingCompareBar />
-      {!shouldHideFooter && !location.pathname.startsWith("/admin") && (
+      {!shouldHideFooter &&
+        !location.pathname.startsWith("/admin") &&
+        !location.pathname.startsWith("/fortune-products") && (
         <Suspense fallback={null}>
           <ChatBot />
         </Suspense>

@@ -48,6 +48,7 @@ import { LanguageSwitcher } from "../shared";
 import { showSuccessToast } from "../../utils/toastHelper";
 import NotificationBell from "./NotificationBell";
 import VisualSearchModal from "./VisualSearchModal";
+import OmniSearchModal from "./OmniSearchModal";
 import StorefrontCommandPalette from "./StorefrontCommandPalette";
 import Tooltip from "../ui/Tooltip";
 import UnifiedSpinner from "../Loading/UnifiedSpinner";
@@ -61,6 +62,7 @@ function Header() {
   const location = useLocation();
 
   const [isVisualSearchOpen, setIsVisualSearchOpen] = useState(false);
+  const [isOmniSearchOpen, setIsOmniSearchOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -185,7 +187,7 @@ function Header() {
           {/* Search Trigger Bar (Desktop) */}
           <div className="hidden lg:block flex-1 max-w-xl mx-auto relative">
             <div
-              onClick={() => setIsCommandPaletteOpen(true)}
+              onClick={() => setIsOmniSearchOpen(true)}
               className="relative group cursor-pointer"
             >
               <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
@@ -236,7 +238,7 @@ function Header() {
             <Tooltip content={t("header.quickSearchAria")} side="bottom">
               <button
                 type="button"
-                onClick={() => setIsCommandPaletteOpen(true)}
+                onClick={() => setIsOmniSearchOpen(true)}
                 className="lg:hidden size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer shrink-0"
                 aria-label={t("header.quickSearchAria")}
               >
@@ -455,7 +457,7 @@ function Header() {
                   type="button"
                   onClick={() => {
                     setIsMobileMenuOpen(false);
-                    setIsCommandPaletteOpen(true);
+                    setIsOmniSearchOpen(true);
                   }}
                   aria-label={t("header.openQuickSearchAria")}
                   className="w-full min-h-[44px] flex items-center justify-between bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-pointer active:scale-98 transition-all"
@@ -562,6 +564,11 @@ function Header() {
       <VisualSearchModal
         isOpen={isVisualSearchOpen}
         onClose={() => setIsVisualSearchOpen(false)}
+      />
+      <OmniSearchModal
+        isOpen={isOmniSearchOpen}
+        onClose={() => setIsOmniSearchOpen(false)}
+        onOpenVisualSearch={() => setIsVisualSearchOpen(true)}
       />
       <StorefrontCommandPalette
         isOpen={isCommandPaletteOpen}

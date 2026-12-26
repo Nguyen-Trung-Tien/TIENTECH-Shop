@@ -21,6 +21,10 @@ vi.mock("../components/HeaderComponent/NotificationBell", () => ({
   default: () => <div data-testid="notification-bell-mock" />,
 }));
 
+vi.mock("../components/HeaderComponent/OmniSearchModal", () => ({
+  default: () => null,
+}));
+
 vi.mock("../components/HeaderComponent/StorefrontCommandPalette", () => ({
   default: () => null,
 }));

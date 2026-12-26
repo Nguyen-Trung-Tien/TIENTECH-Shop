@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import FengShuiChat from "../ChatBot/FengShui";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
 import {
   useBrandsQuery,
@@ -94,7 +95,13 @@ const FortuneProducts = () => {
   }, []);
 
   return (
-    <div className="flex-1 bg-[var(--surface-0)] text-[var(--text-primary)] transition-colors duration-200 pb-12 relative overflow-x-clip">
+    <div className="flex-1 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-12 relative overflow-x-clip">
+      <FengShuiChat setGlobalBirthYear={handleGlobalYearChange} />
+
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="absolute -top-[15%] right-[-10%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-gradient-to-br from-blue-500/10 to-indigo-500/10 dark:from-blue-500/20 dark:to-indigo-500/20 rounded-full blur-[140px]" />
+        <div className="absolute top-[40%] -left-[10%] w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-gradient-to-tr from-amber-500/10 to-rose-500/10 dark:from-amber-500/15 dark:to-purple-500/15 rounded-full blur-[120px]" />
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6 md:pt-10">
         <div className="mb-6">

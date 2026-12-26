@@ -22,12 +22,12 @@ describe("Audit Remediation Frontend Regressions", () => {
     expect(routesFile).toContain('path="track-order"');
   });
 
-  it("mounts only one unified command search modal in Header (no duplicate OmniSearchModal)", () => {
+  it("mounts both OmniSearchModal (voice/history) and StorefrontCommandPalette (Ctrl+K) in Header", () => {
     const headerFile = fs.readFileSync(
       path.resolve(srcRoot, "components/HeaderComponent/Header.jsx"),
       "utf8",
     );
-    expect(headerFile).not.toContain("<OmniSearchModal");
+    expect(headerFile).toContain("<OmniSearchModal");
     expect(headerFile).toContain("<StorefrontCommandPalette");
   });
 
