@@ -151,7 +151,7 @@ class AuthService {
         await recordFailedLoginAttempt(loginFailKey);
         return { errCode: 2, errMessage: "Email hoặc mật khẩu không chính xác!", statusCode: 401 };
       }
-      if (!user.isActive) {
+      if (!user.isActive || Boolean(user.verificationToken)) {
         const isPendingActivation = Boolean(user.verificationToken);
         const errorCode = isPendingActivation
           ? "ACCOUNT_NOT_ACTIVATED"

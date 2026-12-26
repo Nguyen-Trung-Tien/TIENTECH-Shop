@@ -32,11 +32,30 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
 
 const handleCreateNewUser = async (req, res) => {
   try {
-    const userData = { ...req.body, creatorRole: req.user?.role || "customer" };
+    const isAdminCreatingUser =
+      req.user &&
+      hasPermission(req.user.role, PERMISSIONS.USERS_MANAGE) &&
+      req.body.isActive !== undefined;
+    const userData = {
+      ...req.body,
+      creatorRole: isAdminCreatingUser ? req.user.role : "customer",
+    };
     const avatarUrl = await handleFileUpload(req, "avatars");
     if (avatarUrl) userData.avatar = avatarUrl;
 
     const result = await UserService.createNewUser(userData);
+
+    // SECURITY: On self-registration requiring OTP, clear any stale auth cookies
+    // so reloading /verify-account cannot auto-login a previous session.
+    if (result.errCode === 0 && result.requireOtp && !isAdminCreatingUser) {
+      const isProduction = process.env.NODE_ENV === "production";
+      const sameSite = isProduction ? "None" : "Lax";
+      const cookieOptions = { httpOnly: true, secure: isProduction, sameSite };
+      res.clearCookie("accessToken", cookieOptions);
+      res.clearCookie("refreshToken", cookieOptions);
+      res.clearCookie("XSRF-TOKEN", { httpOnly: false, secure: isProduction, sameSite });
+    }
+
     return handleResponse(res, result, 201);
   } catch (e) {
     return handleError(res, e, "handleCreateNewUser");

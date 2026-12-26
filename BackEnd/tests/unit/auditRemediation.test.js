@@ -134,4 +134,48 @@ describe("Full-Stack Audit Remediation Regression Suite", () => {
     expect(spec.components.schemas.ErrorEnvelope).toBeDefined();
     expect(spec.paths["/order/create-new-order"]).toBeDefined();
   });
+
+  test("AuthService.login blocks account with pending verificationToken (unverified OTP) even if isActive is true", async () => {
+    const AuthService = require("../../src/services/user/AuthService");
+    jest.spyOn(db.User, "findOne").mockResolvedValue({
+      id: 77,
+      email: "pending@tientech.local",
+      password: "$2a$12$fakehashedpassword",
+      isActive: true,
+      verificationToken: "hashed_otp_token",
+    });
+
+    const res = await AuthService.login("pending@tientech.local", "TienTech@123");
+    expect(res.statusCode).toBe(403);
+    expect(res.errorCode).toBe("ACCOUNT_NOT_ACTIVATED");
+  });
+
+  test("UserMutationService.createNewUser creates inactive account with requireOtp=true inside data when REQUIRE_OTP_VERIFICATION is enabled", async () => {
+    const UserMutationService = require("../../src/services/user/UserMutationService");
+    jest.spyOn(db.User, "findOne").mockResolvedValue(null);
+    jest.spyOn(SystemSettingService, "getSetting").mockResolvedValue(true);
+    const createSpy = jest.spyOn(db.User, "create").mockImplementation(async (payload) => ({
+      ...payload,
+      id: 101,
+      toJSON: () => ({ id: 101, ...payload }),
+    }));
+
+    const res = await UserMutationService.createNewUser({
+      username: "otp_tester",
+      email: "otp_tester@tientech.local",
+      password: "Password@123",
+      creatorRole: "customer",
+    });
+
+    expect(res.errCode).toBe(0);
+    expect(res.requireOtp).toBe(true);
+    expect(res.data.requireOtp).toBe(true);
+    expect(res.data.isActive).toBe(false);
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isActive: false,
+        verificationToken: expect.any(String),
+      }),
+    );
+  });
 });

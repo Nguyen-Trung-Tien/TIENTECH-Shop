@@ -111,12 +111,9 @@ const UserRoutes = () => {
             </LayoutComponent>
           }
         />
-        <Route
-          path="verify-account"
-          element={<OTPVerification />}
-        />
       </Route>
 
+      <Route path="verify-account" element={<OTPVerification />} />
       <Route path="login-success" element={<LoginSuccess />} />
 
       <Route

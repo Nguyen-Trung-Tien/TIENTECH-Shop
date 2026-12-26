@@ -10,11 +10,13 @@ import {
 import { FcGoogle } from "../../components/ui/BrandIcons";
 import React, { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 
 import { registerUser } from "../../api/userApi";
+import { removeUser } from "../../redux/userSlice";
 import BrandLoader from "../../components/Loading/BrandLoader";
 import { AuthShell, Button, Input } from "../../components/ui";
 import { appConfig } from "../../config/runtimeConfig";
@@ -42,6 +44,7 @@ const STRENGTH_COLOR = [
 const RegisterPage = () => {
   const { t } = useTranslation(["auth", "common"]);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const schema = useMemo(() => createRegisterSchema((k) => t(`auth:${k}`)), [t]);
 
@@ -83,12 +86,17 @@ const RegisterPage = () => {
     try {
       const data = await registerUser({ username, email, phone, password });
       if (data.errCode === 0) {
-        if (data.requireOtp === false) {
+        const mustVerifyOtp =
+          data?.data?.requireOtp !== undefined
+            ? Boolean(data.data.requireOtp)
+            : data?.requireOtp !== false;
+        if (!mustVerifyOtp) {
           showSuccessToast(data.errMessage, t("auth:register.success"));
           navigate("/login");
         } else {
+          dispatch(removeUser());
           showSuccessToast(data.errMessage, t("auth:register.success"));
-          navigate(`/verify-account?email=${encodeURIComponent(email)}`);
+          navigate(`/verify-account?email=${encodeURIComponent(email)}`, { replace: true });
         }
       } else {
         showErrorToast(data);

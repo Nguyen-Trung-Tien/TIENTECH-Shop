@@ -76,10 +76,15 @@ class UserMutationService {
       }
       const hashedPassword = await hashUserPassword(data.password);
 
-      const requireOtp = await SystemSettingService.getSetting(
+      const rawRequireOtp = await SystemSettingService.getSetting(
         "REQUIRE_OTP_VERIFICATION",
         true,
       );
+      const requireOtp =
+        rawRequireOtp === true ||
+        rawRequireOtp === "true" ||
+        rawRequireOtp === 1 ||
+        rawRequireOtp === "1";
 
       const isCreatorAdmin =
         data.creatorRole === "admin" || data.creatorRole === "root";
@@ -131,14 +136,18 @@ class UserMutationService {
         ...safeUser
       } = user.toJSON();
 
+      const mustVerifyOtp = Boolean(requireOtp && !isActive);
+
       return {
         errCode: 0,
-        data: safeUser,
-        requireOtp: Boolean(requireOtp && !isActive),
-        errMessage:
-          requireOtp && !isActive
-            ? "Đăng ký thành công! Vui lòng kiểm tra mã OTP trong email."
-            : "Đăng ký thành công! Bạn có thể đăng nhập ngay.",
+        data: {
+          ...safeUser,
+          requireOtp: mustVerifyOtp,
+        },
+        requireOtp: mustVerifyOtp,
+        errMessage: mustVerifyOtp
+          ? "Đăng ký thành công! Vui lòng kiểm tra mã OTP trong email."
+          : "Đăng ký thành công! Bạn có thể đăng nhập ngay.",
       };
     } catch (e) {
       logger.error("UserMutationService.createNewUser error:", e);
