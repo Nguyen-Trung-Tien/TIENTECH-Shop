@@ -16,6 +16,10 @@ module.exports = (sequelize, DataTypes) => {
         as: "payment",
         onDelete: "CASCADE",
       });
+      Order.hasOne(models.OrderInvoice, {
+        foreignKey: "orderId",
+        as: "invoice",
+      });
     }
   }
 
@@ -110,6 +114,35 @@ module.exports = (sequelize, DataTypes) => {
       },
       note: {
         type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      shippingProvider: {
+        type: DataTypes.STRING(50),
+        allowNull: true,
+      },
+      shippingFee: {
+        type: DataTypes.DECIMAL(15, 2),
+        allowNull: false,
+        defaultValue: 0,
+      },
+      trackingCode: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+      },
+      estimatedDeliveryAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      shippingStatus: {
+        type: DataTypes.STRING(50),
+        allowNull: true,
+      },
+      shippingMeta: {
+        type: DataTypes.JSON,
+        allowNull: true,
+      },
+      installmentPlan: {
+        type: DataTypes.JSON,
         allowNull: true,
       },
       idempotencyKey: {

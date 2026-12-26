@@ -10,6 +10,8 @@ import {
   Monitor,
   Zap,
   CircuitBoard,
+  Box,
+  Fan,
   Plus,
   Trash2,
   Share2,
@@ -38,6 +40,8 @@ const BUILD_SLOTS = [
   { id: "gpu", labelKey: "pcBuilder.slots.gpu", keyword: "vga", estWatts: 220, icon: Monitor },
   { id: "ssd", labelKey: "pcBuilder.slots.ssd", keyword: "ssd", estWatts: 10, icon: HardDrive },
   { id: "psu", labelKey: "pcBuilder.slots.psu", keyword: "psu", estWatts: 0, icon: Zap },
+  { id: "case", labelKey: "pcBuilder.slots.case", fallbackLabel: "Case", keyword: "case", estWatts: 0, icon: Box },
+  { id: "cooler", labelKey: "pcBuilder.slots.cooler", fallbackLabel: "Cooler", keyword: "tan nhiet", estWatts: 15, icon: Fan },
 ];
 
 const getProductThumb = (product) =>

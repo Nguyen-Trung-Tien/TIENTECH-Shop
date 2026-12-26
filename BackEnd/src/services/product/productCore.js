@@ -119,6 +119,8 @@ const ALLOWED_PRODUCT_UPDATE_FIELDS = [
   "flashSalePrice",
   "flashSaleStart",
   "flashSaleEnd",
+  "flashSaleStock",
+  "flashSaleMaxPerUser",
 ];
 
 const sanitizeProductUpdateData = (data = {}) => {
@@ -134,7 +136,13 @@ const sanitizeProductUpdateData = (data = {}) => {
     safeData.basePrice = data.price;
   }
 
-  const numericNullableFields = ["brandId", "categoryId", "flashSalePrice"];
+  const numericNullableFields = [
+    "brandId",
+    "categoryId",
+    "flashSalePrice",
+    "flashSaleStock",
+    "flashSaleMaxPerUser",
+  ];
   for (const field of numericNullableFields) {
     if (safeData[field] !== undefined) {
       if (safeData[field] === "" || safeData[field] === null) {

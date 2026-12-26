@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 
-const HIDE_BOTTOM_NAV_PREFIXES = ["/product-detail", "/checkout"];
+const HIDE_BOTTOM_NAV_PREFIXES = ["/product-detail", "/checkout", "/cart"];
 
 const MobileBottomNav = () => {
   const { t } = useTranslation("common");

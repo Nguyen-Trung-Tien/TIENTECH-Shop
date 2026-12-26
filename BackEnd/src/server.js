@@ -24,6 +24,7 @@ const { getTokenBlacklistKey } = require("./services/user/AuthHelper");
 const { getAllowedOrigins } = require("./config/corsConfig");
 const { resolveUserStatus, isTokenVersionStale } = require("./utils/authTokenValidator");
 const VectorIndexService = require("./services/ai/VectorIndexService");
+const { hasPermission, isStaffRole, PERMISSIONS } = require("./config/rbac");
 
 const server = http.createServer(app);
 
@@ -44,6 +45,7 @@ app.set("io", io);
 let orderCronTask = null;
 let inventoryCronTask = null;
 let alertCronTask = null;
+let lifecycleCronTask = null;
 let flashSaleInterval = null;
 let redisPubClient = null;
 let redisSubClient = null;
@@ -95,7 +97,7 @@ if (process.env.NODE_ENV !== "test") {
   orderCronTask = initOrderCron();
   inventoryCronTask = initInventoryCron();
   alertCronTask = initAlertCron(() => io);
-  initLifecycleCron(() => io);
+  lifecycleCronTask = initLifecycleCron(() => io);
 
   const flashSaleJob = async () => {
     const lockToken = await acquireCronLock("flash_sale_expiry", 55);
@@ -165,14 +167,14 @@ io.on("connection", (socket) => {
         if (
           socket.user &&
           (String(socket.user.id) === targetUserId ||
-            ["admin", "root"].includes(socket.user.role))
+            isStaffRole(socket.user.role))
         ) {
           socket.join(room);
         }
       } else if (
         room === "admin_room" &&
         socket.user &&
-        ["admin", "root"].includes(socket.user.role)
+        isStaffRole(socket.user.role)
       ) {
         socket.join("admin_room");
       }
@@ -180,7 +182,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("join_admin", () => {
-    if (socket.user && ["admin", "root"].includes(socket.user.role)) {
+    if (socket.user && isStaffRole(socket.user.role)) {
       socket.join("admin_room");
       logger.info(
         `Socket ${socket.id} (Role: ${socket.user.role}, ID: ${socket.user.id}) joined admin_room`
@@ -196,8 +198,10 @@ io.on("connection", (socket) => {
 
   socket.on("chat:join", async ({ sessionId, guestToken } = {}) => {
     if (!sessionId || typeof sessionId !== "string") return;
-    const isAdmin = Boolean(socket.user && ["admin", "root"].includes(socket.user.role));
-    if (isAdmin) {
+    const isAgent = Boolean(
+      socket.user && hasPermission(socket.user.role, PERMISSIONS.LIVE_CHAT_MANAGE)
+    );
+    if (isAgent) {
       socket.join(`chat_session_${sessionId}`);
       return;
     }
@@ -219,10 +223,13 @@ io.on("connection", (socket) => {
 
   socket.on("chat:typing", ({ sessionId, isTyping } = {}) => {
     if (!sessionId || typeof sessionId !== "string") return;
+    const isAgent = Boolean(
+      socket.user && hasPermission(socket.user.role, PERMISSIONS.LIVE_CHAT_MANAGE)
+    );
     socket.to(`chat_session_${sessionId}`).emit("chat:typing", {
       sessionId,
       isTyping: Boolean(isTyping),
-      senderRole: socket.user && ["admin", "root"].includes(socket.user.role) ? "agent" : "user",
+      senderRole: isAgent ? "agent" : "user",
     });
   });
 
@@ -249,6 +256,7 @@ const shutdown = async (signal = "SIGTERM") => {
     if (orderCronTask && typeof orderCronTask.stop === "function") orderCronTask.stop();
     if (inventoryCronTask && typeof inventoryCronTask.stop === "function") inventoryCronTask.stop();
     if (alertCronTask && typeof alertCronTask.stop === "function") alertCronTask.stop();
+    if (lifecycleCronTask && typeof lifecycleCronTask.stop === "function") lifecycleCronTask.stop();
     if (flashSaleInterval) clearInterval(flashSaleInterval);
 
     await new Promise((resolve) => io.close(() => resolve()));

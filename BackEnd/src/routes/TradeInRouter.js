@@ -6,6 +6,7 @@ const { authenticateToken, optionalAuthenticateToken, authorizePermission } = re
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { aiApiLimiter } = require("../middleware/rateLimiter");
+const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 
 const estimateSchema = z.object({
   body: z.object({
@@ -36,8 +37,8 @@ const updateQuoteSchema = z.object({
   }),
 });
 
-router.post("/estimate", aiApiLimiter, validate(estimateSchema), TradeInController.handleEstimateTradeIn);
-router.post("/request", optionalAuthenticateToken, aiApiLimiter, validate(createTradeInSchema), TradeInController.handleCreateTradeInRequest);
+router.post("/estimate", optionalAuthenticateToken, aiApiLimiter, aiQuotaGuard(), validate(estimateSchema), TradeInController.handleEstimateTradeIn);
+router.post("/request", optionalAuthenticateToken, aiApiLimiter, aiQuotaGuard(), validate(createTradeInSchema), TradeInController.handleCreateTradeInRequest);
 router.get("/my-requests", authenticateToken, TradeInController.handleGetMyTradeInRequests);
 router.get("/admin/all", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_READ), TradeInController.handleGetAllTradeInRequests);
 const deleteTradeInSchema = z.object({

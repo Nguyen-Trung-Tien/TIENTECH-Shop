@@ -256,6 +256,16 @@ const cartMutationLimiter = rateLimit({
   handler: rateLimitHandler,
 });
 
+// 13. Live Chat Attachment Upload Limiter
+const liveChatUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 15 : 150,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: new ResilientRedisStore("rl:chat-upload:"),
+  handler: rateLimitHandler,
+});
+
 module.exports = {
   ResilientRedisStore,
   generalLimiter,
@@ -270,4 +280,5 @@ module.exports = {
   reviewMutationLimiter,
   adminMutationLimiter,
   cartMutationLimiter,
+  liveChatUploadLimiter,
 };

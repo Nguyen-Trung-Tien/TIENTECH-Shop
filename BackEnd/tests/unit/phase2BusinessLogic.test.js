@@ -66,7 +66,7 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
 
       await expect(
         CartItemService.createCartItem({ productId: 10, variantId: null, quantity: 1 }, 5)
-      ).rejects.toThrow(/phiên bản/i);
+      ).rejects.toThrow(/VARIANT_REQUIRED/i);
     });
 
     test("OrderCreationUseCase rejects hasVariants=true product without variantId", async () => {
@@ -160,6 +160,9 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
         id: 99,
         ...payload,
       }));
+      const loyaltyTxSpy = jest
+        .spyOn(db.LoyaltyTransaction, "create")
+        .mockResolvedValue({ id: 1 });
       jest.spyOn(db.Cart, "findOne").mockResolvedValue(null);
 
       // Order 1,000,000 - voucher 200,000 = 800,000 after voucher.
@@ -193,6 +196,15 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
           pointsUsed: 800,
           pointsDiscount: 80000,
           totalPrice: 720000,
+        }),
+        expect.any(Object)
+      );
+      expect(loyaltyTxSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 7,
+          orderId: 99,
+          type: "redeem",
+          points: -800,
         }),
         expect.any(Object)
       );

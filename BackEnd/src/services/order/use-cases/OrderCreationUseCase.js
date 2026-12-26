@@ -16,20 +16,25 @@ const {
 } = require("../../../config/redis");
 const {
   calculateFinalPrice,
+  isFlashSaleActive,
   addMoney,
   subMoney,
   mulMoney,
   toVndInt,
 } = require("../../../utils/priceHelper");
+const ShippingProviderService = require("../../shipping/ShippingProviderService");
 const {
   POINT_VALUE_VND,
   calculateMaxUsablePoints,
 } = require("../../../utils/loyaltyHelper");
 const { getUserProfileKey } = require("../../user/AuthHelper");
+const { hasPermission, PERMISSIONS } = require("../../../config/rbac");
 
 const createOrder = async (data, actor = null) => {
   // SECURITY: Always enforce effectiveUserId based on caller
-  const isElevated = actor && ["admin", "root"].includes(actor.role);
+  const isElevated = Boolean(
+    actor && hasPermission(actor.role, PERMISSIONS.ORDERS_UPDATE),
+  );
   let effectiveUserId = data.userId;
   if (actor && !isElevated) {
     effectiveUserId = actor.id;
@@ -309,6 +314,99 @@ const createOrder = async (data, actor = null) => {
         });
       }
 
+      // Flash Sale Quota & Per-User Limit enforcement (anti-hoarding)
+      if (isFlashSaleActive(product)) {
+        const fsStock = product.flashSaleStock != null ? Number(product.flashSaleStock) : null;
+        const fsSold = Number(product.flashSaleSold || 0);
+        const fsMaxPerUser =
+          product.flashSaleMaxPerUser != null ? Number(product.flashSaleMaxPerUser) : null;
+
+        if (fsStock !== null && fsSold + quantity > fsStock) {
+          await t.rollback();
+          return {
+            errCode: 409,
+            code: "FLASH_SALE_QUOTA_EXCEEDED",
+            details: [
+              {
+                field: "orderItems",
+                issue: "FLASH_SALE_QUOTA_EXCEEDED",
+                productId: product.id,
+                available: Math.max(0, fsStock - fsSold),
+              },
+            ],
+            errMessage: "FLASH_SALE_QUOTA_EXCEEDED",
+          };
+        }
+
+        if (fsMaxPerUser !== null && fsMaxPerUser > 0) {
+          const priorWindowStart = product.flashSaleStart
+            ? new Date(product.flashSaleStart)
+            : new Date(Date.now() - 24 * 60 * 60 * 1000);
+          const alreadyBought = Number(
+            (await db.OrderItem.sum("quantity", {
+              where: { productId: product.id },
+              include: [
+                {
+                  model: db.Order,
+                  as: "order",
+                  attributes: [],
+                  where: {
+                    userId: effectiveUserId,
+                    status: { [Op.ne]: "cancelled" },
+                    createdAt: { [Op.gte]: priorWindowStart },
+                  },
+                },
+              ],
+              transaction: t,
+            })) || 0,
+          );
+
+          if (alreadyBought + quantity > fsMaxPerUser) {
+            await t.rollback();
+            return {
+              errCode: 409,
+              code: "FLASH_SALE_USER_LIMIT_EXCEEDED",
+              details: [
+                {
+                  field: "orderItems",
+                  issue: "FLASH_SALE_USER_LIMIT_EXCEEDED",
+                  productId: product.id,
+                  limit: fsMaxPerUser,
+                  alreadyBought,
+                },
+              ],
+              errMessage: "FLASH_SALE_USER_LIMIT_EXCEEDED",
+            };
+          }
+        }
+
+        if (fsStock !== null) {
+          const [fsUpdated] = await db.Product.update(
+            { flashSaleSold: db.sequelize.literal(`flashSaleSold + ${quantity}`) },
+            {
+              where: {
+                id: product.id,
+                [Op.and]: db.sequelize.literal(`flashSaleSold + ${quantity} <= flashSaleStock`),
+              },
+              transaction: t,
+            },
+          );
+          if (!fsUpdated) {
+            await t.rollback();
+            return {
+              errCode: 409,
+              code: "FLASH_SALE_QUOTA_EXCEEDED",
+              errMessage: "FLASH_SALE_QUOTA_EXCEEDED",
+            };
+          }
+        } else {
+          await db.Product.update(
+            { flashSaleSold: db.sequelize.literal(`flashSaleSold + ${quantity}`) },
+            { where: { id: product.id }, transaction: t },
+          );
+        }
+      }
+
       const unitPrice = calculateFinalPrice(product, variant);
       const subtotal = mulMoney(unitPrice, quantity);
       calculatedTotal = addMoney(calculatedTotal, subtotal);
@@ -439,16 +537,15 @@ const createOrder = async (data, actor = null) => {
       };
     }
 
-    const defaultShippingFee =
-      Number(
-        await SystemSettingService.getSetting("DEFAULT_SHIPPING_FEE", 30000),
-      ) || 30000;
-    const freeshipThreshold =
-      Number(
-        await SystemSettingService.getSetting("FREESHIP_MIN_ORDER", 500000),
-      ) || 500000;
-    const shippingFee =
-      calculatedTotal >= freeshipThreshold ? 0 : toVndInt(defaultShippingFee);
+    const shippingQuote = await ShippingProviderService.calculateFeeAsync({
+      provider: data.shippingProvider || "ghn",
+      province: data.shippingProvince || shippingAddress || "",
+      weightGrams: Number(data.weightGrams) || 1000,
+      orderTotal: calculatedTotal,
+    });
+    const shippingFee = toVndInt(shippingQuote?.data?.fee ?? 0);
+    const shippingProvider = shippingQuote?.data?.provider || data.shippingProvider || "ghn";
+    const estimatedDeliveryAt = shippingQuote?.data?.estimatedDeliveryAt || null;
     const finalTotal = Math.max(
       0,
       subMoney(addMoney(subtotalAfterVoucher, shippingFee), pointsDiscount),
@@ -481,6 +578,9 @@ const createOrder = async (data, actor = null) => {
         receiverName: receiverName || null,
         receiverPhone: receiverPhone || null,
         paymentMethod: selectedPaymentMethod,
+        shippingProvider,
+        shippingFee,
+        estimatedDeliveryAt,
         note: note || "",
         paymentStatus: "unpaid",
         status: "pending",
@@ -491,6 +591,19 @@ const createOrder = async (data, actor = null) => {
         transaction: t,
       },
     );
+
+    if (actualPointsUsed > 0 && db.LoyaltyTransaction) {
+      await db.LoyaltyTransaction.create(
+        {
+          userId: effectiveUserId,
+          orderId: order.id,
+          type: "redeem",
+          points: -actualPointsUsed,
+          description: `Redeem ${actualPointsUsed} points for order ${orderCode}`,
+        },
+        { transaction: t },
+      );
+    }
 
     if (inventoryLogs.length && db.InventoryLog) {
       await db.InventoryLog.bulkCreate(

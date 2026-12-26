@@ -1,13 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { AlertBanner } from "../../components/ui";
 import HeroSection from "../../components/HomePageComponent/HeroSection";
-import BrandSection from "../../components/BrandSection/BrandSection";
 import FlashSale from "../../components/FlashSale/FlashSale";
-import ShopByNeedSection from "../../components/HomePageComponent/ShopByNeedSection";
 import ProductSection from "../../components/HomePageComponent/ProductSection";
 import EcosystemBentoSection from "../../components/HomePageComponent/EcosystemBentoSection";
 import AISmartPicks from "../../components/HomePageComponent/AISmartPicks";
-import CategorySection from "../../components/HomePageComponent/CategorySection";
 import TechHubEditorialSection from "../../components/HomePageComponent/TechHubEditorialSection";
 import RecentlyViewedSection from "../../components/HomePageComponent/RecentlyViewedSection";
 import TechTrustBanner from "../../components/HomePageComponent/TechTrustBanner";
@@ -55,16 +52,10 @@ const HomePage = () => {
         {/* 1. Interactive Flagship Stage + Dock Switcher + Quick Category Rail */}
         <HeroSection homeData={homeData} loading={homeLoading} />
 
-        {/* 2. Minimalist Partner Logo Ribbon */}
-        <BrandSection brands={homeData?.brands} parentLoading={homeLoading} />
-
-        {/* 3. Editorial Flash Sale with Isolated Countdown */}
+        {/* 2. Editorial Flash Sale with Isolated Countdown */}
         <FlashSale products={homeData?.flashSale} parentLoading={homeLoading} />
 
-        {/* 4. Curated Shop-by-Need Collections */}
-        <ShopByNeedSection />
-
-        {/* 5. Featured Products & Refined Filter Console */}
+        {/* 3. Featured Products & Refined Filter Console */}
         <ProductSection
           products={homeData?.products}
           categories={homeData?.categories}
@@ -72,10 +63,10 @@ const HomePage = () => {
           parentLoading={homeLoading}
         />
 
-        {/* 6. Asymmetric Ecosystem Bento Showcase */}
+        {/* 4. Asymmetric Ecosystem Bento Showcase */}
         <EcosystemBentoSection />
 
-        {/* 7. Clean Technical AI Recommendations */}
+        {/* 5. Clean Technical AI Recommendations */}
         {personalizedRecs.length > 0 && (
           <AISmartPicks
             products={personalizedRecs}
@@ -83,19 +74,11 @@ const HomePage = () => {
           />
         )}
 
-        {/* 8. Visual Category Strip */}
-        <CategorySection
-          categories={homeData?.categories}
-          parentLoading={homeLoading}
-        />
-
-        {/* 9. Tech Hub Editorial Magazine Strip */}
+        {/* 6. Tech Hub Editorial Magazine Strip */}
         <TechHubEditorialSection />
 
-        {/* 10. Conditional Recently Viewed Strip */}
+        {/* 7. Conditional Recently Viewed + Crisp 4-Pillar Tech Assurance Strip */}
         <RecentlyViewedSection />
-
-        {/* 11. Crisp 4-Pillar Tech Assurance Strip */}
         <TechTrustBanner />
       </div>
     </div>

@@ -299,6 +299,12 @@ app.use(checkMaintenanceMode);
 PAGINATION CAP & ROUTES
 */
 app.use(sanitizePagination);
+if (process.env.NODE_ENV !== "production" || process.env.ENABLE_API_DOCS === "true") {
+  const { buildOpenApiSpec } = require("./config/openapi");
+  app.get("/api/v1/docs/openapi.json", (_req, res) => {
+    return res.status(200).json(buildOpenApiSpec());
+  });
+}
 routes(app);
 
 /*

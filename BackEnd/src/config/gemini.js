@@ -8,8 +8,10 @@ const apiKey =
   (process.env.NODE_ENV === "test" ? "test_gemini_key" : "");
 const genAI = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
-const DEFAULT_MODEL = "gemini-3.8-flash";
-const FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const DEFAULT_MODEL = process.env.GEMINI_DEFAULT_MODEL || "gemini-3.8-flash";
+const FALLBACK_MODELS = process.env.GEMINI_FALLBACK_MODELS
+  ? process.env.GEMINI_FALLBACK_MODELS.split(",").map((s) => s.trim()).filter(Boolean)
+  : ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
 const DEPRECATED_MODELS = new Set([
   "gemini-pro",
@@ -109,6 +111,13 @@ const withTimeout = (promise, timeoutMs = DEFAULT_AI_TIMEOUT_MS) => {
  * Generate content using @google/genai with automatic fallback on model unavailability (404/503).
  */
 const generateContentWithFallback = async (contentsOrPrompt, options = {}) => {
+  if (!genAI) {
+    const err = new Error("AI_SERVICE_UNAVAILABLE");
+    err.status = 503;
+    err.code = "AI_SERVICE_UNAVAILABLE";
+    throw err;
+  }
+
   let preferredModel = DEFAULT_MODEL;
   try {
     const SystemSettingService = require("../services/system/SystemSettingService");

@@ -1,5 +1,6 @@
 import { X as FiX, Camera as FiCamera, UploadCloud as FiUploadCloud, ArrowRight as FiArrowRight, Search as FiSearch } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
+import { Dialog as RadixDialog } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { visualSearch } from "../../api/chatApi";
@@ -111,29 +112,34 @@ export default function VisualSearchModal({ isOpen, onClose }) {
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <Motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[110] bg-slate-950/65"
-            onClick={!isSearching ? onClose : undefined}
-          />
+    <RadixDialog.Root open={isOpen} onOpenChange={(open) => { if (!open && !isSearching) onClose(); }}>
+      <AnimatePresence>
+        {isOpen && (
+          <RadixDialog.Portal forceMount>
+            <RadixDialog.Overlay asChild>
+              <Motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[110] bg-slate-950/65"
+                onClick={!isSearching ? onClose : undefined}
+              />
+            </RadixDialog.Overlay>
 
-          <div
-            className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="visual-search-title"
-          >
-            <Motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 30 }}
-              className="w-full max-w-xl max-h-[90dvh] flex flex-col rounded-t-[32px] sm:rounded-[32px] bg-white p-5 sm:p-7 shadow-2xl dark:bg-dark-surface border border-slate-100 dark:border-dark-border overflow-hidden pointer-events-auto overscroll-contain"
-            >
+            <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
+              <RadixDialog.Content
+                aria-modal="true"
+                aria-labelledby="visual-search-title"
+                onEscapeKeyDown={(e) => { if (isSearching) e.preventDefault(); }}
+                onPointerDownOutside={(e) => { if (isSearching) e.preventDefault(); }}
+                className="pointer-events-auto w-full max-w-xl max-h-[90dvh] flex flex-col focus:outline-none"
+              >
+                <Motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: 30 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 30 }}
+                  className="w-full max-h-[90dvh] flex flex-col rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] bg-[var(--surface-1)] p-5 sm:p-7 shadow-2xl border border-[var(--border-subtle)] overflow-hidden overscroll-contain"
+                >
               <div className="flex justify-center -mt-2 pb-3 sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
               </div>
@@ -306,10 +312,12 @@ export default function VisualSearchModal({ isOpen, onClose }) {
                   {t("actions.close")}
                 </button>
               </div>
-            </Motion.div>
-          </div>
-        </>
-      )}
-    </AnimatePresence>
+                </Motion.div>
+              </RadixDialog.Content>
+            </div>
+          </RadixDialog.Portal>
+        )}
+      </AnimatePresence>
+    </RadixDialog.Root>
   );
 }

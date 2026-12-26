@@ -8,10 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-  packages: write
+  contents: read
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 concurrency:
@@ -22,6 +19,7 @@ jobs:
   # --- 1. KIỂM TRA CHẤT LƯỢNG (CI) ---
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       mysql:
         image: mysql:8.0
@@ -63,8 +61,11 @@ jobs:
             npm run migration:gate
           fi
 
+      - name: Schema Drift Gate (Models vs Migrations)
+        run: node scripts/schema-drift-gate.js
+
       - name: Security Audit (Moderate+)
-        run: npm audit --audit-level=moderate
+        run: npm audit --audit-level=moderate --omit=dev
 
       - name: Backend - Migrate (Idempotency Check), Lint & Test
         working-directory: ./BackEnd
@@ -94,13 +95,13 @@ jobs:
 
       - name: Feature & Security Regression Gate
         run: |
-          npm --prefix BackEnd exec jest tests/unit/accountAppeal.test.js tests/unit/orderReturnWindow.test.js tests/unit/bulkOrderStatus.test.js tests/unit/orderStateMachine.test.js tests/unit/voucherTargetedVisibility.test.js tests/unit/migrationsOrder.test.js tests/unit/phase1AdminModules.test.js tests/unit/chatAndVnpayService.test.js tests/unit/auditFixes.test.js tests/unusedModelsFeatures.test.js
-          npm --prefix FrontEnd run test -- src/tests/accountSupport.test.jsx src/tests/contactManage.test.jsx src/tests/phase3FrontendArch.test.jsx src/tests/orderReturnWindow.test.jsx src/tests/orderBulkStatus.test.jsx src/tests/voucherManageVisibility.test.jsx src/tests/ui3ProductDetail.test.jsx src/tests/newFeaturesPages.test.jsx src/tests/smartSuggestionsAndI18n.test.js
+          npm --prefix BackEnd exec jest tests/unit/accountAppeal.test.js tests/unit/orderReturnWindow.test.js tests/unit/bulkOrderStatus.test.js tests/unit/orderStateMachine.test.js tests/unit/voucherTargetedVisibility.test.js tests/unit/migrationsOrder.test.js tests/unit/phase1AdminModules.test.js tests/unit/chatAndVnpayService.test.js tests/unit/auditFixes.test.js tests/unit/auditRemediation.test.js tests/unusedModelsFeatures.test.js
+          npm --prefix FrontEnd run test -- src/tests/accountSupport.test.jsx src/tests/contactManage.test.jsx src/tests/phase3FrontendArch.test.jsx src/tests/orderReturnWindow.test.jsx src/tests/orderBulkStatus.test.jsx src/tests/voucherManageVisibility.test.jsx src/tests/ui3ProductDetail.test.jsx src/tests/newFeaturesPages.test.jsx src/tests/smartSuggestionsAndI18n.test.js src/tests/auditRemediation.test.jsx
 
-      - name: New Modules Smoke Check (CMS, Loyalty, Shipping, Invoice, SEO, Redis, Lifecycle Cron, Bulk Order Status)
+      - name: New Modules Smoke Check (CMS, Loyalty, Shipping, Invoice, SEO, Redis, Lifecycle Cron, Bulk Order Status, Flash Sale Quota, OpenAPI)
         working-directory: ./BackEnd
         run: |
-          node -e "['./src/models/Article','./src/models/LoyaltyTransaction','./src/models/LoyaltyReward','./src/models/OrderInvoice','./src/routes/ArticleRouter','./src/routes/LoyaltyRouter','./src/routes/ShippingRouter','./src/routes/InvoiceRouter','./src/routes/SeoRouter'].forEach(m => require(m)); const r = require('./src/config/redis'); ['getOrSetCache','incrHashCounter','flushHashCounters'].forEach(fn => { if (typeof r[fn] !== 'function') throw new Error('Missing redis.' + fn); }); const s = require('./src/services/shipping/ShippingProviderService'); if (typeof s.verifyWebhookSignature !== 'function') throw new Error('Missing verifyWebhookSignature'); const lc = require('./src/cron/lifecycleCron'); if (typeof lc.initLifecycleCron !== 'function') throw new Error('Missing initLifecycleCron'); const loy = require('./src/services/marketing/LoyaltyService'); ['expireOldPoints','getExpiringPointsPreview'].forEach(fn => { if (typeof loy[fn] !== 'function') throw new Error('Missing LoyaltyService.' + fn); }); const war = require('./src/services/order/WarrantyService'); if (typeof war.expireOutdatedRecords !== 'function') throw new Error('Missing WarrantyService.expireOutdatedRecords'); const chat = require('./src/services/chat/LiveChatService'); if (typeof chat.uploadAttachment !== 'function') throw new Error('Missing LiveChatService.uploadAttachment'); const ti = require('./src/services/ai/TradeInService'); if (typeof ti.attachUpgradeDelta !== 'function') throw new Error('Missing TradeInService.attachUpgradeDelta'); const os = require('./src/services/order/OrderService'); if (typeof os.bulkUpdateOrderStatus !== 'function') throw new Error('Missing OrderService.bulkUpdateOrderStatus'); const zs = require('./src/utils/zodSchemas'); if (!zs.bulkUpdateOrderStatusSchema) throw new Error('Missing bulkUpdateOrderStatusSchema'); console.log('New modules smoke check PASSED'); process.exit(0);"
+          node -e "['./src/models/Article','./src/models/LoyaltyTransaction','./src/models/LoyaltyReward','./src/models/OrderInvoice','./src/routes/ArticleRouter','./src/routes/LoyaltyRouter','./src/routes/ShippingRouter','./src/routes/InvoiceRouter','./src/routes/SeoRouter'].forEach(m => require(m)); const db = require('./src/models'); ['shippingProvider','shippingFee','trackingCode','estimatedDeliveryAt','shippingStatus','shippingMeta','installmentPlan'].forEach(c => { if (!db.Order.rawAttributes[c]) throw new Error('Missing Order.' + c); }); if (!db.Order.associations.invoice) throw new Error('Missing Order.associations.invoice'); ['flashSaleStock','flashSaleSold','flashSaleMaxPerUser'].forEach(c => { if (!db.Product.rawAttributes[c]) throw new Error('Missing Product.' + c); }); const oa = require('./src/config/openapi'); if (!oa.buildOpenApiSpec().openapi) throw new Error('Invalid OpenAPI spec'); const r = require('./src/config/redis'); ['getOrSetCache','incrHashCounter','flushHashCounters'].forEach(fn => { if (typeof r[fn] !== 'function') throw new Error('Missing redis.' + fn); }); const s = require('./src/services/shipping/ShippingProviderService'); ['verifyWebhookSignature','calculateFeeAsync'].forEach(fn => { if (typeof s[fn] !== 'function') throw new Error('Missing ShippingProviderService.' + fn); }); const lc = require('./src/cron/lifecycleCron'); if (typeof lc.initLifecycleCron !== 'function') throw new Error('Missing initLifecycleCron'); const loy = require('./src/services/marketing/LoyaltyService'); ['expireOldPoints','getExpiringPointsPreview'].forEach(fn => { if (typeof loy[fn] !== 'function') throw new Error('Missing LoyaltyService.' + fn); }); const war = require('./src/services/order/WarrantyService'); if (typeof war.expireOutdatedRecords !== 'function') throw new Error('Missing WarrantyService.expireOutdatedRecords'); const chat = require('./src/services/chat/LiveChatService'); if (typeof chat.uploadAttachment !== 'function') throw new Error('Missing LiveChatService.uploadAttachment'); const ti = require('./src/services/ai/TradeInService'); if (typeof ti.attachUpgradeDelta !== 'function') throw new Error('Missing TradeInService.attachUpgradeDelta'); const os = require('./src/services/order/OrderService'); if (typeof os.bulkUpdateOrderStatus !== 'function') throw new Error('Missing OrderService.bulkUpdateOrderStatus'); const zs = require('./src/utils/zodSchemas'); if (!zs.bulkUpdateOrderStatusSchema) throw new Error('Missing bulkUpdateOrderStatusSchema'); console.log('New modules smoke check PASSED'); process.exit(0);"
 
       - name: Frontend - Lint, Typecheck, i18n Check, Test & Build
         working-directory: ./FrontEnd
@@ -123,6 +124,7 @@ jobs:
   docker-dry-run:
     needs: build-and-test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -155,10 +157,15 @@ jobs:
   deploy-frontend:
     needs: build-and-test
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event.repository.has_pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
@@ -168,7 +175,11 @@ jobs:
   package-backend:
     needs: build-and-test
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -204,7 +215,11 @@ jobs:
   package-frontend:
     needs: build-and-test
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:

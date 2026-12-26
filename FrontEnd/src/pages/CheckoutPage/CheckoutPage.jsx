@@ -348,6 +348,8 @@ const CheckoutPage = () => {
       const orderData = {
         userId: user.id,
         shippingAddress: values.address.trim(),
+        shippingProvince: values.address.trim(),
+        shippingProvider,
         receiverName: values.fullName.trim(),
         receiverPhone: values.phone.trim(),
         paymentMethod: values.paymentMethod,

@@ -1,11 +1,10 @@
 import { Wrench as FiTool, RefreshCw as FiRefreshCw, PhoneCall as FiPhoneCall, Mail as FiMail } from "lucide-react";
 import React, { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../HeaderComponent/Header";
 import AnnouncementBar from "../HeaderComponent/AnnouncementBar";
-import CartReminderBanner from "../Cart/CartReminderBanner";
 import Footer from "../FooterComponent/Footer";
 import MobileBottomNav from "./MobileBottomNav";
-import QuickShortcutDock from "./QuickShortcutDock";
 import FloatingCompareBar from "../../features/compare/components/FloatingCompareBar";
 import CartDrawer from "../Cart/CartDrawer";
 import BackToTopButton from "../ui/BackToTopButton";
@@ -22,6 +21,7 @@ const LayoutComponent = ({
   isShowHeader = true,
   isShowFooter = true,
 }) => {
+  const { t } = useTranslation("common");
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
   const compareItems = useSelector(selectCompareItems);
@@ -44,16 +44,15 @@ const LayoutComponent = ({
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <span className="size-1.5 rounded-full bg-amber-500" />
-              <span>Đang bảo trì &amp; nâng cấp</span>
+              <span>{t("app.maintenanceBadge")}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              Hệ Thống Đang Bảo Trì
+              {t("app.maintenanceTitle")}
             </h1>
           </div>
 
           <p className="text-sm text-[var(--text-secondary)] leading-relaxed break-words">
-            {maintenanceMessage ||
-              "TIENTECH đang nâng cấp hạ tầng để phục vụ bạn tốt hơn. Vui lòng quay lại sau ít phút!"}
+            {maintenanceMessage || t("app.maintenanceFallback")}
           </p>
 
           <button
@@ -62,7 +61,7 @@ const LayoutComponent = ({
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-9 px-4 rounded-md bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <FiRefreshCw className="size-3.5" aria-hidden="true" />
-            <span>Kiểm tra lại trạng thái</span>
+            <span>{t("app.maintenanceRetry")}</span>
           </button>
 
           <div className="pt-4 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[var(--text-secondary)]">
@@ -102,7 +101,7 @@ const LayoutComponent = ({
 
   const hasMobileBottomNav =
     isShowHeader &&
-    !["/product-detail", "/checkout"].some((path) =>
+    !["/product-detail", "/checkout", "/cart"].some((path) =>
       location.pathname.startsWith(path),
     );
 
@@ -110,7 +109,6 @@ const LayoutComponent = ({
     <div className={`flex flex-col min-h-[100dvh] bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary ${hasMobileBottomNav ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
       {isShowHeader && <AnnouncementBar />}
       {isShowHeader && <Header />}
-      {isShowHeader && <CartReminderBanner />}
       
       <main
         id="main-content"
@@ -124,15 +122,12 @@ const LayoutComponent = ({
 
       {isShowFooter && !shouldHideFooter && <Footer />}
       <FloatingCompareBar />
-      {!shouldHideFooter &&
-        !location.pathname.startsWith("/admin") &&
-        !location.pathname.startsWith("/fortune-products") && (
+      {!shouldHideFooter && !location.pathname.startsWith("/admin") && (
         <Suspense fallback={null}>
           <ChatBot />
         </Suspense>
       )}
       {isShowHeader && <MobileBottomNav />}
-      {isShowHeader && <QuickShortcutDock />}
       <BackToTopButton isCompareBarVisible={isCompareBarVisible} />
       <CookieConsentBanner />
       <CartDrawer />

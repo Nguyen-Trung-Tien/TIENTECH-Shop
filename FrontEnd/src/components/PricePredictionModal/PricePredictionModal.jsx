@@ -1,5 +1,6 @@
 import { X as FiX, TrendingDown as FiTrendingDown, Shield as FiShield, AlertTriangle as FiAlertTriangle, ShoppingBag as FiShoppingBag, Clock as FiClock, CheckCircle2 as FiCheckCircle, Info as FiInfo, Activity as FiActivity } from "lucide-react";
 import React, { useEffect, useMemo } from "react";
+import { Dialog as RadixDialog } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button, Loader, ErrorState } from "../ui";
@@ -251,28 +252,32 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
     return t("common:pricePrediction.updatingCompare");
   }, [fairPrice, currentPrice, t]);
 
-  if (!isOpen) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[1100] flex items-center justify-center p-4">
-        <Motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-slate-950/55"
-        />
-
-        <Motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="price-prediction-modal-title"
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl shadow-slate-900/20 overflow-hidden flex flex-col max-h-[90dvh]"
-        >
+    <RadixDialog.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <AnimatePresence>
+        {isOpen && (
+          <RadixDialog.Portal forceMount>
+            <RadixDialog.Overlay asChild>
+              <Motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={onClose}
+                className="fixed inset-0 z-[1099] bg-slate-950/60"
+              />
+            </RadixDialog.Overlay>
+            <div className="fixed inset-0 z-[1100] flex items-center justify-center p-4 pointer-events-none">
+              <RadixDialog.Content
+                aria-modal="true"
+                aria-labelledby="price-prediction-modal-title"
+                className="pointer-events-auto w-full max-w-4xl max-h-[90dvh] flex flex-col focus:outline-none"
+              >
+                <Motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                  className="relative w-full bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-[var(--radius-lg)] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
+                >
           {/* Header */}
           <div className="px-8 py-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
             <div className="flex items-center gap-4 min-w-0">
@@ -385,9 +390,13 @@ const PricePredictionModal = ({ productId, isOpen, onClose }) => {
               {t("common:actions.understood")}
             </Button>
           </div>
-        </Motion.div>
-      </div>
-    </AnimatePresence>
+                </Motion.div>
+              </RadixDialog.Content>
+            </div>
+          </RadixDialog.Portal>
+        )}
+      </AnimatePresence>
+    </RadixDialog.Root>
   );
 };
 

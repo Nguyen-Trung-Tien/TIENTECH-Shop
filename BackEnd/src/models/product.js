@@ -40,6 +40,8 @@ module.exports = (sequelize, DataTypes) => {
       },
       totalStock: { type: DataTypes.INTEGER, defaultValue: 0 },
       sold: { type: DataTypes.INTEGER, defaultValue: 0 },
+      ratingAvg: { type: DataTypes.DECIMAL(3, 2), allowNull: false, defaultValue: 0 },
+      reviewCount: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       discount: { type: DataTypes.DECIMAL(5, 2), defaultValue: 0 },
       hasVariants: { type: DataTypes.BOOLEAN, defaultValue: false },
       isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
@@ -49,6 +51,9 @@ module.exports = (sequelize, DataTypes) => {
       flashSalePrice: { type: DataTypes.DECIMAL(15, 2) },
       flashSaleStart: { type: DataTypes.DATE },
       flashSaleEnd: { type: DataTypes.DATE },
+      flashSaleStock: { type: DataTypes.INTEGER, allowNull: true, defaultValue: null },
+      flashSaleSold: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+      flashSaleMaxPerUser: { type: DataTypes.INTEGER, allowNull: true, defaultValue: null },
       embedding: { type: DataTypes.TEXT("long"), allowNull: true },
     },
     {

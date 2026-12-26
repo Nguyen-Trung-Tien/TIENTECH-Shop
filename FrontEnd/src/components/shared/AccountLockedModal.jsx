@@ -1,6 +1,7 @@
 import { Lock as FiLock, AlertTriangle as FiAlertTriangle, LogOut as FiLogOut } from "lucide-react";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Dialog as RadixDialog } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -84,22 +85,29 @@ const AccountLockedModal = () => {
   }, [isOpen, countdown, handleLogoutAndRedirect]);
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="locked-modal-title"
-          aria-describedby="locked-modal-desc"
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/75 select-none"
-        >
-          <Motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="w-full max-w-md bg-white dark:bg-dark-card border border-red-200 dark:border-red-900/50 rounded-2xl shadow-2xl overflow-hidden min-w-0"
-          >
+    <RadixDialog.Root open={isOpen}>
+      <AnimatePresence>
+        {isOpen && (
+          <RadixDialog.Portal forceMount>
+            <RadixDialog.Overlay className="fixed inset-0 z-[99998] bg-black/75" />
+            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 select-none pointer-events-none">
+              <RadixDialog.Content
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="locked-modal-title"
+                aria-describedby="locked-modal-desc"
+                onEscapeKeyDown={(e) => e.preventDefault()}
+                onPointerDownOutside={(e) => e.preventDefault()}
+                onInteractOutside={(e) => e.preventDefault()}
+                className="pointer-events-auto w-full max-w-md max-h-[90dvh] flex flex-col focus:outline-none"
+              >
+                <Motion.div
+                  initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                  className="w-full max-h-[90dvh] flex flex-col bg-[var(--surface-1)] border border-red-200 dark:border-red-900/50 rounded-[var(--radius-lg)] shadow-2xl overflow-hidden min-w-0"
+                >
             {/* Header with Danger Accent */}
             <div className="bg-gradient-to-r from-red-600 to-rose-600 px-6 py-5 text-white flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -149,10 +157,13 @@ const AccountLockedModal = () => {
                 </button>
               </div>
             </div>
-          </Motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+                </Motion.div>
+              </RadixDialog.Content>
+            </div>
+          </RadixDialog.Portal>
+        )}
+      </AnimatePresence>
+    </RadixDialog.Root>
   );
 };
 

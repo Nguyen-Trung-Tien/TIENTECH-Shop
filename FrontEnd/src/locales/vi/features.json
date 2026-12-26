@@ -428,7 +428,9 @@
       "ram": "RAM — Bộ nhớ trong",
       "gpu": "GPU — Card đồ họa",
       "ssd": "SSD — Ổ cứng",
-      "psu": "PSU — Nguồn máy tính"
+      "psu": "PSU — Nguồn máy tính",
+      "case": "Case — Vỏ máy tính",
+      "cooler": "Cooler — Tản nhiệt"
     },
     "loginRequiredCart": "Vui lòng đăng nhập để thêm cấu hình vào giỏ hàng.",
     "addedAllSuccess": "Đã thêm {{count}} sản phẩm vào giỏ hàng!",

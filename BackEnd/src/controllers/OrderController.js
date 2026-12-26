@@ -64,7 +64,9 @@ const handleCreateOrder = async (req, res) => {
     }
 
     // SECURITY: Customers can never specify another user's userId
-    const isElevated = req.user && ["admin", "root"].includes(req.user.role);
+    const isElevated = Boolean(
+      req.user && hasPermission(req.user.role, PERMISSIONS.ORDERS_UPDATE)
+    );
     if (req.user && !isElevated) {
       orderData.userId = req.user.id;
     } else if (!orderData.userId && req.user) {

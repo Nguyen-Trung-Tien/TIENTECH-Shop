@@ -132,7 +132,15 @@ const normalize = (s) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d");
 
-const calculateFee = ({ provider = "ghn", province = "", weightGrams = 1000, orderTotal = 0 } = {}) => {
+const DEFAULT_FREESHIP_THRESHOLD = 1000000;
+
+const calculateFee = ({
+  provider = "ghn",
+  province = "",
+  weightGrams = 1000,
+  orderTotal = 0,
+  freeshipThreshold = DEFAULT_FREESHIP_THRESHOLD,
+} = {}) => {
   const safeProvider = ["ghn", "ghtk"].includes(String(provider).toLowerCase())
     ? String(provider).toLowerCase()
     : "ghn";
@@ -140,7 +148,10 @@ const calculateFee = ({ provider = "ghn", province = "", weightGrams = 1000, ord
   const base = PROVINCE_BASE_FEES[key] || 35000;
   const extraKg = Math.max(0, Math.ceil((Number(weightGrams) - 1000) / 1000));
   const rawFee = base + extraKg * (safeProvider === "ghtk" ? 5000 : 6000);
-  const isFreeShip = Number(orderTotal) >= 5000000;
+  const threshold = Number.isFinite(Number(freeshipThreshold)) && Number(freeshipThreshold) >= 0
+    ? Number(freeshipThreshold)
+    : DEFAULT_FREESHIP_THRESHOLD;
+  const isFreeShip = Number(orderTotal) >= threshold;
   const fee = isFreeShip ? 0 : rawFee;
   const days = base <= 25000 ? 2 : 4;
   const estimatedDeliveryAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
@@ -152,11 +163,28 @@ const calculateFee = ({ provider = "ghn", province = "", weightGrams = 1000, ord
       fee,
       originalFee: rawFee,
       isFreeShip,
+      freeshipThreshold: threshold,
       estimatedDays: days,
       estimatedDeliveryAt,
       mode: process.env.GHN_API_TOKEN || process.env.GHTK_API_TOKEN ? "live" : "sandbox",
     },
   };
+};
+
+const calculateFeeAsync = async (params = {}) => {
+  let threshold = DEFAULT_FREESHIP_THRESHOLD;
+  try {
+    const SystemSettingService = require("../system/SystemSettingService");
+    const configured = Number(
+      await SystemSettingService.getSetting("FREESHIP_MIN_ORDER", DEFAULT_FREESHIP_THRESHOLD),
+    );
+    if (Number.isFinite(configured) && configured >= 0) {
+      threshold = configured;
+    }
+  } catch {
+    threshold = DEFAULT_FREESHIP_THRESHOLD;
+  }
+  return calculateFee({ ...params, freeshipThreshold: threshold });
 };
 
 const createShipment = async (orderId, { provider = "ghn" } = {}, io = null) => {
@@ -267,8 +295,10 @@ const handleWebhook = async (provider, payload = {}, headers = {}, io = null) =>
 
 module.exports = {
   calculateFee,
+  calculateFeeAsync,
   createShipment,
   handleWebhook,
   verifyWebhookSignature,
   ALLOWED_SHIPPING_STATUSES,
+  DEFAULT_FREESHIP_THRESHOLD,
 };

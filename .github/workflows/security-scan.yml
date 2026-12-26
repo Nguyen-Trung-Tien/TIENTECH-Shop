@@ -20,24 +20,25 @@ jobs:
   trivy-fs-scan:
     name: Trivy Vulnerability & Misconfig Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - name: Run Trivy vulnerability scanner (repo fs)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           scan-type: 'fs'
           scan-ref: '.'
           scanners: 'vuln,secret,misconfig'
           severity: 'CRITICAL,HIGH'
           format: 'table'
-          exit-code: '0'
+          exit-code: '1'
           ignore-unfixed: true
-        continue-on-error: true
 
   workflow-and-i18n-guard:
-    name: Quick i18n & Migration Gate
+    name: Quick i18n, Migration & Schema Drift Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,9 +48,25 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install Monorepo Dependencies
+        run: npm ci
 
       - name: Check i18n Namespace Parity (vi / en)
         run: node FrontEnd/scripts/check-i18n.js
 
       - name: Check Append-Only Migrations
-        run: node scripts/migration-gate.js
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1 || true
+            node scripts/migration-gate.js --range "origin/${{ github.base_ref }}...HEAD"
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] && [ -n "${{ github.event.before }}" ]; then
+            node scripts/migration-gate.js --range "${{ github.event.before }}...${{ github.sha }}"
+          else
+            node scripts/migration-gate.js
+          fi
+
+      - name: Check Schema Drift (Models vs Migrations)
+        run: node scripts/schema-drift-gate.js

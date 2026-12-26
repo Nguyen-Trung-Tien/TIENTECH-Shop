@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Printer as FiPrinter, CheckCircle2 as FiCheckCircle, XCircle as FiXCircle, AlertCircle as FiAlertCircle, Calendar as FiCalendar, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, Package as FiPackage, Clock as FiClock } from "lucide-react";
+import { Printer as FiPrinter, CheckCircle2 as FiCheckCircle, XCircle as FiXCircle, AlertCircle as FiAlertCircle, Calendar as FiCalendar, User as FiUser, Phone as FiPhone, MapPin as FiMapPin, Package as FiPackage, Clock as FiClock, Truck, Copy } from "lucide-react";
 import React, { useState } from "react";
 import MediaThumb from "../../components/MediaThumb";
 import { StatusBadge } from "../../../components/ui";
@@ -7,9 +7,22 @@ import { statusMap, paymentStatusMap } from "../../../utils/StatusMap";
 import { printInvoice } from "../../../pages/OrderDetail/printInvoice";
 import { processReturn } from "../../../api/orderItemApi";
 import { updateOrderStatus } from "../../../api/orderApi";
+import { createShipmentApi } from "../../../api/shippingApi";
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import { Modal, Button } from "../../../components/ui";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
+
+const ALLOWED_ORDER_TRANSITIONS = {
+  pending: ["confirmed", "processing", "shipped", "shipping", "cancelled"],
+  confirmed: ["processing", "shipped", "shipping", "cancelled"],
+  processing: ["shipped", "shipping", "cancelled"],
+  shipped: ["delivered", "completed"],
+  shipping: ["delivered", "completed"],
+  delivered: ["completed"],
+  cancel_requested: ["cancelled", "confirmed", "processing"],
+  completed: [],
+  cancelled: [],
+};
 
 const formatCurrency = (amount) =>
   new Intl.NumberFormat("vi-VN", {
@@ -33,8 +46,31 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
   const [processingAction, setProcessingAction] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [showRejectInput, setShowRejectInput] = useState(false);
+  const [shippingProvider, setShippingProvider] = useState(order?.shippingProvider || "ghn");
+  const [creatingShipment, setCreatingShipment] = useState(false);
 
   if (!isOpen || !order) return null;
+
+  const allowedNextStatuses = ALLOWED_ORDER_TRANSITIONS[order.status] || [];
+
+  const handleCreateShipment = async () => {
+    setCreatingShipment(true);
+    try {
+      const res = await createShipmentApi(order.id, { provider: shippingProvider });
+      if (res?.errCode === 0) {
+        showSuccessToast(
+          `Created ${shippingProvider.toUpperCase()} shipment: ${res.data?.trackingCode || ""}`,
+        );
+        if (onOrderUpdated) onOrderUpdated();
+      } else {
+        showErrorToast(res?.errMessage || "Failed to create shipment");
+      }
+    } catch (err) {
+      showErrorToast(err, t("ordersUi.serverConnErr"));
+    } finally {
+      setCreatingShipment(false);
+    }
+  };
 
   const handleApproveCancel = async () => {
     setProcessingAction(true);
@@ -469,9 +505,66 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
             </div>
           </div>
 
+          {/* Fulfillment & GHN/GHTK Shipment Dispatch */}
+          <div className="p-4 sm:p-5 rounded-xl border border-[var(--adm-border)] bg-[var(--adm-surface-2)]/40 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--adm-text-2)] flex items-center gap-2">
+                <Truck className="size-4 text-primary shrink-0" /> Shipping &amp; Fulfillment
+              </h4>
+              {order.shippingStatus && (
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-primary/10 text-primary">
+                  {order.shippingStatus}
+                </span>
+              )}
+            </div>
+            {order.trackingCode ? (
+              <div className="flex items-center justify-between gap-2 p-3 rounded-lg bg-[var(--adm-surface-1)] border border-[var(--adm-border)] text-xs">
+                <div className="min-w-0">
+                  <span className="text-[var(--adm-text-3)] uppercase font-mono mr-2">
+                    {(order.shippingProvider || "GHN").toUpperCase()}
+                  </span>
+                  <span className="font-mono font-bold text-[var(--adm-text-1)] break-all">
+                    {order.trackingCode}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(order.trackingCode);
+                    showSuccessToast("Copied tracking code");
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[var(--adm-border)] hover:bg-[var(--adm-surface-2)] text-[var(--adm-text-2)] cursor-pointer shrink-0"
+                >
+                  <Copy className="size-3.5" /> Copy
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <select
+                  value={shippingProvider}
+                  onChange={(e) => setShippingProvider(e.target.value)}
+                  disabled={creatingShipment || ["cancelled", "completed"].includes(order.status)}
+                  className="h-9 px-3 rounded-md border border-[var(--adm-border)] bg-[var(--adm-surface-1)] text-xs font-semibold text-[var(--adm-text-1)]"
+                >
+                  <option value="ghn">GHN (Giao Hàng Nhanh)</option>
+                  <option value="ghtk">GHTK (Giao Hàng Tiết Kiệm)</option>
+                </select>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="primary"
+                  disabled={creatingShipment || ["cancelled", "completed"].includes(order.status)}
+                  onClick={handleCreateShipment}
+                >
+                  {creatingShipment ? "Dispatching..." : "Create Carrier Shipment"}
+                </Button>
+              </div>
+            )}
+          </div>
+
           {/* Quick Status Workflow Progression */}
-          <div className="p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-dark-border space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-dark-text-secondary">
+          <div className="p-4 sm:p-5 rounded-xl border border-[var(--adm-border)] space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--adm-text-3)]">
               {t("ordersUi.quickStatusTitle")}
             </h4>
             <div className="flex items-center gap-2 flex-wrap">
@@ -481,15 +574,20 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                 "shipped",
                 "delivered",
                 "completed",
-              ].map((st) => (
+              ].map((st) => {
+                const isCurrent = order.status === st;
+                const isAllowed = allowedNextStatuses.includes(st);
+                return (
                 <button
                   key={st}
                   onClick={() => handleDirectStatusChange(st)}
-                  disabled={processingAction || order.status === st}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                    order.status === st
+                  disabled={processingAction || isCurrent || !isAllowed}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${
+                    isCurrent
                       ? "bg-primary text-white border-primary shadow-xs"
-                      : "bg-white dark:bg-dark-surface border-slate-200 dark:border-dark-border text-slate-600 dark:text-dark-text-secondary hover:border-primary hover:text-primary"
+                      : isAllowed
+                        ? "bg-[var(--adm-surface-1)] border-[var(--adm-border)] text-[var(--adm-text-1)] hover:border-primary hover:text-primary"
+                        : "bg-[var(--adm-surface-2)]/40 border-[var(--adm-border)] text-[var(--adm-text-3)] opacity-45 cursor-not-allowed"
                   } disabled:opacity-50`}
                 >
                   {st === "confirmed" && t("ordersUi.stConfirmed")}
@@ -498,7 +596,8 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                   {st === "delivered" && t("ordersUi.stDelivered")}
                   {st === "completed" && t("ordersUi.stCompleted")}
                 </button>
-              ))}
+              );
+              })}
             </div>
           </div>
 

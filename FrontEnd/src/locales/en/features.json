@@ -428,7 +428,9 @@
       "ram": "RAM — Memory",
       "gpu": "GPU — Graphics Card",
       "ssd": "SSD — Storage",
-      "psu": "PSU — Power Supply"
+      "psu": "PSU — Power Supply",
+      "case": "Case — PC Chassis",
+      "cooler": "Cooler — CPU Cooling"
     },
     "loginRequiredCart": "Please sign in to add your build to the cart.",
     "addedAllSuccess": "Added {{count}} items to cart!",

@@ -225,7 +225,28 @@ class LiveChatService {
     return { errCode: 0, data: { session, messages } };
   }
 
-  async uploadAttachment(file) {
+  async uploadAttachment(file, authContext = {}) {
+    const { userId = null, sessionId = null, guestToken = null } = authContext || {};
+    let authorized = Boolean(userId);
+
+    if (!authorized && sessionId && guestToken) {
+      const session = await db.ChatSession.findByPk(sessionId, {
+        attributes: ["id", "status", "guestToken"],
+      });
+      if (
+        session &&
+        session.status !== "closed" &&
+        session.guestToken &&
+        String(session.guestToken) === String(guestToken)
+      ) {
+        authorized = true;
+      }
+    }
+
+    if (!authorized) {
+      return { errCode: 401, statusCode: 401, errMessage: "UNAUTHORIZED" };
+    }
+
     if (!file || !file.buffer) {
       return { errCode: 1, statusCode: 400, errMessage: "ATTACHMENT_REQUIRED" };
     }

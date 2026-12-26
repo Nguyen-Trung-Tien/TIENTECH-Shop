@@ -4,12 +4,13 @@ const PricePredictorService = require("../services/ai/PricePredictorService");
 const FengShuiService = require("../services/ai/FengShuiService");
 const { getFengShuiDetail, getAllElementsMetadata } = require("../utils/fortuneUtils");
 const ServiceResult = require("../utils/serviceResult");
+const { isStaffRole } = require("../config/rbac");
 const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 
 const handleChat = async (req, res) => {
   try {
     const { message, userId, history = [] } = req.body;
-    const isElevated = req.user && ["admin", "root"].includes(req.user.role);
+    const isElevated = Boolean(req.user && isStaffRole(req.user.role));
     const effectiveUserId = isElevated
       ? userId || req.user.id
       : req.user?.id || null;

@@ -5,8 +5,9 @@ const ShippingController = require("../controllers/ShippingController");
 const {
   authenticateToken,
   optionalAuthenticateToken,
-  authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { validate } = require("../middleware/zodMiddleware");
 
@@ -34,7 +35,7 @@ router.post(
 router.post(
   "/admin/create-shipment/:orderId",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.ORDERS_UPDATE),
   adminMutationLimiter,
   validate(createShipmentSchema),
   ShippingController.handleCreateShipment,

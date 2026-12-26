@@ -1,4 +1,5 @@
 const ProductService = require("../services/product/ProductService");
+const { hasPermission, PERMISSIONS } = require("../config/rbac");
 const CompareService = require("../services/compare/CompareService");
 const MediaService = require("../services/common/MediaService");
 const ServiceResult = require("../utils/serviceResult");
@@ -38,7 +39,9 @@ const handleGetAllProducts = async (req, res) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const isFlashSale =
       req.query.isFlashSale === "true" || req.query.isFlashSale === "1";
-    const isAdmin = Boolean(req.user && ["admin", "root"].includes(req.user.role));
+    const isAdmin = Boolean(
+      req.user && hasPermission(req.user.role, PERMISSIONS.PRODUCTS_READ)
+    );
 
     const result = await ProductService.getAllProducts(
       categoryId,
@@ -170,7 +173,9 @@ const handleFilterProducts = async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 12));
 
-    const isElevated = Boolean(req.user && ["admin", "root"].includes(req.user.role));
+    const isElevated = Boolean(
+      req.user && hasPermission(req.user.role, PERMISSIONS.PRODUCTS_READ)
+    );
     const effectiveIsAdmin =
       isElevated && (isAdmin === "true" || isAdmin === "1" || isAdmin === true);
 

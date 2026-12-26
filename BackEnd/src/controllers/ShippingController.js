@@ -3,7 +3,7 @@ const { handleResponse, handleError } = require("../utils/controllerHelper");
 
 const handleCalculateFee = async (req, res) => {
   try {
-    const result = ShippingProviderService.calculateFee(req.body);
+    const result = await ShippingProviderService.calculateFeeAsync(req.body);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "ShippingController.handleCalculateFee");

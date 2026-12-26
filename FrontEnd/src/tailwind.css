@@ -198,7 +198,8 @@
   .card-ecommerce {
     background-color: var(--bg-card);
     border-color: var(--border-color);
-    @apply rounded-2xl border shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden;
+    border-radius: var(--radius-md);
+    @apply border shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden;
   }
 
   .heading-section {
@@ -219,8 +220,9 @@
     background-color: var(--bg-card);
     color: var(--text-main);
     border-color: var(--border-color);
+    border-radius: var(--radius-sm);
     font-family: var(--font-sans);
-    @apply w-full min-h-[44px] px-4 border rounded-2xl text-sm font-medium outline-none transition-all duration-200;
+    @apply w-full min-h-[44px] px-3.5 border text-sm font-medium outline-none transition-all duration-200;
   }
 
   /* Unified blue focus ring for all form inputs (replaces harsh browser black/double outline) */
@@ -250,7 +252,8 @@
 
   /* Input modern refinement */
   .input-modern {
-    @apply w-full min-h-[44px] px-4 border border-slate-200/60 dark:border-dark-border/40 rounded-2xl outline-none transition-all duration-300;
+    border-radius: var(--radius-sm);
+    @apply w-full min-h-[44px] px-3.5 border border-slate-200/70 dark:border-dark-border/60 outline-none transition-all duration-200;
     background-color: transparent;
   }
   
@@ -259,34 +262,38 @@
     box-shadow: 0 4px 20px -2px rgba(37, 99, 235, 0.05) !important;
   }
 
-  /* Glass header styling */
+  /* Glass header styling (opaque on mobile < 768px for 60fps GPU budget) */
   .glass-header {
-    background: var(--glass-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--glass-border);
+    background: var(--surface-1);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .glass-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+    }
   }
 
   /* Gradient brand glow text */
   .text-gradient-primary {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-indigo-600 to-violet-500;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-indigo-600 to-cyan-500;
   }
 
-  /* Glassmorphism Modal */
+  /* Precision Tech Modal surface */
   .glass-modal {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
   }
 
   .dark .glass-modal {
-    background: rgba(15, 23, 42, 0.92);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
   }
 
   /* Bottom-Sheet for Mobile 6.5 inch */
@@ -326,7 +333,8 @@
   .tt-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    @apply rounded-2xl shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none transition-all duration-300;
+    border-radius: var(--radius-md);
+    @apply shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none transition-all duration-200;
   }
 
   .tt-card-hover {
@@ -334,7 +342,8 @@
   }
 
   .tt-input {
-    @apply w-full min-h-[44px] px-4 bg-white dark:bg-[#0f1523] border border-slate-200/90 dark:border-slate-800 rounded-2xl text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-blue-600 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-600/10 dark:focus:ring-blue-500/20 transition-all;
+    border-radius: var(--radius-sm);
+    @apply w-full min-h-[44px] px-3.5 bg-white dark:bg-[#0f1523] border border-slate-200/90 dark:border-slate-800 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-blue-600 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-600/10 dark:focus:ring-blue-500/20 transition-all;
   }
 
   .tt-grid {

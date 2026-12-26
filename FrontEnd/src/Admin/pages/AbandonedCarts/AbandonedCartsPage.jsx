@@ -133,9 +133,9 @@ const AbandonedCartsPage = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             { label: t("features:adminAbandonedCarts.kpi.total"), value: summary.totalCount },
-            { label: t("features:adminAbandonedCarts.kpi.conversion"), value: summary.pendingCount },
+            { label: t("admin:abandonedCarts.filterPending"), value: summary.pendingCount },
             { label: t("features:adminAbandonedCarts.status.recovered"), value: summary.recoveredCount },
-            { label: t("features:adminAbandonedCarts.kpi.potentialValue"), value: `${summary.recoveryRate}%` },
+            { label: t("features:adminAbandonedCarts.kpi.conversion"), value: `${summary.recoveryRate}%` },
           ].map((stat) => (
             <div
               key={stat.label}

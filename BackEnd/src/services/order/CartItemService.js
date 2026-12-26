@@ -1,5 +1,6 @@
 const logger = require("../../utils/logger");
 const db = require("../../models");
+const { AppError, HTTP_STATUS } = require("../../utils/controllerHelper");
 const {
   isFlashSaleActive,
   calculateFinalPrice,
@@ -232,8 +233,16 @@ const createCartItem = async (
   { cartId, productId, variantId, quantity },
   userId,
 ) => {
-  if (!productId) throw new Error("productId is required");
-  if (!quantity || quantity < 1) throw new Error("quantity must be at least 1");
+  if (!productId) {
+    throw new AppError("VALIDATION_ERROR", HTTP_STATUS.BAD_REQUEST, [
+      { field: "productId", issue: "REQUIRED" },
+    ]);
+  }
+  if (!quantity || quantity < 1) {
+    throw new AppError("INVALID_QUANTITY", HTTP_STATUS.BAD_REQUEST, [
+      { field: "quantity", issue: "MIN_1" },
+    ]);
+  }
 
   let cart = null;
   if (cartId) {
@@ -248,11 +257,21 @@ const createCartItem = async (
   }
 
   const product = await db.Product.findByPk(productId);
-  if (!product) throw new Error("Product not found");
-  if (!product.isActive) throw new Error("Sản phẩm đã ngừng kinh doanh");
+  if (!product) {
+    throw new AppError("PRODUCT_NOT_FOUND", HTTP_STATUS.NOT_FOUND, [
+      { field: "productId", issue: "NOT_FOUND" },
+    ]);
+  }
+  if (!product.isActive) {
+    throw new AppError("PRODUCT_INACTIVE", HTTP_STATUS.BAD_REQUEST, [
+      { field: "productId", issue: "INACTIVE" },
+    ]);
+  }
 
   if (product.hasVariants && !variantId) {
-    throw new Error("Vui lòng chọn phiên bản sản phẩm hợp lệ");
+    throw new AppError("VARIANT_REQUIRED", HTTP_STATUS.BAD_REQUEST, [
+      { field: "variantId", issue: "REQUIRED" },
+    ]);
   }
 
   let variant = null;
@@ -260,14 +279,23 @@ const createCartItem = async (
     variant = await db.ProductVariant.findOne({
       where: { id: variantId, productId },
     });
-    if (!variant) throw new Error("Variant not found for this product");
-    if (!variant.isActive)
-      throw new Error("Phiên bản sản phẩm đã ngừng kinh doanh");
+    if (!variant) {
+      throw new AppError("VARIANT_NOT_FOUND", HTTP_STATUS.NOT_FOUND, [
+        { field: "variantId", issue: "NOT_FOUND" },
+      ]);
+    }
+    if (!variant.isActive) {
+      throw new AppError("VARIANT_INACTIVE", HTTP_STATUS.BAD_REQUEST, [
+        { field: "variantId", issue: "INACTIVE" },
+      ]);
+    }
   }
 
   const availableStock = variant ? variant.stock : product.totalStock;
   if (availableStock <= 0) {
-    throw new Error("Sản phẩm hiện đã hết hàng");
+    throw new AppError("INVENTORY_OUT_OF_STOCK", HTTP_STATUS.CONFLICT, [
+      { field: "quantity", issue: "OUT_OF_STOCK", available: 0 },
+    ]);
   }
 
   // Check if item with SAME productId and SAME variantId exists
@@ -277,9 +305,14 @@ const createCartItem = async (
 
   const totalQuantity = (cartItem ? cartItem.quantity : 0) + quantity;
   if (totalQuantity > availableStock) {
-    throw new Error(
-      `Số lượng yêu cầu (${totalQuantity}) vượt quá tồn kho hiện có (${availableStock})`,
-    );
+    throw new AppError("INVENTORY_OUT_OF_STOCK", HTTP_STATUS.CONFLICT, [
+      {
+        field: "quantity",
+        issue: "EXCEEDS_AVAILABLE_STOCK",
+        requested: totalQuantity,
+        available: availableStock,
+      },
+    ]);
   }
 
   if (cartItem) {
@@ -306,21 +339,33 @@ const updateCartItem = async (id, data, userId) => {
       { model: db.ProductVariant, as: "variant" },
     ],
   });
-  if (!cartItem) throw new Error("CartItem not found");
+  if (!cartItem) {
+    throw new AppError("RESOURCE_NOT_FOUND", HTTP_STATUS.NOT_FOUND, [
+      { resource: "CartItem", id },
+    ]);
+  }
 
   const updatePayload = {};
   if (data.quantity !== undefined) {
     const qty = Number(data.quantity);
-    if (!Number.isInteger(qty) || qty < 1)
-      throw new Error("Số lượng tối thiểu là 1");
+    if (!Number.isInteger(qty) || qty < 1) {
+      throw new AppError("INVALID_QUANTITY", HTTP_STATUS.BAD_REQUEST, [
+        { field: "quantity", issue: "MIN_1" },
+      ]);
+    }
 
     const availableStock = cartItem.variant
       ? cartItem.variant.stock
       : cartItem.product?.totalStock;
     if (availableStock !== undefined && qty > availableStock) {
-      throw new Error(
-        `Số lượng yêu cầu (${qty}) vượt quá tồn kho hiện có (${availableStock})`,
-      );
+      throw new AppError("INVENTORY_OUT_OF_STOCK", HTTP_STATUS.CONFLICT, [
+        {
+          field: "quantity",
+          issue: "EXCEEDS_AVAILABLE_STOCK",
+          requested: qty,
+          available: availableStock,
+        },
+      ]);
     }
     updatePayload.quantity = qty;
   }
@@ -336,7 +381,11 @@ const deleteCartItem = async (id, userId) => {
     where: { id },
     include: [{ model: db.Cart, as: "cart", where: { userId } }],
   });
-  if (!cartItem) throw new Error("CartItem not found");
+  if (!cartItem) {
+    throw new AppError("RESOURCE_NOT_FOUND", HTTP_STATUS.NOT_FOUND, [
+      { resource: "CartItem", id },
+    ]);
+  }
   await cartItem.destroy();
   return true;
 };

@@ -1,71 +1,68 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { Zap, Clock, Flame, ArrowRight } from "lucide-react";
 import { getFlashSaleProductsApi } from "../../api/productApi";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { ProductCardSkeleton as SkeletonCard } from "../Loading";
+import { ErrorState } from "../shared";
 import LoadMoreButton from "../LoadMoreButton/LoadMoreButton";
 import FlashSaleCountdown from "./FlashSaleCountdown";
 
 const FlashSale = ({ products: propProducts, parentLoading = false }) => {
   const { t, i18n } = useTranslation("catalog");
-  const [products, setProducts] = useState(propProducts || []);
-  const [upcomingProducts, setUpcomingProducts] = useState([]);
-  const [nextFlashSaleStart, setNextFlashSaleStart] = useState(null);
-  const [isUpcoming, setIsUpcoming] = useState(false);
-  const [loading, setLoading] = useState(parentLoading || !propProducts);
+  const [page, setPage] = useState(1);
+  const [extraProducts, setExtraProducts] = useState([]);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
 
-  const fetchFlashSale = async (page = 1, append = false) => {
-    try {
-      if (append) setLoadingMore(true);
-      else setLoading(true);
+  const shouldFetch = !parentLoading && !Array.isArray(propProducts);
 
-      const res = await getFlashSaleProductsApi(page, 12);
-      if (res?.errCode === 0) {
-        const hasActive = res.products?.length > 0;
-        setProducts((prev) =>
-          append ? [...prev, ...res.products] : res.products,
-        );
-        setUpcomingProducts(res.upcomingProducts || []);
-        setNextFlashSaleStart(res.nextFlashSaleStart || null);
-        setIsUpcoming(!hasActive && Boolean(res.nextFlashSaleStart));
-        setCurrentPage(res.currentPage);
-        setTotalPages(res.totalPages);
-      } else if (!append) {
-        setProducts([]);
-        setUpcomingProducts([]);
-        setNextFlashSaleStart(null);
-        setIsUpcoming(false);
+  const {
+    data: flashSaleData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["products", "flash-sale", 1, 12],
+    queryFn: async () => {
+      const res = await getFlashSaleProductsApi(1, 12);
+      if (res?.errCode !== 0) {
+        throw new Error(res?.errMessage || "FLASH_SALE_FETCH_FAILED");
       }
-    } catch (error) {
-      console.error("Lỗi tải Flash Sale:", error);
+      return res;
+    },
+    enabled: shouldFetch,
+    staleTime: 60 * 1000,
+    retry: 1,
+  });
+
+  const products = useMemo(() => {
+    if (Array.isArray(propProducts)) return propProducts;
+    const base = flashSaleData?.products || [];
+    return extraProducts.length > 0 ? [...base, ...extraProducts] : base;
+  }, [propProducts, flashSaleData?.products, extraProducts]);
+
+  const upcomingProducts = flashSaleData?.upcomingProducts || [];
+  const nextFlashSaleStart = flashSaleData?.nextFlashSaleStart || null;
+  const isUpcoming = products.length === 0 && Boolean(nextFlashSaleStart);
+  const totalPages = flashSaleData?.totalPages || 1;
+  const currentPage = page;
+  const loading = parentLoading || (shouldFetch && isLoading);
+
+  const handleLoadMore = async () => {
+    if (currentPage >= totalPages || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = currentPage + 1;
+      const res = await getFlashSaleProductsApi(nextPage, 12);
+      if (res?.errCode === 0 && Array.isArray(res.products)) {
+        setExtraProducts((prev) => [...prev, ...res.products]);
+        setPage(nextPage);
+      }
     } finally {
-      setLoading(false);
       setLoadingMore(false);
-    }
-  };
-
-  useEffect(() => {
-    if (parentLoading) {
-      setLoading(true);
-      return;
-    }
-    if (Array.isArray(propProducts)) {
-      setProducts(propProducts);
-      setLoading(false);
-    } else {
-      fetchFlashSale(1);
-    }
-  }, [propProducts, parentLoading]);
-
-  const handleLoadMore = () => {
-    if (currentPage < totalPages) {
-      fetchFlashSale(currentPage + 1, true);
     }
   };
 
@@ -140,6 +137,11 @@ const FlashSale = ({ products: propProducts, parentLoading = false }) => {
                 <SkeletonCard key={idx} />
               ))}
             </div>
+          ) : isError && products.length === 0 ? (
+            <ErrorState
+              compact
+              onRetry={() => refetch()}
+            />
           ) : products.length > 0 ? (
             <div className="space-y-5">
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">

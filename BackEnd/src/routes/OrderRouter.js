@@ -101,6 +101,7 @@ router.post(
   authenticateToken,
   authorizeRoles("customer", "admin"),
   orderActionLimiter,
+  idempotencyGuard({ required: true }),
   validate(returnRequestSchema),
   OrderController.handleRequestReturn
 );

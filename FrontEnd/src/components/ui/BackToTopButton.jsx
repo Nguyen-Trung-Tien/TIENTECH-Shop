@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowUp } from "lucide-react";
 import { AnimatePresence, m } from "framer-motion";
 import { SNAPPY_TRANSITION } from "../../styles/motion";
 
 export const BackToTopButton = ({ threshold = 420, isCompareBarVisible = false }) => {
+  const { t } = useTranslation("common");
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -25,8 +27,8 @@ export const BackToTopButton = ({ threshold = 420, isCompareBarVisible = false }
         <m.button
           type="button"
           key="back-to-top"
-          aria-label="Lên đầu trang"
-          title="Lên đầu trang"
+          aria-label={t("app.backToTop")}
+          title={t("app.backToTop")}
           onClick={scrollToTop}
           initial={{ opacity: 0, y: 12, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}

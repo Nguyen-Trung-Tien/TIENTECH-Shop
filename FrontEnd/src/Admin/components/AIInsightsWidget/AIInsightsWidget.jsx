@@ -184,8 +184,7 @@ const AIInsightsWidget = () => {
                     </div>
 
                     <Link
-                      to="/admin/vouchers"
-                      onClick={() => showSuccessToast(t("aiInsights.flashSaleToast"))}
+                      to="/admin/products?flashSale=true"
                       className="w-full md:w-auto h-9 text-center justify-center px-4 text-xs font-semibold text-white bg-primary hover:bg-primary-hover rounded-md shrink-0 flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <FiCpu className="size-3.5" aria-hidden="true" />

@@ -5,6 +5,7 @@ import {
   RefreshCw as FiRefreshCw,
 } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
+import { Dialog as RadixDialog } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
@@ -197,27 +198,32 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
       </div>
 
       {/* AI Color & Setup Advisor Drawer */}
-      <AnimatePresence>
-        {show && (
-          <div className="fixed inset-0 z-[1050] flex justify-end">
-            <Motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={handleClose}
-              className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
-            />
-
-            <Motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("fengShuiChat.dialogAria")}
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 260 }}
-              className="relative w-full max-w-md bg-white dark:bg-slate-900 h-dvh shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 overscroll-contain"
-            >
+      <RadixDialog.Root open={show} onOpenChange={(open) => { if (!open) handleClose(); }}>
+        <AnimatePresence>
+          {show && (
+            <RadixDialog.Portal forceMount>
+              <RadixDialog.Overlay asChild>
+                <Motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={handleClose}
+                  className="fixed inset-0 z-[1049] bg-slate-950/60"
+                />
+              </RadixDialog.Overlay>
+              <div className="fixed inset-0 z-[1050] flex justify-end pointer-events-none">
+                <RadixDialog.Content
+                  aria-modal="true"
+                  aria-label={t("fengShuiChat.dialogAria")}
+                  className="pointer-events-auto w-full max-w-md h-dvh focus:outline-none"
+                >
+                  <Motion.div
+                    initial={{ x: "100%" }}
+                    animate={{ x: 0 }}
+                    exit={{ x: "100%" }}
+                    transition={{ type: "spring", damping: 28, stiffness: 260 }}
+                    className="relative w-full max-w-md bg-[var(--surface-1)] h-dvh shadow-2xl flex flex-col border-l border-[var(--border-subtle)] overscroll-contain"
+                  >
               {/* Header */}
               <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-700 text-white shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
@@ -469,10 +475,13 @@ const FengShuiChat = ({ setGlobalBirthYear }) => {
                   {t("fengShuiChat.poweredBy")}
                 </p>
               </div>
-            </Motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                  </Motion.div>
+                </RadixDialog.Content>
+              </div>
+            </RadixDialog.Portal>
+          )}
+        </AnimatePresence>
+      </RadixDialog.Root>
     </>
   );
 };

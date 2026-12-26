@@ -1,22 +1,13 @@
 const logger = require("../../../utils/logger");
 const db = require("../../../models");
+const { hasPermission, PERMISSIONS } = require("../../../config/rbac");
 const { deleteCacheByPattern } = require("../../../config/redis");
 const {
   calculateRankFromPoints,
   getHigherRank,
   calculatePointsEarned,
 } = require("../../../utils/loyaltyHelper");
-const VALID_ADMIN_TRANSITIONS = {
-  pending: ["confirmed", "cancelled"],
-  confirmed: ["processing", "shipped", "shipping", "cancelled"],
-  processing: ["shipped", "shipping", "cancelled"],
-  shipped: ["shipping", "delivered", "cancelled"],
-  shipping: ["delivered", "cancelled"],
-  delivered: ["completed"],
-  cancel_requested: ["cancelled", "confirmed", "processing"],
-  completed: [],
-  cancelled: [],
-};
+const { VALID_ORDER_TRANSITIONS: VALID_ADMIN_TRANSITIONS } = require("./OrderStateMachine");
 const {
   dispatchOrderStatusSideEffects,
   syncOrderCancellationSideEffects,
@@ -96,8 +87,9 @@ const updateOrderStatus = async (
     }
 
     const currentStatus = order.status;
-    const isElevated =
-      currentUser && ["admin", "root"].includes(currentUser.role);
+    const isElevated = Boolean(
+      currentUser && hasPermission(currentUser.role, PERMISSIONS.ORDERS_UPDATE),
+    );
     const isCustomer = currentUser && !isElevated;
 
     // 1. CUSTOMER STATE MACHINE

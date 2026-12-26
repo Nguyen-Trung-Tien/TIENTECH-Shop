@@ -58,5 +58,14 @@
   "AI_QUOTA_EXCEEDED": "Trợ lý AI đang đạt giới hạn lượt dùng tạm thời. Vui lòng thử lại sau ít phút.",
   "AI_TIMEOUT": "Trợ lý AI phản hồi chậm hơn dự kiến. Vui lòng thử lại.",
   "AI_SERVICE_UNAVAILABLE": "Dịch vụ AI hiện đang tạm gián đoạn. Vui lòng thử lại sau.",
+  "FLASH_SALE_QUOTA_EXCEEDED": "Số lượng suất Flash Sale của sản phẩm này đã hết.",
+  "FLASH_SALE_USER_LIMIT_EXCEEDED": "Bạn đã đạt giới hạn số lượng mua tối đa cho sản phẩm Flash Sale này.",
+  "VARIANT_REQUIRED": "Vui lòng chọn phiên bản sản phẩm hợp lệ.",
+  "VARIANT_NOT_FOUND": "Không tìm thấy phiên bản sản phẩm yêu cầu.",
+  "VARIANT_INACTIVE": "Phiên bản sản phẩm đã ngừng kinh doanh.",
+  "PRODUCT_INACTIVE": "Sản phẩm hiện đã ngừng kinh doanh.",
+  "INSUFFICIENT_LOYALTY_POINTS": "Số điểm tích lũy hiện có không đủ để áp dụng.",
+  "PAYMENT_METHOD_DISABLED": "Phương thức thanh toán này hiện đang tạm ngưng phục vụ.",
+  "AUTH_OTP_INVALID": "Mã xác thực OTP không hợp lệ hoặc đã hết hạn.",
   "DEFAULT": "Đã có lỗi xảy ra. Vui lòng thử lại!"
 }

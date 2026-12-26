@@ -1,12 +1,14 @@
 import React, { useEffect } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import BrandLoader from "../components/Loading/BrandLoader";
 import ForbiddenPage from "../pages/Forbidden/ForbiddenPage";
 import { showErrorToast } from "../utils/toastHelper";
 import { isStaffRole, hasPermission, hasAnyPermission } from "../utils/rbac";
 
 const PrivateRoute = ({ requiredRole, requiredPermission }) => {
+  const { t } = useTranslation("common");
   const { user, isAuthenticated, isInitializing } = useSelector(
     (state) => state.user,
   );
@@ -36,18 +38,18 @@ const PrivateRoute = ({ requiredRole, requiredPermission }) => {
 
   useEffect(() => {
     if (isForbidden) {
-      showErrorToast("Bạn không có quyền truy cập khu vực này (403).", {
+      showErrorToast(t("app.forbiddenRouteToast"), {
         toastId: "forbidden_route_access",
       });
     }
-  }, [isForbidden]);
+  }, [isForbidden, t]);
 
   if (isInitializing) {
     return (
       <div className="flex flex-col items-center justify-center min-h-dvh bg-slate-50 dark:bg-slate-950 p-4">
         <BrandLoader
-          message="Đang xác thực phiên đăng nhập..."
-          subMessage="Bảo mật tài khoản TIEN TECH"
+          message={t("app.verifyingSession")}
+          subMessage={t("app.sessionSecurityBadge")}
         />
       </div>
     );

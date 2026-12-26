@@ -9,7 +9,6 @@ const DEFAULT_SEED_USERS = [
     email: "customer.seed@tientech.local",
     role: "customer",
     isActive: true,
-    isEmailVerified: true,
     rank: "Bronze",
   },
   {
@@ -17,7 +16,6 @@ const DEFAULT_SEED_USERS = [
     email: "admin.seed@tientech.local",
     role: "admin",
     isActive: true,
-    isEmailVerified: true,
     rank: "Gold",
   },
   {
@@ -25,7 +23,6 @@ const DEFAULT_SEED_USERS = [
     email: "root.seed@tientech.local",
     role: "root",
     isActive: true,
-    isEmailVerified: true,
     rank: "Platinum",
   },
 ];

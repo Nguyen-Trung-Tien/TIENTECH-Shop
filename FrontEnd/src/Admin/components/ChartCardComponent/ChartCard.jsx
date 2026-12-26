@@ -193,6 +193,14 @@ const ChartCard = ({
                   tickFormatter={(v) => formatCurrency(v, t("chartCard.billion"), millionUnit, numLocale)}
                 />
                 <Tooltip
+                  formatter={(value) => [
+                    new Intl.NumberFormat(numLocale, {
+                      style: "currency",
+                      currency: "VND",
+                      maximumFractionDigits: 0,
+                    }).format(Number(value) || 0),
+                    t("chartCard.revenueLabel", { defaultValue: "Revenue" }),
+                  ]}
                   contentStyle={{
                     backgroundColor: isDark ? "#12141a" : "#ffffff",
                     borderRadius: "8px",

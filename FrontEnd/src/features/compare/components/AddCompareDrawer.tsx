@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Dialog as RadixDialog } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Plus, Search, X } from "lucide-react";
 import { searchCompareProductsApi } from "../compareApi";
@@ -61,22 +62,22 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
     };
   }, [isOpen, searchTerm]);
 
-  if (!isOpen) return null;
-
   const existingSet = new Set(existingIds.map((id) => Number(id)));
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex justify-end bg-slate-950/60 backdrop-blur-xs"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("compare.drawer.dialogAria")}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md h-full max-h-[100dvh] bg-white dark:bg-dark-surface border-l border-slate-200 dark:border-dark-border shadow-2xl flex flex-col"
-      >
+    <RadixDialog.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      {isOpen && (
+        <RadixDialog.Portal>
+          <RadixDialog.Overlay
+            className="fixed inset-0 z-[999] bg-slate-950/60"
+            onClick={onClose}
+          />
+          <div className="fixed inset-0 z-[1000] flex justify-end pointer-events-none">
+            <RadixDialog.Content
+              aria-modal="true"
+              aria-label={t("compare.drawer.dialogAria")}
+              className="pointer-events-auto w-full max-w-md h-dvh bg-[var(--surface-1)] border-l border-[var(--border-subtle)] shadow-2xl flex flex-col focus:outline-none"
+            >
         <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-dark-border flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0 flex-1">
             <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
@@ -165,8 +166,11 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
             })
           )}
         </div>
-      </div>
-    </div>
+            </RadixDialog.Content>
+          </div>
+        </RadixDialog.Portal>
+      )}
+    </RadixDialog.Root>
   );
 };
 

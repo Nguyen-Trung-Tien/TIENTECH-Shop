@@ -60,7 +60,11 @@ const handleGetMessages = async (req, res) => {
 
 const handleUploadAttachment = async (req, res) => {
   try {
-    const result = await LiveChatService.uploadAttachment(req.file);
+    const result = await LiveChatService.uploadAttachment(req.file, {
+      userId: req.user?.id || null,
+      sessionId: req.body?.sessionId || req.headers["x-chat-session-id"] || null,
+      guestToken: req.headers["x-chat-guest-token"] || req.body?.guestToken || null,
+    });
     return handleResponse(res, result, 201);
   } catch (e) {
     return handleError(res, e, "handleUploadAttachment");

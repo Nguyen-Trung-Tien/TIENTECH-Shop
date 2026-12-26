@@ -57,20 +57,7 @@ const createCartItem = async (req, res) => {
     );
     return handleResponse(res, { errCode: 0, data: newItem }, 201);
   } catch (err) {
-    const isClientError =
-      err.message.includes("required") ||
-      err.message.includes("not found") ||
-      err.message.includes("must be at least") ||
-      err.message.includes("hết hàng") ||
-      err.message.includes("không đủ") ||
-      err.message.includes("phiên bản") ||
-      err.message.includes("ngừng kinh doanh") ||
-      err.message.includes("vượt quá");
-    const statusCode = isClientError ? 400 : 500;
-    const errorCode = isClientError ? "VALIDATION_ERROR" : "INTERNAL_SERVER_ERROR";
-    return sendError(res, errorCode, statusCode, [
-      { issue: err.message },
-    ]);
+    return handleError(res, err, "createCartItem");
   }
 };
 
@@ -83,11 +70,6 @@ const updateCartItem = async (req, res) => {
     );
     return handleResponse(res, { errCode: 0, data: updatedItem }, 200);
   } catch (err) {
-    if (err.message === "CartItem not found") {
-      return sendError(res, "RESOURCE_NOT_FOUND", 404, [
-        { resource: "CartItem", id: req.params.id },
-      ]);
-    }
     return handleError(res, err, "updateCartItem");
   }
 };

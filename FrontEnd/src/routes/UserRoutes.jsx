@@ -196,16 +196,6 @@ const UserRoutes = () => {
           }
         />
         <Route
-          path="track-order"
-          element={
-            <LayoutComponent isShowHeader={true} isShowFooter={true}>
-              <Suspense fallback={<RouteFallback messageKey="routeLoading.trackingMessage" fallbackMessage="Đang tải trang tra cứu..." />}>
-                <OrderTrackingPage />
-              </Suspense>
-            </LayoutComponent>
-          }
-        />
-        <Route
           path="profile"
           element={
             <LayoutComponent isShowHeader={true} isShowFooter={true}>
@@ -252,6 +242,16 @@ const UserRoutes = () => {
         element={
           <LayoutComponent isShowHeader={true} isShowFooter={true}>
             <HomePage />
+          </LayoutComponent>
+        }
+      />
+      <Route
+        path="track-order"
+        element={
+          <LayoutComponent isShowHeader={true} isShowFooter={true}>
+            <Suspense fallback={<RouteFallback messageKey="routeLoading.trackingMessage" fallbackMessage="Đang tải trang tra cứu..." />}>
+              <OrderTrackingPage />
+            </Suspense>
           </LayoutComponent>
         }
       />

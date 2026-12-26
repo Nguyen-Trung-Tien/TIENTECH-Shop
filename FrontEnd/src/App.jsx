@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import AccountLockedModal from "./components/ui/AccountLockedModal";
+import AccountLockedModal from "./components/shared/AccountLockedModal";
 import NetworkStatusBanner from "./components/ui/NetworkStatusBanner";
 import { initUserSocket, disconnectSocket } from "./utils/socket";
 import { ToastContainer } from "react-toastify";
@@ -19,7 +19,7 @@ import {
 import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import RouteProgressBar from "./components/Loading/RouteProgressBar";
 import ScrollToTop from "./components/LayoutComponent/ScrollToTop";
-import ErrorBoundary from "./components/ui/ErrorBoundary";
+import ErrorBoundary from "./components/shared/ErrorBoundary";
 import { useTheme } from "./context/useTheme";
 import { KeyboardShortcutsModal } from "./components/shared";
 import { useChordShortcuts } from "./hooks/useChordShortcuts";

@@ -162,36 +162,44 @@ const ProductCard = ({ product, variant = "default" }) => {
 
     setLoadingCart(true);
     try {
-      let fullP = null;
-      try {
-        const res = await getProductByIdApi(id);
-        const fetchedProduct =
-          res?.product || (res?.data && res.data.id ? res.data : null);
-        if ((res?.errCode === 0 || res?.success === true) && fetchedProduct) {
-          fullP = fetchedProduct;
-          const checkHasVariants =
-            fullP.hasVariants === true ||
-            fullP.hasVariants === 1 ||
-            fullP.hasVariants === "true" ||
-            (Array.isArray(fullP.variants) && fullP.variants.length > 0);
+      const knownHasVariants =
+        hasVariants === true ||
+        hasVariants === 1 ||
+        hasVariants === "true" ||
+        (Array.isArray(product?.variants) && product.variants.length > 0);
 
-          if (checkHasVariants) {
-            setFullProduct(fullP);
+      let fullP = null;
+      if (knownHasVariants) {
+        try {
+          const res = await getProductByIdApi(id);
+          const fetchedProduct =
+            res?.product || (res?.data && res.data.id ? res.data : null);
+          if ((res?.errCode === 0 || res?.success === true) && fetchedProduct) {
+            fullP = fetchedProduct;
+            const checkHasVariants =
+              fullP.hasVariants === true ||
+              fullP.hasVariants === 1 ||
+              fullP.hasVariants === "true" ||
+              (Array.isArray(fullP.variants) && fullP.variants.length > 0);
+
+            if (checkHasVariants) {
+              setFullProduct(fullP);
+              setShowQuickModal(true);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error("Fetch product for cart error:", err);
+          if (Array.isArray(product?.variants) && product.variants.length > 0) {
+            setFullProduct(product);
             setShowQuickModal(true);
             return;
           }
-        }
-      } catch (err) {
-        console.error("Fetch product for cart error:", err);
-        if (Array.isArray(product?.variants) && product.variants.length > 0) {
-          setFullProduct(product);
-          setShowQuickModal(true);
-          return;
-        }
-        if (hasVariants) {
-          showErrorToast("Vui lòng chọn phiên bản sản phẩm ở trang chi tiết!");
-          navigate(`/product-detail/${slug || id}`);
-          return;
+          if (hasVariants) {
+            showErrorToast("Vui lòng chọn phiên bản sản phẩm ở trang chi tiết!");
+            navigate(`/product-detail/${slug || id}`);
+            return;
+          }
         }
       }
 

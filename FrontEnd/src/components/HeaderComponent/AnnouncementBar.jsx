@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Megaphone, X, ArrowRight } from "lucide-react";
 import { useSystemSettings } from "../../context/useSystemSettings";
 
 const DISMISS_KEY = "tientech_announcement_dismissed";
 
 export const AnnouncementBar = () => {
+  const { t } = useTranslation("common");
   const { settings } = useSystemSettings() || {};
   const [dismissed, setDismissed] = useState(() => {
     try {
@@ -40,14 +42,14 @@ export const AnnouncementBar = () => {
             to={link}
             className="hidden sm:inline-flex items-center gap-1 text-amber-300 hover:underline font-semibold shrink-0"
           >
-            <span>Xem ngay</span>
+            <span>{t("app.announcementViewNow")}</span>
             <ArrowRight className="size-3" aria-hidden="true" />
           </Link>
         </div>
         <button
           type="button"
           onClick={handleDismiss}
-          aria-label="Đóng thông báo"
+          aria-label={t("app.announcementDismiss")}
           className="text-white/70 hover:text-white p-1 shrink-0 cursor-pointer"
         >
           <X className="size-3.5" aria-hidden="true" />

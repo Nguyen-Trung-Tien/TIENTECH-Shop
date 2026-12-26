@@ -9,7 +9,7 @@
 
 Hệ thống đã hoàn tất chu kỳ ổn định hóa trước đó (lưu trữ tại [`docs/archive/`](./archive/)), đạt được các nền tảng cốt lõi:
 - **Kiến trúc:** Monorepo `npm` workspaces (`BackEnd` + `FrontEnd`) với Husky pre-push gate (`package.json`).
-- **BackEnd:** Express `^5.1.0`, Sequelize `^6.37.7`, MySQL (`mysql2 ^3.15.2`), Redis `^5.11.0`, Zod `^4.4.3`, Pino `^10.4.0`, Socket.IO `^4.8.3`, `@google/genai ^3.6.1`. Có 26 route modules, 29 controllers, 37 Sequelize models và 46 file migration.
+- **BackEnd:** Express `^5.1.0`, Sequelize `^6.37.7`, MySQL (`mysql2 ^3.27.0`), Redis `^5.11.0`, Zod `^4.4.3`, Pino `^10.4.0`, Socket.IO `^4.8.3`, `@google/genai ^3.6.1`. Có 34 route modules, 33 controllers, 40 Sequelize models và 55 file migration.
 - **Bảo mật nền:** Đã có `env.js` (Zod Fail-Fast), `authMiddleware.js` (Fail-Closed `503 SERVICE_UNAVAILABLE` khi Redis miss + DB lỗi), `ownershipMiddleware.js`, `idempotencyMiddleware.js`, `rateLimiter.js`, `zodMiddleware.js`.
 - **FrontEnd:** React `^19.3.1`, Vite `^7.2.7`, Tailwind CSS `^4.2.1`, `@tanstack/react-query ^5.104.5`, `@reduxjs/toolkit ^2.13.0`, `i18next ^27.2.10` (`vi` ↔ `en` với 7 namespace JSON), `lucide-react ^1.61.0`, `framer-motion ^12.23.24`.
 

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Star as FaStar, CheckCircle2 as FaCheckCircle, ThumbsUp as FaThumbsUp, ThumbsUp as FiThumbsUp, MessageSquare as FiMessageSquare, X as FiX, Send as FiSend, Search as FiSearch } from "lucide-react";
 import React, { memo, useState } from "react";
+import { Dialog as RadixDialog } from "radix-ui";
 import ReplyItem from "./ReplyItem";
 import { toggleLikeReviewApi } from "../../api/reviewApi";
 import { createReplyApi } from "../../api/reviewReplyApi";
@@ -242,31 +243,38 @@ const ReviewItem = ({ review, user }) => {
       </div>
 
       {/* Lightbox Modal for Review Image */}
-      {selectedImage && (
-        <div
-          className="fixed inset-0 z-[99999] bg-black/85 flex items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={() => setSelectedImage(null)}
-        >
-          <div
-            className="relative max-w-4xl max-h-[90dvh] bg-transparent rounded-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
+      <RadixDialog.Root open={Boolean(selectedImage)} onOpenChange={(open) => { if (!open) setSelectedImage(null); }}>
+        {selectedImage && (
+          <RadixDialog.Portal>
+            <RadixDialog.Overlay
+              className="fixed inset-0 z-[99998] bg-black/85"
               onClick={() => setSelectedImage(null)}
-              className="absolute top-4 right-4 z-[100000] size-10 bg-black/75 hover:bg-black text-white rounded-full flex items-center justify-center transition-colors cursor-pointer border border-white/20"
-              title={t("reviews.close")}
-            >
-              <FiX size={20} />
-            </button>
-            <img
-              src={selectedImage}
-              alt="Review Full Preview"
-              className="max-w-full max-h-[85dvh] object-contain rounded-2xl border border-white/20 shadow-2xl"
             />
-          </div>
-        </div>
-      )}
+            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 pointer-events-none">
+              <RadixDialog.Content
+                aria-modal="true"
+                aria-label="Review Full Preview"
+                className="pointer-events-auto relative max-w-4xl max-h-[90dvh] bg-transparent rounded-[var(--radius-lg)] overflow-hidden focus:outline-none"
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage(null)}
+                  aria-label={t("reviews.close")}
+                  className="absolute top-4 right-4 z-[100000] size-10 bg-black/75 hover:bg-black text-white rounded-full flex items-center justify-center transition-colors cursor-pointer border border-white/20"
+                  title={t("reviews.close")}
+                >
+                  <FiX size={20} />
+                </button>
+                <img
+                  src={selectedImage}
+                  alt="Review Full Preview"
+                  className="max-w-full max-h-[85dvh] object-contain rounded-[var(--radius-lg)] border border-white/20 shadow-2xl"
+                />
+              </RadixDialog.Content>
+            </div>
+          </RadixDialog.Portal>
+        )}
+      </RadixDialog.Root>
     </div>
   );
 };

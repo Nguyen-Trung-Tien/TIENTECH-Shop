@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Share2, Link2, Check, X } from "lucide-react";
 import { AnimatePresence, m } from "framer-motion";
 import { SNAPPY_TRANSITION } from "../../styles/motion";
@@ -6,9 +7,11 @@ import { SNAPPY_TRANSITION } from "../../styles/motion";
 export const SharePopover = ({
   url,
   title = "",
-  label = "Chia sẻ",
+  label,
   className = "",
 }) => {
+  const { t } = useTranslation("common");
+  const resolvedLabel = label || t("app.shareLabel");
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -33,11 +36,11 @@ export const SharePopover = ({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label={label}
+        aria-label={resolvedLabel}
         className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
       >
         <Share2 className="size-3.5" aria-hidden="true" />
-        <span>{label}</span>
+        <span>{resolvedLabel}</span>
       </button>
 
       <AnimatePresence>
@@ -50,11 +53,11 @@ export const SharePopover = ({
             className="absolute right-0 mt-2 w-60 z-50 rounded-xl bg-[var(--surface-1)] dark:bg-slate-900 border border-[var(--border-subtle)] shadow-xl p-3 space-y-2.5"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--text-primary)]">Chia sẻ liên kết</span>
+              <span className="text-xs font-semibold text-[var(--text-primary)]">{t("app.shareTitle")}</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Đóng"
+                aria-label={t("actions.close")}
                 className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="size-3.5" aria-hidden="true" />
@@ -68,12 +71,12 @@ export const SharePopover = ({
               {copied ? (
                 <>
                   <Check className="size-3.5" aria-hidden="true" />
-                  <span>Đã sao chép</span>
+                  <span>{t("app.shareCopied")}</span>
                 </>
               ) : (
                 <>
                   <Link2 className="size-3.5" aria-hidden="true" />
-                  <span>Sao chép liên kết</span>
+                  <span>{t("app.shareCopy")}</span>
                 </>
               )}
             </button>

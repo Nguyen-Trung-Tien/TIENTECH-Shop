@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import React from "react";
-import { Cpu, RefreshCw, Database, Zap, Trash2, Moon, Sun } from "lucide-react";
+import { Cpu, RefreshCw, Database, Zap, Trash2, Moon, Sun, ExternalLink } from "lucide-react";
 
 const SystemHealthSidebar = ({
   healthData,
@@ -162,6 +162,22 @@ const SystemHealthSidebar = ({
             <span className="text-xs">{t("settings.themeDark")}</span>
           </button>
         </div>
+      </div>
+
+      <div className="bg-[var(--adm-surface-1)] border border-[var(--adm-border)] rounded-xl p-4 space-y-2.5">
+        <p className="text-xs font-bold text-[var(--adm-text-1)]">API Contract (OpenAPI 3.1)</p>
+        <p className="text-[11px] text-[var(--adm-text-3)]">
+          Inspect live REST endpoints, Response Envelopes, and auth headers.
+        </p>
+        <a
+          href="/api/v1/docs/openapi.json"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+        >
+          <span>Open /api/v1/docs/openapi.json</span>
+          <ExternalLink className="size-3.5" aria-hidden="true" />
+        </a>
       </div>
     </div>
   );

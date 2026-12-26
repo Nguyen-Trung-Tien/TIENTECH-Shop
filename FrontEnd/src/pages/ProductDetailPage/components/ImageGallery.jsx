@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Maximize2 as FiMaximize2, X as FiX, ChevronLeft as FiChevronLeft, ChevronRight as FiChevronRight, Shield as FiShield, Package as FiPackage, CheckCircle2 as FiCheckCircle, Zap as FiZap } from "lucide-react";
 import React, { useState, useEffect } from "react";
+import { Dialog as RadixDialog } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { DEFAULT_PRODUCT_IMAGE, handleImageError } from "../../../utils/imageHelper";
 
@@ -161,18 +162,26 @@ const ImageGallery = ({
       </div>
 
       {/* Fullscreen Lightbox Modal */}
-      <AnimatePresence>
-        {isLightboxOpen && (
-          <Motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("imageGallery.viewImageAria", { name: productName })}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[99999] bg-black/94 backdrop-blur-xl flex items-center justify-center p-4 select-none overscroll-contain"
-            onClick={() => setIsLightboxOpen(false)}
-          >
+      <RadixDialog.Root open={isLightboxOpen} onOpenChange={(open) => { if (!open) setIsLightboxOpen(false); }}>
+        <AnimatePresence>
+          {isLightboxOpen && (
+            <RadixDialog.Portal forceMount>
+              <RadixDialog.Overlay asChild>
+                <Motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setIsLightboxOpen(false)}
+                  className="fixed inset-0 z-[99998] bg-black/94"
+                />
+              </RadixDialog.Overlay>
+              <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 select-none overscroll-contain pointer-events-none">
+                <RadixDialog.Content
+                  aria-modal="true"
+                  aria-label={t("imageGallery.viewImageAria", { name: productName })}
+                  className="pointer-events-auto relative w-full h-full flex items-center justify-center focus:outline-none"
+                  onClick={() => setIsLightboxOpen(false)}
+                >
             {/* Close Button */}
             <button
               type="button"
@@ -227,9 +236,12 @@ const ImageGallery = ({
                 className="max-w-full max-h-[80dvh] object-contain drop-shadow-2xl"
               />
             </Motion.div>
-          </Motion.div>
-        )}
-      </AnimatePresence>
+                </RadixDialog.Content>
+              </div>
+            </RadixDialog.Portal>
+          )}
+        </AnimatePresence>
+      </RadixDialog.Root>
     </div>
   );
 };

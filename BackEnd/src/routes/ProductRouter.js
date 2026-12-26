@@ -16,6 +16,7 @@ const {
   idParamSchema,
 } = require("../utils/zodSchemas");
 const { aiApiLimiter } = require("../middleware/rateLimiter");
+const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 
 router.post(
   "/create-new-product",
@@ -57,19 +58,23 @@ router.delete(
 router.get("/discounted", ProductController.handleGetDiscountedProducts);
 router.get("/flash-sale", ProductController.handleGetFlashSaleProducts);
 router.get("/filter", optionalAuthenticateToken, ProductController.handleFilterProducts);
-router.get("/recommend/:id", aiApiLimiter, ProductController.handleRecommendProducts);
-router.get("/smart-recommendations/:id", aiApiLimiter, ProductController.handleGetSmartRecommendations);
-router.get("/personalized", optionalAuthenticateToken, ProductController.handleGetPersonalizedRecommendations);
+router.get("/recommend/:id", optionalAuthenticateToken, aiApiLimiter, aiQuotaGuard(), ProductController.handleRecommendProducts);
+router.get("/smart-recommendations/:id", optionalAuthenticateToken, aiApiLimiter, aiQuotaGuard(), ProductController.handleGetSmartRecommendations);
+router.get("/personalized", optionalAuthenticateToken, aiApiLimiter, aiQuotaGuard(), ProductController.handleGetPersonalizedRecommendations);
 router.get(
   "/recommend-fortune",
+  optionalAuthenticateToken,
   aiApiLimiter,
+  aiQuotaGuard(),
   ProductController.handleRecommendFortuneProducts,
 );
-router.get("/semantic-search", aiApiLimiter, ProductController.handleSemanticSearch);
+router.get("/semantic-search", optionalAuthenticateToken, aiApiLimiter, aiQuotaGuard(), ProductController.handleSemanticSearch);
 router.get("/compare", ProductController.handleCompareProducts);
 router.post(
   "/compare/ai-verdict",
+  optionalAuthenticateToken,
   aiApiLimiter,
+  aiQuotaGuard(),
   validate(compareAiVerdictSchema),
   ProductController.handleCompareAiVerdict,
 );

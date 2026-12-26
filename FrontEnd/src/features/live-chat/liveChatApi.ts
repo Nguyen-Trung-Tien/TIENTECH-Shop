@@ -49,12 +49,23 @@ export const getLiveChatMessagesApi = (sessionId: string, guestToken?: string | 
     headers: guestToken ? { "X-Chat-Guest-Token": guestToken } : undefined,
   });
 
-export const uploadLiveChatAttachmentApi = (file: File) => {
+export const uploadLiveChatAttachmentApi = (
+  file: File,
+  options?: { sessionId?: string | null; guestToken?: string | null }
+) => {
   const formData = new FormData();
   formData.append("file", file);
-  return axiosClient.post("/live-chat/attachments", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  if (options?.sessionId) {
+    formData.append("sessionId", options.sessionId);
+  }
+  const headers: Record<string, string> = { "Content-Type": "multipart/form-data" };
+  if (options?.guestToken) {
+    headers["X-Chat-Guest-Token"] = options.guestToken;
+  }
+  if (options?.sessionId) {
+    headers["X-Chat-Session-Id"] = options.sessionId;
+  }
+  return axiosClient.post("/live-chat/attachments", formData, { headers });
 };
 
 export const sendLiveChatMessageApi = (

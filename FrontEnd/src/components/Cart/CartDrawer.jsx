@@ -19,6 +19,7 @@ import ConfirmDialog from "../shared/ConfirmDialog";
 import { closeCartDrawer } from "../../redux/cartSlice";
 import { setCartCheckout } from "../../redux/checkoutSlice";
 import { useCart } from "../../hooks/useCart";
+import { useSystemSettings } from "../../context/useSystemSettings";
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import { showInfoToast, showWarningToast } from "../../utils/toastHelper";
@@ -41,6 +42,7 @@ const CartDrawer = () => {
   const isOpen = useSelector((state) => state.cart.isDrawerOpen);
   const user = useSelector((state) => state.user.user);
   const { cartItems, handleUpdateQty, handleRemoveItem } = useCart();
+  const { freeshipMinOrder } = useSystemSettings() || {};
 
   const [itemToRemove, setItemToRemove] = useState(null);
   const [removing, setRemoving] = useState(false);
@@ -190,8 +192,8 @@ const CartDrawer = () => {
           <div className="space-y-3">
             {/* Smart Freeship Progress Bar */}
             {(() => {
-              const FREESHIP_THRESHOLD = 500000;
-              const remaining = Math.max(0, FREESHIP_THRESHOLD - subtotal);
+              const threshold = Number(freeshipMinOrder) > 0 ? Number(freeshipMinOrder) : 1000000;
+              const remaining = Math.max(0, threshold - subtotal);
               const unlocked = remaining === 0;
               return (
                 <div className="p-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)]/70 space-y-2">
@@ -199,17 +201,19 @@ const CartDrawer = () => {
                     <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
                       <Truck className="size-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
                       {unlocked ? (
-                        <span>Đã mở khóa miễn phí vận chuyển!</span>
+                        <span>{t("checkout:cart.freeshipUnlocked", { defaultValue: "Free shipping unlocked!" })}</span>
                       ) : (
                         <span>
-                          Mua thêm <strong className="font-mono tabular-nums text-[var(--accent-primary)]">{formatCurrency(remaining)}</strong> để Freeship
+                          {t("checkout:cart.freeshipRemainingPrefix", { defaultValue: "Add" })}{" "}
+                          <strong className="font-mono tabular-nums text-[var(--accent-primary)]">{formatCurrency(remaining)}</strong>{" "}
+                          {t("checkout:cart.freeshipRemainingSuffix", { defaultValue: "more for free shipping" })}
                         </span>
                       )}
                     </span>
                   </div>
                   <ProgressBar
-                    value={Math.min(subtotal, FREESHIP_THRESHOLD)}
-                    max={FREESHIP_THRESHOLD}
+                    value={Math.min(subtotal, threshold)}
+                    max={threshold}
                     className="h-1.5"
                     barClassName={unlocked ? "bg-[var(--semantic-success)]" : "bg-[var(--accent-primary)]"}
                   />

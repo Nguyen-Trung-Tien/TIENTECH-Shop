@@ -25,21 +25,28 @@ const getReviewsByProduct = async (
       ],
     };
 
-    const allApprovedReviews = await db.Review.findAll({
+    const ratingGroups = await db.Review.findAll({
       where: { productId, ...approvedCondition },
-      attributes: ["id", "rating"],
+      attributes: [
+        "rating",
+        [db.Sequelize.fn("COUNT", db.Sequelize.col("id")), "count"],
+      ],
+      group: ["rating"],
+      raw: true,
     });
 
-    const totalReviews = allApprovedReviews.length;
+    let totalReviews = 0;
     let sumRating = 0;
     const ratingCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
-    allApprovedReviews.forEach((r) => {
-      const val = Number(r.rating) || 0;
-      sumRating += val;
+    ratingGroups.forEach((row) => {
+      const val = Number(row.rating) || 0;
+      const cnt = Number(row.count) || 0;
+      totalReviews += cnt;
+      sumRating += val * cnt;
       const rounded = Math.round(val);
       if (ratingCounts[rounded] !== undefined) {
-        ratingCounts[rounded] += 1;
+        ratingCounts[rounded] += cnt;
       }
     });
 

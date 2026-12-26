@@ -6,7 +6,7 @@ const { authenticateToken, optionalAuthenticateToken, authorizePermission } = re
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { sessionIdParamSchema } = require("../validators/common.validator");
-const { generalLimiter } = require("../middleware/rateLimiter");
+const { generalLimiter, liveChatUploadLimiter } = require("../middleware/rateLimiter");
 const upload = require("./multer");
 
 const handoffSchema = z.object({
@@ -54,7 +54,7 @@ const bulkDeleteSchema = z.object({
 });
 
 router.post("/handoff", optionalAuthenticateToken, generalLimiter, validate(handoffSchema), LiveChatController.handleCreateHandoff);
-router.post("/attachments", optionalAuthenticateToken, generalLimiter, upload.single("file"), LiveChatController.handleUploadAttachment);
+router.post("/attachments", optionalAuthenticateToken, liveChatUploadLimiter, upload.single("file"), LiveChatController.handleUploadAttachment);
 router.get("/admin/sessions", authenticateToken, authorizePermission(PERMISSIONS.LIVE_CHAT_MANAGE), LiveChatController.handleListSessions);
 router.post("/admin/bulk-delete", authenticateToken, authorizePermission(PERMISSIONS.LIVE_CHAT_MANAGE), validate(bulkDeleteSchema), LiveChatController.handleBulkDeleteSessions);
 router.post("/:sessionId/assign", authenticateToken, authorizePermission(PERMISSIONS.LIVE_CHAT_MANAGE), validate(sessionIdParamSchema), LiveChatController.handleAssignSession);

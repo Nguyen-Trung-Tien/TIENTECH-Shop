@@ -58,5 +58,14 @@
   "AI_QUOTA_EXCEEDED": "AI assistant has reached its temporary usage quota. Please try again in a few minutes.",
   "AI_TIMEOUT": "AI assistant took too long to respond. Please try again.",
   "AI_SERVICE_UNAVAILABLE": "AI service is temporarily unavailable. Please try again later.",
+  "FLASH_SALE_QUOTA_EXCEEDED": "This Flash Sale item has reached its promotional stock limit.",
+  "FLASH_SALE_USER_LIMIT_EXCEEDED": "You have reached the maximum purchase limit per customer for this Flash Sale item.",
+  "VARIANT_REQUIRED": "Please select a valid product variant.",
+  "VARIANT_NOT_FOUND": "The selected product variant could not be found.",
+  "VARIANT_INACTIVE": "This product variant is no longer available.",
+  "PRODUCT_INACTIVE": "This product is no longer available.",
+  "INSUFFICIENT_LOYALTY_POINTS": "You do not have enough loyalty points to redeem.",
+  "PAYMENT_METHOD_DISABLED": "This payment method is currently unavailable.",
+  "AUTH_OTP_INVALID": "The verification OTP code is invalid or expired.",
   "DEFAULT": "Something went wrong. Please try again!"
 }

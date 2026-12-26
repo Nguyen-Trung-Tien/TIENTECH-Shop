@@ -26,57 +26,102 @@ const TabFlashSale = ({ formData, handleChange, errors }) => {
         </label>
 
         {formData.isFlashSale && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-orange-100 dark:border-orange-900/30">
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-black uppercase tracking-wider text-orange-600 dark:text-orange-400">
-                {t("productsUi.flashSalePriceLabel")}
-              </label>
-              <input
-                type="number"
-                min="0"
-                className={`input-modern h-12 bg-white dark:bg-dark-surface font-black text-orange-600 dark:text-orange-400 ${
-                  errors?.flashSalePrice ? "border-rose-500" : "border-orange-200"
-                }`}
-                placeholder={t("productsUi.flashSalePricePlaceholder")}
-                value={formData.flashSalePrice}
-                onChange={(e) => handleChange("flashSalePrice", e.target.value)}
-              />
-              {errors?.flashSalePrice && (
-                <p className="text-[10px] font-bold text-rose-500 flex items-center gap-1">
-                  <FiAlertCircle className="size-3.5 shrink-0" /> {errors.flashSalePrice}
-                </p>
-              )}
+          <div className="space-y-5 pt-4 border-t border-orange-200/60 dark:border-orange-900/30">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                  {t("productsUi.flashSalePriceLabel")}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  className={`input-modern h-11 bg-[var(--adm-surface-1)] font-bold text-orange-600 dark:text-orange-400 tabular-nums ${
+                    errors?.flashSalePrice ? "border-rose-500" : "border-orange-200 dark:border-orange-900/50"
+                  }`}
+                  placeholder={t("productsUi.flashSalePricePlaceholder")}
+                  value={formData.flashSalePrice}
+                  onChange={(e) => handleChange("flashSalePrice", e.target.value)}
+                />
+                {errors?.flashSalePrice && (
+                  <p className="text-[10px] font-bold text-rose-500 flex items-center gap-1">
+                    <FiAlertCircle className="size-3.5 shrink-0" /> {errors.flashSalePrice}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)]">
+                  {t("productsUi.startTimeLabel")}
+                </label>
+                <input
+                  type="datetime-local"
+                  className="input-modern h-11 bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] border-[var(--adm-border)]"
+                  value={formData.flashSaleStart}
+                  onChange={(e) => handleChange("flashSaleStart", e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)]">
+                  {t("productsUi.endTimeLabel")}
+                </label>
+                <input
+                  type="datetime-local"
+                  className={`input-modern h-11 bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] ${
+                    errors?.flashSaleEnd ? "border-rose-500" : "border-[var(--adm-border)]"
+                  }`}
+                  value={formData.flashSaleEnd}
+                  onChange={(e) => handleChange("flashSaleEnd", e.target.value)}
+                />
+                {errors?.flashSaleEnd && (
+                  <p className="text-[10px] font-bold text-rose-500 flex items-center gap-1">
+                    <FiAlertCircle className="size-3.5 shrink-0" /> {errors.flashSaleEnd}
+                  </p>
+                )}
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-                {t("productsUi.startTimeLabel")}
-              </label>
-              <input
-                type="datetime-local"
-                className="input-modern h-12 bg-white dark:bg-dark-surface dark:text-white border-slate-200 dark:border-dark-border"
-                value={formData.flashSaleStart}
-                onChange={(e) => handleChange("flashSaleStart", e.target.value)}
-              />
-            </div>
+            {/* Flash Sale Quota & Per-User Anti-Hoarding Controls */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-orange-200/50 dark:border-orange-900/20">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)]">
+                  Flash Sale Stock Quota
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  className="input-modern h-11 bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] border-[var(--adm-border)] tabular-nums"
+                  placeholder="Unlimited"
+                  value={formData.flashSaleStock ?? ""}
+                  onChange={(e) => handleChange("flashSaleStock", e.target.value)}
+                />
+              </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-dark-text-secondary">
-                {t("productsUi.endTimeLabel")}
-              </label>
-              <input
-                type="datetime-local"
-                className={`input-modern h-12 bg-white dark:bg-dark-surface dark:text-white ${
-                  errors?.flashSaleEnd ? "border-rose-500" : "border-slate-200 dark:border-dark-border"
-                }`}
-                value={formData.flashSaleEnd}
-                onChange={(e) => handleChange("flashSaleEnd", e.target.value)}
-              />
-              {errors?.flashSaleEnd && (
-                <p className="text-[10px] font-bold text-rose-500 flex items-center gap-1">
-                  <FiAlertCircle className="size-3.5 shrink-0" /> {errors.flashSaleEnd}
-                </p>
-              )}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-2)]">
+                  Max Qty / Customer
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  className="input-modern h-11 bg-[var(--adm-surface-1)] text-[var(--adm-text-1)] border-[var(--adm-border)] tabular-nums"
+                  placeholder="Unlimited"
+                  value={formData.flashSaleMaxPerUser ?? ""}
+                  onChange={(e) => handleChange("flashSaleMaxPerUser", e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--adm-text-3)]">
+                  Flash Sale Sold
+                </label>
+                <div className="h-11 px-3.5 rounded-md border border-[var(--adm-border)] bg-[var(--adm-surface-2)] flex items-center justify-between text-xs font-mono font-bold text-[var(--adm-text-1)] tabular-nums">
+                  <span>{Number(formData.flashSaleSold || 0)}</span>
+                  <span className="text-[var(--adm-text-3)]">
+                    / {formData.flashSaleStock ? formData.flashSaleStock : "∞"}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         )}

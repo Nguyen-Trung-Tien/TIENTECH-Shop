@@ -228,7 +228,11 @@ const inferErrorCode = (result, status) => {
   if (result.code && typeof result.code === "string") {
     return result.code;
   }
-  const rawMsg = (result.errMessage || result.message || "").toLowerCase();
+  const exactMsg = String(result.errMessage || result.message || "").trim();
+  if (exactMsg && /^[A-Z][A-Z0-9_]{2,}$/.test(exactMsg)) {
+    return exactMsg;
+  }
+  const rawMsg = exactMsg.toLowerCase();
 
   if (status === 401) {
     if (rawMsg.includes("expired") || rawMsg.includes("hết hạn")) return "AUTH_TOKEN_EXPIRED";
@@ -250,10 +254,15 @@ const inferErrorCode = (result, status) => {
     if (rawMsg.includes("đã hủy") || rawMsg.includes("already cancelled")) return "ORDER_ALREADY_CANCELLED";
     return "RESOURCE_CONFLICT";
   }
-  if (status === 422) {
+  if (status === 422 || status === 400) {
     if (rawMsg.includes("voucher") || rawMsg.includes("mã giảm giá")) return "VOUCHER_INVALID_OR_EXPIRED";
     if (rawMsg.includes("tồn kho") || rawMsg.includes("hết hàng") || rawMsg.includes("số lượng")) {
       return "INVENTORY_OUT_OF_STOCK";
+    }
+    if (rawMsg.includes("điểm tích lũy") || rawMsg.includes("points")) return "INSUFFICIENT_LOYALTY_POINTS";
+    if (rawMsg.includes("otp") || rawMsg.includes("mã xác nhận")) return "AUTH_OTP_INVALID";
+    if (rawMsg.includes("phương thức thanh toán") || rawMsg.includes("payment method")) {
+      return "PAYMENT_METHOD_DISABLED";
     }
     return "VALIDATION_ERROR";
   }
@@ -368,8 +377,8 @@ const handleResponse = (res, result, successStatus = HTTP_STATUS.OK) => {
       : [];
 
   if (details.length === 0 && errorCode === "VALIDATION_ERROR") {
-    const fallbackIssue = (result.errMessage || result.message || "").trim();
-    if (fallbackIssue) {
+    const fallbackIssue = (result.code || result.errMessage || result.message || "").trim();
+    if (fallbackIssue && /^[A-Z][A-Z0-9_]{2,}$/.test(fallbackIssue)) {
       details = [{ issue: fallbackIssue }];
     }
   }

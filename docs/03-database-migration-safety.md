@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Sơ Đồ Thực Thể Quan Hệ (Mermaid ERD — 37 Models Cốt Lõi)
+## 1. Sơ Đồ Thực Thể Quan Hệ (Mermaid ERD — 40 Models Cốt Lõi & 55 Migrations)
 
 ```mermaid
 erDiagram

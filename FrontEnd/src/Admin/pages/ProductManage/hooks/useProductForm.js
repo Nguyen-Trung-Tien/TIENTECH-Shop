@@ -25,6 +25,9 @@ const initialFormState = {
   flashSalePrice: "",
   flashSaleStart: "",
   flashSaleEnd: "",
+  flashSaleStock: "",
+  flashSaleMaxPerUser: "",
+  flashSaleSold: 0,
   imageFile: null,
   specifications: {},
   attributes: {},
@@ -429,18 +432,19 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return newErrors;
   };
 
   // Form Submit Handler
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
 
-    if (!validateForm()) {
+    const validationErrors = validateForm();
+    if (Object.keys(validationErrors).length > 0) {
       showErrorToast(t("products.submitValidationError"));
-      if (errors.name || errors.price) setModalTab("basic");
-      else if (errors.variants) setModalTab("variants");
-      else if (errors.flashSalePrice || errors.flashSaleEnd) setModalTab("flashsale");
+      if (validationErrors.name || validationErrors.price) setModalTab("basic");
+      else if (validationErrors.variants) setModalTab("variants");
+      else if (validationErrors.flashSalePrice || validationErrors.flashSaleEnd) setModalTab("flashsale");
       return;
     }
 
@@ -525,12 +529,21 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
     }
   };
 
+  const isDirty = Boolean(
+    formData.name !== (editProduct?.name || "") ||
+      String(formData.price || "") !== String(editProduct?.basePrice ?? editProduct?.price ?? "") ||
+      Boolean(formData.imageFile) ||
+      galleryFiles.length > 0 ||
+      deletedImages.length > 0
+  );
+
   return {
     formData,
     setFormData,
     imagePreview,
     galleryPreviews,
     saving,
+    isDirty,
     isGeneratingDesc,
     modalTab,
     setModalTab,

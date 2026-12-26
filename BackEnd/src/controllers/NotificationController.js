@@ -1,4 +1,5 @@
 const NotificationService = require("../services/notification/NotificationService");
+const { isAdminRole } = require("../config/rbac");
 const { handleResponse, handleError, sendError } = require("../utils/controllerHelper");
 
 const handleGetNotifications = async (req, res) => {
@@ -67,7 +68,7 @@ const handleClearAllNotifications = async (req, res) => {
 
 const handleSendBroadcastNotification = async (req, res) => {
   try {
-    if (!["admin", "root"].includes(req.user.role)) {
+    if (!isAdminRole(req.user.role)) {
       return sendError(res, "FORBIDDEN_ROLE", 403, []);
     }
 

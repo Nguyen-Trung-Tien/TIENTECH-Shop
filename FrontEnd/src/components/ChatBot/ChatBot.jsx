@@ -276,7 +276,10 @@ const ChatBot = () => {
       try {
         let uploadedAttachments = [];
         if (fileToUpload) {
-          const uploadRes = await uploadLiveChatAttachmentApi(fileToUpload);
+          const uploadRes = await uploadLiveChatAttachmentApi(fileToUpload, {
+            sessionId: liveSession?.id,
+            guestToken: liveSession?.guestToken,
+          });
           if (uploadRes?.errCode === 0 && uploadRes.data) {
             uploadedAttachments = [uploadRes.data];
           }
@@ -336,10 +339,6 @@ const ChatBot = () => {
             <span className="absolute -top-1 -right-1 size-6 bg-red-500 text-white text-[11px] font-black rounded-full flex items-center justify-center border-2 border-white dark:border-gray-900 animate-bounce shadow-md">
               {unreadCount}
             </span>
-          )}
-
-          {!isOpen && unreadCount === 0 && (
-            <span className="absolute inset-0 rounded-full bg-blue-500 animate-ping opacity-25" />
           )}
         </Motion.button>
       </div>
