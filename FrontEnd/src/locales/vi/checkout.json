@@ -157,5 +157,15 @@
     "proceedCheckout": "TIẾP TỤC THANH TOÁN",
     "securePayment": "Bảo mật tuyệt đối",
     "easyReturn": "Đổi trả 7 ngày"
+  },
+  "stepComplete": "Hoàn tất",
+  "mobilePlaceOrderAria": "Xác nhận thanh toán nhanh trên di động",
+  "loyaltyMaxBtn": "Dùng tối đa ({{points}} pts)",
+  "shipping": {
+    "title": "Đơn vị vận chuyển",
+    "calculating": "Đang báo giá...",
+    "ghnDesc": "Giao nhanh tiêu chuẩn toàn quốc, hỗ trợ theo dõi hành trình realtime.",
+    "ghtkDesc": "Cước phí tiết kiệm, phù hợp đơn nội thành & liên tỉnh.",
+    "etaDays": "Dự kiến {{days}} ngày"
   }
 }

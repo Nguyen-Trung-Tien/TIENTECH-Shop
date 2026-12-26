@@ -4,6 +4,7 @@ import {
   RefreshCw as FiRefreshCw,
   ArrowRight as FiArrowRight,
   CheckCircle2 as FiCheckCircle,
+  Truck,
 } from "lucide-react";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -51,15 +52,26 @@ const OrderSummary = ({
   appliedVoucher = null,
   pointsUsed = 0,
   pointsDiscount = 0,
+  shippingQuote = null,
+  shippingLoading = false,
   onPlaceOrder,
   onPayPalCreateOrder,
   onPayPalApprove,
   paymentMethod = "COD",
   loading = false,
 }) => {
-  const { t } = useTranslation("checkout");
+  const { t, i18n } = useTranslation("checkout");
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   const { defaultShippingFee, freeshipMinOrder } = useSystemSettings();
-  const shippingFee = subtotal >= freeshipMinOrder ? 0 : defaultShippingFee;
+
+  const shippingFee = shippingQuote
+    ? shippingQuote.isFreeShip
+      ? 0
+      : Math.max(0, Number(shippingQuote.fee || 0))
+    : subtotal >= freeshipMinOrder
+      ? 0
+      : Number(defaultShippingFee || 0);
+
   const discountAmount = appliedVoucher
     ? Number(appliedVoucher.discountAmount)
     : 0;
@@ -71,49 +83,64 @@ const OrderSummary = ({
   const expectedEarnedPoints = calculatePointsEarned(total);
 
   return (
-    <div className="bg-white dark:bg-[#111c33] rounded-2xl p-5 sm:p-6 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700/70">
-      <h2 className="text-base font-bold tracking-tight mb-5 pb-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-2.5">
-        <span className="size-8 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-          <FiCheckCircle className="size-4" />
+    <div className="bg-[var(--surface-1)] rounded-xl p-5 sm:p-6 text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-xs">
+      <h2 className="text-base font-bold tracking-tight mb-5 pb-3.5 border-b border-[var(--border-subtle)] flex items-center gap-2.5">
+        <span className="size-8 rounded-lg bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] flex items-center justify-center shrink-0">
+          <FiCheckCircle className="size-4" aria-hidden="true" />
         </span>
         <span>{t("confirmPayment")}</span>
       </h2>
 
       <div className="space-y-3.5 mb-6">
-        <div className="flex justify-between items-center text-sm text-slate-500 dark:text-slate-400 gap-2">
+        <div className="flex justify-between items-center text-sm text-[var(--text-secondary)] gap-2">
           <span>
             {t("subtotal")} ({t("itemsCount", { count: selectedItems.length })})
           </span>
-          <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
-            {subtotal.toLocaleString()}₫
+          <span className="font-semibold font-mono text-[var(--text-primary)] tabular-nums">
+            {subtotal.toLocaleString(numLocale)}₫
           </span>
         </div>
 
-        <div className="flex justify-between items-center text-sm text-slate-500 dark:text-slate-400 gap-2">
-          <span>{t("shippingFee")}</span>
+        <div className="flex justify-between items-start text-sm text-[var(--text-secondary)] gap-2">
+          <div className="min-w-0">
+            <span className="block">{t("shippingFee")}</span>
+            {shippingQuote?.provider && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--text-muted)] uppercase mt-0.5">
+                <Truck className="size-3 shrink-0" aria-hidden="true" />
+                {shippingQuote.provider}
+                {shippingQuote.estimatedDays
+                  ? ` · ${t("shipping.etaDays", { days: shippingQuote.estimatedDays })}`
+                  : ""}
+              </span>
+            )}
+          </div>
           <span
-            className={`font-semibold tabular-nums ${
-              shippingFee === 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-slate-900 dark:text-white"
+            className={`font-semibold font-mono tabular-nums shrink-0 ${
+              shippingLoading
+                ? "text-[var(--text-muted)]"
+                : shippingFee === 0
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-[var(--text-primary)]"
             }`}
           >
-            {shippingFee === 0
-              ? t("freeShipping")
-              : `${shippingFee.toLocaleString()}₫`}
+            {shippingLoading
+              ? "..."
+              : shippingFee === 0
+                ? t("freeShipping")
+                : `${shippingFee.toLocaleString(numLocale)}₫`}
           </span>
         </div>
 
         {appliedVoucher && (
           <div className="flex justify-between items-center text-sm text-emerald-600 dark:text-emerald-400 gap-2">
             <span className="flex items-center gap-1.5 min-w-0">
-              <FiPercent className="size-3.5 shrink-0" />
+              <FiPercent className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate font-medium">
                 {t("discount")} ({appliedVoucher.code})
               </span>
             </span>
-            <span className="font-semibold tabular-nums shrink-0">
-              -{discountAmount.toLocaleString()}₫
+            <span className="font-semibold font-mono tabular-nums shrink-0">
+              -{discountAmount.toLocaleString(numLocale)}₫
             </span>
           </div>
         )}
@@ -121,26 +148,26 @@ const OrderSummary = ({
         {pointsUsed > 0 && loyaltyDiscount > 0 && (
           <div className="flex justify-between items-center text-sm text-amber-600 dark:text-amber-400 gap-2">
             <span className="font-medium">
-              {t("loyaltyDiscount", { points: pointsUsed.toLocaleString() })}
+              {t("loyaltyDiscount", { points: pointsUsed.toLocaleString(numLocale) })}
             </span>
-            <span className="font-semibold tabular-nums shrink-0">
-              -{loyaltyDiscount.toLocaleString()}₫
+            <span className="font-semibold font-mono tabular-nums shrink-0">
+              -{loyaltyDiscount.toLocaleString(numLocale)}₫
             </span>
           </div>
         )}
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex justify-between items-end gap-3 flex-wrap">
+        <div className="pt-4 border-t border-[var(--border-subtle)] flex justify-between items-end gap-3 flex-wrap">
           <div>
-            <span className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">
+            <span className="block text-xs font-medium text-[var(--text-muted)] mb-0.5">
               {t("total")}
             </span>
-            <span className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 tracking-tight tabular-nums">
-              {total.toLocaleString()}₫
+            <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[var(--accent-primary)] tracking-tight tabular-nums">
+              {total.toLocaleString(numLocale)}₫
             </span>
           </div>
           {expectedEarnedPoints > 0 && (
-            <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/25 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-              {t("expectedPoints", { points: expectedEarnedPoints.toLocaleString() })}
+            <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-[11px] font-semibold font-mono text-amber-700 dark:text-amber-300">
+              {t("expectedPoints", { points: expectedEarnedPoints.toLocaleString(numLocale) })}
             </span>
           )}
         </div>
@@ -163,7 +190,7 @@ const OrderSummary = ({
           <Button
             type="button"
             variant="primary"
-            className="w-full h-12 rounded-xl font-semibold text-sm mb-5 bg-blue-600 hover:bg-blue-700 group flex items-center justify-center gap-2"
+            className="w-full h-12 rounded-xl font-semibold text-sm mb-5 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] group flex items-center justify-center gap-2"
             onClick={onPlaceOrder}
             loading={loading}
             disabled={selectedItems.length === 0 || loading}
@@ -176,28 +203,28 @@ const OrderSummary = ({
                   : t("placeOrder")}
             </span>
             {!loading && (
-              <FiArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
+              <FiArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
             )}
           </Button>
         )}
       </div>
 
       {/* Trust Badges */}
-      <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+      <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[var(--border-subtle)]">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="size-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
-            <FiShield className="size-4" />
+          <span className="size-8 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] shrink-0">
+            <FiShield className="size-4" aria-hidden="true" />
           </span>
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+          <span className="text-[11px] font-medium text-[var(--text-secondary)] leading-tight">
             {t("trust.secure")}
           </span>
         </div>
 
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="size-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
-            <FiRefreshCw className="size-4" />
+          <span className="size-8 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] shrink-0">
+            <FiRefreshCw className="size-4" aria-hidden="true" />
           </span>
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+          <span className="text-[11px] font-medium text-[var(--text-secondary)] leading-tight">
             {t("trust.authentic")}
           </span>
         </div>

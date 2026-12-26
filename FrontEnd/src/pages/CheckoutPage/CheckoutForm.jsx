@@ -212,14 +212,14 @@ const CheckoutForm = ({
   }, [paymentOptions, currentPaymentMethod, setValue]);
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-5">
       {/* Shipping Info */}
-      <section className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border">
-        <div className="flex items-center gap-3 mb-6 sm:mb-8">
-          <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <FiTruck size={20} />
+      <section className="bg-[var(--surface-1)] rounded-xl p-4 sm:p-6 border border-[var(--border-subtle)]">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="size-9 rounded-lg bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] flex items-center justify-center shrink-0">
+            <FiTruck size={18} aria-hidden="true" />
           </div>
-          <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">
+          <h2 className="text-sm font-bold text-[var(--text-primary)]">
             {t("checkout:shippingInfo")}
           </h2>
         </div>
@@ -351,7 +351,7 @@ const CheckoutForm = ({
                   autoComplete="street-address"
                   placeholder={t("checkout:addressPlaceholder")}
                   {...register("address")}
-                  className="w-full h-24 pl-11 pr-4 py-3 bg-slate-50 dark:bg-dark-bg border-2 border-transparent rounded-2xl text-sm font-medium focus:bg-white dark:focus:bg-dark-surface focus:border-primary/20 outline-none transition-all resize-none placeholder:text-slate-300 dark:placeholder:text-slate-700 text-slate-900 dark:text-white"
+                  className="w-full h-24 pl-11 pr-4 py-3 bg-[var(--surface-0)] border border-[var(--border-subtle)] rounded-xl text-base sm:text-sm font-medium focus:border-[var(--accent-primary)] outline-none transition-all resize-none placeholder:text-[var(--text-muted)] text-[var(--text-primary)]"
                 />
               </div>
               {errors.address?.message && (
@@ -378,7 +378,7 @@ const CheckoutForm = ({
                 id="checkout-note-input"
                 placeholder={t("checkout:notePlaceholder")}
                 {...register("note")}
-                className="w-full h-20 pl-11 pr-4 py-3 bg-slate-50 dark:bg-dark-bg border-2 border-transparent rounded-2xl text-sm font-medium focus:bg-white dark:focus:bg-dark-surface focus:border-primary/20 outline-none transition-all resize-none placeholder:text-slate-300 dark:placeholder:text-slate-700 text-slate-900 dark:text-white"
+                className="w-full h-20 pl-11 pr-4 py-3 bg-[var(--surface-0)] border border-[var(--border-subtle)] rounded-xl text-base sm:text-sm font-medium focus:border-[var(--accent-primary)] outline-none transition-all resize-none placeholder:text-[var(--text-muted)] text-[var(--text-primary)]"
               />
             </div>
           </div>
@@ -386,17 +386,17 @@ const CheckoutForm = ({
       </section>
 
       {/* Payment Method */}
-      <section className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border">
-        <div className="flex items-center gap-3 mb-6 sm:mb-8">
-          <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <FiCreditCard size={20} />
+      <section className="bg-[var(--surface-1)] rounded-xl p-4 sm:p-6 border border-[var(--border-subtle)]">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="size-9 rounded-lg bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] flex items-center justify-center shrink-0">
+            <FiCreditCard size={18} aria-hidden="true" />
           </div>
-          <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">
+          <h2 className="text-sm font-bold text-[var(--text-primary)]">
             {t("checkout:paymentMethod")}
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {paymentOptions.map((opt) => {
             const Icon = opt.icon;
             const isSelected = currentPaymentMethod === opt.id;
@@ -405,22 +405,22 @@ const CheckoutForm = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setValue("paymentMethod", opt.id, { shouldDirty: true })}
-                className={`flex items-center gap-4 p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
+                className={`flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer text-left ${
                   isSelected
-                    ? "border-primary bg-primary/5 dark:bg-primary/10 shadow-lg shadow-primary/5"
-                    : "border-slate-50 dark:border-dark-bg bg-slate-50 dark:bg-dark-bg hover:border-slate-200 dark:hover:border-slate-700"
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)]/50"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-0)] hover:border-[var(--accent-primary)]/50"
                 }`}
               >
                 <div
-                  className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  className={`size-9 rounded-lg flex items-center justify-center shrink-0 ${
                     isSelected
-                      ? "bg-primary text-white"
-                      : "bg-white dark:bg-dark-surface text-slate-400"
+                      ? "bg-[var(--accent-primary)] text-white"
+                      : "bg-[var(--surface-1)] text-[var(--text-muted)]"
                   }`}
                 >
-                  <Icon size={20} />
+                  <Icon size={18} aria-hidden="true" />
                 </div>
-                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white break-words">
+                <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)] break-words">
                   {opt.label}
                 </span>
               </button>

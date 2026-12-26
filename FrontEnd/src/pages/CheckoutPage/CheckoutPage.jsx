@@ -2,15 +2,17 @@ import { createOrder } from "../../api/orderApi";
 import { calculateShippingFeeApi } from "../../api/shippingApi";
 import { requestInvoiceApi } from "../../api/invoiceApi";
 import {
-  ChevronRight as FiChevronRight,
   CheckCircle2 as FiCheckCircle,
   ShoppingBag as FiShoppingBag,
   Award as FiAward,
   Truck,
   ReceiptText,
+  ArrowRight,
+  Check,
+  Loader2,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -81,6 +83,7 @@ const CheckoutPage = () => {
   const [checkoutBannerError, setCheckoutBannerError] = useState(null);
   const [shippingProvider, setShippingProvider] = useState("ghn");
   const [shippingQuote, setShippingQuote] = useState(null);
+  const [shippingLoading, setShippingLoading] = useState(false);
   const [needVatInvoice, setNeedVatInvoice] = useState(false);
   const [vatForm, setVatForm] = useState({
     companyName: "",
@@ -532,22 +535,92 @@ const CheckoutPage = () => {
     }
   };
 
+  const watchedAddress = watch("address");
+
+  useEffect(() => {
+    if (subtotal <= 0) {
+      setShippingQuote(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setShippingLoading(true);
+      try {
+        const res = await calculateShippingFeeApi({
+          provider: shippingProvider,
+          province: String(watchedAddress || "").trim() || "Ho Chi Minh",
+          orderTotal: subtotal,
+        });
+        if (!cancelled) {
+          setShippingQuote(res?.data ?? res ?? null);
+        }
+      } catch {
+        if (!cancelled) {
+          setShippingQuote(null);
+        }
+      } finally {
+        if (!cancelled) setShippingLoading(false);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [shippingProvider, watchedAddress, subtotal]);
+
+  const effectiveShippingFee = shippingQuote
+    ? shippingQuote.isFreeShip
+      ? 0
+      : Math.max(0, Number(shippingQuote.fee || 0))
+    : 0;
+  const mobileVoucherDiscount = appliedVoucher
+    ? Number(appliedVoucher.discountAmount || 0)
+    : 0;
+  const mobileFinalTotal = Math.max(
+    0,
+    subtotal + effectiveShippingFee - mobileVoucherDiscount - pointsDiscount,
+  );
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
+
   return (
     <PageShell
       title={t("checkout:title")}
-      subtitle={
-        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
-          <span>{t("common:nav.cart")}</span>
-          <FiChevronRight className="size-3.5 shrink-0" />
-          <span className="text-primary">{t("checkout:title")}</span>
-          <FiChevronRight className="size-3.5 shrink-0" />
-          <span>{t("checkout:summary")}</span>
-        </span>
-      }
+      subtitle={t("checkout:subtitle")}
       backTo="/cart"
       backLabel={t("checkout:backToCart")}
       maxWidthClass="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
+      {/* 3-Step Checkout Funnel Stepper */}
+      <nav
+        aria-label="Checkout progress"
+        className="mb-6 p-3.5 sm:p-4 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-between gap-2 overflow-x-auto"
+      >
+        <Link
+          to="/cart"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0"
+        >
+          <span className="size-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+            <Check className="size-3.5" aria-hidden="true" />
+          </span>
+          <span>{t("common:nav.cart")}</span>
+        </Link>
+        <div className="flex-1 h-0.5 bg-emerald-500/40 min-w-[20px]" />
+        <div className="inline-flex items-center gap-2 text-xs font-bold text-[var(--accent-primary)] shrink-0">
+          <span className="size-6 rounded-full bg-[var(--accent-primary)] text-white flex items-center justify-center font-mono text-[11px] shrink-0">
+            2
+          </span>
+          <span>{t("checkout:title")}</span>
+        </div>
+        <div className="flex-1 h-0.5 bg-[var(--border-subtle)] min-w-[20px]" />
+        <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-muted)] shrink-0">
+          <span className="size-6 rounded-full bg-[var(--surface-2)] text-[var(--text-muted)] flex items-center justify-center font-mono text-[11px] shrink-0">
+            3
+          </span>
+          <span>{t("checkout:stepComplete")}</span>
+        </div>
+      </nav>
+
       {checkoutBannerError && (
         <AlertBanner
           variant="error"
@@ -558,9 +631,9 @@ const CheckoutPage = () => {
         />
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-24 lg:pb-0">
         {/* Left: Shipping + Payment + Items + Voucher */}
-        <div className="lg:col-span-7 space-y-6 sm:space-y-8 min-w-0">
+        <div className="lg:col-span-7 space-y-5 min-w-0">
           <CheckoutForm
             register={register}
             setValue={setValue}
@@ -569,99 +642,121 @@ const CheckoutPage = () => {
             user={user}
           />
 
-          {/* Items list */}
-          <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-6 flex items-center gap-2">
-              <FiShoppingBag className="size-4 text-primary shrink-0" />
-              <span>{t("checkout:orderItemsTitle", { count: selectedItems.length })}</span>
-            </h3>
-            <div className="space-y-4">
-              {selectedItems.map((item, idx) => (
-                <div
-                  key={item.id || idx}
-                  className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border min-w-0"
-                >
-                  <div className="size-16 bg-white dark:bg-dark-bg rounded-xl overflow-hidden shrink-0 border border-slate-100 dark:border-dark-border">
-                    <img
-                      src={item.variant?.imageUrl || item.variant?.image || item.product?.image}
-                      alt={item.product?.name}
-                      className="w-full h-full object-contain p-2 dark:mix-blend-normal"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase break-words [overflow-wrap:anywhere]">
-                      {item.product?.name}
-                    </h4>
-                    <div className="flex items-center justify-between mt-2 gap-2 flex-wrap">
-                      <p className="text-xs font-black text-primary font-mono">
-                        {Number(
-                          item.finalPrice ??
-                            item.price ??
-                            calculateFinalPrice(item.product, item.variant),
-                        ).toLocaleString()}
-                        ₫
-                      </p>
-                      <p className="text-[10px] font-black text-slate-500 dark:text-dark-text-secondary uppercase tracking-widest bg-slate-200 dark:bg-dark-surface px-2 py-1 rounded-md shrink-0">
-                        {t("checkout:quantityLabel", { count: item.quantity })}
-                      </p>
+          {/* Carrier Selection (Auto-Quoting GHN / GHTK Cards) */}
+          <div className="bg-[var(--surface-1)] rounded-xl p-4 sm:p-6 border border-[var(--border-subtle)] space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Truck className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                <span>{t("checkout:shipping.title")}</span>
+              </h3>
+              {shippingLoading && (
+                <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)]">
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <span>{t("checkout:shipping.calculating")}</span>
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                {
+                  id: "ghn",
+                  name: "GHN — Giao Hàng Nhanh",
+                  desc: t("checkout:shipping.ghnDesc"),
+                },
+                {
+                  id: "ghtk",
+                  name: "GHTK — Giao Hàng Tiết Kiệm",
+                  desc: t("checkout:shipping.ghtkDesc"),
+                },
+              ].map((carrier) => {
+                const isSelected = shippingProvider === carrier.id;
+                const matchesQuote =
+                  isSelected && shippingQuote?.provider?.toLowerCase() === carrier.id;
+                return (
+                  <button
+                    key={carrier.id}
+                    type="button"
+                    onClick={() => setShippingProvider(carrier.id)}
+                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer space-y-1.5 ${
+                      isSelected
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)]/50"
+                        : "border-[var(--border-subtle)] bg-[var(--surface-0)] hover:border-[var(--accent-primary)]/50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                        {carrier.name}
+                      </span>
+                      {isSelected && (
+                        <Check className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                      )}
                     </div>
-                  </div>
-                </div>
-              ))}
+                    <p className="text-[11px] text-[var(--text-secondary)]">{carrier.desc}</p>
+                    {matchesQuote && (
+                      <div className="pt-1 flex items-center justify-between text-xs font-mono">
+                        <span className="text-[var(--text-muted)]">
+                          {t("checkout:shipping.etaDays", { days: shippingQuote.estimatedDays })}
+                        </span>
+                        <span className="font-bold text-[var(--accent-primary)]">
+                          {shippingQuote.isFreeShip
+                            ? t("checkout:freeShipping")
+                            : `${Number(shippingQuote.fee || 0).toLocaleString(numLocale)}₫`}
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Dynamic Shipping Quote (GHN / GHTK) */}
-          <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
-                <Truck className="size-4 text-primary shrink-0" />
-                <span>Ước tính phí vận chuyển</span>
-              </h3>
-              <div className="flex items-center gap-2">
-                <select
-                  value={shippingProvider}
-                  onChange={(e) => setShippingProvider(e.target.value)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-bg"
-                >
-                  <option value="ghn">GHN</option>
-                  <option value="ghtk">GHTK</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const addr = watch("address") || "Ho Chi Minh";
-                    try {
-                      const res = await calculateShippingFeeApi({
-                        provider: shippingProvider,
-                        province: addr,
-                        orderTotal: subtotal,
-                      });
-                      setShippingQuote(res?.data ?? res ?? null);
-                    } catch {
-                      showErrorToast("Không thể tính phí vận chuyển lúc này.");
-                    }
-                  }}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-primary text-white cursor-pointer"
-                >
-                  Tính phí
-                </button>
-              </div>
+          {/* Items list */}
+          <div className="bg-[var(--surface-1)] rounded-xl p-4 sm:p-6 border border-[var(--border-subtle)]">
+            <h3 className="text-sm font-bold text-[var(--text-primary)] mb-4 flex items-center gap-2">
+              <FiShoppingBag className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+              <span>{t("checkout:orderItemsTitle", { count: selectedItems.length })}</span>
+            </h3>
+            <div className="space-y-3">
+              {selectedItems.map((item, idx) => {
+                const unitPrice = Number(
+                  item.finalPrice ??
+                    item.price ??
+                    calculateFinalPrice(item.product, item.variant),
+                );
+                return (
+                  <div
+                    key={item.id || idx}
+                    className="flex items-center gap-3.5 p-3 rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)] min-w-0"
+                  >
+                    <div className="size-14 sm:size-16 bg-[var(--surface-1)] rounded-lg overflow-hidden shrink-0 border border-[var(--border-subtle)]">
+                      <img
+                        src={item.variant?.imageUrl || item.variant?.image || item.product?.image}
+                        alt={item.product?.name}
+                        className="w-full h-full object-contain p-1.5 dark:mix-blend-normal"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] line-clamp-2 break-words">
+                        {item.product?.name}
+                      </h4>
+                      <div className="flex items-center justify-between mt-1.5 gap-2 flex-wrap">
+                        <span className="text-xs font-mono text-[var(--text-muted)]">
+                          {unitPrice.toLocaleString(numLocale)}₫ × {item.quantity}
+                        </span>
+                        <span className="text-xs sm:text-sm font-extrabold font-mono text-[var(--accent-primary)] tabular-nums">
+                          {(unitPrice * Number(item.quantity || 1)).toLocaleString(numLocale)}₫
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            {shippingQuote && (
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-dark-bg border border-slate-100 dark:border-dark-border flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-300 uppercase">
-                  {shippingQuote.provider} • Dự kiến {shippingQuote.estimatedDays} ngày
-                </span>
-                <span className="font-black text-primary font-mono">
-                  {shippingQuote.isFreeShip ? "Miễn phí" : `${Number(shippingQuote.fee || 0).toLocaleString()}₫`}
-                </span>
-              </div>
-            )}
           </div>
 
           {/* VAT Invoice Request */}
-          <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border space-y-4">
+          <div className="bg-[var(--surface-1)] rounded-xl p-4 sm:p-6 border border-[var(--border-subtle)] space-y-4">
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -671,17 +766,17 @@ const CheckoutPage = () => {
                   setNeedVatInvoice(checked);
                   if (!checked) setVatErrors({});
                 }}
-                className="size-4 rounded border-slate-300"
+                className="size-4 rounded border-[var(--border-strong)]"
               />
-              <span className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
-                <ReceiptText className="size-4 text-primary shrink-0" />
+              <span className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <ReceiptText className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
                 <span>{t("orders:vatInvoices.modal.title")}</span>
               </span>
             </label>
             {needVatInvoice && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
-                  <label htmlFor="checkout-vat-company" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label htmlFor="checkout-vat-company" className="block text-xs font-semibold text-[var(--text-secondary)]">
                     {t("orders:vatInvoices.modal.companyNameLabel")}
                   </label>
                   <input
@@ -695,10 +790,10 @@ const CheckoutPage = () => {
                       setVatForm((p) => ({ ...p, companyName: val }));
                       if (vatErrors.companyName) setVatErrors((p) => ({ ...p, companyName: "" }));
                     }}
-                    className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                    className={`w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border bg-[var(--surface-0)] text-[var(--text-primary)] transition-colors ${
                       vatErrors.companyName
                         ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
-                        : "border-slate-200 dark:border-dark-border"
+                        : "border-[var(--border-subtle)]"
                     }`}
                   />
                   {vatErrors.companyName && (
@@ -709,7 +804,7 @@ const CheckoutPage = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="checkout-vat-taxcode" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label htmlFor="checkout-vat-taxcode" className="block text-xs font-semibold text-[var(--text-secondary)]">
                     {t("orders:vatInvoices.modal.taxCodeLabel")}
                   </label>
                   <input
@@ -723,10 +818,10 @@ const CheckoutPage = () => {
                       setVatForm((p) => ({ ...p, taxCode: val }));
                       if (vatErrors.taxCode) setVatErrors((p) => ({ ...p, taxCode: "" }));
                     }}
-                    className={`w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                    className={`w-full px-3.5 py-2.5 text-base sm:text-sm font-mono rounded-xl border bg-[var(--surface-0)] text-[var(--text-primary)] transition-colors ${
                       vatErrors.taxCode
                         ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
-                        : "border-slate-200 dark:border-dark-border"
+                        : "border-[var(--border-subtle)]"
                     }`}
                   />
                   {vatErrors.taxCode && (
@@ -737,7 +832,7 @@ const CheckoutPage = () => {
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <label htmlFor="checkout-vat-address" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label htmlFor="checkout-vat-address" className="block text-xs font-semibold text-[var(--text-secondary)]">
                     {t("orders:vatInvoices.modal.companyAddressLabel")}
                   </label>
                   <input
@@ -751,10 +846,10 @@ const CheckoutPage = () => {
                       setVatForm((p) => ({ ...p, companyAddress: val }));
                       if (vatErrors.companyAddress) setVatErrors((p) => ({ ...p, companyAddress: "" }));
                     }}
-                    className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                    className={`w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border bg-[var(--surface-0)] text-[var(--text-primary)] transition-colors ${
                       vatErrors.companyAddress
                         ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
-                        : "border-slate-200 dark:border-dark-border"
+                        : "border-[var(--border-subtle)]"
                     }`}
                   />
                   {vatErrors.companyAddress && (
@@ -765,7 +860,7 @@ const CheckoutPage = () => {
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <label htmlFor="checkout-vat-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label htmlFor="checkout-vat-email" className="block text-xs font-semibold text-[var(--text-secondary)]">
                     {t("orders:vatInvoices.modal.invoiceEmailLabel")}
                   </label>
                   <input
@@ -779,10 +874,10 @@ const CheckoutPage = () => {
                       setVatForm((p) => ({ ...p, invoiceEmail: val }));
                       if (vatErrors.invoiceEmail) setVatErrors((p) => ({ ...p, invoiceEmail: "" }));
                     }}
-                    className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-slate-50 dark:bg-dark-bg text-slate-900 dark:text-white transition-colors ${
+                    className={`w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border bg-[var(--surface-0)] text-[var(--text-primary)] transition-colors ${
                       vatErrors.invoiceEmail
                         ? "border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
-                        : "border-slate-200 dark:border-dark-border"
+                        : "border-[var(--border-subtle)]"
                     }`}
                   />
                   {vatErrors.invoiceEmail && (
@@ -796,10 +891,10 @@ const CheckoutPage = () => {
           </div>
 
           {/* Voucher & Loyalty Points Redemption */}
-          <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-sm border border-slate-100 dark:border-dark-border space-y-6">
+          <div className="bg-[var(--surface-1)] rounded-xl p-4 sm:p-6 border border-[var(--border-subtle)] space-y-5">
             <div>
-              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-4 flex items-center gap-2">
-                <FiCheckCircle className="size-4 text-primary shrink-0" />
+              <h3 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+                <FiCheckCircle className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
                 <span>{t("checkout:offersTitle")}</span>
               </h3>
               <VoucherSelector
@@ -810,36 +905,49 @@ const CheckoutPage = () => {
               />
             </div>
 
-            <div className="pt-6 border-t border-slate-100 dark:border-dark-border space-y-4">
+            <div className="pt-5 border-t border-[var(--border-subtle)] space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <FiAward className="text-amber-500 shrink-0" size={18} />
+                  <FiAward className="text-amber-500 shrink-0" size={18} aria-hidden="true" />
                   <div className="min-w-0">
-                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider truncate">
+                    <h4 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate">
                       {tierProgress.currentTier.label}
                     </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-dark-text-secondary">
-                      {tierProgress.points.toLocaleString()} pts • 1 pt ={" "}
-                      {POINT_VALUE_VND.toLocaleString()}₫
+                    <p className="text-[11px] font-mono text-[var(--text-muted)]">
+                      {tierProgress.points.toLocaleString(numLocale)} pts · 1 pt ={" "}
+                      {POINT_VALUE_VND.toLocaleString(numLocale)}₫
                     </p>
                   </div>
                 </div>
                 {maxUsablePoints > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      dispatch(
-                        setCheckoutPointsUsed(
-                          effectivePointsUsed === maxUsablePoints ? 0 : maxUsablePoints,
-                        ),
-                      )
-                    }
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40 hover:bg-amber-100 transition cursor-pointer shrink-0"
-                  >
-                    {effectivePointsUsed === maxUsablePoints
-                      ? t("common:actions.reset")
-                      : `${maxUsablePoints.toLocaleString()} pts`}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        dispatch(setCheckoutPointsUsed(Math.floor(maxUsablePoints / 2)))
+                      }
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-secondary)] hover:border-amber-500 cursor-pointer"
+                    >
+                      50%
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        dispatch(
+                          setCheckoutPointsUsed(
+                            effectivePointsUsed === maxUsablePoints ? 0 : maxUsablePoints,
+                          ),
+                        )
+                      }
+                      className="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition cursor-pointer"
+                    >
+                      {effectivePointsUsed === maxUsablePoints
+                        ? t("common:actions.reset")
+                        : t("checkout:loyaltyMaxBtn", {
+                            points: maxUsablePoints.toLocaleString(numLocale),
+                          })}
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -859,10 +967,10 @@ const CheckoutPage = () => {
                         ),
                       );
                     }}
-                    className="w-32 px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-bg border border-slate-200 dark:border-dark-border text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                    className="w-32 px-3 py-2 rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)] text-base sm:text-sm font-mono font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
                   />
-                  <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono">
-                    -{pointsDiscount.toLocaleString()}₫
+                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                    -{pointsDiscount.toLocaleString(numLocale)}₫
                   </span>
                 </div>
               )}
@@ -872,13 +980,15 @@ const CheckoutPage = () => {
 
         {/* Right: Sticky Summary */}
         <aside className="lg:col-span-5">
-          <div className="sticky top-10 space-y-6">
+          <div className="sticky top-20 space-y-5">
             <OrderSummary
               selectedItems={selectedItems}
               subtotal={subtotal}
               appliedVoucher={appliedVoucher}
               pointsUsed={effectivePointsUsed}
               pointsDiscount={pointsDiscount}
+              shippingQuote={shippingQuote}
+              shippingLoading={shippingLoading}
               loading={loading}
               paymentMethod={paymentMethod}
               onPlaceOrder={handlePlaceOrder}
@@ -888,6 +998,36 @@ const CheckoutPage = () => {
           </div>
         </aside>
       </div>
+
+      {/* Sticky Mobile Place Order Bar */}
+      {selectedItems.length > 0 && paymentMethod !== "PAYPAL" && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--surface-1)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">
+              {t("checkout:total")}
+            </p>
+            <p className="text-base font-extrabold font-mono text-[var(--accent-primary)] tabular-nums truncate">
+              {mobileFinalTotal.toLocaleString(numLocale)}₫
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handlePlaceOrder}
+            aria-label={t("checkout:mobilePlaceOrderAria")}
+            className="h-11 px-5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-50 text-white text-sm font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <span>
+              {loading
+                ? t("checkout:placingOrder")
+                : paymentMethod === "VNPAY"
+                  ? t("checkout:payVnpay")
+                  : t("checkout:placeOrder")}
+            </span>
+            {!loading && <ArrowRight className="size-4" aria-hidden="true" />}
+          </button>
+        </div>
+      )}
     </PageShell>
   );
 };

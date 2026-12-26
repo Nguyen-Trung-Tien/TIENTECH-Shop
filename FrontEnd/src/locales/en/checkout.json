@@ -157,5 +157,15 @@
     "proceedCheckout": "PROCEED TO CHECKOUT",
     "securePayment": "100% Secure",
     "easyReturn": "7-Day Returns"
+  },
+  "stepComplete": "Complete",
+  "mobilePlaceOrderAria": "Quick confirm payment on mobile",
+  "loyaltyMaxBtn": "Use max ({{points}} pts)",
+  "shipping": {
+    "title": "Shipping Carrier",
+    "calculating": "Calculating...",
+    "ghnDesc": "Fast nationwide express shipping with live tracking.",
+    "ghtkDesc": "Cost-effective shipping for metro and inter-province orders.",
+    "etaDays": "Est. {{days}} days"
   }
 }
