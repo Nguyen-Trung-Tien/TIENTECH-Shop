@@ -91,7 +91,11 @@
       "confirmed": "Đã xác nhận",
       "shipped": "Đang giao",
       "completed": "Hoàn thành"
-    }
+    },
+    "kpiTotal": "Tổng đơn hàng",
+    "kpiPending": "Chờ xử lý",
+    "kpiShipping": "Đang vận chuyển",
+    "kpiCompleted": "Hoàn thành"
   },
   "detail": {
     "title": "Chi tiết đơn hàng #{{code}}",
@@ -182,7 +186,25 @@
     "discount": "Giảm giá",
     "totalPayment": "Tổng thanh toán",
     "retryVnpayBtn": "THANH TOÁN LẠI VNPAY",
-    "switchToCodBtn": "ĐỔI SANG GIAO HÀNG (COD)"
+    "switchToCodBtn": "ĐỔI SANG GIAO HÀNG (COD)",
+    "copiedCodeToast": "Đã sao chép mã đơn #{{code}}",
+    "copiedLabel": "Đã chép",
+    "copyCodeLabel": "Sao chép mã",
+    "copiedTrackingToast": "Đã sao chép mã vận đơn {{code}}",
+    "copyTrackingAria": "Sao chép mã vận đơn",
+    "trackJourneyBtn": "Tra cứu hành trình",
+    "shippingSectionTitle": "Thông tin vận chuyển & Tra cứu",
+    "shippingProvider": "Đơn vị vận chuyển",
+    "trackingCode": "Mã vận đơn",
+    "estimatedDelivery": "Dự kiến giao hàng",
+    "subtotalItems": "Tạm tính sản phẩm",
+    "shippingFee": "Phí vận chuyển",
+    "freeShipping": "Miễn phí",
+    "loyaltyDiscount": "Giảm từ điểm thưởng",
+    "installmentPlan": "Kỳ hạn trả góp",
+    "reorderBtn": "Mua lại đơn này",
+    "warrantyShortcut": "Tra cứu bảo hành",
+    "supportShortcut": "Cần hỗ trợ đơn hàng?"
   },
   "vatInvoices": {
     "title": "Hóa đơn VAT của tôi",

@@ -74,3 +74,40 @@ export const groupNotificationsByTimeline = (notifications = []) => {
   return groups;
 };
 
+/**
+ * Phân nhóm thông báo thành 4 mốc thời gian: today, yesterday, thisWeek, older
+ */
+export const groupNotificationsByDate = (notifications = []) => {
+  const buckets = {
+    today: [],
+    yesterday: [],
+    thisWeek: [],
+    older: [],
+  };
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = startOfToday - 24 * 60 * 60 * 1000;
+  const startOfWeek = startOfToday - 7 * 24 * 60 * 60 * 1000;
+
+  for (const item of notifications) {
+    const ts = new Date(item.createdAt).getTime();
+    if (!Number.isFinite(ts) || ts < startOfWeek) {
+      buckets.older.push(item);
+    } else if (ts >= startOfToday) {
+      buckets.today.push(item);
+    } else if (ts >= startOfYesterday) {
+      buckets.yesterday.push(item);
+    } else {
+      buckets.thisWeek.push(item);
+    }
+  }
+
+  return [
+    { key: "today", items: buckets.today },
+    { key: "yesterday", items: buckets.yesterday },
+    { key: "thisWeek", items: buckets.thisWeek },
+    { key: "older", items: buckets.older },
+  ].filter((g) => g.items.length > 0);
+};
+

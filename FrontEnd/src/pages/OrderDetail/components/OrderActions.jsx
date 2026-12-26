@@ -1,5 +1,16 @@
-import { XCircle as FiXCircle, CheckCircle2 as FiCheckCircle, SquarePen as FiEdit3, RotateCcw as FiRotateCcw, RefreshCcw as FiRefreshCcw, Printer as FiPrinter } from "lucide-react";
+import {
+  XCircle as FiXCircle,
+  CheckCircle2 as FiCheckCircle,
+  SquarePen as FiEdit3,
+  RotateCcw as FiRotateCcw,
+  RefreshCcw as FiRefreshCcw,
+  Printer as FiPrinter,
+  ShoppingCart,
+  ShieldCheck,
+  LifeBuoy,
+} from "lucide-react";
 import React from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui";
 import { isWithinReturnWindow } from "../../../utils/constants";
@@ -15,12 +26,15 @@ const isWithin12Hours = (dateString) => {
 const OrderActions = ({
   order,
   submitting,
+  isAdmin = false,
+  reordering = false,
   onOpenCancelModal,
   onConfirmReceipt,
   onOpenReviewModal,
   onOpenReturnModal,
   onRecallAllReturns,
   onPrintInvoice,
+  onReorder,
 }) => {
   const { t } = useTranslation("orders");
   if (!order) return null;
@@ -28,8 +42,8 @@ const OrderActions = ({
   const hasReturnableItems =
     isWithinReturnWindow(order) &&
     order?.orderItems?.some(
-    (item) => !item.returnStatus || item.returnStatus === "none",
-  );
+      (item) => !item.returnStatus || item.returnStatus === "none",
+    );
 
   const hasRecallableItems = order?.orderItems?.some(
     (item) =>
@@ -38,12 +52,11 @@ const OrderActions = ({
   );
 
   return (
-    <div className="space-y-3 print:hidden">
+    <div className="space-y-2.5 print:hidden">
       {order.status === "pending" && (
         <Button
           variant="destructive"
-          className="w-full"
-          size="lg"
+          className="w-full h-11 rounded-xl font-semibold text-sm"
           icon={FiXCircle}
           onClick={onOpenCancelModal}
           loading={submitting}
@@ -51,11 +64,11 @@ const OrderActions = ({
           {t("orderDetail.cancelOrderBtn")}
         </Button>
       )}
+
       {order.status === "delivered" && (
         <Button
-          variant="default"
-          className="w-full"
-          size="lg"
+          variant="primary"
+          className="w-full h-11 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-700"
           icon={FiCheckCircle}
           onClick={onConfirmReceipt}
           loading={submitting}
@@ -63,12 +76,12 @@ const OrderActions = ({
           {t("orderDetail.confirmReceivedBtn")}
         </Button>
       )}
+
       {["delivered", "completed"].includes(order.status) && (
         <>
           <Button
             variant="primary"
-            className="w-full !rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-xl shadow-primary/20 bg-gradient-to-r from-primary to-violet-600 border-none h-12 cursor-pointer"
-            size="lg"
+            className="w-full h-11 rounded-xl font-semibold text-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)]"
             icon={FiEdit3}
             onClick={onOpenReviewModal}
           >
@@ -77,8 +90,7 @@ const OrderActions = ({
           {hasReturnableItems && (
             <Button
               variant="warning"
-              className="w-full !rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] h-12 shadow-lg shadow-warning/20 border-none"
-              size="lg"
+              className="w-full h-11 rounded-xl font-semibold text-sm"
               icon={FiRotateCcw}
               onClick={onOpenReturnModal}
             >
@@ -88,8 +100,7 @@ const OrderActions = ({
           {hasRecallableItems && (
             <Button
               variant="destructive"
-              className="w-full !rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] h-12"
-              size="lg"
+              className="w-full h-11 rounded-xl font-semibold text-sm"
               icon={FiRefreshCcw}
               onClick={onRecallAllReturns}
               loading={submitting}
@@ -99,15 +110,48 @@ const OrderActions = ({
           )}
         </>
       )}
+
+      {!isAdmin &&
+        onReorder &&
+        ["delivered", "completed", "cancelled"].includes(order.status) && (
+          <Button
+            variant="outline"
+            className="w-full h-10 rounded-xl font-semibold text-xs"
+            icon={ShoppingCart}
+            loading={reordering}
+            onClick={onReorder}
+          >
+            {t("orderDetail.reorderBtn")}
+          </Button>
+        )}
+
       <Button
         variant="outline"
-        className="w-full !rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] h-12 border-primary/20 text-primary hover:bg-primary/5 hover:border-primary/40 transition-all hover:scale-[1.01]"
-        size="lg"
+        className="w-full h-10 rounded-xl font-semibold text-xs"
         icon={FiPrinter}
         onClick={onPrintInvoice}
       >
         {t("orderDetail.printInvoiceBtn")}
       </Button>
+
+      {!isAdmin && (
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <Link
+            to="/warranty-lookup"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors"
+          >
+            <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t("orderDetail.warrantyShortcut")}</span>
+          </Link>
+          <Link
+            to="/support-tickets"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors"
+          >
+            <LifeBuoy className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t("orderDetail.supportShortcut")}</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

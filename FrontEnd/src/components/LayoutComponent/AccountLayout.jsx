@@ -54,13 +54,13 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
     .toUpperCase();
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-8 min-w-0">
+    <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 min-w-0">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
         <div className="min-w-0 flex-1 space-y-1">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight break-words [overflow-wrap:anywhere]">
+          <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight break-words [overflow-wrap:anywhere]">
             {title || t("account.title")}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 break-words [overflow-wrap:anywhere]">
+          <p className="text-sm text-[var(--text-muted)] break-words [overflow-wrap:anywhere]">
             {subtitle || t("account.subtitle")}
           </p>
         </div>
@@ -71,7 +71,7 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
         )}
       </div>
 
-      {/* Mobile Horizontal Scrollable Pill Tabs */}
+      {/* Mobile & Tablet Horizontal Scrollable Pill Tabs */}
       <nav
         aria-label={t("account.title")}
         className="lg:hidden flex items-center gap-2 overflow-x-auto scrollbar-hide touch-pan-x pb-3 mb-4 -mx-1 px-1"
@@ -83,10 +83,10 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
             <Link
               key={item.key}
               to={item.to}
-              className={`shrink-0 h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold border transition-all ${
+              className={`shrink-0 min-h-[40px] inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold border transition-all ${
                 isActive
-                  ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                  : "bg-white dark:bg-[#111c33] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:border-blue-400"
+                  ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] shadow-xs"
+                  : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)]"
               }`}
             >
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
@@ -99,13 +99,13 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-7 items-start min-w-0">
         {/* Desktop Elevated Sticky Sidebar (248px) */}
         <aside className="hidden lg:block w-[248px] shrink-0 sticky top-20">
-          <div className="bg-white dark:bg-[#111c33] rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-xs p-3.5 space-y-4">
-            <div className="flex items-center gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800/80 min-w-0">
+          <div className="bg-[var(--surface-1)] rounded-2xl border border-[var(--border-subtle)] shadow-xs p-3.5 space-y-4">
+            <div className="flex items-center gap-3 pb-3.5 border-b border-[var(--border-subtle)] min-w-0">
               {user?.avatar ? (
                 <img
                   src={user.avatar}
                   alt={user?.username || "Avatar"}
-                  className="size-11 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                  className="size-11 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
                 />
               ) : (
                 <div className="size-11 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
@@ -113,10 +113,10 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
                   {user?.username || "Member"}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs text-[var(--text-muted)] truncate">
                   {user?.email || ""}
                 </p>
                 {user?.rank && (
@@ -138,13 +138,13 @@ const AccountLayout = ({ title, subtitle, actions, children }) => {
                     to={item.to}
                     className={`h-10 flex items-center gap-2.5 px-3 rounded-xl text-[13.5px] font-medium transition-all ${
                       isActive
-                        ? "bg-blue-600 text-white font-semibold shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-[var(--accent-primary)] text-white font-semibold shadow-xs"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     <Icon
                       className={`size-4 shrink-0 ${
-                        isActive ? "text-white" : "text-slate-400 dark:text-slate-500"
+                        isActive ? "text-white" : "text-[var(--text-muted)]"
                       }`}
                       aria-hidden="true"
                     />

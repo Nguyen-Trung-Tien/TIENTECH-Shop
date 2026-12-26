@@ -44,14 +44,17 @@ export const getAdminAuditLogsApi = (params = {}) =>
   axiosClient.get("/admin/audit-logs", { params });
 
 // Abandoned Carts Admin
+export const getAdminLiveAbandonedCartsApi = (params = {}) =>
+  axiosClient.get("/admin/abandoned-carts/live", { params });
+
 export const getAdminAbandonedCartsApi = (params = {}) =>
   axiosClient.get("/admin/abandoned-carts", { params });
 
 export const runAdminAbandonedCartRemindersApi = () =>
   axiosClient.post("/admin/abandoned-carts/send-reminders");
 
-export const sendAdminCartReminderApi = (cartId) =>
-  axiosClient.post(`/admin/abandoned-carts/${cartId}/remind`);
+export const sendAdminCartReminderApi = (cartId, payload = {}) =>
+  axiosClient.post(`/admin/abandoned-carts/${cartId}/remind`, payload);
 
 export const deleteAdminAbandonedCartLogApi = (id) =>
   axiosClient.delete(`/admin/abandoned-carts/${id}`);

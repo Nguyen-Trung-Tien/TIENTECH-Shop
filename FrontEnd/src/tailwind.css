@@ -123,6 +123,20 @@
     @apply antialiased overflow-x-clip max-w-full;
     font-family: var(--font-sans);
   }
+
+  #root {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  /* Safe-area utilities for notched iOS/Android devices */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .bottom-safe {
+    bottom: env(safe-area-inset-bottom);
+  }
   
   /* Legacy base variable block now sourced from ./styles/tokens.css */
 

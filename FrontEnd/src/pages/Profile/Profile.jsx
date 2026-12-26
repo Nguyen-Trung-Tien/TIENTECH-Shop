@@ -117,8 +117,8 @@ const Profile = () => {
         dispatch(updateUser({ ...user, receiveEmail: nextVal }));
         showSuccessToast(
           nextVal
-            ? "Đã bật nhận thông báo & khuyến mãi qua Email!"
-            : "Đã tắt nhận thông báo qua Email thành công!",
+            ? t("profilePage.emailNotifEnabledToast")
+            : t("profilePage.emailNotifDisabledToast"),
         );
       } else {
         showErrorToast(res.errMessage, t("profilePage.emailUpdateFail"));
@@ -233,15 +233,30 @@ const Profile = () => {
           onOpenPasswordModal={() =>
             setSearchParams({ tab: "password" }, { replace: true })
           }
+          onSwitchTab={(tab) => setSearchParams({ tab }, { replace: true })}
         />
 
         <AnimatePresence mode="wait">
           {activeTab === "info" ? (
             <ProfileInfoTab
+              user={user}
               formData={formData}
               isEditing={isEditing}
+              onStartEdit={() => setIsEditing(true)}
+              onSwitchTab={(tab) => setSearchParams({ tab }, { replace: true })}
               onChange={handleChange}
-              onCancelEdit={() => setIsEditing(false)}
+              onCancelEdit={() => {
+                setIsEditing(false);
+                if (user) {
+                  setFormData({
+                    username: user.username || "",
+                    email: user.email || "",
+                    phone: user.phone || "",
+                    address: user.address || "",
+                    avatar: user.avatar || null,
+                  });
+                }
+              }}
               onSave={handleSave}
               loading={loading || updateProfileMutation.isPending}
               receiveEmail={receiveEmail}

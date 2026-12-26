@@ -114,6 +114,7 @@ describe("Phase 1 Admin Modules (Warranty, Inventory, Audit, AbandonedCart)", ()
       recoveredCount: 3,
       pendingCount: 7,
       recoveryRate: 30,
+      recoveredRevenue: 0,
     });
   });
 });

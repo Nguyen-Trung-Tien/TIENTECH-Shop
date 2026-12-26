@@ -91,7 +91,11 @@
       "confirmed": "Confirmed",
       "shipped": "Shipping",
       "completed": "Completed"
-    }
+    },
+    "kpiTotal": "Total Orders",
+    "kpiPending": "Pending",
+    "kpiShipping": "In Transit",
+    "kpiCompleted": "Completed"
   },
   "detail": {
     "title": "Order Details #{{code}}",
@@ -182,7 +186,25 @@
     "discount": "Discount",
     "totalPayment": "Total payment",
     "retryVnpayBtn": "RETRY VNPAY PAYMENT",
-    "switchToCodBtn": "SWITCH TO COD"
+    "switchToCodBtn": "SWITCH TO COD",
+    "copiedCodeToast": "Copied order code #{{code}}",
+    "copiedLabel": "Copied",
+    "copyCodeLabel": "Copy code",
+    "copiedTrackingToast": "Copied tracking code {{code}}",
+    "copyTrackingAria": "Copy tracking code",
+    "trackJourneyBtn": "Track Shipment",
+    "shippingSectionTitle": "Shipping & Tracking Details",
+    "shippingProvider": "Carrier",
+    "trackingCode": "Tracking Code",
+    "estimatedDelivery": "Estimated Delivery",
+    "subtotalItems": "Items Subtotal",
+    "shippingFee": "Shipping Fee",
+    "freeShipping": "Free",
+    "loyaltyDiscount": "Loyalty Points Discount",
+    "installmentPlan": "Installment Plan",
+    "reorderBtn": "Reorder Items",
+    "warrantyShortcut": "Warranty Lookup",
+    "supportShortcut": "Need order help?"
   },
   "vatInvoices": {
     "title": "My VAT Invoices",

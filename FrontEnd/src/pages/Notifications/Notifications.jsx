@@ -1,4 +1,19 @@
-import { Bell as FiBell, Package as FiPackage, Info as FiInfo, Check as FiCheck, ArrowLeft as FiArrowLeft, Clock as FiClock, Trash2 as FiTrash2, Tag as FiTag, Shield as FiShield, ExternalLink as FiExternalLink, Copy as FiCopy } from "lucide-react";
+import {
+  Bell as FiBell,
+  Package as FiPackage,
+  Info as FiInfo,
+  Check as FiCheck,
+  Clock as FiClock,
+  Trash2 as FiTrash2,
+  Tag as FiTag,
+  Shield as FiShield,
+  ExternalLink as FiExternalLink,
+  Copy as FiCopy,
+  Search,
+  Volume2,
+  VolumeX,
+  Mail,
+} from "lucide-react";
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -12,7 +27,7 @@ import {
 import { initUserSocket } from "../../utils/socket";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { m as Motion, AnimatePresence } from "framer-motion";
+import { m as Motion } from "framer-motion";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
 import UnifiedSpinner from "../../components/Loading/UnifiedSpinner";
 import { NotificationListSkeleton } from "../../components/Loading";
@@ -21,18 +36,26 @@ import AccountLayout from "../../components/LayoutComponent/AccountLayout";
 import {
   extractVoucherCode,
   formatRelativeTimeVi,
+  groupNotificationsByDate,
 } from "../../utils/notificationHelpers";
+import {
+  isNotificationSoundEnabled,
+  toggleNotificationSound,
+} from "../../utils/notificationSound";
 
 const Notifications = () => {
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
+
   const [copiedCode, setCopiedCode] = useState(null);
-  const [filterTab, setFilterTab] = useState("all"); // all, order, promotion, system, unread
+  const [filterTab, setFilterTab] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState(() => isNotificationSoundEnabled());
   const [showClearModal, setShowClearModal] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState(null);
-  const [expandedIds, setExpandedIds] = useState(new Set());
   const fetchDebounceRef = useRef(null);
 
   const queryKey = useMemo(
@@ -48,11 +71,12 @@ const Notifications = () => {
     queryFn: async ({ pageParam = 1 }) => {
       const res = await getNotificationsApi(pageParam, 20, filterTab);
       if (res?.errCode !== 0 && res?.success !== true) {
-        throw new Error(res?.errMessage || "Lỗi khi tải thông báo");
+        throw new Error(res?.errMessage || t("notificationsPage.loadError"));
       }
       const items = res.data || [];
       return {
         items,
+        unreadCount: Number(res.unreadCount ?? 0),
         page: pageParam,
         hasMore: items.length === 20,
       };
@@ -68,18 +92,32 @@ const Notifications = () => {
         : [],
     [notificationsQuery.data],
   );
+
+  const unreadCount = useMemo(() => {
+    const firstPageCount = notificationsQuery.data?.pages?.[0]?.unreadCount;
+    if (Number.isFinite(firstPageCount) && firstPageCount > 0) return firstPageCount;
+    return notifications.filter((n) => !n.isRead).length;
+  }, [notificationsQuery.data, notifications]);
+
+  const filteredNotifications = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return notifications;
+    return notifications.filter(
+      (n) =>
+        String(n.title || "").toLowerCase().includes(q) ||
+        String(n.message || "").toLowerCase().includes(q) ||
+        String(n.metadata?.voucherCode || "").toLowerCase().includes(q),
+    );
+  }, [notifications, searchQuery]);
+
+  const groupedNotifications = useMemo(
+    () => groupNotificationsByDate(filteredNotifications),
+    [filteredNotifications],
+  );
+
   const loading = notificationsQuery.isLoading;
   const loadingMore = notificationsQuery.isFetchingNextPage;
   const hasMore = Boolean(notificationsQuery.hasNextPage);
-
-  const toggleExpand = (id) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   const notifySync = useCallback(() => {
     window.dispatchEvent(
@@ -148,9 +186,7 @@ const Notifications = () => {
         triggerDebouncedRefresh();
       };
 
-      handleSocketRefresh = () => {
-        triggerDebouncedRefresh();
-      };
+      handleSocketRefresh = () => triggerDebouncedRefresh();
 
       socket.on("notification", handleIncomingNotification);
       socket.on("order_status_updated", handleSocketRefresh);
@@ -192,9 +228,7 @@ const Notifications = () => {
       );
       if (String(id).startsWith("temp_")) return;
       const res = await markAsReadApi(id);
-      if (res.errCode === 0) {
-        notifySync();
-      }
+      if (res.errCode === 0) notifySync();
     } catch (err) {
       console.error(err);
     }
@@ -207,12 +241,11 @@ const Notifications = () => {
       if (String(id).startsWith("temp_")) return;
       const res = await deleteNotificationApi(id);
       if (res?.errCode === 0) {
-        showSuccessToast("Đã xóa thông báo!");
+        showSuccessToast(t("notificationsPage.deleteSuccess"));
         notifySync();
       }
     } catch (err) {
-      console.error(err);
-      showErrorToast(err, "Không thể xóa thông báo");
+      showErrorToast(err, t("notificationsPage.deleteError"));
     }
   };
 
@@ -222,13 +255,12 @@ const Notifications = () => {
       setShowClearModal(false);
       const res = await clearAllNotificationsApi();
       if (res?.errCode === 0) {
-        showSuccessToast("Đã xóa toàn bộ thông báo!");
+        showSuccessToast(t("notificationsPage.clearAllSuccess"));
         queryClient.invalidateQueries({ queryKey: ["notifications"] });
         notifySync();
       }
     } catch (err) {
-      console.error(err);
-      showErrorToast(err, "Không thể xóa toàn bộ thông báo");
+      showErrorToast(err, t("notificationsPage.clearAllError"));
     }
   };
 
@@ -239,19 +271,36 @@ const Notifications = () => {
       );
       const res = await markAllReadApi();
       if (res?.errCode === 0) {
-        showSuccessToast("Đã đánh dấu tất cả là đã đọc");
+        showSuccessToast(t("notificationsPage.markAllReadSuccess"));
         notifySync();
       }
     } catch (err) {
-      console.error(err);
-      showErrorToast(err, "Không thể đánh dấu đã đọc thông báo");
+      showErrorToast(err, t("notificationsPage.markAllReadError"));
     }
   };
 
+  const handleCopyVoucher = (e, code) => {
+    e.stopPropagation();
+    if (!code || !navigator?.clipboard?.writeText) return;
+    navigator.clipboard.writeText(code).then(() => {
+      setCopiedCode(code);
+      showSuccessToast(t("notificationsPage.copiedVoucherToast", { code }));
+      setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 2000);
+    });
+  };
+
+  const handleToggleSound = () => {
+    const next = toggleNotificationSound();
+    setSoundEnabled(next);
+    showSuccessToast(
+      next
+        ? t("notificationsPage.soundEnabledToast")
+        : t("notificationsPage.soundDisabledToast"),
+    );
+  };
+
   const handleNotificationClick = (n) => {
-    if (!n.isRead) {
-      handleMarkAsRead(n.id);
-    }
+    if (!n.isRead) handleMarkAsRead(n.id);
     setSelectedNotification(n);
   };
 
@@ -261,27 +310,27 @@ const Notifications = () => {
     switch (type) {
       case "order":
         return {
-          icon: <FiPackage className="size-3.5" />,
-          label: "Đơn hàng",
-          color: "bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-900/50",
+          icon: <FiPackage className="size-3.5" aria-hidden="true" />,
+          label: t("notificationsPage.types.order"),
+          color: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
         };
       case "promotion":
         return {
-          icon: <FiTag className="size-3.5" />,
-          label: "Khuyến mãi",
-          color: "bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/50",
+          icon: <FiTag className="size-3.5" aria-hidden="true" />,
+          label: t("notificationsPage.types.promotion"),
+          color: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
         };
       case "security":
         return {
-          icon: <FiShield className="size-3.5" />,
-          label: "Bảo mật",
-          color: "bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/50",
+          icon: <FiShield className="size-3.5" aria-hidden="true" />,
+          label: t("notificationsPage.types.security"),
+          color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
         };
       default:
         return {
-          icon: <FiInfo className="size-3.5" />,
-          label: "Hệ thống",
-          color: "bg-indigo-100 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/50",
+          icon: <FiInfo className="size-3.5" aria-hidden="true" />,
+          label: t("notificationsPage.types.system"),
+          color: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
         };
     }
   };
@@ -291,334 +340,340 @@ const Notifications = () => {
       title={t("notificationsPage.title")}
       subtitle={t("notificationsPage.subtitle")}
       actions={
-        notifications.length > 0 && (
-          <>
-            <Button variant="outline" size="sm" onClick={handleMarkAllRead}>
-              <FiCheck className="size-3.5" aria-hidden="true" /> {t("notificationsPage.markAllRead")}
-            </Button>
-            <Button variant="danger" size="sm" onClick={() => setShowClearModal(true)}>
-              <FiTrash2 className="size-3.5" aria-hidden="true" /> {t("notificationsPage.clearAll")}
-            </Button>
-          </>
-        )
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            title={
+              soundEnabled
+                ? t("notificationsPage.soundOn")
+                : t("notificationsPage.soundOff")
+            }
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+          >
+            {soundEnabled ? (
+              <Volume2 className="size-3.5 text-emerald-500" aria-hidden="true" />
+            ) : (
+              <VolumeX className="size-3.5" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">
+              {soundEnabled
+                ? t("notificationsPage.soundOn")
+                : t("notificationsPage.soundOff")}
+            </span>
+          </button>
+
+          <Link
+            to="/profile?tab=info"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors"
+          >
+            <Mail className="size-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t("notificationsPage.emailPrefsBtn")}</span>
+          </Link>
+
+          {notifications.length > 0 && (
+            <>
+              <Button variant="outline" size="sm" onClick={handleMarkAllRead}>
+                <FiCheck className="size-3.5" aria-hidden="true" />{" "}
+                {t("notificationsPage.markAllRead")}
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setShowClearModal(true)}
+              >
+                <FiTrash2 className="size-3.5" aria-hidden="true" />{" "}
+                {t("notificationsPage.clearAll")}
+              </Button>
+            </>
+          )}
+        </div>
       }
     >
-      <div>
+      <div className="space-y-4">
+        {/* Filter Tabs + Search Input */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--surface-1)] p-2.5 rounded-xl border border-[var(--border-subtle)]">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+            {[
+              { id: "all", label: t("notificationsPage.tabs.all") },
+              {
+                id: "unread",
+                label: t("notificationsPage.tabs.unread"),
+                count: unreadCount,
+              },
+              { id: "order", label: t("notificationsPage.tabs.order") },
+              { id: "promotion", label: t("notificationsPage.tabs.promotion") },
+              { id: "system", label: t("notificationsPage.tabs.system") },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilterTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                  filterTab === tab.id
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.count > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                      filterTab === tab.id
+                        ? "bg-white/20 text-white"
+                        : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
 
-        {/* Tab Filters */}
-        <div className="flex items-center gap-1.5 mb-4 bg-[var(--surface-1)] p-1.5 rounded-lg border border-[var(--border-subtle)] overflow-x-auto scrollbar-hide">
-          {[
-            { id: "all", label: t("notificationsPage.tabs.all") },
-            { id: "unread", label: t("notificationsPage.tabs.unread") },
-            { id: "order", label: t("notificationsPage.tabs.order") },
-            { id: "promotion", label: t("notificationsPage.tabs.promotion") },
-            { id: "system", label: t("notificationsPage.tabs.system") },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setFilterTab(tab.id)}
-              className={`h-8 px-3 rounded-md text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
-                filterTab === tab.id
-                  ? "bg-primary text-white"
-                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          <div className="relative w-full sm:w-60 shrink-0">
+            <Search
+              className="size-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t("notificationsPage.searchPlaceholder")}
+              className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] text-base sm:text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)]"
+            />
+          </div>
         </div>
 
-        {/* Notifications Card List */}
         {notificationsQuery.isError && (
-          <div className="mb-4">
-            <AlertBanner
-              variant="error"
-              message={notificationsQuery.error?.message || "Không thể tải danh sách thông báo. Vui lòng thử lại."}
-              onRetry={() => notificationsQuery.refetch()}
+          <AlertBanner
+            variant="error"
+            message={
+              notificationsQuery.error?.message || t("notificationsPage.loadError")
+            }
+            onRetry={() => notificationsQuery.refetch()}
+          />
+        )}
+
+        {/* Grouped Notification List */}
+        {loading && notifications.length === 0 ? (
+          <div className="bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
+            <NotificationListSkeleton count={5} />
+          </div>
+        ) : groupedNotifications.length > 0 ? (
+          <div className="space-y-4">
+            {groupedNotifications.map((group) => (
+              <section key={group.key} className="space-y-2">
+                <h2 className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+                  {t(`notificationsPage.groups.${group.key}`)}
+                </h2>
+                <div className="bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
+                  {group.items.map((n, index) => {
+                    const badge = getTypeBadge(n.type);
+                    const voucherCode =
+                      n.metadata?.voucherCode ||
+                      extractVoucherCode(`${n.title || ""} ${n.message || ""}`);
+
+                    return (
+                      <Motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: Math.min(index * 0.02, 0.12) }}
+                        key={n.id}
+                        onClick={() => handleNotificationClick(n)}
+                        className={`p-3.5 sm:p-4 flex gap-3 sm:gap-4 cursor-pointer hover:bg-[var(--surface-2)]/50 transition-colors ${
+                          !n.isRead ? "bg-[var(--accent-primary-subtle)]/35" : ""
+                        }`}
+                      >
+                        <div
+                          className={`size-10 rounded-lg border flex items-center justify-center shrink-0 ${badge.color}`}
+                        >
+                          {badge.icon}
+                        </div>
+
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span
+                                className={`px-2 py-0.5 rounded border text-[10px] font-mono font-bold uppercase ${badge.color}`}
+                              >
+                                {badge.label}
+                              </span>
+                              {!n.isRead && (
+                                <span
+                                  className="size-2 rounded-full bg-rose-500 shrink-0"
+                                  aria-label="Unread"
+                                />
+                              )}
+                              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--text-muted)]">
+                                <FiClock className="size-3" aria-hidden="true" />
+                                {formatRelativeTimeVi(n.createdAt)}
+                              </span>
+                            </div>
+
+                            {/* Always accessible on mobile touch screens */}
+                            <div className="flex items-center gap-1 shrink-0">
+                              {!n.isRead && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleMarkAsRead(n.id);
+                                  }}
+                                  title={t("notificationsPage.markOneReadAria")}
+                                  aria-label={t("notificationsPage.markOneReadAria")}
+                                  className="size-8 rounded-lg text-[var(--text-muted)] hover:bg-emerald-500/10 hover:text-emerald-600 flex items-center justify-center cursor-pointer"
+                                >
+                                  <FiCheck className="size-4" aria-hidden="true" />
+                                </button>
+                              )}
+                              {n.link && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (!n.isRead) handleMarkAsRead(n.id);
+                                    navigate(n.link);
+                                  }}
+                                  title={t("notificationsPage.openLinkAria")}
+                                  aria-label={t("notificationsPage.openLinkAria")}
+                                  className="size-8 rounded-lg text-[var(--text-muted)] hover:bg-[var(--accent-primary-subtle)] hover:text-[var(--accent-primary)] flex items-center justify-center cursor-pointer"
+                                >
+                                  <FiExternalLink className="size-3.5" aria-hidden="true" />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => handleDeleteSingle(e, n.id)}
+                                title={t("notificationsPage.deleteOneAria")}
+                                aria-label={t("notificationsPage.deleteOneAria")}
+                                className="size-8 rounded-lg text-[var(--text-muted)] hover:bg-rose-500/10 hover:text-rose-500 flex items-center justify-center cursor-pointer"
+                              >
+                                <FiTrash2 className="size-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <h3
+                            className={`text-sm sm:text-base text-[var(--text-primary)] leading-snug break-words ${
+                              !n.isRead ? "font-bold" : "font-medium opacity-80"
+                            }`}
+                          >
+                            {n.title}
+                          </h3>
+
+                          {n.message && (
+                            <p className="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed break-words">
+                              {n.message}
+                            </p>
+                          )}
+
+                          {voucherCode && (
+                            <div className="pt-1">
+                              <button
+                                type="button"
+                                onClick={(e) => handleCopyVoucher(e, voucherCode)}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-dashed border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] text-xs font-mono font-bold hover:opacity-85 cursor-pointer"
+                              >
+                                <FiCopy className="size-3" aria-hidden="true" />
+                                <span>
+                                  {copiedCode === voucherCode
+                                    ? t("notificationsPage.copiedShort")
+                                    : voucherCode}
+                                </span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </Motion.div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+
+            {hasMore && (
+              <div className="flex justify-center pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  loading={loadingMore}
+                  onClick={() => notificationsQuery.fetchNextPage()}
+                >
+                  {loadingMore ? (
+                    <UnifiedSpinner size="xs" variant="primary" />
+                  ) : (
+                    t("notificationsPage.loadMore")
+                  )}
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] p-8">
+            <EmptyState
+              icon={FiBell}
+              title={t("notificationsPage.emptyTitle")}
+              description={t("notificationsPage.emptyDescription")}
             />
           </div>
         )}
-        <div className="bg-[var(--surface-1)] rounded-lg border border-[var(--border-subtle)] overflow-hidden">
-          {loading && notifications.length === 0 ? (
-            <NotificationListSkeleton count={5} />
-          ) : notifications.length > 0 ? (
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {notifications.map((n, index) => {
-                const badge = getTypeBadge(n.type);
-                const voucherCode =
-                  extractVoucherCode(n.title + " " + n.message) ||
-                  n.metadata?.voucherCode;
-                return (
-                  <Motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(index * 0.02, 0.15) }}
-                    key={n.id}
-                    onClick={() => handleNotificationClick(n)}
-                    className={`p-3 sm:p-4 flex gap-3 sm:gap-4 cursor-pointer hover:bg-[var(--surface-2)]/60 transition-colors relative group ${
-                      !n.isRead ? "bg-primary/5 dark:bg-primary/10" : ""
-                    }`}
-                  >
-                    <div
-                      className={`size-10 rounded-lg border flex items-center justify-center shrink-0 text-base ${badge.color}`}
-                    >
-                      {badge.icon}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-4 mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-lg border text-[10px] font-black uppercase tracking-wider ${badge.color}`}
-                          >
-                            {badge.label}
-                          </span>
-                          {!n.isRead && (
-                            <span className="relative flex size-2.5">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                              <span className="relative inline-flex rounded-full size-2.5 bg-rose-500 shadow-sm shadow-rose-500/50"></span>
-                            </span>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={(e) => handleDeleteSingle(e, n.id)}
-                          className="size-8 rounded-xl text-slate-300 dark:text-slate-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-500 transition-all opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer"
-                          title="Xóa thông báo này"
-                        >
-                          <FiTrash2 size={15} />
-                        </button>
-                      </div>
-
-                      <h3
-                        className={`text-base font-black text-slate-900 dark:text-white leading-snug mb-2 break-words [overflow-wrap:anywhere] min-w-0 ${
-                          !n.isRead ? "" : "opacity-75 font-semibold"
-                        }`}
-                      >
-                        {n.title}
-                      </h3>
-
-                      <div className="mb-4 min-w-0">
-                        <p
-                          className={`text-xs sm:text-sm text-slate-600 dark:text-dark-text-secondary leading-relaxed break-words [overflow-wrap:anywhere] whitespace-pre-wrap min-w-0 ${
-                            !n.isRead ? "font-medium" : ""
-                          } ${!expandedIds.has(n.id) && n.message?.length > 220 ? "line-clamp-3" : ""}`}
-                        >
-                          {n.message}
-                        </p>
-                        {n.message?.length > 220 && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleExpand(n.id);
-                            }}
-                            className="text-xs font-bold text-primary dark:text-primary-light hover:underline mt-1.5 inline-block cursor-pointer"
-                          >
-                            {expandedIds.has(n.id) ? "Thu gọn" : "Xem thêm"}
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Interactive Micro-Action Pills */}
-                      <div className="flex flex-wrap items-center gap-2.5 mb-3">
-                        {voucherCode && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigator.clipboard.writeText(voucherCode);
-                              setCopiedCode(voucherCode);
-                              showSuccessToast(`Đã sao chép mã: ${voucherCode}`);
-                              setTimeout(() => setCopiedCode(null), 2500);
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-black tracking-wide border border-rose-200/60 dark:border-rose-900/40 transition-colors cursor-pointer shadow-xs"
-                            title="Nhấn để sao chép mã ưu đãi"
-                          >
-                            {copiedCode === voucherCode ? (
-                              <FiCheck size={12} />
-                            ) : (
-                              <FiCopy size={12} />
-                            )}
-                            {copiedCode === voucherCode
-                              ? "Đã sao chép"
-                              : `Mã ưu đãi: ${voucherCode}`}
-                          </button>
-                        )}
-
-                        {n.type === "order" && n.link && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (!n.isRead) handleMarkAsRead(n.id);
-                              navigate(n.link);
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/40 text-xs font-black tracking-wide border border-sky-200/60 dark:border-sky-900/40 transition-colors cursor-pointer shadow-xs"
-                          >
-                            <FiPackage size={12} /> Xem đơn hàng & Lộ trình
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100/60 dark:border-dark-border/40">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 dark:text-dark-text-secondary uppercase tracking-widest">
-                          <FiClock className="size-3 text-primary shrink-0" />
-                          <span>{formatRelativeTimeVi(n.createdAt)}</span>
-                          <span className="mx-1">•</span>
-                          {new Date(n.createdAt).toLocaleTimeString("vi-VN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                          <span className="mx-1">•</span>
-                          {new Date(n.createdAt).toLocaleDateString("vi-VN")}
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleNotificationClick(n);
-                            }}
-                            className="text-xs font-bold text-slate-500 dark:text-dark-text-secondary hover:text-primary dark:hover:text-primary-light transition-colors cursor-pointer"
-                          >
-                            Chi tiết
-                          </button>
-                          {n.link && n.type !== "order" && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (!n.isRead) handleMarkAsRead(n.id);
-                                navigate(n.link);
-                              }}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-primary dark:text-primary-light group-hover:underline cursor-pointer"
-                            >
-                              Xem trang liên quan <FiExternalLink size={13} />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </Motion.div>
-                );
-              })}
-
-              {hasMore && (
-                <div className="p-8 text-center bg-slate-50/40 dark:bg-dark-bg/30">
-                  <button
-                    onClick={() => notificationsQuery.fetchNextPage()}
-                    disabled={loading || loadingMore}
-                    className="inline-flex items-center gap-3 min-h-[44px] px-10 py-3 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-2xl text-xs font-black uppercase tracking-widest text-slate-600 dark:text-dark-text-secondary hover:border-primary hover:text-primary transition-all shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
-                  >
-                    {loadingMore ? (
-                      <>
-                        <UnifiedSpinner size="xs" variant="primary" />
-                        <span>Đang tải thêm...</span>
-                      </>
-                    ) : (
-                      "Xem thêm thông báo"
-                    )}
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="p-6">
-              <EmptyState
-                icon={FiBell}
-                title={t("notificationsPage.emptyTitle")}
-                description={t("notificationsPage.emptyDesc")}
-              />
-            </div>
-          )}
-        </div>
       </div>
 
-      {/* Clear All Confirmation Modal */}
-      <ConfirmModal
-        isOpen={showClearModal}
-        onClose={() => setShowClearModal(false)}
-        onConfirm={handleClearAll}
-        title="Xóa toàn bộ thông báo?"
-        message="Hành động này sẽ xóa tất cả thông báo trong hộp thư của bạn. Bạn có chắc chắn muốn xóa?"
-        confirmText="Xóa tất cả"
-        variant="danger"
-        icon={FiTrash2}
-        iconClassName="bg-rose-50 dark:bg-rose-950/40 text-rose-500 border-rose-100 dark:border-rose-900/40"
-      />
-
-      {/* Notification Detail Modal (Unified UI Modal & Button) */}
+      {/* Notification Detail Modal */}
       <Modal
         isOpen={Boolean(selectedNotification)}
         onClose={() => setSelectedNotification(null)}
-        title={selectedNotification?.title}
-        subtitle={
-          selectedNotification
-            ? `${getTypeBadge(selectedNotification.type).label} • ${new Date(selectedNotification.createdAt).toLocaleString("vi-VN")}`
-            : undefined
-        }
-        size="lg"
+        title={selectedNotification?.title || t("notificationsPage.title")}
+        size="md"
         footer={
-          selectedNotification && (
-            <>
-              {extractVoucherCode(
-                selectedNotification.title + " " + selectedNotification.message
-              ) && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  icon={FiCopy}
-                  onClick={() => {
-                    const code = extractVoucherCode(
-                      selectedNotification.title +
-                        " " +
-                        selectedNotification.message
-                    );
-                    navigator.clipboard.writeText(code);
-                    setCopiedCode(code);
-                    showSuccessToast(`Đã sao chép mã ưu đãi: ${code}`);
-                    setTimeout(() => setCopiedCode(null), 2500);
-                  }}
-                >
-                  {copiedCode ? "Đã sao chép mã" : "Sao chép mã"}
-                </Button>
-              )}
-              {selectedNotification.link && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  icon={FiExternalLink}
-                  onClick={() => {
-                    const link = selectedNotification.link;
-                    setSelectedNotification(null);
-                    navigate(link);
-                  }}
-                >
-                  Đi đến trang liên quan
-                </Button>
-              )}
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSelectedNotification(null)}
+            >
+              {t("actions.close")}
+            </Button>
+            {selectedNotification?.link && (
               <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setSelectedNotification(null)}
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  const target = selectedNotification.link;
+                  setSelectedNotification(null);
+                  navigate(target);
+                }}
               >
-                Đóng
+                {t("notificationsPage.viewDetailBtn")}
               </Button>
-            </>
-          )
+            )}
+          </>
         }
       >
         {selectedNotification && (
-          <div className="bg-[var(--surface-2)] p-4 rounded-lg border border-[var(--border-subtle)]">
-            <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed break-words [overflow-wrap:anywhere] whitespace-pre-wrap min-w-0 flex-1 select-text">
+          <div className="space-y-3">
+            <p className="text-xs font-mono text-[var(--text-muted)]">
+              {new Date(selectedNotification.createdAt).toLocaleString(numLocale)}
+            </p>
+            <p className="text-sm text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
               {selectedNotification.message}
             </p>
           </div>
         )}
       </Modal>
+
+      <ConfirmModal
+        isOpen={showClearModal}
+        onClose={() => setShowClearModal(false)}
+        onConfirm={handleClearAll}
+        title={t("notificationsPage.clearAllTitle")}
+        message={t("notificationsPage.clearAllMessage")}
+        confirmText={t("notificationsPage.clearAll")}
+        variant="danger"
+      />
     </AccountLayout>
   );
 };

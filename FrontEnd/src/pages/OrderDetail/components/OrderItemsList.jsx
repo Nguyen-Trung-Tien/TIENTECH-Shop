@@ -1,4 +1,8 @@
-import { Package as FiPackage, RefreshCcw as FiRefreshCcw, RotateCcw as FiRotateCcw } from "lucide-react";
+import {
+  Package as FiPackage,
+  RefreshCcw as FiRefreshCcw,
+  RotateCcw as FiRotateCcw,
+} from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -21,86 +25,97 @@ const OrderItemsList = ({ order, onOpenReturnModal, onCancelReturn }) => {
   if (!order || !order.orderItems) return null;
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-2xl sm:rounded-[32px] border border-surface-200 dark:border-dark-border shadow-sm overflow-hidden print:border print:shadow-none print:avoid-break">
-      <div className="p-4 sm:p-6 md:p-8 border-b border-surface-100 dark:border-dark-border bg-slate-50/50 dark:bg-dark-bg/50 flex items-center gap-3">
-        <FiPackage className="text-primary" size={20} />
-        <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 dark:text-white">
+    <div className="bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] shadow-xs overflow-hidden print:border print:shadow-none print:avoid-break">
+      <div className="px-4 sm:px-6 py-4 border-b border-[var(--border-subtle)] bg-[var(--surface-0)]/60 flex items-center gap-2.5">
+        <FiPackage className="size-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+        <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
           {t("orderDetail.itemsListTitle")}
         </h3>
       </div>
-      <div className="divide-y divide-slate-100 dark:divide-dark-border">
-        {order.orderItems.map((item) => (
-          <div
-            key={item.id}
-            className="p-4 sm:p-6 md:p-8 flex flex-col gap-6 group hover:bg-slate-50/50 dark:hover:bg-dark-bg/20 transition-all"
-          >
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 min-w-0">
-              <div className="size-20 sm:size-24 rounded-2xl bg-white dark:bg-dark-bg border border-slate-100 dark:border-dark-border p-2 flex-shrink-0 group-hover:scale-105 transition-transform flex items-center justify-center overflow-hidden">
-                <img
-                  src={getProductImage(item)}
-                  alt={item.productName || t("orderDetail.productFallback")}
-                  onError={handleImageError}
-                  className="w-full h-full object-contain dark:mix-blend-normal"
-                  loading="lazy"
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <Link
-                  to={`/product-detail/${item.product?.slug || item.product?.id || item.productId}`}
-                  className="text-base sm:text-lg font-bold text-slate-900 dark:text-white hover:text-primary transition-colors line-clamp-2 break-words [overflow-wrap:anywhere] mb-1"
-                >
-                  {item.productName}
-                </Link>
-                <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-dark-text-secondary font-medium mb-3">
-                  <span>{t("orderDetail.qtyLabel", { qty: item.quantity })}</span>
-                  <span>•</span>
-                  <span>{t("orderDetail.unitPriceLabel", { price: formatCurrency(item.price) })}</span>
-                </div>
-                <div className="flex items-center gap-3 mt-3">
-                  <StatusBadge
-                    map={returnStatusMap}
-                    status={item.returnStatus}
+      <div className="divide-y divide-[var(--border-subtle)]">
+        {order.orderItems.map((item) => {
+          const skuLabel = item.variant?.sku || item.variantName || null;
+          return (
+            <div
+              key={item.id}
+              className="p-4 sm:p-5 flex flex-col gap-3 hover:bg-[var(--surface-0)]/40 transition-colors"
+            >
+              <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
+                <div className="size-16 sm:size-20 rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)] p-2 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={getProductImage(item)}
+                    alt={item.productName || t("orderDetail.productFallback")}
+                    onError={handleImageError}
+                    className="w-full h-full object-contain dark:mix-blend-normal"
+                    loading="lazy"
                   />
-                  {isWithinReturnWindow(order) &&
-                    (!item.returnStatus || item.returnStatus === "none") && (
-                      <button
-                        onClick={() => onOpenReturnModal(item.id)}
-                        className="text-[10px] font-black uppercase tracking-widest text-warning hover:underline"
-                      >
-                        {t("orderDetail.requestReturnItem")}
-                      </button>
-                    )}
-                  {item.returnStatus === "requested" &&
-                    isWithin12Hours(item.returnRequestedAt) && (
-                      <button
-                        onClick={() => onCancelReturn(item.id)}
-                        className="text-[10px] font-black uppercase tracking-widest text-rose-500 hover:underline flex items-center gap-1"
-                      >
-                        <FiRefreshCcw size={10} /> {t("orderDetail.withdrawReturnItem")}
-                      </button>
-                    )}
+                </div>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <Link
+                    to={`/product-detail/${item.product?.slug || item.product?.id || item.productId}`}
+                    className="text-sm sm:text-base font-bold text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors line-clamp-2 break-words"
+                  >
+                    {item.productName}
+                  </Link>
+                  {skuLabel && (
+                    <p className="text-xs font-mono text-[var(--text-muted)]">
+                      SKU: {skuLabel}
+                    </p>
+                  )}
+                  <div className="flex items-center gap-2 text-xs sm:text-sm text-[var(--text-secondary)] font-mono">
+                    <span>{t("orderDetail.qtyLabel", { qty: item.quantity })}</span>
+                    <span>×</span>
+                    <span>{formatCurrency(item.price)}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <StatusBadge
+                      map={returnStatusMap}
+                      status={item.returnStatus}
+                    />
+                    {isWithinReturnWindow(order) &&
+                      (!item.returnStatus || item.returnStatus === "none") && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenReturnModal(item.id)}
+                          className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer print:hidden"
+                        >
+                          {t("orderDetail.requestReturnItem")}
+                        </button>
+                      )}
+                    {item.returnStatus === "requested" &&
+                      isWithin12Hours(item.returnRequestedAt) && (
+                        <button
+                          type="button"
+                          onClick={() => onCancelReturn(item.id)}
+                          className="text-xs font-semibold text-rose-500 hover:underline inline-flex items-center gap-1 cursor-pointer print:hidden"
+                        >
+                          <FiRefreshCcw size={12} aria-hidden="true" />
+                          <span>{t("orderDetail.withdrawReturnItem")}</span>
+                        </button>
+                      )}
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <p className="text-sm sm:text-base font-extrabold font-mono text-[var(--text-primary)] tabular-nums">
+                    {formatCurrency(item.price * item.quantity)}
+                  </p>
                 </div>
               </div>
-              <div className="text-right flex-shrink-0">
-                <p className="text-lg font-black text-slate-900 dark:text-white">
-                  {formatCurrency(item.price * item.quantity)}
-                </p>
-              </div>
-            </div>
 
-            {/* Return Reason for item */}
-            {item.returnStatus !== "none" && item.returnReason && (
-              <div className="mt-2 p-4 bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/20 rounded-2xl min-w-0 overflow-hidden">
-                <p className="text-[10px] font-black text-amber-600 dark:text-amber-500 uppercase tracking-widest mb-1 flex items-center gap-2">
-                  <FiRotateCcw size={12} /> {t("orderDetail.returnReasonLabel")}
-                </p>
-                <p className="text-sm text-amber-700 dark:text-amber-300 font-medium italic break-words [overflow-wrap:anywhere]">
-                  "{item.returnReason}"
-                </p>
-              </div>
-            )}
-          </div>
-        ))}
+              {item.returnStatus !== "none" && item.returnReason && (
+                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg min-w-0">
+                  <p className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                    <FiRotateCcw size={12} aria-hidden="true" />
+                    <span>{t("orderDetail.returnReasonLabel")}</span>
+                  </p>
+                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] italic break-words">
+                    "{item.returnReason}"
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

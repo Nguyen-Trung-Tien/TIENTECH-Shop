@@ -1,4 +1,4 @@
-import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Truck as FiTruck, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck, Search as FiSearch } from "lucide-react";
+import { Eye as FiEye, Clock as FiClock, CheckCircle2 as FiCheckCircle, HelpCircle as FiHelpCircle, Truck as FiTruck, XCircle as FiXCircle, Box as FiBox, AlertTriangle as FiAlertTriangle, RefreshCw as FiRefreshCw, List as FiList, RotateCcw as FiRotateCcw, Check as FiCheck, Search as FiSearch, Copy, ExternalLink, Package } from "lucide-react";
 import React, { useState, useCallback, useMemo } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -35,7 +35,9 @@ const OrderPage = () => {
   const statusTabs = useMemo(() => [
     { key: "all", label: t("status.ALL"), icon: FiList },
     { key: "pending", label: t("status.PENDING"), icon: FiClock },
+    { key: "confirmed", label: t("status.CONFIRMED"), icon: Package },
     { key: "shipped", label: t("status.SHIPPED"), icon: FiTruck },
+    { key: "delivered", label: t("status.DELIVERED"), icon: FiCheckCircle },
     { key: "completed", label: t("list.stepper.completed"), icon: FiCheckCircle },
     { key: "cancelled", label: t("status.CANCELLED"), icon: FiXCircle },
   ], [t]);
@@ -49,6 +51,7 @@ const OrderPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [orderSearch, setOrderSearch] = useState("");
+  const [copiedCode, setCopiedCode] = useState(null);
   const modal = useModalState();
   const invalidateOrders = useInvalidateOrders();
   const cancelOrderMutation = useCancelOrderMutation();
@@ -199,41 +202,73 @@ const OrderPage = () => {
   const formatCurrency = (v) =>
     (Number(v) || 0).toLocaleString(i18n.language === "en" ? "en-US" : "vi-VN") + " ₫";
 
+  const handleCopyText = (val, label) => {
+    if (!val || !navigator?.clipboard?.writeText) return;
+    navigator.clipboard.writeText(String(val)).then(() => {
+      setCopiedCode(val);
+      showSuccessToast(label || t("orderDetail.copiedCodeToast", { code: val }));
+      setTimeout(() => setCopiedCode((prev) => (prev === val ? null : prev)), 1800);
+    });
+  };
+
+  const rawOrdersList = ordersRes?.data || [];
+  const totalOrdersCount = Number(ordersRes?.pagination?.totalItems ?? rawOrdersList.length);
+  const pendingCountOnPage = rawOrdersList.filter((o) => ["pending", "confirmed", "processing"].includes(o.status)).length;
+  const shippingCountOnPage = rawOrdersList.filter((o) => ["shipped", "shipping", "delivered"].includes(o.status)).length;
+  const completedCountOnPage = rawOrdersList.filter((o) => o.status === "completed").length;
+
   return (
     <AccountLayout
       title={t("list.title")}
       subtitle={t("list.subtitle")}
+      actions={
+        <>
+          <Link
+            to="/support-tickets"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 bg-[var(--accent-primary-subtle)] border border-blue-500/20 rounded-xl text-xs font-semibold text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
+          >
+            <FiHelpCircle size={14} aria-hidden="true" /> {t("list.supportBtn")}
+          </Link>
+          <button
+            type="button"
+            onClick={() => fetchOrders(page, activeTab)}
+            disabled={loading || isFetching}
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-xl text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors group cursor-pointer disabled:opacity-60"
+          >
+            {loading || isFetching ? (
+              <UnifiedSpinner size="xs" variant="primary" />
+            ) : (
+              <FiRefreshCw className="size-3.5 group-hover:rotate-180 transition-transform duration-500" aria-hidden="true" />
+            )}
+            <span>{t("list.refreshBtn")}</span>
+          </button>
+        </>
+      }
     >
-      <div className="flex flex-wrap items-center justify-end gap-2.5 mb-4">
-        <Link
-          to="/support-tickets"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary/5 dark:bg-brand/10 border border-primary/15 dark:border-brand/20 rounded-xl text-xs font-bold text-primary dark:text-brand hover:bg-primary/10 transition-all"
-        >
-          <FiHelpCircle size={14} /> {t("list.supportBtn")}
-        </Link>
-        <button
-          type="button"
-          onClick={() => fetchOrders(page, activeTab)}
-          disabled={loading}
-          className="inline-flex items-center justify-center gap-2 min-h-[38px] px-4 py-2 bg-white dark:bg-dark-surface border border-surface-200 dark:border-dark-border rounded-xl text-xs font-semibold text-surface-600 dark:text-dark-text-secondary hover:text-primary dark:hover:text-brand hover:border-primary/30 transition-all group active:scale-95 cursor-pointer"
-        >
-          {isError && (
-          <div className="mb-4">
-            <AlertBanner
-              variant="error"
-              message={ordersError?.message || t("list.loadError", { defaultValue: "Không thể tải danh sách đơn hàng. Vui lòng thử lại." })}
-              onRetry={() => refetch()}
-            />
-          </div>
-        )}
-
-        {loading ? (
-            <UnifiedSpinner size="xs" variant="primary" />
-          ) : (
-            <FiRefreshCw className="size-4 group-hover:rotate-180 transition-transform duration-500" />
-          )}
-          <span>{t("list.refreshBtn")}</span>
-        </button>
+      {/* 4 Quick Summary Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        {[
+          { key: "all", label: t("list.kpiTotal"), value: totalOrdersCount, accent: "text-[var(--text-primary)]" },
+          { key: "pending", label: t("list.kpiPending"), value: pendingCountOnPage, accent: "text-amber-600 dark:text-amber-400" },
+          { key: "shipped", label: t("list.kpiShipping"), value: shippingCountOnPage, accent: "text-[var(--accent-primary)]" },
+          { key: "completed", label: t("list.kpiCompleted"), value: completedCountOnPage, accent: "text-emerald-600 dark:text-emerald-400" },
+        ].map((card) => (
+          <button
+            key={card.key}
+            type="button"
+            onClick={() => handleTabSelect(card.key)}
+            className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
+              activeTab === card.key
+                ? "border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)]/40"
+                : "border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-[var(--accent-primary)]/50"
+            }`}
+          >
+            <p className="text-[11px] font-medium text-[var(--text-muted)] truncate">{card.label}</p>
+            <p className={`text-xl font-extrabold font-mono tabular-nums mt-0.5 ${card.accent}`}>
+              {card.value}
+            </p>
+          </button>
+        ))}
       </div>
 
         {/* Compact Tabs + Order Code Search */}
@@ -285,16 +320,25 @@ const OrderPage = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 key={o.id}
-                className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/60 dark:border-dark-border shadow-sm hover:shadow-md dark:hover:shadow-none transition-all duration-300 overflow-hidden"
+                className="bg-[var(--surface-1)] rounded-xl border border-[var(--border-subtle)] shadow-xs hover:border-[var(--accent-primary)]/40 transition-colors overflow-hidden"
               >
                 {/* Order Top Bar */}
-                <div className="px-5 py-3.5 bg-slate-50/50 dark:bg-dark-bg/50 border-b border-slate-100 dark:border-dark-border flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-dark-bg px-3 py-1.5 rounded-lg border border-slate-200 dark:border-dark-border shadow-sm">
-                      #{o.orderCode || `DH${o.id}`}
-                    </span>
-                    <span className="text-[11px] text-slate-400 dark:text-dark-text-secondary font-medium flex items-center gap-1.5">
-                      <FiClock className="size-3.5 shrink-0" />{" "}
+                <div className="px-4 sm:px-5 py-3 bg-[var(--surface-0)]/60 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(o.orderCode || `DH${o.id}`)}
+                      className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] px-2.5 py-1 rounded-lg border border-blue-500/20 hover:opacity-85 cursor-pointer"
+                    >
+                      <span>#{o.orderCode || `DH${o.id}`}</span>
+                      {copiedCode === (o.orderCode || `DH${o.id}`) ? (
+                        <FiCheck className="size-3 text-emerald-500" aria-hidden="true" />
+                      ) : (
+                        <Copy className="size-3 opacity-75" aria-hidden="true" />
+                      )}
+                    </button>
+                    <span className="text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1.5">
+                      <FiClock className="size-3.5 shrink-0" aria-hidden="true" />{" "}
                       {new Date(o.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}
                     </span>
                   </div>
@@ -302,15 +346,65 @@ const OrderPage = () => {
                     <StatusBadge
                       map={statusMap}
                       status={o.status}
-                      className="text-[10px] px-3 py-1 font-bold uppercase rounded-lg"
+                      className="text-[10px] px-2.5 py-1 font-bold uppercase rounded-lg"
                     />
                     <StatusBadge
                       map={paymentStatusMap}
                       status={o.paymentStatus}
-                      className="text-[10px] px-3 py-1 font-bold uppercase rounded-lg"
+                      className="text-[10px] px-2.5 py-1 font-bold uppercase rounded-lg"
                     />
                   </div>
                 </div>
+
+                {/* Shipping Tracking Strip */}
+                {(o.trackingCode || o.shippingProvider || o.estimatedDeliveryAt) && (
+                  <div className="px-4 sm:px-5 py-2.5 bg-[var(--surface-0)]/30 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2.5 font-mono">
+                      {o.shippingProvider && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--surface-2)] text-[var(--text-primary)] font-bold uppercase text-[10px]">
+                          <FiTruck className="size-3 text-[var(--accent-primary)]" aria-hidden="true" />
+                          {o.shippingProvider}
+                        </span>
+                      )}
+                      {o.trackingCode && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyText(
+                              o.trackingCode,
+                              t("orderDetail.copiedTrackingToast", { code: o.trackingCode }),
+                            )
+                          }
+                          className="inline-flex items-center gap-1 text-[var(--accent-primary)] font-semibold hover:underline cursor-pointer"
+                        >
+                          <span>{o.trackingCode}</span>
+                          {copiedCode === o.trackingCode ? (
+                            <FiCheck className="size-3 text-emerald-500" aria-hidden="true" />
+                          ) : (
+                            <Copy className="size-3 opacity-70" aria-hidden="true" />
+                          )}
+                        </button>
+                      )}
+                      {o.estimatedDeliveryAt && (
+                        <span className="text-[var(--text-muted)]">
+                          · {t("orderDetail.estimatedDelivery")}:{" "}
+                          {new Date(o.estimatedDeliveryAt).toLocaleDateString(
+                            i18n.language === "en" ? "en-US" : "vi-VN",
+                          )}
+                        </span>
+                      )}
+                    </div>
+                    {o.orderCode && (
+                      <Link
+                        to={`/track-order?code=${encodeURIComponent(o.orderCode)}`}
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+                      >
+                        <span>{t("orderDetail.trackJourneyBtn")}</span>
+                        <ExternalLink className="size-3" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                )}
 
                 {/* Order Status Stepper Progress */}
                 {o.status !== "cancelled" && o.status !== "cancel_requested" && (

@@ -108,7 +108,7 @@ const LayoutComponent = ({
     );
 
   return (
-    <div className={`flex flex-col min-h-[100dvh] bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary ${hasMobileBottomNav ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
+    <div className={`flex flex-col min-h-[100dvh] min-w-0 overflow-x-clip bg-[var(--bg-main)] transition-colors duration-300 selection:bg-primary/10 selection:text-primary ${hasMobileBottomNav ? "pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
       {isShowHeader && <AnnouncementBar />}
       {isShowHeader && <Header />}
       {isShowHeader && <CartReminderBanner />}
@@ -116,9 +116,9 @@ const LayoutComponent = ({
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 flex flex-col focus:outline-none"
+        className="flex-1 flex flex-col min-w-0 focus:outline-none"
       >
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           {children}
         </div>
       </main>

@@ -101,7 +101,7 @@ const Modal = ({
                     e.preventDefault();
                   }
                 }}
-                className={`pointer-events-auto relative w-full ${
+                className={`pointer-events-auto relative w-full sm:w-[calc(100vw-2rem)] ${
                   SIZES[size] || SIZES.md
                 } max-h-[90dvh] overscroll-contain bg-[var(--surface-1)] rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden flex flex-col focus:outline-none sm:my-auto pb-[env(safe-area-inset-bottom)] sm:pb-0 ${className}`}
               >

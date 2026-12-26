@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const { Op } = require("sequelize");
 const db = require("../../models");
 const NotificationService = require("../notification/NotificationService");
@@ -99,7 +100,7 @@ class AbandonedCartRecoveryService {
     return { sentCount, scanned: carts.length };
   }
 
-  async sendReminderForCart(cartId, io = null) {
+  async sendReminderForCart(cartId, io = null, options = {}) {
     const cart = await db.Cart.findByPk(cartId, {
       include: [
         {
@@ -122,9 +123,46 @@ class AbandonedCartRecoveryService {
       return { errCode: 1, statusCode: 400, errMessage: "CART_EMPTY" };
     }
 
+    let issuedVoucherCode = null;
+    if (options?.voucherConfig && db.Voucher?.create) {
+      const cfg = options.voucherConfig;
+      const normalizedType = cfg.type === "percent" ? "percentage" : cfg.type || "percentage";
+      const validDays = Math.max(1, Number(cfg.validDays) || 3);
+      const now = new Date();
+      const endDate = new Date(now.getTime() + validDays * 24 * 60 * 60 * 1000);
+      const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+      issuedVoucherCode = `REC-${cart.id}-${suffix}`;
+
+      await db.Voucher.create({
+        code: issuedVoucherCode,
+        name: `Ưu đãi hoàn tất giỏ hàng #${cart.id}`,
+        description: `Voucher thu hồi giỏ hàng cá nhân dành riêng cho ${cart.user.username || cart.user.email}`,
+        type: normalizedType,
+        value: Number(cfg.value || 5),
+        minOrderValue: Number(cfg.minOrderValue || 0),
+        maxDiscount: normalizedType === "percentage" && cfg.maxDiscount ? Number(cfg.maxDiscount) : null,
+        maxUsage: 1,
+        perUserUsage: 1,
+        usedCount: 0,
+        startDate: now,
+        endDate,
+        isActive: true,
+        isPublic: false,
+        targetUserIds: [Number(cart.user.id)],
+      });
+    }
+
     const firstItemName = items[0]?.product?.name || "sản phẩm công nghệ";
-    const title = "Bạn quên hoàn tất giỏ hàng tại TIENTECH!";
-    const message = `Giỏ hàng của bạn vẫn còn ${items.length} sản phẩm (gồm ${firstItemName}). Hoàn tất đặt hàng ngay để không bỏ lỡ ưu đãi!`;
+    const title = issuedVoucherCode
+      ? `Tặng riêng bạn mã ${issuedVoucherCode} để hoàn tất giỏ hàng!`
+      : "Bạn quên hoàn tất giỏ hàng tại TIENTECH!";
+    const customMsg = typeof options?.customMessage === "string" ? options.customMessage.trim() : "";
+    const baseMsg =
+      customMsg ||
+      `Giỏ hàng của bạn vẫn còn ${items.length} sản phẩm (gồm ${firstItemName}). Hoàn tất đặt hàng ngay để không bỏ lỡ ưu đãi!`;
+    const message = issuedVoucherCode
+      ? `${baseMsg} Sử dụng mã riêng ${issuedVoucherCode} tại bước Thanh toán.`
+      : baseMsg;
 
     const lastLog = await db.AbandonedCartLog.findOne({
       where: { cartId: cart.id },
@@ -146,20 +184,32 @@ class AbandonedCartRecoveryService {
         message,
         type: "promotion",
         link: "/cart",
+        metadata: issuedVoucherCode ? { voucherCode: issuedVoucherCode, cartId: cart.id } : { cartId: cart.id },
       },
       null,
       io,
     ).catch(() => {});
 
     if (cart.user.receiveEmail && cart.user.email) {
+      const voucherHtml = issuedVoucherCode
+        ? `<p style="margin:12px 0;padding:12px;border:1px dashed #2563eb;border-radius:8px;">Mã ưu đãi riêng của bạn: <strong style="font-size:16px;color:#2563eb;">${issuedVoucherCode}</strong></p>`
+        : "";
       sendEmailAsync({
         to: cart.user.email,
         subject: `[TIENTECH] ${title}`,
-        html: `<p>Xin chào <strong>${cart.user.username || "Quý khách"}</strong>,</p><p>${message}</p>`,
+        html: `<p>Xin chào <strong>${cart.user.username || "Quý khách"}</strong>,</p><p>${baseMsg}</p>${voucherHtml}`,
       }).catch(() => {});
     }
 
-    return { errCode: 0, data: { cartId: cart.id, userId: cart.user.id, reminderStage: nextStage } };
+    return {
+      errCode: 0,
+      data: {
+        cartId: cart.id,
+        userId: cart.user.id,
+        reminderStage: nextStage,
+        voucherCode: issuedVoucherCode,
+      },
+    };
   }
 }
 

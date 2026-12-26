@@ -372,7 +372,41 @@
       "system": "Hệ thống"
     },
     "emptyTitle": "Không có thông báo nào",
-    "emptyDesc": "Không tìm thấy thông báo phù hợp trong mục này."
+    "emptyDesc": "Không tìm thấy thông báo phù hợp trong mục này.",
+    "loadError": "Không thể tải danh sách thông báo.",
+    "deleteSuccess": "Đã xóa thông báo.",
+    "deleteError": "Không thể xóa thông báo.",
+    "clearAllSuccess": "Đã xóa tất cả thông báo.",
+    "clearAllError": "Không thể xóa tất cả thông báo.",
+    "markAllReadSuccess": "Đã đánh dấu tất cả là đã đọc.",
+    "markAllReadError": "Không thể đánh dấu tất cả là đã đọc.",
+    "copiedVoucherToast": "Đã sao chép mã ưu đãi {{code}}",
+    "soundEnabledToast": "Đã bật âm thanh thông báo",
+    "soundDisabledToast": "Đã tắt âm thanh thông báo",
+    "soundOn": "Âm thanh: Bật",
+    "soundOff": "Âm thanh: Tắt",
+    "emailPrefsBtn": "Cài đặt Email",
+    "searchPlaceholder": "Tìm theo tiêu đề hoặc nội dung thông báo...",
+    "markOneReadAria": "Đánh dấu đã đọc",
+    "openLinkAria": "Mở chi tiết",
+    "deleteOneAria": "Xóa thông báo",
+    "copiedShort": "Đã chép",
+    "loadMore": "Tải thêm thông báo",
+    "emptyDescription": "Mọi cập nhật về đơn hàng, ưu đãi và hệ thống sẽ hiển thị tại đây.",
+    "viewDetailBtn": "Xem chi tiết",
+    "clearAllTitle": "Xóa tất cả thông báo?",
+    "clearAllMessage": "Hành động này sẽ xóa toàn bộ thông báo khỏi hộp thư của bạn và không thể hoàn tác.",
+    "types": {
+      "order": "Đơn hàng",
+      "promo": "Ưu đãi",
+      "system": "Hệ thống"
+    },
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "thisWeek": "Tuần này",
+      "older": "Cũ hơn"
+    }
   },
   "emptyState": {
     "defaultTitle": "Không có dữ liệu",

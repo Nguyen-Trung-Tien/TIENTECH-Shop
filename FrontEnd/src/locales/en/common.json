@@ -372,7 +372,41 @@
       "system": "System"
     },
     "emptyTitle": "No notifications",
-    "emptyDesc": "No matching notifications found in this category."
+    "emptyDesc": "No matching notifications found in this category.",
+    "loadError": "Failed to load notifications.",
+    "deleteSuccess": "Notification deleted.",
+    "deleteError": "Failed to delete notification.",
+    "clearAllSuccess": "All notifications cleared.",
+    "clearAllError": "Failed to clear all notifications.",
+    "markAllReadSuccess": "All notifications marked as read.",
+    "markAllReadError": "Failed to mark all notifications as read.",
+    "copiedVoucherToast": "Copied voucher code {{code}}",
+    "soundEnabledToast": "Notification sound enabled",
+    "soundDisabledToast": "Notification sound muted",
+    "soundOn": "Sound: On",
+    "soundOff": "Sound: Off",
+    "emailPrefsBtn": "Email Settings",
+    "searchPlaceholder": "Search notifications by title or message...",
+    "markOneReadAria": "Mark as read",
+    "openLinkAria": "Open details",
+    "deleteOneAria": "Delete notification",
+    "copiedShort": "Copied",
+    "loadMore": "Load more notifications",
+    "emptyDescription": "Order updates, promotions, and system alerts will appear here.",
+    "viewDetailBtn": "View details",
+    "clearAllTitle": "Clear all notifications?",
+    "clearAllMessage": "This will permanently remove all notifications from your inbox.",
+    "types": {
+      "order": "Orders",
+      "promo": "Promos",
+      "system": "System"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "thisWeek": "This Week",
+      "older": "Older"
+    }
   },
   "emptyState": {
     "defaultTitle": "No data available",

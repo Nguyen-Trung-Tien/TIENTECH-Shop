@@ -51,7 +51,7 @@ const MobileBottomNav = () => {
   return (
     <nav
       aria-label={t("header.mobileNavAria")}
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-dark-surface/95 backdrop-blur-lg border-t border-surface-200 dark:border-dark-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-[var(--surface-1)]/95 backdrop-blur-lg border-t border-[var(--border-subtle)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
     >
       <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
         {navItems.map((item) => {
@@ -62,10 +62,10 @@ const MobileBottomNav = () => {
                 key={item.label}
                 to={item.to}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex flex-col items-center justify-center gap-0.5 min-w-0 px-1 transition-colors ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] min-w-0 px-1 transition-colors ${
                   isActive
-                    ? "text-primary dark:text-primary-light font-semibold"
-                    : "text-surface-500 dark:text-dark-text-secondary hover:text-surface-900 dark:hover:text-white"
+                    ? "text-[var(--accent-primary)] font-semibold"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {isActive && (

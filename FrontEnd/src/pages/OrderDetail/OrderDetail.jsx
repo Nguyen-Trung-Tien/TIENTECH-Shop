@@ -1,6 +1,7 @@
 import { XCircle as FiXCircle, ReceiptText, ExternalLink } from "lucide-react";
 import React, { useState, useCallback } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 // Unified notifications via toastHelper
@@ -8,6 +9,8 @@ import { Button, PageShell, EmptyState, ErrorState, Card, CardContent, StatusBad
 import { getInvoiceByOrderApi } from "../../api/invoiceApi";
 import { InvoiceRequestModal } from "../../components/Order/InvoiceRequestModal";
 import { updateOrderStatus, changePaymentMethod } from "../../api/orderApi";
+import { addCart, getAllCartItems } from "../../api/cartApi";
+import { setCartItems } from "../../redux/cartSlice";
 import { requestReturn, cancelReturnRequest } from "../../api/orderItemApi";
 import { createVnpayPaymentApi } from "../../api/paymentApi";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
@@ -37,9 +40,11 @@ const OrderDetail = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const isAdmin = location.pathname.startsWith("/admin");
   const modal = useModalState();
   const [submitting, setSubmitting] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -274,6 +279,48 @@ const OrderDetail = () => {
                 .finally(() => setSubmitting(false));
             }}
             onPrintInvoice={() => printInvoice(order)}
+            isAdmin={isAdmin}
+            reordering={reordering}
+            onReorder={async () => {
+              const items = Array.isArray(order?.orderItems) ? order.orderItems : [];
+              if (items.length === 0) {
+                showWarningToast(t("list.reorderNoItems"));
+                return;
+              }
+              setReordering(true);
+              let addedCount = 0;
+              try {
+                for (const it of items) {
+                  if (!it?.productId) continue;
+                  try {
+                    const res = await addCart({
+                      productId: it.productId,
+                      variantId: it.variantId || null,
+                      quantity: Math.max(1, Number(it.quantity) || 1),
+                    });
+                    if (res?.errCode === 0) addedCount += 1;
+                  } catch {
+                    // skip unavailable item
+                  }
+                }
+                if (addedCount > 0) {
+                  const cartRes = await getAllCartItems(1, 100);
+                  if (cartRes?.errCode === 0 && Array.isArray(cartRes.data)) {
+                    dispatch(setCartItems(cartRes.data));
+                  }
+                  showSuccessToast(
+                    t("list.reorderSuccess", { added: addedCount, total: items.length }),
+                  );
+                  navigate("/cart");
+                } else {
+                  showWarningToast(t("list.reorderAllUnavailable"));
+                }
+              } catch (err) {
+                showErrorToast(err, t("list.reorderError"));
+              } finally {
+                setReordering(false);
+              }
+            }}
           />
           {!isAdmin && (
             <Card className="print:hidden">
