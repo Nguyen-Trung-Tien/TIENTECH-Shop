@@ -6,14 +6,17 @@ import {
   BookOpen,
   Search,
   Clock,
-  ArrowRight,
   ArrowUpRight,
   Cpu,
   Zap,
   ArrowLeftRight,
+  Eye,
+  Tag,
+  User,
 } from "lucide-react";
 import { listPublicArticlesApi } from "./articleApi";
 import { TECH_ARTICLES, TECH_CATEGORIES } from "./techArticles";
+import { ARTICLE_CATEGORIES } from "../../utils/articleMarkdown";
 import SeoHead from "../../components/shared/SeoHead";
 import AppPagination from "../../components/Pagination/Pagination";
 
@@ -21,6 +24,7 @@ const PAGE_SIZE = 6;
 
 const TechHubPage = () => {
   const { t, i18n } = useTranslation("features");
+  const numLocale = i18n.language === "en" ? "en-US" : "vi-VN";
   const allCat = "__ALL__";
   const [category, setCategory] = useState(allCat);
   const [search, setSearch] = useState("");
@@ -42,6 +46,7 @@ const TechHubPage = () => {
         ...a,
         readTime: a.readTime || t("techHub.defaultReadTime"),
         summary: a.summary || "",
+        tags: Array.isArray(a.tags) ? a.tags : [],
       }));
     }
     return TECH_ARTICLES;
@@ -51,7 +56,9 @@ const TechHubPage = () => {
     const dyn = Array.from(
       new Set(sourceArticles.map((a) => a.category).filter(Boolean)),
     );
-    return dyn.length > 0 ? [allCat, ...dyn] : [allCat, ...TECH_CATEGORIES.filter((c) => c !== "Tất cả")];
+    return dyn.length > 0
+      ? [allCat, ...dyn]
+      : [allCat, ...TECH_CATEGORIES.filter((c) => c !== "Tất cả")];
   }, [sourceArticles]);
 
   const filteredArticles = useMemo(() => {
@@ -61,16 +68,28 @@ const TechHubPage = () => {
       const matchQuery =
         !q ||
         String(a.title || "").toLowerCase().includes(q) ||
-        String(a.summary || "").toLowerCase().includes(q);
+        String(a.summary || "").toLowerCase().includes(q) ||
+        (Array.isArray(a.tags) &&
+          a.tags.some((tg) => String(tg).toLowerCase().includes(q)));
       return matchCat && matchQuery;
     });
   }, [sourceArticles, category, search]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE));
-  const pagedArticles = filteredArticles.slice(
+  const showFeaturedHero =
+    page === 1 && category === allCat && !search.trim() && filteredArticles.length > 1;
+  const featuredArticle = showFeaturedHero ? filteredArticles[0] : null;
+  const gridSource = showFeaturedHero ? filteredArticles.slice(1) : filteredArticles;
+
+  const totalPages = Math.max(1, Math.ceil(gridSource.length / PAGE_SIZE));
+  const pagedArticles = gridSource.slice(
     (page - 1) * PAGE_SIZE,
     page * PAGE_SIZE,
   );
+
+  const formatCategoryLabel = (cat) => {
+    const found = ARTICLE_CATEGORIES.find((c) => c.value === cat);
+    return found ? found.fallback : cat;
+  };
 
   return (
     <div className="bg-[var(--surface-0)] flex-1 py-6 sm:py-8">
@@ -189,10 +208,79 @@ const TechHubPage = () => {
                   : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {cat === allCat ? t("techHub.allCategory") : cat}
+              {cat === allCat ? t("techHub.allCategory") : formatCategoryLabel(cat)}
             </button>
           ))}
         </div>
+
+        {/* Featured Hero Article */}
+        {featuredArticle && (
+          <Link
+            to={`/tech-hub/${featuredArticle.slug}`}
+            className="group grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors"
+          >
+            <div className="lg:col-span-6 aspect-video lg:aspect-auto bg-gradient-to-br from-blue-600/20 via-indigo-500/10 to-[var(--surface-2)] overflow-hidden relative min-h-[220px]">
+              {featuredArticle.thumbnail ? (
+                <img
+                  src={featuredArticle.thumbnail}
+                  alt={featuredArticle.title}
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-[var(--accent-primary)]/40">
+                  <BookOpen className="size-16" aria-hidden="true" />
+                </div>
+              )}
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[var(--accent-primary)] text-white text-[10px] font-mono font-bold uppercase tracking-wider shadow">
+                {t("techHub.featuredBadge")}
+              </span>
+            </div>
+            <div className="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-between gap-4 min-w-0">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+                  <span className="px-2 py-0.5 rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-bold">
+                    {formatCategoryLabel(featuredArticle.category)}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                    <Clock className="size-3.5" aria-hidden="true" />
+                    {featuredArticle.readTime}
+                  </span>
+                  {Number(featuredArticle.viewCount) > 0 && (
+                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)] tabular-nums">
+                      <Eye className="size-3.5" aria-hidden="true" />
+                      {Number(featuredArticle.viewCount).toLocaleString(numLocale)}
+                    </span>
+                  )}
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors leading-snug">
+                  {featuredArticle.title}
+                </h2>
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3">
+                  {featuredArticle.summary}
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] text-xs">
+                <div className="flex items-center gap-3 text-[var(--text-muted)] font-mono">
+                  {featuredArticle.author?.username && (
+                    <span className="inline-flex items-center gap-1">
+                      <User className="size-3.5" aria-hidden="true" />
+                      {featuredArticle.author.username}
+                    </span>
+                  )}
+                  <span>
+                    {new Date(
+                      featuredArticle.publishedAt || featuredArticle.createdAt,
+                    ).toLocaleDateString(numLocale)}
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)]">
+                  <span>{t("techHub.readMore")}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+          </Link>
+        )}
 
         {/* Articles Grid */}
         {filteredArticles.length === 0 ? (
@@ -200,33 +288,65 @@ const TechHubPage = () => {
             {t("techHub.noArticlesMatch")}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {pagedArticles.map((article) => (
               <Link
                 key={article.slug}
                 to={`/tech-hub/${article.slug}`}
-                className="group p-5 sm:p-6 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between gap-4 min-w-0"
+                className="group rounded-xl overflow-hidden bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between min-w-0"
               >
-                <div className="space-y-3 min-w-0">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="px-2 py-0.5 rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-bold">
-                      {article.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
-                      <Clock className="size-3.5" aria-hidden="true" />
-                      <span>{article.readTime}</span>
-                    </span>
+                <div>
+                  <div className="aspect-video bg-gradient-to-br from-blue-600/15 via-slate-500/10 to-[var(--surface-2)] overflow-hidden">
+                    {article.thumbnail ? (
+                      <img
+                        src={article.thumbnail}
+                        alt={article.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[var(--accent-primary)]/35">
+                        <BookOpen className="size-10" aria-hidden="true" />
+                      </div>
+                    )}
                   </div>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors break-words">
-                    {article.title}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3">
-                    {article.summary}
-                  </p>
+                  <div className="p-4 sm:p-5 space-y-2.5 min-w-0">
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-bold">
+                        {formatCategoryLabel(article.category)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                        <Clock className="size-3.5" aria-hidden="true" />
+                        <span>{article.readTime}</span>
+                      </span>
+                    </div>
+                    <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-2 leading-snug">
+                      {article.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">
+                      {article.summary}
+                    </p>
+                    {Array.isArray(article.tags) && article.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 pt-1">
+                        {article.tags.slice(0, 3).map((tg) => (
+                          <span
+                            key={tg}
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--surface-0)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
+                          >
+                            <Tag className="size-2.5" aria-hidden="true" />
+                            {tg}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] text-xs">
+
+                <div className="px-4 sm:px-5 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
                   <span className="font-mono text-[var(--text-muted)]">
-                    {new Date(article.publishedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "vi-VN")}
+                    {new Date(
+                      article.publishedAt || article.createdAt,
+                    ).toLocaleDateString(numLocale)}
                   </span>
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)]">
                     <span>{t("techHub.readMore")}</span>

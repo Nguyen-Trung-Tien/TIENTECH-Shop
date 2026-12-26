@@ -550,7 +550,10 @@
     "quickTakeaways": "Key takeaways",
     "ctaTitle": "Ready to pick the right setup?",
     "ctaDesc": "Try our PC Builder or compare specs side by side.",
-    "viewProducts": "Browse products"
+    "viewProducts": "Browse products",
+    "featuredBadge": "Featured",
+    "tocTitle": "Table of Contents",
+    "readTimeMinutes": "{{minutes}} min read"
   },
   "warrantyClaim": {
     "title": "Submit warranty claim",

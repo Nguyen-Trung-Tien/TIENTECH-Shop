@@ -28,6 +28,33 @@ const handleListAdminArticles = async (req, res) => {
   }
 };
 
+const handleGetAdminOverview = async (_req, res) => {
+  try {
+    const result = await ArticleService.getAdminArticleOverview();
+    return handleResponse(res, result);
+  } catch (error) {
+    return handleError(res, error, "ArticleController.handleGetAdminOverview");
+  }
+};
+
+const handleUploadArticleImage = async (req, res) => {
+  try {
+    const result = await ArticleService.uploadArticleImage(req.file);
+    return handleResponse(res, result, result.statusCode || 201);
+  } catch (error) {
+    return handleError(res, error, "ArticleController.handleUploadArticleImage");
+  }
+};
+
+const handleAiArticleAssist = async (req, res) => {
+  try {
+    const result = await ArticleService.generateAiArticleAssist(req.body);
+    return handleResponse(res, result, result.statusCode || 200);
+  } catch (error) {
+    return handleError(res, error, "ArticleController.handleAiArticleAssist");
+  }
+};
+
 const handleCreateArticle = async (req, res) => {
   try {
     const result = await ArticleService.createArticle(req.body, req.user?.id);
@@ -59,6 +86,9 @@ module.exports = {
   handleListPublicArticles,
   handleGetArticleBySlug,
   handleListAdminArticles,
+  handleGetAdminOverview,
+  handleUploadArticleImage,
+  handleAiArticleAssist,
   handleCreateArticle,
   handleUpdateArticle,
   handleDeleteArticle,

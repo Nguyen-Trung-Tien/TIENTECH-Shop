@@ -550,7 +550,10 @@
     "quickTakeaways": "Tóm tắt nhanh",
     "ctaTitle": "Sẵn sàng chọn cấu hình phù hợp?",
     "ctaDesc": "Thử ngay công cụ Build PC hoặc so sánh thông số trực tiếp.",
-    "viewProducts": "Xem sản phẩm"
+    "viewProducts": "Xem sản phẩm",
+    "featuredBadge": "Nổi bật",
+    "tocTitle": "Mục lục bài viết",
+    "readTimeMinutes": "{{minutes}} phút đọc"
   },
   "warrantyClaim": {
     "title": "Gửi yêu cầu bảo hành",

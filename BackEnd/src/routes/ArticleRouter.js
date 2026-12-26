@@ -5,8 +5,19 @@ const ArticleController = require("../controllers/ArticleController");
 const { authenticateToken, authorizePermission } = require("../middleware/authMiddleware");
 const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
+const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
+const upload = require("./multer");
+
+const aiAssistSchema = z.object({
+  body: z.object({
+    mode: z.enum(["outline", "seo"]),
+    title: z.string().trim().min(3).max(255),
+    category: z.string().trim().max(100).optional(),
+    content: z.string().max(30000).optional(),
+  }),
+});
 
 const createArticleSchema = z.object({
   body: z.object({
@@ -34,10 +45,33 @@ const idParamSchema = z.object({
 
 router.get("/", setPublicCache(120, 300), ArticleController.handleListPublicArticles);
 router.get(
+  "/admin/overview",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
+  ArticleController.handleGetAdminOverview,
+);
+router.get(
   "/admin/all",
   authenticateToken,
   authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
   ArticleController.handleListAdminArticles,
+);
+router.post(
+  "/admin/upload-image",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
+  adminMutationLimiter,
+  upload.single("file"),
+  ArticleController.handleUploadArticleImage,
+);
+router.post(
+  "/admin/ai-assist",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
+  adminMutationLimiter,
+  aiQuotaGuard(),
+  validate(aiAssistSchema),
+  ArticleController.handleAiArticleAssist,
 );
 router.get("/:slug", setPublicCache(120, 300), ArticleController.handleGetArticleBySlug);
 
