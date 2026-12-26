@@ -542,7 +542,7 @@ const ProductDetailPage = () => {
   }
 
   return (
-    <div className="container-custom py-4 sm:py-6 flex-1 [overflow-anchor:none]">
+    <div className="container-custom pt-4 sm:pt-6 pb-24 md:pb-8 flex-1 min-w-0 [overflow-anchor:none]">
       {/* Editorial Breadcrumb with Auspicious Status */}
       <nav className="flex items-center justify-between text-xs text-slate-400 dark:text-dark-text-secondary mb-4 pb-2.5 border-b border-slate-100 dark:border-dark-border">
         <div className="flex items-center space-x-2 truncate min-w-0">

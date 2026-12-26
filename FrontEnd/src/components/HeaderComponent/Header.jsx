@@ -239,7 +239,7 @@ function Header() {
               <button
                 type="button"
                 onClick={() => setIsOmniSearchOpen(true)}
-                className="lg:hidden size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+                className="lg:hidden size-10 min-h-[40px] min-w-[40px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center cursor-pointer shrink-0"
                 aria-label={t("header.quickSearchAria")}
               >
                 <FiSearch className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -273,7 +273,7 @@ function Header() {
               <button
                 type="button"
                 onClick={() => dispatch(openCartDrawer())}
-                className="relative size-9 min-h-[36px] min-w-[36px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center group shrink-0 cursor-pointer"
+                className="relative size-10 min-h-[40px] min-w-[40px] rounded-md bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-[#1e2638] text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-center group shrink-0 cursor-pointer"
                 aria-label={`${t("nav.cart")} (${cartItemCount})`}
               >
                 <FiShoppingCart className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -430,7 +430,7 @@ function Header() {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={t("header.mobileNavAria")}
               aria-expanded={isMobileMenuOpen}
-              className="lg:hidden size-9 sm:size-10 min-h-[36px] min-w-[36px] rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors flex items-center justify-center cursor-pointer active:scale-95 shrink-0"
+              className="lg:hidden size-10 min-h-[40px] min-w-[40px] rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors flex items-center justify-center cursor-pointer active:scale-95 shrink-0"
               title="Menu"
             >
               {isMobileMenuOpen ? (

@@ -269,7 +269,7 @@ const AllProducts = () => {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={t("products.searchPlaceholder")}
               aria-label={t("products.searchPlaceholder")}
-              className="w-full h-10 pl-10 pr-9 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-blue-500 transition-colors"
+              className="w-full h-10 pl-10 pr-9 rounded-xl text-base sm:text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-blue-500 transition-colors"
             />
             {searchInput && (
               <button
@@ -536,7 +536,7 @@ const AllProducts = () => {
         <div className="flex-1 min-w-0 w-full space-y-4">
       {/* Product Grid */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <ProductCardSkeleton key={`catalog-skeleton-${i}`} />
           ))}
@@ -574,7 +574,7 @@ const AllProducts = () => {
             </div>
           )}
           <div
-            className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 transition-opacity duration-200 ${
+            className={`grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 transition-opacity duration-200 ${
               isFiltering ? "opacity-60 pointer-events-none" : "opacity-100"
             }`}
           >
