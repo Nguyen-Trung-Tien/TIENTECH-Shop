@@ -149,11 +149,28 @@ const expireOldPoints = async (io = null, retentionMonths = 12) => {
   return { errCode: 0, data: { processedCount, totalPointsExpired } };
 };
 
-const getLoyaltyHistory = async (userId, { page = 1, limit = 20 } = {}) => {
+const VALID_TX_TYPES = ["earn", "redeem", "adjust", "expire"];
+const REWARD_VOUCHER_ATTRS = [
+  "id",
+  "code",
+  "name",
+  "type",
+  "value",
+  "minOrderValue",
+  "maxDiscount",
+  "endDate",
+  "isActive",
+];
+
+const getLoyaltyHistory = async (userId, { page = 1, limit = 20, type } = {}) => {
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(50, Math.max(1, Number(limit) || 20));
+  const where = { userId };
+  if (type && VALID_TX_TYPES.includes(String(type))) {
+    where.type = String(type);
+  }
   const { rows, count } = await db.LoyaltyTransaction.findAndCountAll({
-    where: { userId },
+    where,
     order: [["createdAt", "DESC"]],
     offset: (safePage - 1) * safeLimit,
     limit: safeLimit,
@@ -173,11 +190,54 @@ const getLoyaltyHistory = async (userId, { page = 1, limit = 20 } = {}) => {
   };
 };
 
+const getMyRedeemedVouchers = async (userId) => {
+  const numericUserId = Number(userId);
+  const rows = await db.Voucher.findAll({
+    where: {
+      code: { [Op.like]: "LOY-%" },
+    },
+    order: [["createdAt", "DESC"]],
+    limit: 200,
+  });
+
+  const now = new Date();
+  const mine = rows
+    .filter((v) => {
+      const targets = Array.isArray(v.targetUserIds) ? v.targetUserIds : [];
+      return targets.map(Number).includes(numericUserId);
+    })
+    .map((v) => {
+      const plain = typeof v.get === "function" ? v.get({ plain: true }) : v;
+      const isUsed = Number(plain.usedCount || 0) >= Number(plain.maxUsage || 1);
+      const isExpired =
+        !plain.isActive || (plain.endDate ? new Date(plain.endDate) < now : false);
+      const status = isUsed ? "used" : isExpired ? "expired" : "available";
+      return {
+        id: plain.id,
+        code: plain.code,
+        name: plain.name,
+        description: plain.description,
+        type: plain.type,
+        value: Number(plain.value || 0),
+        minOrderValue: Number(plain.minOrderValue || 0),
+        maxDiscount: plain.maxDiscount != null ? Number(plain.maxDiscount) : null,
+        startDate: plain.startDate,
+        endDate: plain.endDate,
+        usedCount: Number(plain.usedCount || 0),
+        maxUsage: Number(plain.maxUsage || 1),
+        status,
+        createdAt: plain.createdAt,
+      };
+    });
+
+  return { errCode: 0, data: mine };
+};
+
 const listRewards = async ({ includeInactive = false } = {}) => {
   const where = includeInactive ? {} : { isActive: true };
   const items = await db.LoyaltyReward.findAll({
     where,
-    include: [{ model: db.Voucher, as: "voucher", attributes: ["id", "code", "name", "type", "value", "endDate"] }],
+    include: [{ model: db.Voucher, as: "voucher", attributes: REWARD_VOUCHER_ATTRS }],
     order: [["pointsCost", "ASC"]],
   });
   return { errCode: 0, data: items };
@@ -294,7 +354,67 @@ const redeemReward = async (userId, rewardId, io = null) => {
   }
 };
 
+const createTemplateVoucherFromConfig = async (payload, transaction) => {
+  const cfg = payload.voucherConfig;
+  const normalizedType = cfg.type === "percent" ? "percentage" : cfg.type || "fixed";
+  const validDays = Math.max(1, Number(cfg.validDays) || 90);
+  const now = new Date();
+  const endDate = new Date(now.getTime() + validDays * 24 * 60 * 60 * 1000);
+  const code = `TPL-LOY-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+
+  return db.Voucher.create(
+    {
+      code,
+      name: payload.title,
+      description: payload.description || `Mẫu voucher đổi thưởng Loyalty: ${payload.title}`,
+      type: normalizedType,
+      value: Number(cfg.value),
+      minOrderValue: Number(cfg.minOrderValue || 0),
+      maxDiscount:
+        normalizedType === "percentage" && cfg.maxDiscount != null
+          ? Number(cfg.maxDiscount)
+          : null,
+      maxUsage: 999999,
+      perUserUsage: 999999,
+      usedCount: 0,
+      startDate: now,
+      endDate,
+      isActive: true,
+      isPublic: false,
+      targetUserIds: null,
+    },
+    { transaction },
+  );
+};
+
 const createReward = async (payload) => {
+  if (payload.voucherConfig && !payload.voucherId) {
+    const t = await db.sequelize.transaction();
+    try {
+      const templateVoucher = await createTemplateVoucherFromConfig(payload, t);
+      const item = await db.LoyaltyReward.create(
+        {
+          title: payload.title,
+          description: payload.description || null,
+          pointsCost: payload.pointsCost,
+          voucherId: templateVoucher.id,
+          stock: payload.stock ?? 0,
+          isActive: payload.isActive !== undefined ? Boolean(payload.isActive) : true,
+        },
+        { transaction: t },
+      );
+      await t.commit();
+      const hydrated =
+        (await db.LoyaltyReward.findByPk(item.id, {
+          include: [{ model: db.Voucher, as: "voucher", attributes: REWARD_VOUCHER_ATTRS }],
+        })) || item;
+      return { errCode: 0, statusCode: 201, data: hydrated };
+    } catch (error) {
+      await t.rollback();
+      return { errCode: -1, statusCode: 500, errMessage: error.message };
+    }
+  }
+
   const item = await db.LoyaltyReward.create({
     title: payload.title,
     description: payload.description || null,
@@ -303,12 +423,51 @@ const createReward = async (payload) => {
     stock: payload.stock ?? 0,
     isActive: payload.isActive !== undefined ? Boolean(payload.isActive) : true,
   });
-  return { errCode: 0, statusCode: 201, data: item };
+  const hydrated =
+    (await db.LoyaltyReward.findByPk(item.id, {
+      include: [{ model: db.Voucher, as: "voucher", attributes: REWARD_VOUCHER_ATTRS }],
+    })) || item;
+  return { errCode: 0, statusCode: 201, data: hydrated };
 };
 
 const updateReward = async (id, payload) => {
   const item = await db.LoyaltyReward.findByPk(id);
   if (!item) return { errCode: 1, statusCode: 404, errMessage: "REWARD_NOT_FOUND" };
+
+  if (payload.voucherConfig && !payload.voucherId) {
+    const t = await db.sequelize.transaction();
+    try {
+      const templateVoucher = await createTemplateVoucherFromConfig(
+        {
+          title: payload.title ?? item.title,
+          description: payload.description !== undefined ? payload.description : item.description,
+          voucherConfig: payload.voucherConfig,
+        },
+        t,
+      );
+      await item.update(
+        {
+          title: payload.title ?? item.title,
+          description: payload.description !== undefined ? payload.description : item.description,
+          pointsCost: payload.pointsCost ?? item.pointsCost,
+          voucherId: templateVoucher.id,
+          stock: payload.stock ?? item.stock,
+          isActive: payload.isActive !== undefined ? Boolean(payload.isActive) : item.isActive,
+        },
+        { transaction: t },
+      );
+      await t.commit();
+      const hydrated =
+        (await db.LoyaltyReward.findByPk(item.id, {
+          include: [{ model: db.Voucher, as: "voucher", attributes: REWARD_VOUCHER_ATTRS }],
+        })) || item;
+      return { errCode: 0, data: hydrated };
+    } catch (error) {
+      await t.rollback();
+      return { errCode: -1, statusCode: 500, errMessage: error.message };
+    }
+  }
+
   await item.update({
     title: payload.title ?? item.title,
     description: payload.description !== undefined ? payload.description : item.description,
@@ -317,7 +476,88 @@ const updateReward = async (id, payload) => {
     stock: payload.stock ?? item.stock,
     isActive: payload.isActive !== undefined ? Boolean(payload.isActive) : item.isActive,
   });
-  return { errCode: 0, data: item };
+  const hydrated =
+    (await db.LoyaltyReward.findByPk(item.id, {
+      include: [{ model: db.Voucher, as: "voucher", attributes: REWARD_VOUCHER_ATTRS }],
+    })) || item;
+  return { errCode: 0, data: hydrated };
+};
+
+const getAdminOverview = async () => {
+  const [
+    activeRewardsCount,
+    outOfStockRewardsCount,
+    lowStockRewardsCount,
+    totalRedemptions,
+    earnedSum,
+    redeemedSum,
+  ] = await Promise.all([
+    db.LoyaltyReward.count({ where: { isActive: true } }),
+    db.LoyaltyReward.count({ where: { stock: { [Op.lte]: 0 } } }),
+    db.LoyaltyReward.count({ where: { isActive: true, stock: { [Op.gt]: 0, [Op.lte]: 5 } } }),
+    db.LoyaltyTransaction.count({ where: { type: "redeem" } }),
+    db.LoyaltyTransaction.sum("points", { where: { type: "earn" } }),
+    db.LoyaltyTransaction.sum("points", { where: { type: "redeem" } }),
+  ]);
+
+  return {
+    errCode: 0,
+    data: {
+      activeRewardsCount: Number(activeRewardsCount || 0),
+      outOfStockRewardsCount: Number(outOfStockRewardsCount || 0),
+      lowStockRewardsCount: Number(lowStockRewardsCount || 0),
+      totalRedemptions: Number(totalRedemptions || 0),
+      totalPointsEarned: Math.abs(Number(earnedSum || 0)),
+      totalPointsRedeemed: Math.abs(Number(redeemedSum || 0)),
+    },
+  };
+};
+
+const getAdminTransactions = async ({ page = 1, limit = 20, type, search } = {}) => {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeLimit = Math.min(50, Math.max(1, Number(limit) || 20));
+  const where = {};
+  if (type && VALID_TX_TYPES.includes(String(type))) {
+    where.type = String(type);
+  }
+
+  const trimmedSearch = typeof search === "string" ? search.trim() : "";
+  const userInclude = {
+    model: db.User,
+    as: "user",
+    attributes: ["id", "username", "email", "rank", "points"],
+    required: Boolean(trimmedSearch),
+  };
+  if (trimmedSearch) {
+    const likeTerm = `%${trimmedSearch}%`;
+    userInclude.where = {
+      [Op.or]: [
+        { username: { [Op.like]: likeTerm } },
+        { email: { [Op.like]: likeTerm } },
+      ],
+    };
+  }
+
+  const { rows, count } = await db.LoyaltyTransaction.findAndCountAll({
+    where,
+    include: [userInclude],
+    order: [["createdAt", "DESC"]],
+    offset: (safePage - 1) * safeLimit,
+    limit: safeLimit,
+  });
+
+  return {
+    errCode: 0,
+    data: {
+      items: rows,
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total: count,
+        totalPages: Math.ceil(count / safeLimit),
+      },
+    },
+  };
 };
 
 const deleteReward = async (id) => {
@@ -395,12 +635,15 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId, io = null) 
 module.exports = {
   getLoyaltySummary,
   getLoyaltyHistory,
+  getMyRedeemedVouchers,
   listRewards,
   redeemReward,
   createReward,
   updateReward,
   deleteReward,
   adjustUserPoints,
+  getAdminOverview,
+  getAdminTransactions,
   getExpiringPointsPreview,
   expireOldPoints,
 };

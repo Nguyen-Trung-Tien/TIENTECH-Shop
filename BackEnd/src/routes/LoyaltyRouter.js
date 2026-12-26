@@ -16,12 +16,24 @@ const redeemSchema = z.object({
   body: z.object({ rewardId: z.coerce.number().int().positive() }),
 });
 
+const voucherConfigSchema = z
+  .object({
+    type: z.enum(["fixed", "percentage", "percent"]).default("fixed"),
+    value: z.coerce.number().positive(),
+    minOrderValue: z.coerce.number().min(0).optional().default(0),
+    maxDiscount: z.coerce.number().positive().optional().nullable(),
+    validDays: z.coerce.number().int().min(1).max(3650).optional().default(90),
+  })
+  .optional()
+  .nullable();
+
 const rewardSchema = z.object({
   body: z.object({
     title: z.string().trim().min(2).max(150),
     description: z.string().trim().max(500).optional().nullable(),
     pointsCost: z.coerce.number().int().positive(),
     voucherId: z.coerce.number().int().positive().optional().nullable(),
+    voucherConfig: voucherConfigSchema,
     stock: z.coerce.number().int().min(0).optional(),
     isActive: z.boolean().optional(),
   }),
@@ -42,6 +54,7 @@ const adjustPointsSchema = z.object({
 
 router.get("/summary", authenticateToken, LoyaltyController.handleGetSummary);
 router.get("/history", authenticateToken, LoyaltyController.handleGetHistory);
+router.get("/my-vouchers", authenticateToken, LoyaltyController.handleGetMyVouchers);
 router.get("/rewards", optionalAuthenticateToken, LoyaltyController.handleListRewards);
 router.post(
   "/redeem",
@@ -49,6 +62,19 @@ router.post(
   idempotencyGuard({ required: true }),
   validate(redeemSchema),
   LoyaltyController.handleRedeem,
+);
+
+router.get(
+  "/admin/overview",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
+  LoyaltyController.handleGetAdminOverview,
+);
+router.get(
+  "/admin/transactions",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
+  LoyaltyController.handleGetAdminTransactions,
 );
 
 router.post(

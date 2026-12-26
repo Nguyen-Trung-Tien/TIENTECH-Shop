@@ -20,6 +20,33 @@ const handleGetHistory = async (req, res) => {
   }
 };
 
+const handleGetMyVouchers = async (req, res) => {
+  try {
+    const result = await LoyaltyService.getMyRedeemedVouchers(req.user.id);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "LoyaltyController.handleGetMyVouchers");
+  }
+};
+
+const handleGetAdminOverview = async (_req, res) => {
+  try {
+    const result = await LoyaltyService.getAdminOverview();
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "LoyaltyController.handleGetAdminOverview");
+  }
+};
+
+const handleGetAdminTransactions = async (req, res) => {
+  try {
+    const result = await LoyaltyService.getAdminTransactions(req.query);
+    return handleResponse(res, result);
+  } catch (e) {
+    return handleError(res, e, "LoyaltyController.handleGetAdminTransactions");
+  }
+};
+
 const handleListRewards = async (req, res) => {
   try {
     const includeInactive = req.user && hasPermission(req.user.role, PERMISSIONS.LOYALTY_MANAGE) && req.query.all === "true";
@@ -80,10 +107,13 @@ const handleAdjustPoints = async (req, res) => {
 module.exports = {
   handleGetSummary,
   handleGetHistory,
+  handleGetMyVouchers,
   handleListRewards,
   handleRedeem,
   handleCreateReward,
   handleUpdateReward,
   handleDeleteReward,
   handleAdjustPoints,
+  handleGetAdminOverview,
+  handleGetAdminTransactions,
 };

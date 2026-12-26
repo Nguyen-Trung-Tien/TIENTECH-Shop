@@ -5,6 +5,9 @@ export const getLoyaltySummaryApi = () => axiosClient.get("/loyalty/summary");
 export const getLoyaltyHistoryApi = (params: Record<string, unknown> = {}) =>
   axiosClient.get("/loyalty/history", { params });
 
+export const getMyLoyaltyVouchersApi = () =>
+  axiosClient.get("/loyalty/my-vouchers");
+
 export const listLoyaltyRewardsApi = (params: Record<string, unknown> = {}) =>
   axiosClient.get("/loyalty/rewards", { params });
 
@@ -29,3 +32,9 @@ export const adjustLoyaltyPointsApi = (payload: {
   points: number;
   reason?: string;
 }) => axiosClient.post("/loyalty/admin/adjust-points", payload);
+
+export const getAdminLoyaltyOverviewApi = () =>
+  axiosClient.get("/loyalty/admin/overview");
+
+export const getAdminLoyaltyTransactionsApi = (params: Record<string, unknown> = {}) =>
+  axiosClient.get("/loyalty/admin/transactions", { params });
