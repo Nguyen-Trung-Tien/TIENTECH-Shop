@@ -5,13 +5,16 @@ import { showErrorToast, showSuccessToast } from "../utils/toastHelper";
 import {
   setCartItems,
   appendCartItems,
+  addCartItem,
   updateCartItemQuantity,
   removeCartItem as removeCartItemAction,
   hydrateGuestCart,
+  addGuestCartItem,
   updateGuestCartQuantity,
   removeGuestCartItem,
 } from "../redux/cartSlice";
 import {
+  addCart,
   getAllCartItems,
   removeCartItem as removeCartItemApi,
   updateCartItem as updateCartItemApi,
@@ -172,9 +175,68 @@ export const useCart = () => {
     [cartItems],
   );
 
+  const handleAddToCart = useCallback(
+    async (product, variant = null, quantity = 1) => {
+      if (!product?.id) return null;
+      const qty = Math.max(1, Math.floor(Number(quantity) || 1));
+      const resolvedVariantId = variant?.id ?? null;
+
+      if (product.isActive === false) {
+        showErrorToast(t("errors:PRODUCT_NOT_FOUND"));
+        return null;
+      }
+
+      const rawStock = variant?.stock ?? product.totalStock ?? product.stock;
+      if (rawStock !== undefined && rawStock !== null && Number(rawStock) < qty) {
+        showErrorToast(t("errors:INVENTORY_OUT_OF_STOCK"));
+        return null;
+      }
+
+      if (!userId || !isAuthenticated) {
+        dispatch(
+          addGuestCartItem({
+            product,
+            variant,
+            quantity: qty,
+          }),
+        );
+        showSuccessToast(t("checkout:cart.addSuccess", { defaultValue: "Đã thêm vào giỏ hàng!" }));
+        return {
+          id: `guest_${product.id}_${resolvedVariantId || "base"}`,
+          productId: product.id,
+          variantId: resolvedVariantId,
+        };
+      }
+
+      try {
+        const res = await addCart({
+          productId: product.id,
+          variantId: resolvedVariantId,
+          quantity: qty,
+        });
+        if (res && (res.errCode === 0 || res.success === true)) {
+          if (res.data?.product) {
+            dispatch(addCartItem(res.data));
+          } else {
+            await fetchCart();
+          }
+          showSuccessToast(t("checkout:cart.addSuccess", { defaultValue: "Đã thêm vào giỏ hàng!" }));
+          return res.data || { productId: product.id, variantId: resolvedVariantId };
+        }
+        showErrorToast(res?.error?.code ? res : res?.errMessage);
+        return null;
+      } catch (err) {
+        showErrorToast(err);
+        return null;
+      }
+    },
+    [dispatch, userId, isAuthenticated, fetchCart, t],
+  );
+
   return {
     cartItems,
     fetchCart,
+    handleAddToCart,
     handleUpdateQty,
     handleRemoveItem,
     calculateSubtotal,

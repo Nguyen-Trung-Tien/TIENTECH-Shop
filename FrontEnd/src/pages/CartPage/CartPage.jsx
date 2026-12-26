@@ -5,6 +5,7 @@ import {
   Award,
   Sparkles,
   Plus,
+  Loader2,
 } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -16,10 +17,11 @@ import OrderSummary from "../../components/Cart/OrderSummary";
 import { CartSkeleton } from "../../components/Loading";
 import VoucherSelector from "../../components/Cart/VoucherSelector";
 import { applyVoucher, removeVoucher } from "../../redux/cartSlice";
-import { setCartCheckout } from "../../redux/checkoutSlice";
+import { setBuyNowCheckout, setCartCheckout } from "../../redux/checkoutSlice";
 import { validateCart } from "../../api/cartApi";
 import { addToWishlistApi } from "../../api/wishlistApi";
-import { getAllProductApi } from "../../api/productApi";
+import { getAllProductApi, getProductByIdApi } from "../../api/productApi";
+import QuickVariantModal from "../../components/ProductCard/QuickVariantModal";
 import { getRecentlyViewed } from "../../utils/recentlyViewed";
 import { formatCurrency } from "../../utils/format";
 import {
@@ -66,6 +68,8 @@ const CartPage = () => {
   const [itemToRemove, setItemToRemove] = useState(null);
   const [bulkRemoveOpen, setBulkRemoveOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [addingProductId, setAddingProductId] = useState(null);
+  const [quickVariantProduct, setQuickVariantProduct] = useState(null);
 
   const {
     isLoading: cartQueryLoading,
@@ -160,6 +164,90 @@ const CartPage = () => {
         ? itemOrId
         : cartItems.find((i) => i.id === itemOrId) || { id: itemOrId };
     setItemToRemove(found);
+  };
+
+  const handleQuickAddSuggested = async (prod) => {
+    if (!prod?.id || addingProductId) return;
+    if (prod.isActive === false) {
+      showErrorToast(t("errors:PRODUCT_NOT_FOUND", { defaultValue: "Sản phẩm đã ngưng kinh doanh!" }));
+      return;
+    }
+
+    setAddingProductId(prod.id);
+    try {
+      let resolvedProduct = prod;
+      const shouldFetchDetail =
+        prod.hasVariants === true ||
+        prod.hasVariants === 1 ||
+        prod.hasVariants === "true" ||
+        prod.hasVariants === undefined;
+
+      if (shouldFetchDetail) {
+        try {
+          const res = await getProductByIdApi(prod.id);
+          const fetched = res?.product || (res?.data?.id ? res.data : null);
+          if ((res?.errCode === 0 || res?.success === true) && fetched) {
+            resolvedProduct = fetched;
+          }
+        } catch {
+          // Fall back to existing product payload
+        }
+      }
+
+      const hasVariants =
+        resolvedProduct.hasVariants === true ||
+        resolvedProduct.hasVariants === 1 ||
+        resolvedProduct.hasVariants === "true" ||
+        (Array.isArray(resolvedProduct.variants) && resolvedProduct.variants.length > 0);
+
+      if (hasVariants) {
+        setQuickVariantProduct(resolvedProduct);
+        return;
+      }
+
+      const added = await handleAddToCart(resolvedProduct, null, 1);
+      if (added?.id) {
+        setSelectedItems((prev) => (prev.includes(added.id) ? prev : [...prev, added.id]));
+      }
+    } finally {
+      setAddingProductId(null);
+    }
+  };
+
+  const handleQuickVariantAdd = async (variantId) => {
+    if (!quickVariantProduct) return;
+    const variantObj = Array.isArray(quickVariantProduct.variants)
+      ? quickVariantProduct.variants.find((v) => Number(v.id) === Number(variantId)) || null
+      : null;
+    const added = await handleAddToCart(quickVariantProduct, variantObj, 1);
+    if (added) {
+      if (added.id) {
+        setSelectedItems((prev) => (prev.includes(added.id) ? prev : [...prev, added.id]));
+      }
+      setQuickVariantProduct(null);
+    }
+  };
+
+  const handleQuickVariantBuyNow = (variantId) => {
+    if (!quickVariantProduct) return;
+    const variantObj = Array.isArray(quickVariantProduct.variants)
+      ? quickVariantProduct.variants.find((v) => Number(v.id) === Number(variantId)) || null
+      : null;
+    const buyNowItem = {
+      id: `buynow_${quickVariantProduct.id}_${variantObj?.id || "base"}`,
+      productId: quickVariantProduct.id,
+      variantId: variantObj?.id || null,
+      quantity: 1,
+      product: quickVariantProduct,
+      variant: variantObj,
+    };
+    dispatch(setBuyNowCheckout([buyNowItem]));
+    setQuickVariantProduct(null);
+    if (!user?.id) {
+      navigate("/login?redirect=/checkout");
+      return;
+    }
+    navigate("/checkout", { state: { selectedItems: [buyNowItem], mode: "buy_now" } });
   };
 
   const handleMoveToWishlist = async (item) => {
@@ -522,7 +610,13 @@ const CartPage = () => {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {suggestedProducts.map((prod) => {
-              const price = Number(prod.salePrice ?? prod.basePrice ?? prod.price ?? 0);
+              const price = Number(prod.displayPrice ?? prod.salePrice ?? prod.basePrice ?? prod.price ?? 0);
+              const firstImg = prod.images?.[0];
+              const thumbSrc =
+                prod.image ||
+                (typeof firstImg === "string" ? firstImg : firstImg?.imageUrl) ||
+                "/images/no-image.png";
+              const isAddingThis = addingProductId === prod.id;
               return (
                 <div
                   key={prod.id}
@@ -534,7 +628,7 @@ const CartPage = () => {
                   >
                     <div className="aspect-square rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] p-3 overflow-hidden">
                       <img
-                        src={prod.image || prod.images?.[0] || "/images/no-image.png"}
+                        src={thumbSrc}
                         alt={prod.name}
                         loading="lazy"
                         className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
@@ -550,10 +644,15 @@ const CartPage = () => {
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleAddToCart?.(prod, null, 1)}
-                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white transition-colors shrink-0 cursor-pointer"
+                      disabled={isAddingThis}
+                      onClick={() => handleQuickAddSuggested(prod)}
+                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white disabled:opacity-60 transition-colors shrink-0 cursor-pointer"
                     >
-                      <Plus className="size-3.5" aria-hidden="true" />
+                      {isAddingThis ? (
+                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Plus className="size-3.5" aria-hidden="true" />
+                      )}
                       <span className="hidden sm:inline">{t("checkout:cart.quickAddBtn")}</span>
                     </button>
                   </div>
@@ -616,6 +715,16 @@ const CartPage = () => {
         variant="danger"
         loading={removing}
       />
+
+      {quickVariantProduct && (
+        <QuickVariantModal
+          product={quickVariantProduct}
+          isOpen={Boolean(quickVariantProduct)}
+          onClose={() => setQuickVariantProduct(null)}
+          onAdd={handleQuickVariantAdd}
+          onBuyNow={handleQuickVariantBuyNow}
+        />
+      )}
     </PageShell>
   );
 };

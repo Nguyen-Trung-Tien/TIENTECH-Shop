@@ -419,5 +419,75 @@ describe("Phase 5 Integration Tests: Auth/RBAC, Anti-IDOR, Order Concurrency & I
       expect(resErr.body.error.code).toBe("INTERNAL_SERVER_ERROR");
       expect(txMock.rollback).toHaveBeenCalled();
     });
+
+    test("Passes non-null balanceAfter to LoyaltyTransaction.create when redeeming loyalty points", async () => {
+      const customer = {
+        id: 305,
+        role: "customer",
+        isActive: true,
+        tokenVersion: 1,
+        points: 500,
+        decrement: jest.fn().mockResolvedValue(undefined),
+      };
+      mockActiveUser(customer);
+
+      const txMock = {
+        LOCK: { UPDATE: "UPDATE" },
+        commit: jest.fn().mockResolvedValue(undefined),
+        rollback: jest.fn().mockResolvedValue(undefined),
+      };
+      jest.spyOn(db.sequelize, "transaction").mockResolvedValue(txMock);
+      jest.spyOn(db.Order, "findOne").mockResolvedValue(null);
+      jest.spyOn(db.ProductImage, "findAll").mockResolvedValue([]);
+      jest.spyOn(db.Product, "findByPk").mockResolvedValue({
+        id: 10,
+        name: "Test Phone",
+        isActive: true,
+        hasVariants: false,
+        totalStock: 10,
+        basePrice: 1000000,
+        discount: 0,
+      });
+      jest.spyOn(db.Product, "update").mockResolvedValue([1]);
+      jest.spyOn(db.Order, "create").mockResolvedValue({
+        id: 901,
+        orderCode: "ORD_LOYALTY_901",
+        totalPrice: 900000,
+      });
+      const spyLoyaltyCreate = jest
+        .spyOn(db.LoyaltyTransaction, "create")
+        .mockResolvedValue({ id: 1 });
+      if (db.InventoryLog) {
+        jest.spyOn(db.InventoryLog, "bulkCreate").mockResolvedValue([]);
+      }
+      jest.spyOn(db.Cart, "findOne").mockResolvedValue(null);
+
+      const token = generateAccessToken({ id: customer.id, role: "customer", ver: 1 });
+      const res = await request(app)
+        .post("/api/v1/order/create-new-order")
+        .set("Authorization", `Bearer ${token}`)
+        .set("X-Idempotency-Key", `idem-loyalty-${Date.now()}`)
+        .send({
+          shippingAddress: "123 Le Loi, Q1",
+          receiverName: "Nguyen Van C",
+          receiverPhone: "0912345670",
+          paymentMethod: "cod",
+          checkoutMode: "buy_now",
+          pointsUsed: 100,
+          orderItems: [{ productId: 10, quantity: 1 }],
+        });
+
+      expect(res.status).toBe(201);
+      expect(spyLoyaltyCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 305,
+          orderId: 901,
+          type: "redeem",
+          points: -100,
+          balanceAfter: 400,
+        }),
+        expect.objectContaining({ transaction: txMock }),
+      );
+    });
   });
 });

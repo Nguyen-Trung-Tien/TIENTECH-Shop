@@ -490,6 +490,7 @@ const createOrder = async (data, actor = null) => {
     const requestedPoints = Math.max(0, Math.floor(Number(data.pointsUsed) || 0));
     let actualPointsUsed = 0;
     let pointsDiscount = 0;
+    let pointsBalanceAfter = 0;
 
     if (requestedPoints > 0) {
       const loyaltyUser = await db.User.findByPk(effectiveUserId, {
@@ -513,6 +514,7 @@ const createOrder = async (data, actor = null) => {
       const maxUsablePoints = calculateMaxUsablePoints(subtotalAfterVoucher);
       actualPointsUsed = Math.min(requestedPoints, maxUsablePoints);
       pointsDiscount = actualPointsUsed * POINT_VALUE_VND;
+      pointsBalanceAfter = Math.max(0, availablePoints - actualPointsUsed);
 
       if (actualPointsUsed > 0) {
         await loyaltyUser.decrement("points", {
@@ -546,7 +548,9 @@ const createOrder = async (data, actor = null) => {
     });
     const shippingFee = toVndInt(shippingQuote?.data?.fee ?? 0);
     const shippingProvider = shippingQuote?.data?.provider || data.shippingProvider || "ghn";
-    const estimatedDeliveryAt = shippingQuote?.data?.estimatedDeliveryAt || null;
+    const estimatedDeliveryAt = shippingQuote?.data?.estimatedDeliveryAt
+      ? new Date(shippingQuote.data.estimatedDeliveryAt)
+      : null;
     const finalTotal = Math.max(
       0,
       subMoney(addMoney(subtotalAfterVoucher, shippingFee), pointsDiscount),
@@ -600,6 +604,7 @@ const createOrder = async (data, actor = null) => {
           orderId: order.id,
           type: "redeem",
           points: -actualPointsUsed,
+          balanceAfter: pointsBalanceAfter,
           description: `Redeem ${actualPointsUsed} points for order ${orderCode}`,
         },
         { transaction: t },

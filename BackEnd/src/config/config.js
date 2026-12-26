@@ -63,6 +63,9 @@ module.exports = {
     port: process.env.DB_PORT || 3306,
     dialect: process.env.DB_DIALECT || "mysql",
     dialectModule: mysql2,
+    dialectOptions: {
+      allowPublicKeyRetrieval: true,
+    },
     logging: false,
   },
   production: {

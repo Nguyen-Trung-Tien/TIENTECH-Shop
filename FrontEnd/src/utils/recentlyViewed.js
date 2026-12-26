@@ -3,14 +3,22 @@ const MAX_ITEMS = 8;
 
 const toCompactProduct = (product) => {
   if (!product || (!product.id && !product.slug)) return null;
+  const firstImg = product.images?.[0];
+  const resolvedImage =
+    product.image ||
+    (typeof firstImg === "string" ? firstImg : firstImg?.imageUrl) ||
+    "";
   return {
     id: product.id,
     slug: product.slug || String(product.id),
     name: product.name || "",
-    image: product.image || product.images?.[0] || "",
+    image: resolvedImage,
     basePrice: Number(product.basePrice ?? product.price ?? 0),
     price: Number(product.price ?? product.basePrice ?? 0),
     discount: Number(product.discount || 0),
+    hasVariants: Boolean(
+      product.hasVariants || (Array.isArray(product.variants) && product.variants.length > 0),
+    ),
     flashSaleActive: Boolean(product.flashSaleActive),
     flashSaleDiscount: Number(product.flashSaleDiscount || 0),
     totalStock: Number(product.totalStock ?? product.stock ?? 1),
