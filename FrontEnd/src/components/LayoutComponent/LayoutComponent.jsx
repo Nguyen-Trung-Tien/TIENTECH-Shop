@@ -5,6 +5,7 @@ import Header from "../HeaderComponent/Header";
 import AnnouncementBar from "../HeaderComponent/AnnouncementBar";
 import Footer from "../FooterComponent/Footer";
 import MobileBottomNav from "./MobileBottomNav";
+import QuickShortcutDock from "./QuickShortcutDock";
 import FloatingCompareBar from "../../features/compare/components/FloatingCompareBar";
 import CartDrawer from "../Cart/CartDrawer";
 import BackToTopButton from "../ui/BackToTopButton";
@@ -128,6 +129,7 @@ const LayoutComponent = ({
         </Suspense>
       )}
       {isShowHeader && <MobileBottomNav />}
+      {isShowHeader && <QuickShortcutDock />}
       <BackToTopButton isCompareBarVisible={isCompareBarVisible} />
       <CookieConsentBanner />
       <CartDrawer />
