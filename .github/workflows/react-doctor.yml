@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: millionco/react-doctor@v1
+      - uses: millionco/react-doctor@v2
         with:
           directory: FrontEnd
         continue-on-error: true
