@@ -16,6 +16,34 @@ const adjustStockSchema = z.object({
   }),
 });
 
+const batchAdjustStockSchema = z.object({
+  body: z.object({
+    items: z
+      .array(
+        z.object({
+          productId: z.coerce.number().int().positive(),
+          variantId: z.coerce.number().int().positive().nullable().optional(),
+          changeAmount: z.coerce.number().int().refine((v) => v !== 0, "INVALID_STOCK_DELTA"),
+        }),
+      )
+      .min(1)
+      .max(50),
+    note: z.string().trim().min(2).max(500),
+  }),
+});
+
+router.get(
+  "/overview",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.INVENTORY_READ),
+  InventoryLogController.handleGetInventoryOverview,
+);
+router.get(
+  "/stock",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.INVENTORY_READ),
+  InventoryLogController.handleGetStockSnapshot,
+);
 router.get("/", authenticateToken, authorizePermission(PERMISSIONS.INVENTORY_READ), InventoryLogController.handleGetInventoryLogs);
 router.post(
   "/adjust",
@@ -24,6 +52,14 @@ router.post(
   adminMutationLimiter,
   validate(adjustStockSchema),
   InventoryLogController.handleAdjustStock,
+);
+router.post(
+  "/batch-adjust",
+  authenticateToken,
+  authorizePermission(PERMISSIONS.INVENTORY_MANAGE),
+  adminMutationLimiter,
+  validate(batchAdjustStockSchema),
+  InventoryLogController.handleBatchAdjustStock,
 );
 
 module.exports = router;

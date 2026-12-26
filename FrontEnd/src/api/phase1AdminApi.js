@@ -27,8 +27,17 @@ export const deleteAdminWarrantyApi = (id) =>
 export const getAdminInventoryLogsApi = (params = {}) =>
   axiosClient.get("/admin/inventory-logs", { params });
 
+export const getAdminInventoryOverviewApi = () =>
+  axiosClient.get("/admin/inventory-logs/overview");
+
+export const getAdminInventoryStockApi = (params = {}) =>
+  axiosClient.get("/admin/inventory-logs/stock", { params });
+
 export const adjustAdminInventoryStockApi = (payload) =>
   axiosClient.post("/admin/inventory-logs/adjust", payload);
+
+export const batchAdjustAdminInventoryStockApi = (payload) =>
+  axiosClient.post("/admin/inventory-logs/batch-adjust", payload);
 
 // Audit Logs Admin
 export const getAdminAuditLogsApi = (params = {}) =>
