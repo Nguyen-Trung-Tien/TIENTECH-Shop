@@ -4,6 +4,11 @@ const orderSchema = z.object({
   body: z.object({
     userId: z.union([z.string(), z.number()]).optional(),
     shippingAddress: z.string().min(1, "Địa chỉ giao hàng không được để trống"),
+    shippingProvince: z.string().max(255).nullable().optional(),
+    shippingProvider: z.preprocess(
+      (val) => (typeof val === "string" ? val.toLowerCase() : val),
+      z.enum(["ghn", "ghtk"])
+    ).optional(),
     receiverName: z.string().min(1, "Tên người nhận không được để trống"),
     receiverPhone: z.string().min(1, "Số điện thoại người nhận không được để trống"),
     paymentMethod: z.preprocess(

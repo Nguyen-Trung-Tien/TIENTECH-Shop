@@ -37,7 +37,7 @@ export const createOrder = async (data, config = {}) => {
     const res = await axiosClient.post("/order/create-new-order", data, config);
     return res;
   } catch (error) {
-    console.error("Error creating order:", error);
+    console.error("Error creating order:", error?.response?.data || error);
     throw error;
   }
 };

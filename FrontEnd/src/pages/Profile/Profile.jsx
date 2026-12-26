@@ -5,7 +5,6 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { updateUser } from "../../redux/userSlice";
 import { updateUserApi } from "../../api/userApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
-import ChangePasswordModal from "./ChangePasswordModal";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { Loader } from "../../components/ui";
 import AccountLayout from "../../components/LayoutComponent/AccountLayout";
@@ -58,7 +57,6 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
     if (tabFromUrl === "security") return "password";
     return ["info", "password", "address"].includes(tabFromUrl)
@@ -288,7 +286,6 @@ const Profile = () => {
                 receiveEmail={receiveEmail}
                 emailToggleLoading={emailToggleLoading}
                 onToggleEmailNotification={handleToggleEmailNotification}
-                onOpenPasswordModal={() => setShowPasswordModal(true)}
                 twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
                 onTwoFactorChanged={(enabled) => {
                   dispatch(updateUser({ twoFactorEnabled: enabled }));
@@ -306,12 +303,6 @@ const Profile = () => {
         avatarLoading={avatarLoading}
         onFileChange={handleFileChange}
         onUpload={handleAvatarUpload}
-      />
-
-      <ChangePasswordModal
-        show={showPasswordModal}
-        onHide={() => setShowPasswordModal(false)}
-        userId={user?.id}
       />
     </AccountLayout>
   );

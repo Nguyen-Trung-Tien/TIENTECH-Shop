@@ -355,5 +355,69 @@ describe("Phase 5 Integration Tests: Auth/RBAC, Anti-IDOR, Order Concurrency & I
       // OrderService.createOrder must only be invoked ONCE
       expect(spyCreateOrder).toHaveBeenCalledTimes(1);
     });
+
+    test("Preserves shippingProvider/shippingProvince in orderSchema and returns 500 (not 400) on unexpected DB errors", async () => {
+      const customer = { id: 304, role: "customer", isActive: true, tokenVersion: 1 };
+      mockActiveUser(customer);
+
+      const spyCreateOrder = jest.spyOn(OrderService, "createOrder").mockResolvedValue({
+        errCode: 0,
+        errMessage: "Create order successfully",
+        data: { id: 889, orderCode: "ORD_SHIP_889", totalPrice: 500000 },
+      });
+
+      const token = generateAccessToken({ id: customer.id, role: "customer", ver: 1 });
+      const resOk = await request(app)
+        .post("/api/v1/order/create-new-order")
+        .set("Authorization", `Bearer ${token}`)
+        .set("X-Idempotency-Key", `idem-ship-${Date.now()}`)
+        .send({
+          shippingAddress: "123 Le Loi, Q1",
+          shippingProvince: "Ho Chi Minh",
+          shippingProvider: "ghtk",
+          receiverName: "Nguyen Van B",
+          receiverPhone: "0912345679",
+          paymentMethod: "cod",
+          checkoutMode: "buy_now",
+          orderItems: [{ productId: 10, quantity: 1 }],
+        });
+
+      expect(resOk.status).toBe(201);
+      expect(spyCreateOrder).toHaveBeenCalledWith(
+        expect.objectContaining({
+          shippingProvider: "ghtk",
+          shippingProvince: "Ho Chi Minh",
+        }),
+        expect.anything(),
+      );
+
+      spyCreateOrder.mockRestore();
+
+      const txMock = {
+        LOCK: { UPDATE: "UPDATE" },
+        commit: jest.fn(),
+        rollback: jest.fn(),
+      };
+      jest.spyOn(db.sequelize, "transaction").mockResolvedValue(txMock);
+      jest.spyOn(db.Order, "findOne").mockRejectedValue(new Error("Simulated DB failure"));
+
+      const resErr = await request(app)
+        .post("/api/v1/order/create-new-order")
+        .set("Authorization", `Bearer ${token}`)
+        .set("X-Idempotency-Key", `idem-db-err-${Date.now()}`)
+        .send({
+          shippingAddress: "123 Le Loi, Q1",
+          receiverName: "Nguyen Van B",
+          receiverPhone: "0912345679",
+          paymentMethod: "cod",
+          checkoutMode: "buy_now",
+          orderItems: [{ productId: 10, quantity: 1 }],
+        });
+
+      expect(resErr.status).toBe(500);
+      expect(resErr.body.success).toBe(false);
+      expect(resErr.body.error.code).toBe("INTERNAL_SERVER_ERROR");
+      expect(txMock.rollback).toHaveBeenCalled();
+    });
   });
 });

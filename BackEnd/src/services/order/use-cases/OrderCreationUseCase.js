@@ -533,6 +533,7 @@ const createOrder = async (data, actor = null) => {
       await t.rollback();
       return {
         errCode: 1,
+        code: "PAYMENT_METHOD_DISABLED",
         errMessage: `Phương thức thanh toán ${selectedPaymentMethod.toUpperCase()} hiện đang tạm ngưng phục vụ trên hệ thống.`,
       };
     }
@@ -699,7 +700,12 @@ const createOrder = async (data, actor = null) => {
   } catch (e) {
     await t.rollback();
     logger.error("Error in createOrder:", e);
-    return { errCode: 2, errMessage: e.message || "Lỗi tạo đơn hàng." };
+    return {
+      errCode: 500,
+      statusCode: 500,
+      code: "INTERNAL_SERVER_ERROR",
+      errMessage: e.message || "Lỗi tạo đơn hàng.",
+    };
   } finally {
     if (lockToken) {
       await releaseLock(lockKey, lockToken);

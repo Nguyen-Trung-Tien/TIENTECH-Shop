@@ -4,7 +4,6 @@ import { m as Motion } from "framer-motion";
 import {
   Shield,
   Mail,
-  Lock,
   CheckCircle2,
   Check,
   X,
@@ -29,7 +28,6 @@ const ProfileSecurityTab = ({
   receiveEmail,
   emailToggleLoading,
   onToggleEmailNotification,
-  onOpenPasswordModal,
   twoFactorEnabled = false,
   onTwoFactorChanged,
 }) => {
@@ -252,64 +250,37 @@ const ProfileSecurityTab = ({
         </button>
       </div>
 
-      {/* Password & 2FA Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="p-5 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-200/60 dark:border-dark-border flex flex-col justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <div className="size-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                <Lock className="size-4" />
-              </div>
-              <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                {t("profilePage.secPwdTitle")}
-              </h4>
+      {/* Two-Factor Authentication (2FA) */}
+      <div className="p-5 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-200/60 dark:border-dark-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+            <div className="size-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <KeyRound className="size-4" />
             </div>
-            <p className="text-xs text-slate-500 dark:text-dark-text-secondary font-medium">
-              {t("profilePage.secPwdDesc")}
-            </p>
+            <h4 className="text-sm font-black text-slate-900 dark:text-white">
+              {t("profilePage.sec2faTitle")}
+            </h4>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                twoFactorEnabled
+                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                  : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+              }`}
+            >
+              {twoFactorEnabled ? t("profilePage.sec2faEnabled") : t("profilePage.sec2faDisabled")}
+            </span>
           </div>
-          <Button
-            variant="primary"
-            size="md"
-            className="w-full justify-center min-h-[44px]"
-            icon={Lock}
-            onClick={onOpenPasswordModal}
-          >
-            {t("profilePage.secPwdBtn")}
-          </Button>
+          <p className="text-xs text-slate-500 dark:text-dark-text-secondary font-medium">
+            {t("profilePage.sec2faDesc")}
+          </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-200/60 dark:border-dark-border flex flex-col justify-between gap-4">
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="size-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <KeyRound className="size-4" />
-                </div>
-                <h4 className="text-sm font-black text-slate-900 dark:text-white truncate">
-                  {t("profilePage.sec2faTitle")}
-                </h4>
-              </div>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                  twoFactorEnabled
-                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-                    : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                }`}
-              >
-                {twoFactorEnabled ? t("profilePage.sec2faEnabled") : t("profilePage.sec2faDisabled")}
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-dark-text-secondary font-medium">
-              {t("profilePage.sec2faDesc")}
-            </p>
-          </div>
-
+        <div className="shrink-0 w-full sm:w-auto">
           {!twoFactorEnabled ? (
             <Button
               variant="secondary"
               size="md"
-              className="w-full justify-center min-h-[44px]"
+              className="w-full sm:w-auto justify-center min-h-[44px]"
               icon={KeyRound}
               loading={twoFactorLoading}
               onClick={handleStart2FASetup}
@@ -320,7 +291,7 @@ const ProfileSecurityTab = ({
             <Button
               variant="danger"
               size="md"
-              className="w-full justify-center min-h-[44px]"
+              className="w-full sm:w-auto justify-center min-h-[44px]"
               onClick={() => setShowDisableForm((v) => !v)}
             >
               {showDisableForm ? t("profilePage.sec2faCancelDisableBtn") : t("profilePage.sec2faDisableBtn")}
