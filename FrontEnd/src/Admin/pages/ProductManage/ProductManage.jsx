@@ -164,6 +164,16 @@ const ProductManage = () => {
     }
   }, [editId, handleShowModal]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("action") === "create" && !editId) {
+      handleShowModal(null);
+      params.delete("action");
+      const nextQuery = params.toString();
+      navigate(nextQuery ? `/admin/products?${nextQuery}` : "/admin/products", { replace: true });
+    }
+  }, [editId, handleShowModal, navigate]);
+
   const onToggleCategory = useCallback(
     (val) =>
       setFilters((prev) => ({

@@ -127,9 +127,27 @@ const DEFAULT_SETTINGS = {
     isPublic: true,
   },
   FREESHIP_MIN_ORDER: {
-    value: "500000",
+    value: "1000000",
     description: "Giá trị đơn hàng tối thiểu để được Miễn phí vận chuyển (VNĐ)",
     category: "payment",
+    isPublic: true,
+  },
+  ANNOUNCEMENT_BAR_ENABLED: {
+    value: "false",
+    description: "Bật thanh thông báo khuyến mãi trên cùng (Announcement Bar)",
+    category: "general",
+    isPublic: true,
+  },
+  ANNOUNCEMENT_BAR_TEXT: {
+    value: "Miễn phí vận chuyển toàn quốc cho đơn hàng từ 1.000.000đ — Bảo hành điện tử 24 tháng!",
+    description: "Nội dung hiển thị trên thanh thông báo đầu trang",
+    category: "general",
+    isPublic: true,
+  },
+  ANNOUNCEMENT_BAR_LINK: {
+    value: "/flash-sale",
+    description: "Đường dẫn khi nhấn Xem ngay trên thanh thông báo",
+    category: "general",
     isPublic: true,
   },
 

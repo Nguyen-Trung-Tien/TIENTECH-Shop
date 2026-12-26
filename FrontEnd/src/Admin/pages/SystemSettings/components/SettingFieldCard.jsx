@@ -102,7 +102,19 @@ const SettingFieldCard = ({
       {!isBoolean && (
         <div className="pt-0.5 space-y-1.5">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            {isTextarea ? (
+            {item.key === "AI_MODEL_NAME" ? (
+              <select
+                value={currentValue}
+                onChange={(e) => onFieldChange(item.key, e.target.value)}
+                className="w-full h-9 px-3 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs font-semibold text-[var(--adm-text-1)] focus:outline-none focus:border-[var(--adm-accent)] cursor-pointer"
+              >
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast / Low-Cost)</option>
+                {currentValue && !["gemini-3.8-flash", "gemini-3.5-flash-lite"].includes(currentValue) && (
+                  <option value={currentValue}>{currentValue}</option>
+                )}
+              </select>
+            ) : isTextarea ? (
               <textarea
                 rows={3}
                 value={currentValue}

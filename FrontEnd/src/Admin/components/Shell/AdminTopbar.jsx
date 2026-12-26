@@ -150,7 +150,7 @@ const AdminTopbar = ({
         </button>
 
         <Link
-          to="/admin/products"
+          to="/admin/products?action=create"
           title={t("header.addProductTitle")}
           className="hidden lg:inline-flex items-center gap-1.5 h-10 px-4 rounded-xl adm-btn-primary text-xs font-semibold transition-all shrink-0"
         >

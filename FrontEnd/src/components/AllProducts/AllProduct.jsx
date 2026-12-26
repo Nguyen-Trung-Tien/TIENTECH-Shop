@@ -418,10 +418,126 @@ const AllProducts = () => {
         </div>
       )}
 
-      {/* Full-Width Product Grid (up to 5 columns on xl) */}
+      {/* Main Catalog Layout: Persistent 260px Desktop Facet Sidebar + Product Grid */}
+      <div className="flex flex-col lg:flex-row items-start gap-6 min-w-0">
+        <aside
+          aria-label={t("products.filter")}
+          className="hidden lg:flex flex-col w-[260px] shrink-0 sticky top-20 rounded-[var(--radius-lg)] bg-[var(--surface-1)] border border-[var(--border-subtle)] p-4 space-y-5"
+        >
+          <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-subtle)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-1.5">
+              <SlidersHorizontal className="size-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              {t("products.filter")}
+            </span>
+            {activeChips.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+              >
+                {t("common:actions.reset", { defaultValue: "Reset" })}
+              </button>
+            )}
+          </div>
+
+          {/* Quick Toggles */}
+          <div className="space-y-2">
+            <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)] cursor-pointer">
+              <span>{t("products.inStockOnly", { defaultValue: "In stock only" })}</span>
+              <input
+                type="checkbox"
+                checked={isInStock}
+                onChange={(e) => handleUpdateFilters({ inStock: e.target.checked ? "true" : "" })}
+                className="size-4 rounded border-[var(--border-strong)] accent-blue-600 cursor-pointer"
+              />
+            </label>
+            <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)] cursor-pointer">
+              <span>Flash Sale</span>
+              <input
+                type="checkbox"
+                checked={isFlashSale}
+                onChange={(e) => handleUpdateFilters({ isFlashSale: e.target.checked ? "true" : "" })}
+                className="size-4 rounded border-[var(--border-strong)] accent-rose-600 cursor-pointer"
+              />
+            </label>
+          </div>
+
+          {/* Categories Facet */}
+          {Array.isArray(categories) && categories.length > 0 && (
+            <div className="space-y-2 pt-3 border-t border-[var(--border-subtle)]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                {t("products.category", { defaultValue: "Category" })}
+              </p>
+              <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
+                {categories.map((cat) => {
+                  const selected = isValueSelected("categoryId", cat.id);
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleToggleMultiValue("categoryId", cat.id)}
+                      className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer truncate ${
+                        selected
+                          ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-semibold"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Price Presets Facet */}
+          <div className="space-y-2 pt-3 border-t border-[var(--border-subtle)]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              {t("products.priceRange", { defaultValue: "Price Range" })}
+            </p>
+            <div className="flex flex-col gap-1">
+              {UNIFIED_PRICE_PRESETS.map((preset) => {
+                const isSelected =
+                  String(filters.minPrice || "") === preset.minPrice &&
+                  String(filters.maxPrice || "") === preset.maxPrice;
+                return (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    onClick={() =>
+                      handleUpdateFilters(
+                        isSelected
+                          ? { minPrice: "", maxPrice: "" }
+                          : { minPrice: preset.minPrice, maxPrice: preset.maxPrice }
+                      )
+                    }
+                    className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium tabular-nums transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[var(--accent-primary)] text-white font-semibold"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsFilterModalOpen(true)}
+            className="w-full h-9 px-3 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-0)] hover:border-[var(--accent-primary)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            {t("products.moreSpecsFilter", { defaultValue: "Advanced Tech Specs..." })}
+          </button>
+        </aside>
+
+        <div className="flex-1 min-w-0 w-full space-y-4">
+      {/* Product Grid */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-          {Array.from({ length: 10 }).map((_, i) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+          {Array.from({ length: 8 }).map((_, i) => (
             <ProductCardSkeleton key={`catalog-skeleton-${i}`} />
           ))}
         </div>
@@ -458,7 +574,7 @@ const AllProducts = () => {
             </div>
           )}
           <div
-            className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 transition-opacity duration-200 ${
+            className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 transition-opacity duration-200 ${
               isFiltering ? "opacity-60 pointer-events-none" : "opacity-100"
             }`}
           >
@@ -475,6 +591,8 @@ const AllProducts = () => {
           />
         </>
       )}
+        </div>
+      </div>
 
       {/* 2-Column Filter Menu Modal */}
       <FilterMenuModal

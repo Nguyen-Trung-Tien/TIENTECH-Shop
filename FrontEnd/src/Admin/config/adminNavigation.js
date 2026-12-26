@@ -149,18 +149,12 @@ export const getAdminDomains = (t) => [
     ],
   },
   {
-    id: "customers",
-    label: t("sidebar.sections.customers"),
-    icon: Users,
-    defaultTo: "/admin/users",
-    badgeKeys: ["pendingTradeInsCount", "inRepairWarrantiesCount", "abandonedCartsCount"],
+    id: "marketing",
+    label: t("sidebar.sections.marketing", { defaultValue: "Growth & Marketing" }),
+    icon: TicketPercent,
+    defaultTo: "/admin/vouchers",
+    badgeKeys: ["abandonedCartsCount"],
     items: [
-      {
-        to: "/admin/users",
-        label: t("sidebar.items.users"),
-        icon: Users,
-        permission: "users:read",
-      },
       {
         to: "/admin/vouchers",
         label: t("sidebar.items.vouchers"),
@@ -181,6 +175,15 @@ export const getAdminDomains = (t) => [
         badgeTone: "amber",
         permission: "abandoned_carts:manage",
       },
+    ],
+  },
+  {
+    id: "afterSales",
+    label: t("sidebar.sections.afterSales", { defaultValue: "After-Sales" }),
+    icon: ShieldCheck,
+    defaultTo: "/admin/warranties",
+    badgeKeys: ["pendingTradeInsCount", "inRepairWarrantiesCount"],
+    items: [
       {
         to: "/admin/trade-in",
         label: t("sidebar.items.tradeIn"),
@@ -196,6 +199,20 @@ export const getAdminDomains = (t) => [
         badgeKey: "inRepairWarrantiesCount",
         badgeTone: "rose",
         permission: "warranty:read",
+      },
+    ],
+  },
+  {
+    id: "customers",
+    label: t("sidebar.sections.customers"),
+    icon: Users,
+    defaultTo: "/admin/users",
+    items: [
+      {
+        to: "/admin/users",
+        label: t("sidebar.items.users"),
+        icon: Users,
+        permission: "users:read",
       },
       {
         to: "/admin/reviews",
