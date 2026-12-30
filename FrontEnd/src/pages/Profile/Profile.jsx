@@ -228,9 +228,6 @@ const Profile = () => {
             setIsEditing((prev) => !prev);
           }}
           onOpenAvatarModal={() => setShowAvatarModal(true)}
-          onOpenPasswordModal={() =>
-            setSearchParams({ tab: "password" }, { replace: true })
-          }
           onSwitchTab={(tab) => setSearchParams({ tab }, { replace: true })}
         />
 

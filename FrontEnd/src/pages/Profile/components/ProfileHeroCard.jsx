@@ -5,7 +5,6 @@ import {
   Camera,
   X,
   Edit3,
-  Lock,
   Award,
   Star,
   Calendar,
@@ -31,7 +30,6 @@ const ProfileHeroCard = ({
   isEditing,
   onToggleEdit,
   onOpenAvatarModal,
-  onOpenPasswordModal,
   onSwitchTab,
 }) => {
   const { t, i18n } = useTranslation("auth");
@@ -100,15 +98,6 @@ const ProfileHeroCard = ({
               onClick={onToggleEdit}
             >
               {isEditing ? t("profilePage.cancelEdit") : t("profilePage.editProfile")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1 sm:flex-initial h-10 px-4 rounded-xl font-semibold"
-              icon={Lock}
-              onClick={onOpenPasswordModal}
-            >
-              {t("profilePage.changePwdBtn")}
             </Button>
           </div>
         </div>

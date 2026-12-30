@@ -6,6 +6,7 @@ import DeliveryInfo from "../pages/OrderDetail/components/DeliveryInfo";
 import PaymentSummary from "../pages/OrderDetail/components/PaymentSummary";
 import OrderActions from "../pages/OrderDetail/components/OrderActions";
 import ProfileInfoTab from "../pages/Profile/components/ProfileInfoTab";
+import ProfileHeroCard from "../pages/Profile/components/ProfileHeroCard";
 import { groupNotificationsByDate } from "../utils/notificationHelpers";
 
 vi.mock("react-i18next", () => ({
@@ -117,6 +118,24 @@ describe("Orders, Order Detail, Profile Info & Notifications Remake", () => {
     expect(screen.getByText("profilePage.validation.phoneInvalid")).toBeInTheDocument();
     const saveBtn = screen.getByRole("button", { name: /profilePage\.saveChanges/i });
     expect(saveBtn).toBeDisabled();
+  });
+
+  it("renders ProfileHeroCard without a duplicate Change Password button (handled by AccountLayout tab)", () => {
+    render(
+      <MemoryRouter>
+        <ProfileHeroCard
+          user={{ username: "Nguyen Van A", email: "user@tientech.vn", rank: "Gold", points: 1200 }}
+          formData={{ username: "Nguyen Van A", email: "user@tientech.vn", avatar: null }}
+          isEditing={false}
+          onToggleEdit={vi.fn()}
+          onOpenAvatarModal={vi.fn()}
+          onSwitchTab={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("button", { name: /profilePage\.editProfile/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /profilePage\.changePwdBtn/i })).not.toBeInTheDocument();
   });
 
   it("groups notifications by date buckets (today, yesterday, thisWeek, older)", () => {
