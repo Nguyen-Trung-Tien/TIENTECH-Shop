@@ -69,6 +69,8 @@ const envSchema = z
     GOOGLE_CALLBACK_URL: z.string().optional(),
     EMAIL_USER: z.string().optional(),
     EMAIL_PASS: z.string().optional(),
+    EMAIL_DAILY_LIMIT: z.coerce.number().int().positive().default(400),
+    EMAIL_COOLDOWN_SECONDS: z.coerce.number().int().positive().default(60),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
     CLOUDINARY_API_SECRET: z.string().optional(),

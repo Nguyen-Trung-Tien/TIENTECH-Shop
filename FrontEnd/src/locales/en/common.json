@@ -49,7 +49,8 @@
     "submit": "Submit",
     "apply": "Apply",
     "reset": "Reset",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "clear": "Clear"
   },
   "status": {
     "loading": "Loading data...",
@@ -103,7 +104,9 @@
     "register": "Sign up",
     "logout": "Sign out",
     "supportTickets": "Support Tickets",
-    "fortuneProducts": "Fortune Products"
+    "fortuneProducts": "Fortune Products",
+    "myInvoices": "My Invoices",
+    "about": "About Us"
   },
   "theme": {
     "light": "Light mode",
@@ -399,7 +402,9 @@
     "types": {
       "order": "Orders",
       "promo": "Promos",
-      "system": "System"
+      "system": "System",
+      "promotion": "Promotion",
+      "security": "Security"
     },
     "groups": {
       "today": "Today",
@@ -1074,5 +1079,6 @@
     "dialogAria": "AI Color & Setup Advisor",
     "sendAria": "Send message",
     "poweredBy": "Powered by AI Tech Color & Setup Advisor"
-  }
+  },
+  "loading": "Loading..."
 }

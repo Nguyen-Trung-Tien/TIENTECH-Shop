@@ -1,5 +1,11 @@
 #!/bin/sh
-echo "🔍 Running pre-commit checks (lint-staged + i18n:check)..."
+echo "🔍 Running pre-commit checks (secret:gate + lint-staged + i18n:check)..."
+
+node scripts/secret-scan-gate.js --staged
+if [ $? -ne 0 ]; then
+  echo "❌ Pre-commit check failed: Potential secret or forbidden key file detected in staged changes."
+  exit 1
+fi
 
 npx lint-staged
 if [ $? -ne 0 ]; then

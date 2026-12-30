@@ -258,7 +258,8 @@
     "startDate": "Từ ngày",
     "endDate": "Đến ngày",
     "clearDateRange": "Xóa ngày",
-    "pageOf": "Trang {{page}} / {{totalPages}}"
+    "pageOf": "Trang {{page}} / {{totalPages}}",
+    "loadError": "Không thể tải danh sách đơn hàng. Vui lòng thử lại."
   },
   "users": {
     "title": "Khách hàng & Người dùng",
@@ -300,7 +301,9 @@
       "sales": "BÁN HÀNG",
       "catalog": "SẢN PHẨM & KHO",
       "customers": "KHÁCH HÀNG & MKT",
-      "config": "CẤU HÌNH"
+      "config": "CẤU HÌNH",
+      "marketing": "Tiếp thị & Khuyến mãi",
+      "afterSales": "Hậu mãi & Bảo hành"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -551,7 +554,8 @@
     "periodYear": "Năm",
     "analyzing": "Đang phân tích doanh thu...",
     "emptyTitle": "Chưa có dữ liệu doanh thu trong giai đoạn này",
-    "emptyDesc": "Dữ liệu sẽ tự động cập nhật khi có đơn hàng hoàn tất."
+    "emptyDesc": "Dữ liệu sẽ tự động cập nhật khi có đơn hàng hoàn tất.",
+    "revenueLabel": "Doanh thu"
   },
   "usersUi": {
     "selectedCountPrefix": "Đã chọn",

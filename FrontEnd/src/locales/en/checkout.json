@@ -93,7 +93,11 @@
     "suggestedTitle": "Recently Viewed & You May Also Like",
     "viewAllProducts": "View all",
     "quickAddBtn": "Add",
-    "mobileCheckoutAria": "Proceed to checkout on mobile"
+    "mobileCheckoutAria": "Proceed to checkout on mobile",
+    "freeshipUnlocked": "You've unlocked free shipping!",
+    "freeshipRemainingPrefix": "Add",
+    "freeshipRemainingSuffix": "more for free shipping",
+    "addSuccess": "Added to cart"
   },
   "voucher": {
     "inputPlaceholder": "Enter voucher code (e.g. TIENTECH50)",

@@ -16,11 +16,12 @@ const {
   updateUserTicketSchema,
   idParamSchema,
 } = require("../utils/zodSchemas");
-const { sensitiveActionLimiter } = require("../middleware/rateLimiter");
+const { sensitiveActionLimiter, emailTargetLimiter } = require("../middleware/rateLimiter");
 
 router.post(
   "/",
   sensitiveActionLimiter,
+  emailTargetLimiter,
   optionalAuthenticateToken,
   validate(contactSchema),
   ContactController.handleSubmitContact,

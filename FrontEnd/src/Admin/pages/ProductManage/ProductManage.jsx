@@ -9,6 +9,7 @@ import { usePaginatedFilters } from "../../../features/shared/hooks/usePaginated
 import { useModalState } from "../../../features/shared/hooks/useModalState";
 import { useFilteredProductsQuery } from "../../../features/shared/queries/productQueries";
 import {
+  catalogQueryKeys,
   useBrandsQuery,
   useCategoriesQuery,
   useAttributesQuery,
@@ -123,6 +124,8 @@ const ProductManage = () => {
     editId,
     onSuccess: () => {
       if (!editProduct) clearFilters();
+      queryClient.invalidateQueries({ queryKey: catalogQueryKeys.attributes });
+      queryClient.invalidateQueries({ queryKey: ["admin-attributes"] });
       fetchProducts(editProduct ? page : 1);
     },
     onClose: () => handleCloseModal(),
@@ -133,11 +136,13 @@ const ProductManage = () => {
 
   const handleShowModal = useCallback(
     async (product = null) => {
+      queryClient.invalidateQueries({ queryKey: catalogQueryKeys.attributes });
       let resolved = null;
       if (product?.id) {
         try {
           const res = await getOneProductApi(product.id);
-          resolved = res?.errCode === 0 && res.product ? res.product : product;
+          const fetchedProduct = res?.errCode === 0 ? (res.product || res.data) : null;
+          resolved = fetchedProduct || product;
         } catch {
           resolved = product;
         }
@@ -145,7 +150,7 @@ const ProductManage = () => {
       initFormWithProduct(resolved);
       modal.open("form", resolved);
     },
-    [initFormWithProduct, modal]
+    [initFormWithProduct, modal, queryClient]
   );
 
   const handleCloseModal = useCallback(() => {
@@ -158,7 +163,8 @@ const ProductManage = () => {
     if (editId) {
       getOneProductApi(editId)
         .then((res) => {
-          if (res?.errCode === 0) handleShowModal(res.product);
+          const fetchedProduct = res?.errCode === 0 ? (res.product || res.data) : null;
+          if (fetchedProduct) handleShowModal(fetchedProduct);
         })
         .catch(() => {});
     }

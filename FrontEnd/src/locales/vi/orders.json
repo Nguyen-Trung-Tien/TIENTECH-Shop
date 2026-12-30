@@ -95,7 +95,8 @@
     "kpiTotal": "Tổng đơn hàng",
     "kpiPending": "Chờ xử lý",
     "kpiShipping": "Đang vận chuyển",
-    "kpiCompleted": "Hoàn thành"
+    "kpiCompleted": "Hoàn thành",
+    "loadError": "Không thể tải danh sách đơn hàng. Vui lòng thử lại."
   },
   "detail": {
     "title": "Chi tiết đơn hàng #{{code}}",
@@ -115,7 +116,9 @@
     "recallReturnError": "Lỗi khi thu hồi yêu cầu trả hàng",
     "recallAllSuccess": "Đã thu hồi các yêu cầu trả hàng thành công!",
     "cancelConfirmMessage": "Bạn có chắc chắn muốn hủy đơn hàng #{{code}}? Hành động này không thể hoàn tác.",
-    "cancelReasonPlaceholder": "VD: Đổi ý, muốn thay đổi sản phẩm hoặc địa chỉ..."
+    "cancelReasonPlaceholder": "VD: Đổi ý, muốn thay đổi sản phẩm hoặc địa chỉ...",
+    "loadErrorTitle": "Không thể tải chi tiết đơn hàng",
+    "loadErrorDesc": "Đã xảy ra lỗi khi tải thông tin đơn hàng. Vui lòng thử lại."
   },
   "cancelModal": {
     "title": "Hủy đơn hàng?",

@@ -12,22 +12,22 @@ RUN npm ci --workspace=FrontEnd
 COPY FrontEnd ./FrontEnd
 RUN npm run build --workspace=FrontEnd
 
-FROM nginx:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 
 ENV VITE_API_URL=http://localhost:8080/api/v1
 ENV VITE_SOCKET_URL=http://localhost:8080
 ENV VITE_PAYPAL_CLIENT_ID=
 ENV VITE_PAYPAL_CURRENCY=USD
 
-COPY FrontEnd/nginx.conf /etc/nginx/conf.d/default.conf
-COPY FrontEnd/docker-entrypoint.d/40-env-config.sh /docker-entrypoint.d/40-env-config.sh
-RUN sed -i 's/\r$//' /docker-entrypoint.d/40-env-config.sh
-COPY FrontEnd/public/env-config.template.js /usr/share/nginx/html/env-config.template.js
-COPY --from=builder /app/FrontEnd/dist /usr/share/nginx/html
+COPY --chown=nginx:nginx FrontEnd/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=nginx:nginx FrontEnd/docker-entrypoint.d/40-env-config.sh /docker-entrypoint.d/40-env-config.sh
+USER root
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-env-config.sh && chmod +x /docker-entrypoint.d/40-env-config.sh
+USER nginx
+COPY --chown=nginx:nginx FrontEnd/public/env-config.template.js /usr/share/nginx/html/env-config.template.js
+COPY --chown=nginx:nginx --from=builder /app/FrontEnd/dist /usr/share/nginx/html
 
-RUN chmod +x /docker-entrypoint.d/40-env-config.sh
-
-EXPOSE 80
+EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:80/healthz || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/healthz || exit 1

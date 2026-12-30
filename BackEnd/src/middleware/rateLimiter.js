@@ -266,6 +266,39 @@ const liveChatUploadLimiter = rateLimit({
   handler: rateLimitHandler,
 });
 
+const extractNormalizedEmail = (req) => {
+  const raw = req?.body?.email;
+  if (typeof raw !== "string") return "";
+  const normalized = raw.trim().toLowerCase();
+  if (!normalized || normalized.length > 254 || !normalized.includes("@")) {
+    return "";
+  }
+  return normalized;
+};
+
+// 14. Per-Target-Email Anti-Spam Limiter (defends against distributed-IP inbox bombing)
+const createEmailTargetLimiter = ({
+  prefix = "rl:email-target:",
+  windowMs = 15 * 60 * 1000,
+  max = 3,
+} = {}) =>
+  rateLimit({
+    windowMs,
+    max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => !extractNormalizedEmail(req),
+    keyGenerator: (req) => extractNormalizedEmail(req),
+    store: new ResilientRedisStore(prefix),
+    handler: rateLimitHandler,
+  });
+
+const emailTargetLimiter = createEmailTargetLimiter({
+  prefix: "rl:email-target:",
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 3 : 30,
+});
+
 module.exports = {
   ResilientRedisStore,
   generalLimiter,
@@ -281,4 +314,6 @@ module.exports = {
   adminMutationLimiter,
   cartMutationLimiter,
   liveChatUploadLimiter,
+  createEmailTargetLimiter,
+  emailTargetLimiter,
 };

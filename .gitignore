@@ -17,6 +17,17 @@ out/
 *.env
 !*.env.example
 
+# Keys, Certificates & Local Secrets
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+secrets.json
+*serviceAccount*.json
+deploy/local/*secrets*.yaml
+!deploy/local/*secrets*.example.yaml
+
 # Testing & Coverage
 coverage/
 .nyc_output/

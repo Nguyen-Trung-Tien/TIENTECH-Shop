@@ -93,7 +93,11 @@
     "suggestedTitle": "Sản phẩm bạn vừa xem & Có thể cần thêm",
     "viewAllProducts": "Xem tất cả",
     "quickAddBtn": "Thêm",
-    "mobileCheckoutAria": "Tiến hành thanh toán trên di động"
+    "mobileCheckoutAria": "Tiến hành thanh toán trên di động",
+    "freeshipUnlocked": "Bạn đã mở khóa miễn phí vận chuyển!",
+    "freeshipRemainingPrefix": "Mua thêm",
+    "freeshipRemainingSuffix": "để được miễn phí vận chuyển",
+    "addSuccess": "Đã thêm sản phẩm vào giỏ hàng"
   },
   "voucher": {
     "inputPlaceholder": "Nhập mã giảm giá (VD: TIENTECH50)",

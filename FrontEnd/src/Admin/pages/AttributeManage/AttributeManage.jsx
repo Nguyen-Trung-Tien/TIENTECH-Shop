@@ -17,6 +17,7 @@ import {
 import { showSuccessToast, showErrorToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { useDialog } from "../../../context/useDialog";
+import { catalogQueryKeys } from "../../../features/shared/queries/catalogQueries";
 
 const PAGE_SIZE = 8;
 const CODE_PATTERN = /^[a-z0-9_]+$/;
@@ -117,6 +118,7 @@ const AttributeManage = () => {
         if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
         highlightTimerRef.current = setTimeout(() => setRecentlyCreatedId(null), 2600);
       }
+      queryClient.invalidateQueries({ queryKey: catalogQueryKeys.attributes });
 
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       closeTimerRef.current = setTimeout(() => {
@@ -140,6 +142,7 @@ const AttributeManage = () => {
       queryClient.setQueryData(["admin-attributes"], (old) =>
         Array.isArray(old) ? old.filter((attr) => attr.id !== id) : old,
       );
+      queryClient.invalidateQueries({ queryKey: catalogQueryKeys.attributes });
     },
     onError: (err) => {
       showErrorToast(
@@ -168,6 +171,7 @@ const AttributeManage = () => {
             : old,
         );
       }
+      queryClient.invalidateQueries({ queryKey: catalogQueryKeys.attributes });
     },
     onError: () => showErrorToast(t("attributes.valueAddError")),
   });
@@ -184,6 +188,7 @@ const AttributeManage = () => {
             }))
           : old,
       );
+      queryClient.invalidateQueries({ queryKey: catalogQueryKeys.attributes });
     },
     onError: (err) => {
       showErrorToast(

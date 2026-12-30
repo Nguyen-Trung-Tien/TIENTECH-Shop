@@ -12,6 +12,11 @@ lerna-debug.log*
 .env.development
 .env.production
 !.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
 
 node_modules
 dist

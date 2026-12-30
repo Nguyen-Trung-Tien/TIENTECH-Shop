@@ -9,6 +9,11 @@
 !.env.example
 # Nếu bạn dùng file config/secrets khác
 secrets.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
 
 # Build artifacts
 /dist

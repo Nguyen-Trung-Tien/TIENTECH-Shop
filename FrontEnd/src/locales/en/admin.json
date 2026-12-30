@@ -258,7 +258,8 @@
     "startDate": "From date",
     "endDate": "To date",
     "clearDateRange": "Clear dates",
-    "pageOf": "Page {{page}} / {{totalPages}}"
+    "pageOf": "Page {{page}} / {{totalPages}}",
+    "loadError": "Failed to load orders. Please try again."
   },
   "users": {
     "title": "Customers & Users",
@@ -300,7 +301,9 @@
       "sales": "SALES",
       "catalog": "PRODUCTS & INVENTORY",
       "customers": "CUSTOMERS & MKT",
-      "config": "CONFIGURATION"
+      "config": "CONFIGURATION",
+      "marketing": "Marketing & Promotions",
+      "afterSales": "After-Sales & Warranty"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -551,7 +554,8 @@
     "periodYear": "Year",
     "analyzing": "Analyzing revenue...",
     "emptyTitle": "No revenue data in this period",
-    "emptyDesc": "Data will automatically update when orders are completed."
+    "emptyDesc": "Data will automatically update when orders are completed.",
+    "revenueLabel": "Revenue"
   },
   "usersUi": {
     "selectedCountPrefix": "Selected",

@@ -183,7 +183,11 @@
     "retry": "Retry",
     "keywordChip": "Keyword: \"{{q}}\"",
     "inStockChip": "In stock",
-    "flashSaleChip": "Flash Sale"
+    "flashSaleChip": "Flash Sale",
+    "moreSpecsFilter": "More Specs",
+    "promoPrice": "Sale Price",
+    "addToCartAria": "Add to cart",
+    "cartShort": "Cart"
   },
   "compare": {
     "title": "Compare Products",

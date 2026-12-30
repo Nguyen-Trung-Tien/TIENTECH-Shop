@@ -98,17 +98,26 @@ describe("Unused model features integration", () => {
   });
 
   describe("LiveChatService attachments", () => {
-    it("rejects missing file on uploadAttachment", async () => {
+    it("rejects unauthorized request without userId or valid guest session", async () => {
       const res = await LiveChatService.uploadAttachment(null);
+      expect(res.errCode).toBe(401);
+      expect(res.errMessage).toBe("UNAUTHORIZED");
+    });
+
+    it("rejects missing file on uploadAttachment", async () => {
+      const res = await LiveChatService.uploadAttachment(null, { userId: 1 });
       expect(res.errCode).toBe(1);
       expect(res.errMessage).toBe("ATTACHMENT_REQUIRED");
     });
 
     it("rejects disallowed MIME type on uploadAttachment", async () => {
-      const res = await LiveChatService.uploadAttachment({
-        mimetype: "application/x-msdownload",
-        buffer: Buffer.from("MZ"),
-      });
+      const res = await LiveChatService.uploadAttachment(
+        {
+          mimetype: "application/x-msdownload",
+          buffer: Buffer.from("MZ"),
+        },
+        { userId: 1 },
+      );
       expect(res.errCode).toBe(1);
       expect(res.errMessage).toBe("INVALID_FILE_TYPE");
     });

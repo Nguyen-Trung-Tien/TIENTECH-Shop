@@ -37,7 +37,7 @@ const {
   twoFactorVerifyLoginSchema,
 } = require("../validators/common.validator");
 const { getFrontendUrl } = require("../config/corsConfig");
-const { loginAuthLimiter, sensitiveActionLimiter, otpVerificationLimiter, refreshTokenLimiter } = require("../middleware/rateLimiter");
+const { loginAuthLimiter, sensitiveActionLimiter, emailTargetLimiter, otpVerificationLimiter, refreshTokenLimiter } = require("../middleware/rateLimiter");
 
 const parseOAuthState = (rawState) => {
   if (!rawState || typeof rawState !== "string") return { nonce: null, from: "" };
@@ -95,7 +95,7 @@ router.get(
 );
 
 // Thêm upload.none() để xử lý multipart/form-data không có file, hoặc upload.single("avatar") nếu cần
-router.post("/create", optionalAuthenticateToken, sensitiveActionLimiter, upload.single("avatar"), validate(registerSchema), UserController.handleCreateNewUser);
+router.post("/create", optionalAuthenticateToken, sensitiveActionLimiter, emailTargetLimiter, upload.single("avatar"), validate(registerSchema), UserController.handleCreateNewUser);
 
 router.post("/refresh-token", refreshTokenLimiter, validate(emptyActionSchema), UserController.handleRefreshToken);
 router.get("/get-me", authenticateToken, UserController.handleGetMe);
@@ -176,7 +176,7 @@ router.put(
   UserController.handleChangePassword
 );
 
-router.post("/forgot-password", sensitiveActionLimiter, validate(forgotPasswordSchema), UserController.handleForgotPassword);
+router.post("/forgot-password", sensitiveActionLimiter, emailTargetLimiter, validate(forgotPasswordSchema), UserController.handleForgotPassword);
 router.post("/verify-reset-token", otpVerificationLimiter, validate(verifyResetTokenSchema), UserController.handleVerifyResetToken);
 router.post("/reset-password", sensitiveActionLimiter, validate(resetPasswordSchema), UserController.handleResetPassword);
 router.post(
@@ -186,7 +186,7 @@ router.post(
   UserController.handleResetPasswordWithBackupCode
 );
 router.post("/verify-email", otpVerificationLimiter, validate(verifyEmailSchema), UserController.handleVerifyEmail);
-router.post("/resend-verification", sensitiveActionLimiter, validate(resendVerificationSchema), UserController.handleResendVerification);
+router.post("/resend-verification", sensitiveActionLimiter, emailTargetLimiter, validate(resendVerificationSchema), UserController.handleResendVerification);
 
 // 2FA (TOTP) & Active Device Sessions
 router.post("/2fa/verify-login", otpVerificationLimiter, validate(twoFactorVerifyLoginSchema), UserController.handleVerifyTwoFactorLogin);

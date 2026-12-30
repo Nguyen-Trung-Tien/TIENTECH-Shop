@@ -49,7 +49,8 @@
     "submit": "Gửi",
     "apply": "Áp dụng",
     "reset": "Đặt lại",
-    "refresh": "Làm mới"
+    "refresh": "Làm mới",
+    "clear": "Xóa bộ lọc"
   },
   "status": {
     "loading": "Đang tải dữ liệu...",
@@ -103,7 +104,9 @@
     "register": "Đăng ký",
     "logout": "Đăng xuất",
     "supportTickets": "Phiếu hỗ trợ",
-    "fortuneProducts": "Chọn máy phong thủy"
+    "fortuneProducts": "Chọn máy phong thủy",
+    "myInvoices": "Hóa đơn của tôi",
+    "about": "Giới thiệu"
   },
   "theme": {
     "light": "Chế độ sáng",
@@ -399,7 +402,9 @@
     "types": {
       "order": "Đơn hàng",
       "promo": "Ưu đãi",
-      "system": "Hệ thống"
+      "system": "Hệ thống",
+      "promotion": "Khuyến mãi",
+      "security": "Bảo mật"
     },
     "groups": {
       "today": "Hôm nay",
@@ -1074,5 +1079,6 @@
     "dialogAria": "Cố vấn AI Color & Setup",
     "sendAria": "Gửi tin nhắn",
     "poweredBy": "Phát triển bởi AI Tech Color & Setup Advisor"
-  }
+  },
+  "loading": "Đang tải..."
 }

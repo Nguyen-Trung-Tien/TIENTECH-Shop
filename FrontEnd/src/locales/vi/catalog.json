@@ -183,7 +183,11 @@
     "retry": "Thử lại",
     "keywordChip": "Từ khóa: \"{{q}}\"",
     "inStockChip": "Còn hàng",
-    "flashSaleChip": "Flash Sale"
+    "flashSaleChip": "Flash Sale",
+    "moreSpecsFilter": "Thêm bộ lọc thông số",
+    "promoPrice": "Giá khuyến mãi",
+    "addToCartAria": "Thêm vào giỏ hàng",
+    "cartShort": "Giỏ hàng"
   },
   "compare": {
     "title": "So sánh sản phẩm",

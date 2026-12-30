@@ -95,7 +95,8 @@
     "kpiTotal": "Total Orders",
     "kpiPending": "Pending",
     "kpiShipping": "In Transit",
-    "kpiCompleted": "Completed"
+    "kpiCompleted": "Completed",
+    "loadError": "Failed to load orders. Please try again."
   },
   "detail": {
     "title": "Order Details #{{code}}",
@@ -115,7 +116,9 @@
     "recallReturnError": "Error recalling return request",
     "recallAllSuccess": "All return requests recalled successfully!",
     "cancelConfirmMessage": "Are you sure you want to cancel order #{{code}}? This action cannot be undone.",
-    "cancelReasonPlaceholder": "e.g., Changed my mind, want to update items or address..."
+    "cancelReasonPlaceholder": "e.g., Changed my mind, want to update items or address...",
+    "loadErrorTitle": "Unable to load order details",
+    "loadErrorDesc": "An error occurred while loading the order. Please try again."
   },
   "cancelModal": {
     "title": "Cancel order?",

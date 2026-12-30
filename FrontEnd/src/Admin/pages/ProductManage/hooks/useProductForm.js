@@ -465,7 +465,22 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
       });
     }
 
-    const finalSpecs = { ...formData.specifications, ...formData.attributes };
+    const rawMergedSpecs = {
+      ...(formData.specifications && typeof formData.specifications === "object"
+        ? formData.specifications
+        : {}),
+      ...(formData.attributes && typeof formData.attributes === "object"
+        ? formData.attributes
+        : {}),
+    };
+    const finalSpecs = {};
+    Object.entries(rawMergedSpecs).forEach(([k, v]) => {
+      const normalizedKey = String(k || "").trim().toLowerCase();
+      const normalizedVal = v != null ? String(v).trim() : "";
+      if (normalizedKey && normalizedVal) {
+        finalSpecs[normalizedKey] = normalizedVal;
+      }
+    });
 
     if (formData.imageFile) {
       data.append("image", formData.imageFile);
