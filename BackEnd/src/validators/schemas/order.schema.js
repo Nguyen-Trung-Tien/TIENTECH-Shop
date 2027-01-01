@@ -141,19 +141,31 @@ const bulkUpdateOrderStatusSchema = z.object({
 });
 
 const returnRequestSchema = z.object({
-  body: z.object({
-    orderId: z.union([z.string().min(1), z.number().int().positive()]),
-    reason: z.string().min(3, "Vui lòng nhập lý do hoàn trả").max(1000),
-    images: z.array(z.string()).optional(),
-  }),
+  body: z
+    .object({
+      orderItemId: z.coerce.number().int().positive().optional(),
+      orderId: z.union([z.string().min(1), z.number().int().positive()]).optional(),
+      reason: z.string().min(3, "Vui lòng nhập lý do hoàn trả").max(1000),
+      images: z.array(z.string()).optional(),
+    })
+    .refine((data) => Boolean(data.orderItemId || data.orderId), {
+      message: "orderItemId là bắt buộc",
+      path: ["orderItemId"],
+    }),
 });
 
 const returnActionSchema = z.object({
-  body: z.object({
-    orderId: z.union([z.string().min(1), z.number().int().positive()]),
-    action: z.enum(["approve", "reject"]),
-    adminNote: z.string().max(1000).optional(),
-  }),
+  body: z
+    .object({
+      orderItemId: z.coerce.number().int().positive().optional(),
+      orderId: z.union([z.string().min(1), z.number().int().positive()]).optional(),
+      action: z.enum(["approve", "reject", "approved", "rejected"]),
+      adminNote: z.string().max(1000).optional(),
+    })
+    .refine((data) => Boolean(data.orderItemId || data.orderId), {
+      message: "orderItemId là bắt buộc",
+      path: ["orderItemId"],
+    }),
 });
 
 const createOrderItemSchema = z.object({

@@ -246,15 +246,17 @@ const OrderDesktopTable = ({
                         </button>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => onOpenConfirmModal("delete", order)}
-                        title={t("ordersUi.deleteTooltip")}
-                        aria-label={t("ordersUi.deleteAria", { code: order.orderCode })}
-                        className="size-7 rounded-md bg-[var(--adm-rose-soft)] text-[var(--adm-rose)] border border-[var(--adm-rose)]/20 hover:bg-[var(--adm-rose)] hover:text-white transition-colors inline-flex items-center justify-center cursor-pointer"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
+                      {order.status === "cancelled" && order.paymentStatus === "unpaid" && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenConfirmModal("delete", order)}
+                          title={t("ordersUi.deleteTooltip")}
+                          aria-label={t("ordersUi.deleteAria", { code: order.orderCode })}
+                          className="size-7 rounded-md bg-[var(--adm-rose-soft)] text-[var(--adm-rose)] border border-[var(--adm-rose)]/20 hover:bg-[var(--adm-rose)] hover:text-white transition-colors inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

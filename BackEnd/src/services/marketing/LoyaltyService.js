@@ -195,7 +195,6 @@ const getMyRedeemedVouchers = async (userId) => {
       code: { [Op.like]: "LOY-%" },
     },
     order: [["createdAt", "DESC"]],
-    limit: 200,
   });
 
   const now = new Date();
@@ -561,6 +560,10 @@ const getAdminTransactions = async ({ page = 1, limit = 20, type, search } = {})
 const deleteReward = async (id) => {
   const item = await db.LoyaltyReward.findByPk(id);
   if (!item) return { errCode: 1, statusCode: 404, errMessage: "REWARD_NOT_FOUND" };
+  if (Number(item.redemptionCount || 0) > 0) {
+    await item.update({ isActive: false });
+    return { errCode: 0, code: "REWARD_DEACTIVATED", data: { id: item.id, isActive: false } };
+  }
   await item.destroy();
   return { errCode: 0, data: { id: item.id } };
 };
@@ -577,6 +580,7 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId, io = null) 
     const previousRank = user.rank || calculateRankFromPoints(previousPoints);
     const delta = Number(points);
     const balanceAfter = Math.max(0, previousPoints + delta);
+    const actualDelta = balanceAfter - previousPoints;
     const nextRank = calculateRankFromPoints(balanceAfter);
     await user.update({ points: balanceAfter, rank: nextRank }, { transaction: t });
 
@@ -584,7 +588,7 @@ const adjustUserPoints = async ({ userId, points, reason }, adminId, io = null) 
       {
         userId: user.id,
         type: "adjust",
-        points: delta,
+        points: actualDelta,
         balanceAfter,
         description: reason || `Admin #${adminId} điều chỉnh điểm`,
       },

@@ -733,6 +733,16 @@ const resolveAccountTicket = async (
       };
     }
 
+    if (["resolved", "closed"].includes(ticket.status)) {
+      await t.rollback();
+      return {
+        errCode: 409,
+        statusCode: 409,
+        errorCode: "TICKET_ALREADY_RESOLVED",
+        details: [{ field: "status", issue: "ALREADY_RESOLVED" }],
+      };
+    }
+
     targetUser = await db.User.findOne({
       where: {
         email: ticket.email,
@@ -750,6 +760,21 @@ const resolveAccountTicket = async (
         details: [{ field: "email", issue: "USER_NOT_FOUND" }],
       };
     }
+
+    if (targetUser.role === "admin" && adminUser?.role !== "root") {
+      await t.rollback();
+      return {
+        errCode: 403,
+        statusCode: 403,
+        errorCode: "FORBIDDEN_ROLE",
+        details: [{ field: "role", issue: "ROOT_REQUIRED" }],
+      };
+    }
+
+    const previousState = {
+      isActive: targetUser.isActive,
+      role: targetUser.role,
+    };
 
     await targetUser.update(
       {
@@ -769,6 +794,21 @@ const resolveAccountTicket = async (
       },
       { transaction: t },
     );
+
+    if (db.AuditLog && adminUser?.id) {
+      await db.AuditLog.create(
+        {
+          adminId: adminUser.id,
+          targetUserId: targetUser.id,
+          action: action === "activate" ? "TICKET_ACTIVATE_ACCOUNT" : "TICKET_UNLOCK_ACCOUNT",
+          previousState,
+          newState: { isActive: true, role: targetUser.role, ticketId: ticket.id },
+          reason: trimmedReply.slice(0, 255),
+          status: "success",
+        },
+        { transaction: t },
+      );
+    }
 
     await t.commit();
   } catch (err) {

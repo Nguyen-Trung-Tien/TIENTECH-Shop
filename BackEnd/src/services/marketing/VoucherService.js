@@ -166,7 +166,7 @@ const validateVoucher = async (code, orderTotal, userId = null) => {
         discount = Number(voucher.maxDiscount);
       }
     } else {
-      discount = voucherValue;
+      discount = Math.min(orderTotal, voucherValue);
     }
 
     return {
@@ -336,11 +336,90 @@ const updateVoucher = async (id, data) => {
         };
     }
 
-    const voucherData = { ...data };
+    // SECURITY: Whitelist updatable fields (never allow usedCount mass-assignment)
+    const ALLOWED_VOUCHER_FIELDS = [
+      "code",
+      "name",
+      "description",
+      "type",
+      "value",
+      "minOrderValue",
+      "maxDiscount",
+      "startDate",
+      "endDate",
+      "maxUsage",
+      "perUserUsage",
+      "isActive",
+      "isPublic",
+      "targetUserIds",
+    ];
+    const voucherData = {};
+    for (const key of ALLOWED_VOUCHER_FIELDS) {
+      if (data[key] !== undefined) {
+        voucherData[key] = data[key];
+      }
+    }
+
+    // INTEGRITY: Lock financial parameters once the voucher has been redeemed
+    if (Number(voucher.usedCount || 0) > 0) {
+      const immutableAfterUse = ["code", "type", "value", "minOrderValue", "maxDiscount"];
+      for (const field of immutableAfterUse) {
+        if (
+          voucherData[field] !== undefined &&
+          String(voucherData[field]) !== String(voucher[field])
+        ) {
+          return {
+            errCode: 409,
+            statusCode: 409,
+            code: "VOUCHER_ALREADY_USED",
+            errMessage: "VOUCHER_ALREADY_USED",
+            data: null,
+          };
+        }
+      }
+      if (
+        voucherData.maxUsage !== undefined &&
+        Number(voucherData.maxUsage) < Number(voucher.usedCount)
+      ) {
+        return {
+          errCode: 400,
+          statusCode: 400,
+          code: "VOUCHER_MAX_USAGE_BELOW_USED",
+          errMessage: "VOUCHER_MAX_USAGE_BELOW_USED",
+          data: null,
+        };
+      }
+    }
+
     if (voucherData.minOrderValue === "") voucherData.minOrderValue = 0;
     if (voucherData.maxDiscount === "") voucherData.maxDiscount = null;
     if (voucherData.maxUsage === "") voucherData.maxUsage = 100;
     if (voucherData.perUserUsage === "") voucherData.perUserUsage = 1;
+
+    const effectiveType = voucherData.type || voucher.type;
+    const effectiveValue =
+      voucherData.value !== undefined ? Number(voucherData.value) : Number(voucher.value);
+    if (effectiveType === "percentage" && effectiveValue > 100) {
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "INVALID_VOUCHER_PERCENTAGE",
+        errMessage: "INVALID_VOUCHER_PERCENTAGE",
+        data: null,
+      };
+    }
+
+    const effectiveStart = voucherData.startDate ? new Date(voucherData.startDate) : new Date(voucher.startDate);
+    const effectiveEnd = voucherData.endDate ? new Date(voucherData.endDate) : new Date(voucher.endDate);
+    if (effectiveStart >= effectiveEnd) {
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "INVALID_VOUCHER_DATES",
+        errMessage: "INVALID_VOUCHER_DATES",
+        data: null,
+      };
+    }
 
     if (voucherData.isPublic !== undefined) {
       voucherData.isPublic = Boolean(voucherData.isPublic);

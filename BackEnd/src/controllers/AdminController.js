@@ -65,7 +65,7 @@ const handleGenerateDescription = async (req, res) => {
 const handleGlobalSearch = async (req, res) => {
   try {
     const { q } = req.query;
-    const result = await AdminService.globalSearch(q);
+    const result = await AdminService.globalSearch(q, req.user?.role);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "AdminController.handleGlobalSearch");

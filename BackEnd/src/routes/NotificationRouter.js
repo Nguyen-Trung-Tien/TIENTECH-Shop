@@ -4,6 +4,7 @@ const NotificationController = require("../controllers/NotificationController");
 const { authenticateToken, authorizeRole } = require("../middleware/authMiddleware");
 const { checkResourceOwnership } = require("../middleware/ownershipMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
+const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const {
   broadcastNotificationSchema,
   idParamSchema,
@@ -31,6 +32,7 @@ router.post(
   "/send-broadcast",
   authenticateToken,
   authorizeRole(["admin"]),
+  adminMutationLimiter,
   validate(broadcastNotificationSchema),
   NotificationController.handleSendBroadcastNotification
 );

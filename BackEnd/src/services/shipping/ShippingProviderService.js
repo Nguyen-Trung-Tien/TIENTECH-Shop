@@ -196,6 +196,32 @@ const createShipment = async (orderId, { provider = "ghn" } = {}, io = null) => 
   const order = await db.Order.findByPk(orderId);
   if (!order) return { errCode: 1, statusCode: 404, errMessage: "ORDER_NOT_FOUND" };
 
+  if (["cancelled", "delivered", "completed"].includes(order.status)) {
+    return {
+      errCode: 400,
+      statusCode: 400,
+      code: "ORDER_INVALID_TRANSITION",
+      errMessage: "ORDER_INVALID_TRANSITION",
+    };
+  }
+  const payMethod = String(order.paymentMethod || "cod").toLowerCase();
+  if (payMethod !== "cod" && order.paymentStatus !== "paid") {
+    return {
+      errCode: 400,
+      statusCode: 400,
+      code: "ORDER_PAYMENT_REQUIRED",
+      errMessage: "ORDER_PAYMENT_REQUIRED",
+    };
+  }
+  if (order.trackingCode) {
+    return {
+      errCode: 409,
+      statusCode: 409,
+      code: "SHIPMENT_ALREADY_EXISTS",
+      errMessage: "SHIPMENT_ALREADY_EXISTS",
+    };
+  }
+
   const safeProvider = ["ghn", "ghtk"].includes(String(provider).toLowerCase())
     ? String(provider).toLowerCase()
     : "ghn";

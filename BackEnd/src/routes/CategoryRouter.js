@@ -9,7 +9,7 @@ const {
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
-const { uploadMutationLimiter } = require("../middleware/rateLimiter");
+const { uploadMutationLimiter, adminMutationLimiter } = require("../middleware/rateLimiter");
 const { categoryCreateSchema, categoryUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get("/get-all", setPublicCache(300, 60), CategoryController.handleGetAllCategories);
@@ -38,6 +38,7 @@ router.delete(
   "/delete/:id",
   authenticateToken,
   authorizePermission(PERMISSIONS.CATEGORIES_MANAGE),
+  adminMutationLimiter,
   validate(idParamSchema),
   CategoryController.handleDeleteCategory
 );

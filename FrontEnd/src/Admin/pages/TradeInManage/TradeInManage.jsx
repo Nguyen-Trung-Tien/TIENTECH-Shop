@@ -38,10 +38,12 @@ const TradeInManage = () => {
   const [nextStatus, setNextStatus] = useState("quoted");
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
-    queryKey: ["admin-trade-in", statusFilter],
+    queryKey: ["admin-trade-in", statusFilter, page],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await getAdminTradeInRequestsApi({
+        page,
+        limit: PAGE_SIZE,
         status: statusFilter === "all" ? undefined : statusFilter,
       });
       return res?.data ?? res;
@@ -58,8 +60,9 @@ const TradeInManage = () => {
       String(item.customerPhone || "").toLowerCase().includes(q)
     );
   });
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-  const pagedRows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const serverTotalPages = Number(data?.pagination?.totalPages || 0);
+  const totalPages = serverTotalPages > 0 ? serverTotalPages : Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const pagedRows = serverTotalPages > 0 ? filteredRows : filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminTradeInQuoteApi(id, payload),

@@ -44,8 +44,13 @@ class AbandonedCartRecoveryService {
       const oldestItemTime = Math.min(...items.map((i) => new Date(i.updatedAt).getTime()));
       const stage = oldestItemTime <= cutoff24h.getTime() ? 2 : 1;
 
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
       const alreadySent = await db.AbandonedCartLog.findOne({
-        where: { cartId: cart.id, reminderStage: stage },
+        where: {
+          cartId: cart.id,
+          reminderStage: stage,
+          sentAt: { [Op.gte]: sevenDaysAgo },
+        },
       });
       if (alreadySent) continue;
 
@@ -85,11 +90,22 @@ class AbandonedCartRecoveryService {
         ).catch(() => {});
 
         if (user.receiveEmail && user.email) {
-          sendEmailAsync({
-            to: user.email,
-            subject: `[TIENTECH] ${title}`,
-            html: `<p>Xin chào <strong>${user.username || "Quý khách"}</strong>,</p><p>${message}</p>`,
-          }).catch(() => {});
+          const { sendEmail, escapeHtml } = require("../common/EmailService");
+          const safeEscape =
+            typeof escapeHtml === "function"
+              ? escapeHtml
+              : (v) =>
+                  String(v ?? "").replace(/[&<>"']/g, (c) => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;",
+                  }[c]));
+          const html = `<p>Xin chào <strong>${safeEscape(user.username || "Quý khách")}</strong>,</p><p>${safeEscape(message)}</p>`;
+          sendEmailAsync(sendEmail, user.email, `[TIENTECH] ${title}`, html).catch((emailErr) => {
+            logger.warn({ err: emailErr?.message, cartId: cart.id }, "AbandonedCart auto email failed");
+          });
         }
         sentCount++;
       } catch (err) {
@@ -111,11 +127,11 @@ class AbandonedCartRecoveryService {
         {
           model: db.User,
           as: "user",
-          attributes: ["id", "email", "username", "receiveEmail"],
+          attributes: ["id", "email", "username", "receiveEmail", "isActive"],
         },
       ],
     });
-    if (!cart || !cart.user) {
+    if (!cart || !cart.user || cart.user.isActive === false) {
       return { errCode: 1, statusCode: 404, errMessage: "CART_NOT_FOUND" };
     }
     const items = cart.cartItems || [];
@@ -123,10 +139,43 @@ class AbandonedCartRecoveryService {
       return { errCode: 1, statusCode: 400, errMessage: "CART_EMPTY" };
     }
 
+    // Cooldown 24h anti-spam guard
+    const cooldownCutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const recentReminder = await db.AbandonedCartLog.findOne({
+      where: {
+        cartId: cart.id,
+        sentAt: { [Op.gte]: cooldownCutoff },
+      },
+      order: [["sentAt", "DESC"]],
+    });
+    if (recentReminder?.sentAt && new Date(recentReminder.sentAt) >= cooldownCutoff) {
+      return { errCode: 429, statusCode: 429, errMessage: "REMINDER_COOLDOWN_ACTIVE" };
+    }
+
+    // Block reminding carts whose user already placed an order after oldest cart update
+    const itemTimestamps = items
+      .map((i) => (i.updatedAt ? new Date(i.updatedAt).getTime() : NaN))
+      .filter((ts) => Number.isFinite(ts));
+    if (itemTimestamps.length > 0 && db.Order && typeof db.Order.findOne === "function") {
+      const oldestItemTime = Math.min(...itemTimestamps);
+      const convertedOrder = await db.Order.findOne({
+        where: {
+          userId: cart.user.id,
+          createdAt: { [Op.gte]: new Date(oldestItemTime) },
+          status: { [Op.ne]: "cancelled" },
+        },
+      });
+      if (convertedOrder) {
+        return { errCode: 409, statusCode: 409, errMessage: "CART_ALREADY_CONVERTED" };
+      }
+    }
+
     let issuedVoucherCode = null;
     if (options?.voucherConfig && db.Voucher?.create) {
       const cfg = options.voucherConfig;
       const normalizedType = cfg.type === "percent" ? "percentage" : cfg.type || "percentage";
+      const rawValue = Number(cfg.value || 5);
+      const safeValue = normalizedType === "percentage" ? Math.min(100, Math.max(1, rawValue)) : Math.max(1, rawValue);
       const validDays = Math.max(1, Number(cfg.validDays) || 3);
       const now = new Date();
       const endDate = new Date(now.getTime() + validDays * 24 * 60 * 60 * 1000);
@@ -138,7 +187,7 @@ class AbandonedCartRecoveryService {
         name: `Ưu đãi hoàn tất giỏ hàng #${cart.id}`,
         description: `Voucher thu hồi giỏ hàng cá nhân dành riêng cho ${cart.user.username || cart.user.email}`,
         type: normalizedType,
-        value: Number(cfg.value || 5),
+        value: safeValue,
         minOrderValue: Number(cfg.minOrderValue || 0),
         maxDiscount: normalizedType === "percentage" && cfg.maxDiscount ? Number(cfg.maxDiscount) : null,
         maxUsage: 1,
@@ -191,14 +240,25 @@ class AbandonedCartRecoveryService {
     ).catch(() => {});
 
     if (cart.user.receiveEmail && cart.user.email) {
+      const { sendEmail, escapeHtml } = require("../common/EmailService");
+      const safeEscape =
+        typeof escapeHtml === "function"
+          ? escapeHtml
+          : (v) =>
+              String(v ?? "").replace(/[&<>"']/g, (c) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              }[c]));
       const voucherHtml = issuedVoucherCode
-        ? `<p style="margin:12px 0;padding:12px;border:1px dashed #2563eb;border-radius:8px;">Mã ưu đãi riêng của bạn: <strong style="font-size:16px;color:#2563eb;">${issuedVoucherCode}</strong></p>`
+        ? `<p style="margin:12px 0;padding:12px;border:1px dashed #2563eb;border-radius:8px;">Mã ưu đãi riêng của bạn: <strong style="font-size:16px;color:#2563eb;">${safeEscape(issuedVoucherCode)}</strong></p>`
         : "";
-      sendEmailAsync({
-        to: cart.user.email,
-        subject: `[TIENTECH] ${title}`,
-        html: `<p>Xin chào <strong>${cart.user.username || "Quý khách"}</strong>,</p><p>${baseMsg}</p>${voucherHtml}`,
-      }).catch(() => {});
+      const html = `<p>Xin chào <strong>${safeEscape(cart.user.username || "Quý khách")}</strong>,</p><p>${safeEscape(baseMsg)}</p>${voucherHtml}`;
+      sendEmailAsync(sendEmail, cart.user.email, `[TIENTECH] ${title}`, html).catch((emailErr) => {
+        logger.warn({ err: emailErr?.message, cartId: cart.id }, "AbandonedCart manual email failed");
+      });
     }
 
     return {

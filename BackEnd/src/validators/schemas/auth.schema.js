@@ -36,7 +36,17 @@ const registerSchema = z.object({
       address: z.union([z.string(), z.literal(""), z.null()]).optional(),
       avatar: z.any().optional(),
       confirmPassword: z.string().optional(),
-      role: z.enum(["customer", "admin"]).optional(),
+      role: z
+        .enum([
+          "customer",
+          "admin",
+          "manager",
+          "sales",
+          "support",
+          "warehouse",
+          "content",
+        ])
+        .optional(),
       isActive: z.union([z.boolean(), z.string(), z.number()]).optional(),
     })
     .refine(

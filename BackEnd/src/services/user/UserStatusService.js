@@ -11,6 +11,7 @@ const {
 class UserStatusService {
   async updateUserStatus({
     adminId,
+    adminRole = null,
     targetUserId,
     status,
     reason = "",
@@ -42,9 +43,20 @@ class UserStatusService {
 
       if (user.role === "root") {
         return {
-          errCode: 2,
-          errMessage:
-            "Không có quyền thay đổi trạng thái tài khoản cấp cao nhất.",
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          errMessage: "FORBIDDEN_ROLE",
+        };
+      }
+
+      const effectiveAdminRole = adminRole || req?.user?.role || null;
+      if (user.role === "admin" && effectiveAdminRole !== "root") {
+        return {
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          errMessage: "FORBIDDEN_ROLE",
         };
       }
 
@@ -104,6 +116,13 @@ class UserStatusService {
         }
 
         await user.update(updatePayload, { transaction: t });
+
+        if (!shouldActivate && db.UserSession) {
+          await db.UserSession.update(
+            { revokedAt: new Date() },
+            { where: { userId: targetUserId, revokedAt: null }, transaction: t },
+          );
+        }
 
         if (db.AuditLog) {
           await db.AuditLog.create(
@@ -222,6 +241,7 @@ class UserStatusService {
 
   async bulkUpdateUserStatus({
     adminId,
+    adminRole = null,
     userIds,
     status,
     reason = "",
@@ -265,6 +285,7 @@ class UserStatusService {
 
         const res = await this.updateUserStatus({
           adminId,
+          adminRole,
           targetUserId,
           status,
           reason,

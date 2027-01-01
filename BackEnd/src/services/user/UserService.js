@@ -40,8 +40,8 @@ class UserService extends BaseService {
     return UserMutationService.updateUser(userId, data, currentUserRole, currentUserId);
   }
 
-  deleteUser(userId, currentUserId = null) {
-    return UserMutationService.deleteUser(userId, currentUserId);
+  deleteUser(userId, currentUserId = null, currentUserRole = null) {
+    return UserMutationService.deleteUser(userId, currentUserId, currentUserRole);
   }
 
   updateUserStatus(params) {

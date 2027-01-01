@@ -38,6 +38,11 @@ module.exports = (sequelize, DataTypes) => {
       productName: { type: DataTypes.STRING, allowNull: false },
       image: { type: DataTypes.STRING, allowNull: true },
       variantId: { type: DataTypes.INTEGER, allowNull: true },
+      isFlashSale: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
       returnStatus: {
         type: DataTypes.ENUM(
           "none", // chưa yêu cầu trả

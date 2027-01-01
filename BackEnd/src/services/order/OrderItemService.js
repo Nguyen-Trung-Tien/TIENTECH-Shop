@@ -98,72 +98,26 @@ const getOrderItemById = async (id) => {
   }
 };
 
-const createOrderItem = async (data) => {
-  try {
-    const {
-      orderId,
-      productId,
-      quantity,
-      price,
-      subtotal,
-      productName,
-      image,
-    } = data;
+const createOrderItem = async () => ({
+  errCode: 403,
+  statusCode: 403,
+  code: "FINANCIAL_RECORD_IMMUTABLE",
+  errMessage: "FINANCIAL_RECORD_IMMUTABLE",
+});
 
-    const newItem = await db.OrderItem.create({
-      orderId,
-      productId,
-      quantity,
-      price,
-      subtotal,
-      productName,
-      image: image ? Buffer.from(image.split(",")[1], "base64") : null,
-    });
+const updateOrderItem = async () => ({
+  errCode: 403,
+  statusCode: 403,
+  code: "FINANCIAL_RECORD_IMMUTABLE",
+  errMessage: "FINANCIAL_RECORD_IMMUTABLE",
+});
 
-    return {
-      errCode: 0,
-      errMessage: "OrderItem created successfully",
-      data: newItem,
-    };
-  } catch (e) {
-    logger.error("Error createOrderItem:", e);
-    throw e;
-  }
-};
-
-const updateOrderItem = async (id, data) => {
-  try {
-    const item = await db.OrderItem.findByPk(id);
-    if (!item) {
-      return { errCode: 1, errMessage: "OrderItem not found" };
-    }
-
-    await item.update(data);
-    return {
-      errCode: 0,
-      errMessage: "OrderItem updated successfully",
-      data: item,
-    };
-  } catch (e) {
-    logger.error("Error updateOrderItem:", e);
-    throw e;
-  }
-};
-
-const deleteOrderItem = async (id) => {
-  try {
-    const item = await db.OrderItem.findByPk(id);
-    if (!item) {
-      return { errCode: 1, errMessage: "OrderItem not found" };
-    }
-
-    await item.destroy();
-    return { errCode: 0, errMessage: "OrderItem deleted successfully" };
-  } catch (e) {
-    logger.error("Error deleteOrderItem:", e);
-    throw e;
-  }
-};
+const deleteOrderItem = async () => ({
+  errCode: 403,
+  statusCode: 403,
+  code: "FINANCIAL_RECORD_IMMUTABLE",
+  errMessage: "FINANCIAL_RECORD_IMMUTABLE",
+});
 
 const requestReturn = async (id, reason, user = null) => {
   try {
@@ -337,21 +291,21 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
     const NotificationService = require("../notification/NotificationService");
 
     if (isApprove) {
-      // 1. Restock kho đúng một lần (với row lock)
+      // 1. Restock kho đúng một lần (với row lock) + ghi InventoryLog
       const product = await db.Product.findByPk(item.productId, {
         transaction: t,
         lock: t.LOCK.UPDATE,
       });
+      const productBefore = product ? product.totalStock || 0 : 0;
+      const productAfter = productBefore + item.quantity;
       if (product) {
-        product.totalStock = (product.totalStock || 0) + item.quantity;
+        product.totalStock = productAfter;
         product.sold = Math.max(0, (product.sold || 0) - item.quantity);
-        const orderCreatedAt = order.createdAt ? new Date(order.createdAt) : null;
-        const fsStart = product.flashSaleStart ? new Date(product.flashSaleStart) : null;
         const wasFlashSaleOrder =
-          Number(product.flashSaleSold || 0) > 0 &&
-          (Boolean(product.isFlashSale) ||
-            (fsStart && orderCreatedAt && orderCreatedAt >= fsStart));
-        if (wasFlashSaleOrder) {
+          item.isFlashSale !== undefined && item.isFlashSale !== null
+            ? Boolean(item.isFlashSale)
+            : Number(product.flashSaleSold || 0) > 0 && Boolean(product.isFlashSale);
+        if (wasFlashSaleOrder && Number(product.flashSaleSold || 0) > 0) {
           product.flashSaleSold = Math.max(
             0,
             Number(product.flashSaleSold || 0) - item.quantity,
@@ -366,43 +320,41 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
           lock: t.LOCK.UPDATE,
         });
         if (variant) {
-          variant.stock = (variant.stock || 0) + item.quantity;
+          const variantBefore = variant.stock || 0;
+          const variantAfter = variantBefore + item.quantity;
+          variant.stock = variantAfter;
           await variant.save({ transaction: t });
-        }
-      }
 
-      // 2. Khấu trừ điểm thưởng nếu đơn đã từng cộng điểm (có LOCK.UPDATE + ghi LoyaltyTransaction)
-      const userToUpdate = await db.User.findByPk(order.userId, {
-        transaction: t,
-        lock: t.LOCK.UPDATE,
-      });
-      if (userToUpdate) {
-        const { calculateRankFromPoints } = require("../../utils/loyaltyHelper");
-        const pointsToDeduct = Math.floor(Number(item.subtotal) / 10000);
-        if (pointsToDeduct > 0) {
-          const prevPoints = Number(userToUpdate.points || 0);
-          const actualDeduct = Math.min(prevPoints, pointsToDeduct);
-          const newPoints = Math.max(0, prevPoints - actualDeduct);
-          const newRank = calculateRankFromPoints(newPoints);
-
-          await userToUpdate.update({ points: newPoints, rank: newRank }, { transaction: t });
-          if (actualDeduct > 0 && db.LoyaltyTransaction?.create) {
-            await db.LoyaltyTransaction.create(
+          if (db.InventoryLog?.create) {
+            await db.InventoryLog.create(
               {
-                userId: order.userId,
+                productId: item.productId,
+                variantId: variant.id,
                 orderId: order.id,
-                type: "adjust",
-                points: -actualDeduct,
-                balanceAfter: newPoints,
-                description: `Thu hoi diem do tra san pham ${item.productName} (#${order.orderCode})`,
+                changeAmount: item.quantity,
+                stockBefore: variantBefore,
+                stockAfter: variantAfter,
+                reason: "order_returned",
               },
               { transaction: t },
             );
           }
         }
+      } else if (product && db.InventoryLog?.create) {
+        await db.InventoryLog.create(
+          {
+            productId: item.productId,
+            variantId: null,
+            orderId: order.id,
+            changeAmount: item.quantity,
+            stockBefore: productBefore,
+            stockAfter: productAfter,
+            reason: "order_returned",
+          },
+          { transaction: t },
+        );
       }
 
-      // 3. Hoàn tiền nếu đơn hàng đã thanh toán (tính theo tỷ lệ voucher nếu có)
       const allItems = await db.OrderItem.findAll({
         where: { orderId: order.id },
         transaction: t,
@@ -416,7 +368,49 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
           : rawItemSubtotal;
       const refundAmount = Math.min(effectivePaidTotal, proportionalRefund);
 
+      const history = Array.isArray(order.confirmationHistory)
+        ? [...order.confirmationHistory]
+        : [];
+      const loyaltyWasAwarded = history.some(
+        (entry) => entry && entry.action === "loyalty_points_awarded",
+      );
+
+      // 2. Chỉ thu hồi điểm thưởng nếu đơn đã từng cộng điểm (tính theo tỷ lệ thực trả)
+      if (loyaltyWasAwarded && order.userId) {
+        const userToUpdate = await db.User.findByPk(order.userId, {
+          transaction: t,
+          lock: t.LOCK.UPDATE,
+        });
+        if (userToUpdate) {
+          const { calculateRankFromPoints } = require("../../utils/loyaltyHelper");
+          const pointsToDeduct = Math.floor(Number(refundAmount) / 10000);
+          if (pointsToDeduct > 0) {
+            const prevPoints = Number(userToUpdate.points || 0);
+            const actualDeduct = Math.min(prevPoints, pointsToDeduct);
+            const newPoints = Math.max(0, prevPoints - actualDeduct);
+            const newRank = calculateRankFromPoints(newPoints);
+
+            await userToUpdate.update({ points: newPoints, rank: newRank }, { transaction: t });
+            if (actualDeduct > 0 && db.LoyaltyTransaction?.create) {
+              await db.LoyaltyTransaction.create(
+                {
+                  userId: order.userId,
+                  orderId: order.id,
+                  type: "adjust",
+                  points: -actualDeduct,
+                  balanceAfter: newPoints,
+                  description: `Thu hoi diem do tra san pham ${item.productName} (#${order.orderCode})`,
+                },
+                { transaction: t },
+              );
+            }
+          }
+        }
+      }
+
+      // 3. Hoàn tiền nếu đơn hàng đã thanh toán (tính theo tỷ lệ voucher nếu có)
       let payment = null;
+      let refundAutoSucceeded = false;
       if (order.paymentStatus === "paid") {
         payment = await db.Payment.findOne({
           where: { orderId: order.id },
@@ -427,17 +421,18 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
         if (payment) {
           const method = (payment.method || order.paymentMethod || "").toLowerCase();
           const isOnlineMethod = ["momo", "paypal", "vnpay", "bank"].includes(method);
-          let refundSuccess = false;
 
           if (isOnlineMethod) {
             const PaymentService = require("./PaymentService");
             const refundResult = await PaymentService.executeRefund(order, payment, method, refundAmount);
             if (refundResult && refundResult.success) {
-              refundSuccess = true;
+              refundAutoSucceeded = true;
             }
+          } else {
+            refundAutoSucceeded = true;
           }
 
-          const refundNote = `[Refund] Hoàn tiền ${refundSuccess ? "tự động" : "ghi nhận"} ${Number(refundAmount).toLocaleString()}đ cho sản phẩm ${item.productName} (ID: ${item.id})`;
+          const refundNote = `[Refund] Hoàn tiền ${refundAutoSucceeded ? "tự động" : "chờ xử lý thủ công"} ${Number(refundAmount).toLocaleString()}đ cho sản phẩm ${item.productName} (ID: ${item.id})`;
           payment.note = payment.note ? `${payment.note}\n${refundNote}` : refundNote;
           await payment.save({ transaction: t });
         }
@@ -449,16 +444,71 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
       );
 
       if (allReturned) {
+        // Hoàn lượt voucher & điểm đã dùng khi toàn bộ đơn bị trả lại
+        if (order.voucherCode) {
+          const voucher = await db.Voucher.findOne({
+            where: { code: order.voucherCode },
+            transaction: t,
+            lock: t.LOCK.UPDATE,
+          });
+          if (voucher) {
+            voucher.usedCount = Math.max(0, (voucher.usedCount || 0) - 1);
+            await voucher.save({ transaction: t });
+          }
+          if (db.VoucherUsage?.update) {
+            await db.VoucherUsage.update(
+              { status: "cancelled" },
+              { where: { orderId: order.id }, transaction: t },
+            );
+          }
+        }
+
+        const alreadyRefundedPoints = history.some(
+          (entry) => entry && entry.action === "loyalty_points_refunded",
+        );
+        if (order.userId && Number(order.pointsUsed || 0) > 0 && !alreadyRefundedPoints) {
+          const userToRefund = await db.User.findByPk(order.userId, {
+            transaction: t,
+            lock: t.LOCK.UPDATE,
+          });
+          if (userToRefund) {
+            const { calculateRankFromPoints, getHigherRank } = require("../../utils/loyaltyHelper");
+            const refundedPts = Number(order.pointsUsed || 0);
+            const nextPts = Number(userToRefund.points || 0) + refundedPts;
+            const nextRank = getHigherRank(userToRefund.rank, calculateRankFromPoints(nextPts));
+            await userToRefund.update({ points: nextPts, rank: nextRank }, { transaction: t });
+            if (db.LoyaltyTransaction?.create) {
+              await db.LoyaltyTransaction.create(
+                {
+                  userId: order.userId,
+                  orderId: order.id,
+                  type: "adjust",
+                  points: refundedPts,
+                  balanceAfter: nextPts,
+                  description: `Hoan diem do tra toan bo don hang #${order.orderCode}`,
+                },
+                { transaction: t },
+              );
+            }
+            history.push({
+              action: "loyalty_points_refunded",
+              pointsRefunded: refundedPts,
+              date: new Date().toISOString(),
+              actor: "system",
+            });
+          }
+        }
+
         order.status = "cancelled";
         order.cancelReason = "Tất cả sản phẩm đã được trả lại.";
         if (order.paymentStatus === "paid") {
-          order.paymentStatus = "refunded";
+          const nextPayStatus = refundAutoSucceeded ? "refunded" : "refund_pending";
+          order.paymentStatus = nextPayStatus;
           if (payment) {
-            payment.status = "refunded";
+            payment.status = nextPayStatus;
             await payment.save({ transaction: t });
           }
         }
-        const history = Array.isArray(order.confirmationHistory) ? order.confirmationHistory : [];
         history.push({
           status: "cancelled",
           date: new Date().toISOString(),
@@ -466,6 +516,11 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
           action: adminNote || "Tất cả sản phẩm đã được trả lại.",
         });
         order.confirmationHistory = history;
+        await order.save({ transaction: t });
+      } else if (order.paymentStatus === "paid" && payment && !refundAutoSucceeded) {
+        payment.status = "refund_pending";
+        order.paymentStatus = "refund_pending";
+        await payment.save({ transaction: t });
         await order.save({ transaction: t });
       }
 

@@ -510,7 +510,16 @@ class SystemSettingService {
           ["createdAt", "ASC"],
         ],
       });
-      return { errCode: 0, data: settings };
+      const SECRET_KEY_RE = /(SECRET|TOKEN|PASSWORD|API_KEY|PRIVATE_KEY|WEBHOOK_KEY)/i;
+      const masked = settings.map((s) => {
+        const plain = typeof s.toJSON === "function" ? s.toJSON() : { ...s };
+        if (SECRET_KEY_RE.test(String(plain.key || "")) && plain.value) {
+          plain.value = "********";
+          plain.isMasked = true;
+        }
+        return plain;
+      });
+      return { errCode: 0, data: masked };
     } catch (error) {
       logger.error("[SystemSettingService] getAllSettings error:", error);
       return { errCode: 1, errMessage: error.message };

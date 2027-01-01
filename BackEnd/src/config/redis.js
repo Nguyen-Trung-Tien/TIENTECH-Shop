@@ -95,6 +95,23 @@ const setCacheNx = async (key, value, ttlSeconds = 30) => {
   }
 };
 
+const APP_CACHE_PATTERNS = [
+  "dashboard_*",
+  "admin_*",
+  "system:setting:*",
+  "system:settings:*",
+  "product:*",
+  "products_*",
+  "home_page_*",
+  "flash_sale_*",
+  "articles:*",
+  "smart_recs_*",
+  "categories_*",
+  "brands_*",
+  "vouchers_*",
+  "sitemap:*",
+];
+
 const flushAllCache = async () => {
   if (!isRedisConnected || !redisClient) {
     return {
@@ -104,20 +121,17 @@ const flushAllCache = async () => {
     };
   }
   try {
-    if (typeof redisClient.flushDb === "function") {
-      await redisClient.flushDb();
-    } else if (typeof redisClient.flushdb === "function") {
-      await redisClient.flushdb();
-    } else if (typeof redisClient.flushAll === "function") {
-      await redisClient.flushAll();
-    }
+    // SECURITY: Never call FLUSHDB/FLUSHALL on shared Redis — preserve JWT blacklist (blacklist:*),
+    // rate-limiter counters (rl:*), login lockouts (login:fail:*), idempotency keys, and cron locks (lock:*).
+    await Promise.all(APP_CACHE_PATTERNS.map((pattern) => deleteCacheByPattern(pattern)));
     return {
       success: true,
       redisConnected: true,
-      message: "Toàn bộ Redis Cache đã được dọn sạch thành công!",
+      clearedPatterns: APP_CACHE_PATTERNS,
+      message: "Cache ứng dụng trên Redis đã được dọn sạch an toàn (giữ nguyên phiên bảo mật & rate-limit).",
     };
   } catch (err) {
-    logger.error(`[Redis] flushAllCache error:`, err);
+    logger.error("[Redis] flushAllCache error:", err);
     return {
       success: false,
       redisConnected: isRedisConnected,

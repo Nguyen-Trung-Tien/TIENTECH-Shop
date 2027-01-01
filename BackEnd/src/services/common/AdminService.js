@@ -17,8 +17,34 @@ const calculateChange = (current, previous) => {
   return Math.round(((current - previous) / previous) * 100);
 };
 
-const getDashboardData = async (period) => {
-  const cacheKey = `dashboard_${period || "all"}`;
+const ALLOWED_DASHBOARD_PERIODS = new Set([
+  "today",
+  "7d",
+  "30d",
+  "week",
+  "month",
+  "year",
+  "all",
+]);
+
+const VALID_REVENUE_WHERE = {
+  status: { [Op.ne]: "cancelled" },
+  paymentStatus: { [Op.notIn]: ["refunded", "refund_pending"] },
+  [Op.or]: [
+    { paymentStatus: "paid" },
+    { status: { [Op.in]: ["delivered", "completed"] } },
+  ],
+};
+
+const sanitizeExcelCell = (value) => {
+  if (value === null || value === undefined) return "";
+  const str = String(value);
+  return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+};
+
+const getDashboardData = async (rawPeriod) => {
+  const period = ALLOWED_DASHBOARD_PERIODS.has(rawPeriod) ? rawPeriod : "all";
+  const cacheKey = `dashboard_${period}`;
   const cachedData = await getCache(cacheKey);
   if (cachedData) return cachedData;
 
@@ -37,7 +63,9 @@ const getDashboardData = async (period) => {
     const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
     const startOfThisWeek = new Date(now);
-    startOfThisWeek.setDate(now.getDate() - now.getDay() + 1);
+    const dayOfWeek = now.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    startOfThisWeek.setDate(now.getDate() + diffToMonday);
     startOfThisWeek.setHours(0, 0, 0, 0);
 
     const startOf7DaysAgo = new Date(startOfToday);
@@ -87,14 +115,14 @@ const getDashboardData = async (period) => {
       }),
       // Summary for current period
       db.Order.count({ where: { createdAt: { [Op.gte]: startDate } } }),
-      // 3. Doanh thu
+      // 3. Doanh thu (loại trừ đơn hủy & đơn đã/đang hoàn tiền, bao gồm completed)
       db.Order.sum("totalPrice", {
-        where: { [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }] },
+        where: VALID_REVENUE_WHERE,
       }),
       db.Order.sum("totalPrice", {
         where: {
+          ...VALID_REVENUE_WHERE,
           createdAt: { [Op.gte]: startDate },
-          [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }],
         },
       }),
       // 4. Người dùng
@@ -114,14 +142,14 @@ const getDashboardData = async (period) => {
       // Doanh thu tháng này vs tháng trước
       db.Order.sum("totalPrice", {
         where: {
+          ...VALID_REVENUE_WHERE,
           createdAt: { [Op.gte]: startOfThisMonth },
-          [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }],
         },
       }),
       db.Order.sum("totalPrice", {
         where: {
+          ...VALID_REVENUE_WHERE,
           createdAt: { [Op.gte]: startOfLastMonth, [Op.lt]: startOfThisMonth },
-          [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }],
         },
       }),
     ]);
@@ -150,8 +178,8 @@ const getDashboardData = async (period) => {
     const [dailyOrders, monthlyOrders] = await Promise.all([
       db.Order.findAll({
         where: {
+          ...VALID_REVENUE_WHERE,
           createdAt: { [Op.gte]: thirtyDaysAgo },
-          [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }],
         },
         attributes: [
           [db.sequelize.fn("DATE", db.sequelize.col("createdAt")), "dateKey"],
@@ -162,8 +190,8 @@ const getDashboardData = async (period) => {
       }),
       db.Order.findAll({
         where: {
+          ...VALID_REVENUE_WHERE,
           createdAt: { [Op.gte]: twelveMonthsAgo },
-          [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }],
         },
         attributes: [
           [
@@ -253,7 +281,10 @@ const getDashboardData = async (period) => {
             model: db.Order,
             as: "order",
             attributes: [],
-            where: { status: { [Op.ne]: "cancelled" } },
+            where: {
+              ...VALID_REVENUE_WHERE,
+              createdAt: { [Op.gte]: startDate },
+            },
             required: true,
           },
         ],
@@ -399,14 +430,12 @@ const getAdminCounters = async () => {
 const exportRevenueExcel = async () => {
   try {
     const orders = await db.Order.findAll({
-      where: {
-        [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }],
-      },
+      where: VALID_REVENUE_WHERE,
       include: [
         { model: db.User, as: "user", attributes: ["username", "email"] },
-        { model: db.OrderItem, as: "orderItems" },
       ],
       order: [["createdAt", "DESC"]],
+      limit: 5000,
     });
 
     const workbook = new ExcelJS.Workbook();
@@ -425,14 +454,14 @@ const exportRevenueExcel = async () => {
 
     orders.forEach((order) => {
       worksheet.addRow({
-        orderCode: order.orderCode,
+        orderCode: sanitizeExcelCell(order.orderCode),
         createdAt: order.createdAt.toLocaleString("vi-VN"),
-        customerName: order.receiverName || order.user?.username,
-        email: order.user?.email || "N/A",
-        totalPrice: order.totalPrice,
-        paymentMethod: order.paymentMethod,
-        paymentStatus: order.paymentStatus,
-        status: order.status,
+        customerName: sanitizeExcelCell(order.receiverName || order.user?.username),
+        email: sanitizeExcelCell(order.user?.email || "N/A"),
+        totalPrice: Number(order.totalPrice || 0),
+        paymentMethod: sanitizeExcelCell(order.paymentMethod),
+        paymentStatus: sanitizeExcelCell(order.paymentStatus),
+        status: sanitizeExcelCell(order.status),
       });
     });
 
@@ -447,7 +476,7 @@ const exportRevenueExcel = async () => {
   }
 };
 
-const globalSearch = async (query) => {
+const globalSearch = async (query, userRole = "admin") => {
   const q = (query || "").trim();
   const emptyResult = {
     products: [],
@@ -464,8 +493,11 @@ const globalSearch = async (query) => {
   };
   if (!q) return { errCode: 0, data: emptyResult };
 
-  const safeFindAll = (model, options) => {
-    if (!model || typeof model.findAll !== "function") {
+  const { hasPermission, PERMISSIONS } = require("../../config/rbac");
+  const can = (perm) => hasPermission(userRole, perm);
+
+  const safeFindAll = (model, options, allowed = true) => {
+    if (!allowed || !model || typeof model.findAll !== "function") {
       return Promise.resolve([]);
     }
     return model.findAll(options).catch((err) => {
@@ -487,147 +519,191 @@ const globalSearch = async (query) => {
     tickets,
     tradeIns,
   ] = await Promise.all([
-    db.Product.findAll({
-      where: {
-        [Op.or]: [
-          { name: { [Op.like]: `%${q}%` } },
-          { sku: { [Op.like]: `%${q}%` } },
-          { description: { [Op.like]: `%${q}%` } },
-        ],
-      },
-      attributes: ["id", "name", "sku", "basePrice", "totalStock", "sold"],
-      include: [
-        {
-          model: db.ProductImage,
-          as: "images",
-          attributes: ["imageUrl", "isPrimary"],
-          required: false,
+    safeFindAll(
+      db.Product,
+      {
+        where: {
+          [Op.or]: [
+            { name: { [Op.like]: `%${q}%` } },
+            { sku: { [Op.like]: `%${q}%` } },
+            { description: { [Op.like]: `%${q}%` } },
+          ],
         },
-      ],
-      limit: 10,
-    }),
-
-    db.Order.findAll({
-      where: {
-        [Op.or]: [
-          { orderCode: { [Op.like]: `%${q}%` } },
-          { receiverName: { [Op.like]: `%${q}%` } },
-          { receiverPhone: { [Op.like]: `%${q}%` } },
+        attributes: ["id", "name", "sku", "basePrice", "totalStock", "sold"],
+        include: [
+          {
+            model: db.ProductImage,
+            as: "images",
+            attributes: ["imageUrl", "isPrimary"],
+            required: false,
+          },
         ],
+        limit: 10,
       },
-      include: [
-        {
-          model: db.User,
-          as: "user",
-          attributes: ["username", "email", "phone"],
-          required: false,
+      can(PERMISSIONS.PRODUCTS_READ),
+    ),
+
+    safeFindAll(
+      db.Order,
+      {
+        where: {
+          [Op.or]: [
+            { orderCode: { [Op.like]: `%${q}%` } },
+            { receiverName: { [Op.like]: `%${q}%` } },
+            { receiverPhone: { [Op.like]: `%${q}%` } },
+          ],
         },
-      ],
-      attributes: ["id", "orderCode", "totalPrice", "status", "createdAt"],
-      limit: 5,
-    }),
-
-    db.User.findAll({
-      where: {
-        [Op.or]: [
-          { username: { [Op.like]: `%${q}%` } },
-          { email: { [Op.like]: `%${q}%` } },
-          { phone: { [Op.like]: `%${q}%` } },
+        include: [
+          {
+            model: db.User,
+            as: "user",
+            attributes: ["username", "email", "phone"],
+            required: false,
+          },
         ],
+        attributes: ["id", "orderCode", "totalPrice", "status", "createdAt"],
+        limit: 5,
       },
-      attributes: ["id", "username", "email", "phone", "role", "isActive"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.ORDERS_READ),
+    ),
 
-    safeFindAll(db.WarrantyRecord, {
-      where: { serialOrImei: { [Op.like]: `%${q}%` } },
-      attributes: ["id", "serialOrImei", "status", "orderId", "expiresAt"],
-      limit: 5,
-    }),
-
-    safeFindAll(db.Voucher, {
-      where: {
-        [Op.or]: [
-          { code: { [Op.like]: `%${q}%` } },
-          { name: { [Op.like]: `%${q}%` } },
-          { description: { [Op.like]: `%${q}%` } },
-        ],
+    safeFindAll(
+      db.User,
+      {
+        where: {
+          [Op.or]: [
+            { username: { [Op.like]: `%${q}%` } },
+            { email: { [Op.like]: `%${q}%` } },
+            { phone: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "username", "email", "phone", "role", "isActive"],
+        limit: 5,
       },
-      attributes: ["id", "code", "name", "type", "value", "isActive"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.USERS_READ),
+    ),
 
-    safeFindAll(db.Article, {
-      where: {
-        [Op.or]: [
-          { title: { [Op.like]: `%${q}%` } },
-          { slug: { [Op.like]: `%${q}%` } },
-          { summary: { [Op.like]: `%${q}%` } },
-        ],
+    safeFindAll(
+      db.WarrantyRecord,
+      {
+        where: { serialOrImei: { [Op.like]: `%${q}%` } },
+        attributes: ["id", "serialOrImei", "status", "orderId", "expiresAt"],
+        limit: 5,
       },
-      attributes: ["id", "title", "slug", "category", "status", "publishedAt"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.WARRANTY_READ),
+    ),
 
-    safeFindAll(db.Brand, {
-      where: {
-        [Op.or]: [
-          { name: { [Op.like]: `%${q}%` } },
-          { slug: { [Op.like]: `%${q}%` } },
-        ],
+    safeFindAll(
+      db.Voucher,
+      {
+        where: {
+          [Op.or]: [
+            { code: { [Op.like]: `%${q}%` } },
+            { name: { [Op.like]: `%${q}%` } },
+            { description: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "code", "name", "type", "value", "isActive"],
+        limit: 5,
       },
-      attributes: ["id", "name", "slug", "image"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.VOUCHERS_READ),
+    ),
 
-    safeFindAll(db.Category, {
-      where: {
-        [Op.or]: [
-          { name: { [Op.like]: `%${q}%` } },
-          { slug: { [Op.like]: `%${q}%` } },
-        ],
+    safeFindAll(
+      db.Article,
+      {
+        where: {
+          [Op.or]: [
+            { title: { [Op.like]: `%${q}%` } },
+            { slug: { [Op.like]: `%${q}%` } },
+            { summary: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "title", "slug", "category", "status", "publishedAt"],
+        limit: 5,
       },
-      attributes: ["id", "name", "slug", "image"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.ARTICLES_MANAGE),
+    ),
 
-    safeFindAll(db.OrderInvoice, {
-      where: {
-        [Op.or]: [
-          { companyName: { [Op.like]: `%${q}%` } },
-          { taxCode: { [Op.like]: `%${q}%` } },
-          { invoiceEmail: { [Op.like]: `%${q}%` } },
-        ],
+    safeFindAll(
+      db.Brand,
+      {
+        where: {
+          [Op.or]: [
+            { name: { [Op.like]: `%${q}%` } },
+            { slug: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "name", "slug", "image"],
+        limit: 5,
       },
-      attributes: ["id", "orderId", "companyName", "taxCode", "status"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.BRANDS_MANAGE),
+    ),
 
-    safeFindAll(db.ContactTicket, {
-      where: {
-        [Op.or]: [
-          { ticketCode: { [Op.like]: `%${q}%` } },
-          { name: { [Op.like]: `%${q}%` } },
-          { email: { [Op.like]: `%${q}%` } },
-          { subject: { [Op.like]: `%${q}%` } },
-        ],
+    safeFindAll(
+      db.Category,
+      {
+        where: {
+          [Op.or]: [
+            { name: { [Op.like]: `%${q}%` } },
+            { slug: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "name", "slug", "image"],
+        limit: 5,
       },
-      attributes: ["id", "ticketCode", "name", "email", "subject", "status"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.CATEGORIES_MANAGE),
+    ),
 
-    safeFindAll(db.TradeInRequest, {
-      where: {
-        [Op.or]: [
-          { requestCode: { [Op.like]: `%${q}%` } },
-          { customerName: { [Op.like]: `%${q}%` } },
-          { customerPhone: { [Op.like]: `%${q}%` } },
-          { deviceModel: { [Op.like]: `%${q}%` } },
-        ],
+    safeFindAll(
+      db.OrderInvoice,
+      {
+        where: {
+          [Op.or]: [
+            { companyName: { [Op.like]: `%${q}%` } },
+            { taxCode: { [Op.like]: `%${q}%` } },
+            { invoiceEmail: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "orderId", "companyName", "taxCode", "status"],
+        limit: 5,
       },
-      attributes: ["id", "requestCode", "customerName", "deviceModel", "status"],
-      limit: 5,
-    }),
+      can(PERMISSIONS.INVOICES_READ),
+    ),
+
+    safeFindAll(
+      db.ContactTicket,
+      {
+        where: {
+          [Op.or]: [
+            { ticketCode: { [Op.like]: `%${q}%` } },
+            { name: { [Op.like]: `%${q}%` } },
+            { email: { [Op.like]: `%${q}%` } },
+            { subject: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "ticketCode", "name", "email", "subject", "status"],
+        limit: 5,
+      },
+      can(PERMISSIONS.TICKETS_MANAGE),
+    ),
+
+    safeFindAll(
+      db.TradeInRequest,
+      {
+        where: {
+          [Op.or]: [
+            { requestCode: { [Op.like]: `%${q}%` } },
+            { customerName: { [Op.like]: `%${q}%` } },
+            { customerPhone: { [Op.like]: `%${q}%` } },
+            { deviceModel: { [Op.like]: `%${q}%` } },
+          ],
+        },
+        attributes: ["id", "requestCode", "customerName", "deviceModel", "status"],
+        limit: 5,
+      },
+      can(PERMISSIONS.TRADE_IN_READ),
+    ),
   ]);
 
   const formattedProducts = products.map((p) => {

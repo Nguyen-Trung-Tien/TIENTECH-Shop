@@ -9,7 +9,7 @@ const {
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
-const { uploadMutationLimiter } = require("../middleware/rateLimiter");
+const { uploadMutationLimiter, adminMutationLimiter } = require("../middleware/rateLimiter");
 const { brandCreateSchema, brandUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get("/get-all", setPublicCache(300, 60), BrandController.handleGetAllBrands);
@@ -40,6 +40,7 @@ router.delete(
   "/delete/:id",
   authenticateToken,
   authorizePermission(PERMISSIONS.BRANDS_MANAGE),
+  adminMutationLimiter,
   validate(idParamSchema),
   BrandController.handleDeleteBrand
 );

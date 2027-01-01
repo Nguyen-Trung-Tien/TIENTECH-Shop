@@ -617,11 +617,15 @@ const AdminOrderDetailModal = ({ order, isOpen, onClose, onOrderUpdated }) => {
                         {hist.reason ? ` - ${hist.reason}` : ""}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {hist.time
-                          ? formatDate(hist.time)
-                          : hist.by
-                            ? t("ordersUi.byUser", { by: hist.by })
-                            : ""}
+                        {hist.date || hist.timestamp || hist.time
+                          ? formatDate(hist.date || hist.timestamp || hist.time)
+                          : ""}
+                        {(hist.date || hist.timestamp || hist.time) && (hist.actor || hist.by)
+                          ? " • "
+                          : ""}
+                        {hist.actor || hist.by
+                          ? t("ordersUi.byUser", { by: hist.actor || hist.by })
+                          : ""}
                       </p>
                     </div>
                   ))}

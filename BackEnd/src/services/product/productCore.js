@@ -46,6 +46,21 @@ const createProduct = async (data, imageRecords = []) => {
     }
 
     productData.basePrice = Number(productData.basePrice || price || 0);
+    if (!Number.isFinite(productData.basePrice) || productData.basePrice < 0) {
+      await t.rollback();
+      return { errCode: 1, statusCode: 400, code: "INVALID_PRICE", errMessage: "INVALID_PRICE" };
+    }
+    const parsedDiscount = Number(productData.discount || 0);
+    if (!Number.isFinite(parsedDiscount) || parsedDiscount < 0 || parsedDiscount > 100) {
+      await t.rollback();
+      return { errCode: 1, statusCode: 400, code: "INVALID_DISCOUNT", errMessage: "INVALID_DISCOUNT" };
+    }
+    productData.discount = parsedDiscount;
+
+    if (typeof productData.description === "string") {
+      const { sanitizeHtmlServer } = require("../../utils/htmlSanitizer");
+      productData.description = sanitizeHtmlServer(productData.description);
+    }
 
     if (specifications) {
       productData.specifications =
@@ -53,13 +68,20 @@ const createProduct = async (data, imageRecords = []) => {
           ? JSON.parse(specifications)
           : specifications;
     }
-    
+
     if (productData.hasVariants && Array.isArray(variants) && variants.length > 0) {
-      productData.totalStock = variants.reduce((sum, v) => sum + Number(v.stock || 0), 0);
+      productData.totalStock = variants
+        .filter((v) => v.isActive !== false)
+        .reduce((sum, v) => sum + Math.max(0, Number(v.stock || 0)), 0);
     } else {
       productData.hasVariants = false;
       const rawStock = stock !== undefined ? stock : (totalStock !== undefined ? totalStock : (productData.totalStock !== undefined ? productData.totalStock : 0));
-      productData.totalStock = !isNaN(Number(rawStock)) ? Number(rawStock) : 0;
+      const parsedStock = Number(rawStock);
+      if (!Number.isFinite(parsedStock) || parsedStock < 0) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 400, code: "INVALID_STOCK", errMessage: "INVALID_STOCK" };
+      }
+      productData.totalStock = Math.floor(parsedStock);
     }
 
     // Xóa các trường rỗng không hợp lệ đối với kiểu dữ liệu trong DB
@@ -68,6 +90,29 @@ const createProduct = async (data, imageRecords = []) => {
     if (productData.flashSaleStart === "") delete productData.flashSaleStart;
     if (productData.flashSaleEnd === "") delete productData.flashSaleEnd;
     if (productData.flashSalePrice === "" || isNaN(productData.flashSalePrice)) delete productData.flashSalePrice;
+    if (productData.flashSaleStock === "" || isNaN(productData.flashSaleStock)) delete productData.flashSaleStock;
+    if (productData.flashSaleMaxPerUser === "" || isNaN(productData.flashSaleMaxPerUser)) delete productData.flashSaleMaxPerUser;
+
+    const isFsCreate =
+      productData.isFlashSale === true ||
+      productData.isFlashSale === "true" ||
+      productData.isFlashSale === 1 ||
+      productData.isFlashSale === "1";
+    if (isFsCreate) {
+      const fsPrice = Number(productData.flashSalePrice);
+      if (!Number.isFinite(fsPrice) || fsPrice <= 0 || (productData.basePrice > 0 && fsPrice >= productData.basePrice)) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 400, code: "INVALID_FLASH_SALE_PRICE", errMessage: "INVALID_FLASH_SALE_PRICE" };
+      }
+      if (!productData.flashSaleStart || !productData.flashSaleEnd || new Date(productData.flashSaleStart) >= new Date(productData.flashSaleEnd)) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 400, code: "INVALID_FLASH_SALE_DATES", errMessage: "INVALID_FLASH_SALE_DATES" };
+      }
+      if (productData.flashSaleStock != null && Number(productData.flashSaleStock) > productData.totalStock) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 400, code: "FLASH_SALE_STOCK_EXCEEDS_TOTAL", errMessage: "FLASH_SALE_STOCK_EXCEEDS_TOTAL" };
+      }
+    }
 
     const product = await db.Product.create(productData, { transaction: t });
 
@@ -196,6 +241,61 @@ const updateProduct = async (id, data, imageRecords = []) => {
     }
     const updatedData = sanitizeProductUpdateData(data);
 
+    if (typeof updatedData.description === "string") {
+      const { sanitizeHtmlServer } = require("../../utils/htmlSanitizer");
+      updatedData.description = sanitizeHtmlServer(updatedData.description);
+    }
+
+    // Validate numeric & Flash Sale invariants on update
+    const effectiveBasePrice =
+      updatedData.basePrice !== undefined ? Number(updatedData.basePrice) : Number(product.basePrice || 0);
+    if (!Number.isFinite(effectiveBasePrice) || effectiveBasePrice < 0) {
+      await t.rollback();
+      return { errCode: 1, statusCode: 400, code: "INVALID_PRICE", errMessage: "INVALID_PRICE" };
+    }
+    if (
+      updatedData.discount !== undefined &&
+      (!Number.isFinite(updatedData.discount) || updatedData.discount < 0 || updatedData.discount > 100)
+    ) {
+      await t.rollback();
+      return { errCode: 1, statusCode: 400, code: "INVALID_DISCOUNT", errMessage: "INVALID_DISCOUNT" };
+    }
+
+    const effectiveIsFs =
+      updatedData.isFlashSale !== undefined
+        ? updatedData.isFlashSale === true ||
+          updatedData.isFlashSale === "true" ||
+          updatedData.isFlashSale === 1 ||
+          updatedData.isFlashSale === "1"
+        : Boolean(product.isFlashSale);
+    const effectiveFsStart =
+      updatedData.flashSaleStart !== undefined ? updatedData.flashSaleStart : product.flashSaleStart;
+    const effectiveFsEnd =
+      updatedData.flashSaleEnd !== undefined ? updatedData.flashSaleEnd : product.flashSaleEnd;
+    const effectiveFsPrice =
+      updatedData.flashSalePrice !== undefined ? updatedData.flashSalePrice : product.flashSalePrice;
+
+    if (effectiveIsFs) {
+      const fsPriceNum = Number(effectiveFsPrice);
+      if (!Number.isFinite(fsPriceNum) || fsPriceNum <= 0 || (effectiveBasePrice > 0 && fsPriceNum >= effectiveBasePrice)) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 400, code: "INVALID_FLASH_SALE_PRICE", errMessage: "INVALID_FLASH_SALE_PRICE" };
+      }
+      if (!effectiveFsStart || !effectiveFsEnd || new Date(effectiveFsStart) >= new Date(effectiveFsEnd)) {
+        await t.rollback();
+        return { errCode: 1, statusCode: 400, code: "INVALID_FLASH_SALE_DATES", errMessage: "INVALID_FLASH_SALE_DATES" };
+      }
+    }
+
+    // Reset flashSaleSold when turning off Flash Sale or scheduling a new campaign window
+    const prevStartMs = product.flashSaleStart ? new Date(product.flashSaleStart).getTime() : null;
+    const nextStartMs = effectiveFsStart ? new Date(effectiveFsStart).getTime() : null;
+    const prevEndMs = product.flashSaleEnd ? new Date(product.flashSaleEnd).getTime() : null;
+    const nextEndMs = effectiveFsEnd ? new Date(effectiveFsEnd).getTime() : null;
+    if (!effectiveIsFs || (prevStartMs !== nextStartMs) || (prevEndMs !== nextEndMs)) {
+      updatedData.flashSaleSold = 0;
+    }
+
     if (
       updatedData.name &&
       updatedData.name !== product.name &&
@@ -274,13 +374,50 @@ const updateProduct = async (id, data, imageRecords = []) => {
           .filter((v) => v.id)
           .map((v) => v.id);
 
-        await db.ProductVariant.destroy({
+        const variantsToRemove = await db.ProductVariant.findAll({
           where: {
             productId: id,
             id: { [Op.notIn]: incomingVariantIds },
           },
+          attributes: ["id"],
           transaction: t,
         });
+        const removeIds = variantsToRemove.map((v) => v.id);
+        if (removeIds.length > 0) {
+          const activeOrderRef = await db.OrderItem.count({
+            where: { variantId: { [Op.in]: removeIds } },
+            include: [
+              {
+                model: db.Order,
+                as: "order",
+                attributes: [],
+                where: {
+                  status: {
+                    [Op.in]: ["pending", "confirmed", "processing", "shipping", "shipped", "cancel_requested"],
+                  },
+                },
+                required: true,
+              },
+            ],
+            transaction: t,
+          });
+          if (activeOrderRef > 0) {
+            await t.rollback();
+            return {
+              errCode: 409,
+              statusCode: 409,
+              code: "VARIANT_IN_ACTIVE_ORDER",
+              errMessage: "VARIANT_IN_ACTIVE_ORDER",
+            };
+          }
+          await db.VariantAttributeValue.destroy({ where: { variantId: { [Op.in]: removeIds } }, transaction: t });
+          await db.ProductImage.update({ variantId: null }, { where: { variantId: { [Op.in]: removeIds } }, transaction: t });
+          await db.CartItem.destroy({ where: { variantId: { [Op.in]: removeIds } }, transaction: t });
+          await db.ProductVariant.destroy({
+            where: { id: { [Op.in]: removeIds } },
+            transaction: t,
+          });
+        }
 
         for (const vData of data.variants) {
           if (vData.id) {
@@ -295,7 +432,7 @@ const updateProduct = async (id, data, imageRecords = []) => {
       }
 
       const finalTotalStock = await db.ProductVariant.sum("stock", {
-        where: { productId: id },
+        where: { productId: id, isActive: true },
         transaction: t,
       });
 

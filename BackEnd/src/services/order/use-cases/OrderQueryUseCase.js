@@ -218,10 +218,10 @@ const getOrderById = async (id, currentUser = null) => {
     }
 
     // SECURITY: Prevent IDOR - customers can only view their own orders
+    const { hasPermission, PERMISSIONS } = require("../../../config/rbac");
     if (
       currentUser &&
-      currentUser.role !== "admin" &&
-      currentUser.role !== "root" &&
+      !hasPermission(currentUser.role, PERMISSIONS.ORDERS_READ) &&
       String(order.userId) !== String(currentUser.id)
     ) {
       return {

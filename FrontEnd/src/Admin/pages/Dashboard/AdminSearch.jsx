@@ -334,7 +334,19 @@ const AdminSearch = () => {
 
   // Main results query (synced to URL ?q=)
   const {
-    data: results = { products: [], orders: [], users: [] },
+    data: results = {
+      products: [],
+      orders: [],
+      users: [],
+      warranties: [],
+      vouchers: [],
+      articles: [],
+      brands: [],
+      categories: [],
+      invoices: [],
+      tickets: [],
+      tradeIns: [],
+    },
     isLoading: loading,
     isError,
     refetch,
@@ -349,6 +361,14 @@ const AdminSearch = () => {
           products: res.data?.products || [],
           orders: res.data?.orders || [],
           users: res.data?.users || [],
+          warranties: res.data?.warranties || [],
+          vouchers: res.data?.vouchers || [],
+          articles: res.data?.articles || [],
+          brands: res.data?.brands || [],
+          categories: res.data?.categories || [],
+          invoices: res.data?.invoices || [],
+          tickets: res.data?.tickets || [],
+          tradeIns: res.data?.tradeIns || [],
         };
       }
       throw new Error(res?.errMessage || "ADMIN_SEARCH_FAILED");

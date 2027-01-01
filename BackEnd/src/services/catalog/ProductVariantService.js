@@ -5,7 +5,7 @@ const AttributeService = require("./AttributeService");
 const getVariantsByProductId = async (productId) => {
   try {
     const variants = await db.ProductVariant.findAll({
-      where: { productId },
+      where: { productId, isActive: true },
       include: [
         { model: db.ProductImage, as: "images", attributes: ["id", "imageUrl", "isPrimary"] },
         { 
@@ -189,6 +189,34 @@ const deleteVariant = async (id) => {
     }
     const productId = variant.productId;
 
+    // INTEGRITY: Prevent deleting a variant that belongs to active/in-flight orders
+    const activeOrderCount = await db.OrderItem.count({
+      where: { variantId: numericId },
+      include: [
+        {
+          model: db.Order,
+          as: "order",
+          attributes: [],
+          where: {
+            status: {
+              [db.Sequelize.Op.in]: ["pending", "confirmed", "processing", "shipping", "shipped", "cancel_requested"],
+            },
+          },
+          required: true,
+        },
+      ],
+      transaction: t,
+    });
+    if (activeOrderCount > 0) {
+      await t.rollback();
+      return {
+        errCode: 409,
+        statusCode: 409,
+        code: "VARIANT_IN_ACTIVE_ORDER",
+        errMessage: "VARIANT_IN_ACTIVE_ORDER",
+      };
+    }
+
     // Delete associated junction rows and detach images/cart items to prevent FK error
     await db.VariantAttributeValue.destroy({ where: { variantId: numericId }, transaction: t });
     await db.ProductImage.update({ variantId: null }, { where: { variantId: numericId }, transaction: t });
@@ -200,6 +228,8 @@ const deleteVariant = async (id) => {
     await updateProductTotalStock(productId, t);
 
     await t.commit();
+    const { clearProductCache } = require("../product/productHelper");
+    clearProductCache().catch(() => {});
     return { errCode: 0, errMessage: "Variant deleted" };
   } catch (e) {
     if (t && !t.finished) await t.rollback();

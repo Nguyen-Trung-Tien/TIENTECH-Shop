@@ -1,9 +1,9 @@
 const VALID_ORDER_TRANSITIONS = {
-  pending: ["confirmed", "processing", "shipping", "shipped", "cancelled"],
+  pending: ["confirmed", "processing", "cancelled"],
   confirmed: ["processing", "shipping", "shipped", "cancel_requested", "cancelled"],
   processing: ["shipping", "shipped", "cancel_requested", "cancelled"],
-  shipping: ["delivered", "completed", "cancel_requested"],
-  shipped: ["delivered", "completed", "cancel_requested"],
+  shipping: ["delivered", "cancel_requested"],
+  shipped: ["delivered", "cancel_requested"],
   delivered: ["completed"],
   cancel_requested: ["cancelled", "confirmed", "processing", "shipping", "shipped"],
   completed: [],

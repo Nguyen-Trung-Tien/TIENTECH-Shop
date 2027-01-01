@@ -272,6 +272,14 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
 
     const extractedOptsFromProduct = extractOptionsFromVariants(initialVariantsList);
 
+    const toLocalDateTimeInput = (value) => {
+      if (!value) return "";
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+
     setFormData({
       name: product.name || "",
       sku: product.sku || "",
@@ -285,12 +293,11 @@ export const useProductForm = ({ editProduct, onSuccess, onClose }) => {
       hasVariants: Boolean(product.hasVariants),
       isFlashSale: product.isFlashSale ?? false,
       flashSalePrice: product.flashSalePrice || "",
-      flashSaleStart: product.flashSaleStart
-        ? new Date(product.flashSaleStart).toISOString().slice(0, 16)
-        : "",
-      flashSaleEnd: product.flashSaleEnd
-        ? new Date(product.flashSaleEnd).toISOString().slice(0, 16)
-        : "",
+      flashSaleStart: toLocalDateTimeInput(product.flashSaleStart),
+      flashSaleEnd: toLocalDateTimeInput(product.flashSaleEnd),
+      flashSaleStock: product.flashSaleStock != null ? String(product.flashSaleStock) : "",
+      flashSaleMaxPerUser: product.flashSaleMaxPerUser != null ? String(product.flashSaleMaxPerUser) : "",
+      flashSaleSold: product.flashSaleSold != null ? Number(product.flashSaleSold) : 0,
       attributes: mergedAttrs,
       specifications: legacySpecs,
       options: extractedOptsFromProduct.length > 0 ? extractedOptsFromProduct : parsedOptions,

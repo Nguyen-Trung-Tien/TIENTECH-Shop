@@ -71,7 +71,12 @@ const getRevenueForecast = async () => {
     const monthlyOrders = await db.Order.findAll({
       where: {
         createdAt: { [Op.gte]: twelveMonthsAgo },
-        [Op.or]: [{ paymentStatus: "paid" }, { status: "delivered" }],
+        status: { [Op.ne]: "cancelled" },
+        paymentStatus: { [Op.notIn]: ["refunded", "refund_pending"] },
+        [Op.or]: [
+          { paymentStatus: "paid" },
+          { status: { [Op.in]: ["delivered", "completed"] } },
+        ],
       },
       attributes: [
         [

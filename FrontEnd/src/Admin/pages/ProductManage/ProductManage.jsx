@@ -158,16 +158,21 @@ const ProductManage = () => {
     if (editId) navigate("/admin/products");
   }, [modal, resetForm, editId, navigate]);
 
+  const { data: editProductData } = useQuery({
+    queryKey: ["admin", "product-edit", editId],
+    enabled: Boolean(editId),
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const res = await getOneProductApi(editId);
+      return res?.errCode === 0 ? (res.product || res.data) : null;
+    },
+  });
+
   useEffect(() => {
-    if (editId) {
-      getOneProductApi(editId)
-        .then((res) => {
-          const fetchedProduct = res?.errCode === 0 ? (res.product || res.data) : null;
-          if (fetchedProduct) handleShowModal(fetchedProduct);
-        })
-        .catch(() => {});
+    if (editId && editProductData) {
+      handleShowModal(editProductData);
     }
-  }, [editId, handleShowModal]);
+  }, [editId, editProductData, handleShowModal]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

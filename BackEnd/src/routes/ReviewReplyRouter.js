@@ -5,6 +5,7 @@ const {
   authenticateToken,
   authorizeRole,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { checkResourceOwnership } = require("../middleware/ownershipMiddleware");
 const { reviewReplySchema, idParamSchema } = require("../utils/zodSchemas");
@@ -24,7 +25,9 @@ router.delete(
   authenticateToken,
   authorizeRole(["admin", "customer"]),
   validate(idParamSchema),
-  checkResourceOwnership("ReviewReply", "id", "userId"),
+  checkResourceOwnership("ReviewReply", "id", "userId", {
+    bypassPermission: PERMISSIONS.REVIEWS_MANAGE,
+  }),
   ReviewReplyController.handleDeleteReply
 );
 

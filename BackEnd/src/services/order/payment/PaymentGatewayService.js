@@ -285,7 +285,8 @@ const capturePaypalCheckoutOrder = async ({ orderId, paypalOrderId }, user = nul
     return { errCode: 3, statusCode: 404, errMessage: "Không tìm thấy đơn hàng." };
   }
 
-  const isElevated = ["admin", "root"].includes(user.role);
+  const { hasPermission, PERMISSIONS } = require("../../../config/rbac");
+  const isElevated = hasPermission(user.role, PERMISSIONS.PAYMENTS_MANAGE);
   if (!isElevated && String(order.userId) !== String(user.id)) {
     return {
       errCode: 403,

@@ -85,6 +85,18 @@ class WarrantyService {
       };
     }
 
+    const existingForItem = await db.WarrantyRecord.count({
+      where: { orderItemId: orderItem.id },
+    });
+    if (existingForItem >= Number(orderItem.quantity || 1)) {
+      return {
+        errCode: 409,
+        statusCode: 409,
+        code: "WARRANTY_QUANTITY_EXCEEDED",
+        errMessage: "WARRANTY_QUANTITY_EXCEEDED",
+      };
+    }
+
     const activatedAt = new Date();
     const expiresAt = new Date(activatedAt);
     expiresAt.setMonth(expiresAt.getMonth() + Number(warrantyMonths || 12));
@@ -231,6 +243,35 @@ class WarrantyService {
       return { errCode: 1, statusCode: 400, code: "VALIDATION_ERROR", details: [{ field: "note", issue: "REQUIRED" }], errMessage: "WARRANTY_VOID_REASON_REQUIRED" };
     }
 
+    const VALID_WARRANTY_TRANSITIONS = {
+      active: new Set(["active", "in_repair", "replaced", "void", "expired"]),
+      in_repair: new Set(["in_repair", "active", "replaced", "void"]),
+      expired: new Set([]),
+      void: new Set([]),
+      replaced: new Set([]),
+    };
+    const allowedNext = VALID_WARRANTY_TRANSITIONS[record.status] || new Set();
+    if (!allowedNext.has(targetStatus)) {
+      return {
+        errCode: 409,
+        statusCode: 409,
+        code: "WARRANTY_INVALID_TRANSITION",
+        errMessage: "WARRANTY_INVALID_TRANSITION",
+      };
+    }
+    if (
+      ["in_repair", "replaced"].includes(targetStatus) &&
+      record.expiresAt &&
+      new Date(record.expiresAt) < new Date()
+    ) {
+      return {
+        errCode: 409,
+        statusCode: 409,
+        code: "WARRANTY_EXPIRED",
+        errMessage: "WARRANTY_EXPIRED",
+      };
+    }
+
     const history = Array.isArray(record.claimHistory) ? [...record.claimHistory] : [];
     const entry = {
       action: targetStatus,
@@ -239,7 +280,12 @@ class WarrantyService {
       at: new Date().toISOString(),
     };
     if (targetStatus === "replaced" && replacementSerial && String(replacementSerial).trim()) {
-      entry.replacementSerial = String(replacementSerial).trim().toUpperCase();
+      const normalizedRepl = String(replacementSerial).trim().toUpperCase();
+      const dupSerial = await db.WarrantyRecord.findOne({ where: { serialOrImei: normalizedRepl } });
+      if (dupSerial) {
+        return { errCode: 409, statusCode: 409, code: "WARRANTY_SERIAL_EXISTS", errMessage: "WARRANTY_SERIAL_EXISTS" };
+      }
+      entry.replacementSerial = normalizedRepl;
     }
     history.push(entry);
 
@@ -340,8 +386,11 @@ class WarrantyService {
     if (String(record.userId) !== String(userId)) {
       return { errCode: 403, statusCode: 403, code: "FORBIDDEN_RESOURCE_ACCESS", errMessage: "FORBIDDEN" };
     }
-    if (["expired", "void", "replaced"].includes(record.status)) {
+    if (["expired", "void", "replaced", "in_repair"].includes(record.status)) {
       return { errCode: 1, statusCode: 409, code: "WARRANTY_NOT_ELIGIBLE", errMessage: "WARRANTY_NOT_ELIGIBLE" };
+    }
+    if (record.expiresAt && new Date(record.expiresAt) < new Date()) {
+      return { errCode: 1, statusCode: 409, code: "WARRANTY_EXPIRED", errMessage: "WARRANTY_EXPIRED" };
     }
 
     const history = Array.isArray(record.claimHistory) ? [...record.claimHistory] : [];

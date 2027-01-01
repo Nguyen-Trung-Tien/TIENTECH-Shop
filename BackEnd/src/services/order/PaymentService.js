@@ -128,6 +128,7 @@ const updatePayment = async (orderId, data) => {
     const statusMap = {
       paid: "completed",
       refunded: "refunded",
+      refund_pending: "refund_pending",
       unpaid: "pending",
     };
     const paymentStatus = statusMap[data.paymentStatus] || "pending";
@@ -136,12 +137,45 @@ const updatePayment = async (orderId, data) => {
       await t.rollback();
       return {
         errCode: 400,
+        statusCode: 400,
         code: "ORDER_INVALID_TRANSITION",
-        errMessage: "Cannot mark a cancelled order as paid",
+        errMessage: "ORDER_INVALID_TRANSITION",
       };
     }
 
-    if (paymentStatus === "refunded") {
+    // SECURITY: Prevent illegal status regressions (e.g. completed/refunded -> pending, or double-refund)
+    if (payment) {
+      if (payment.status === "refunded" && paymentStatus !== "refunded") {
+        await t.rollback();
+        return {
+          errCode: 400,
+          statusCode: 400,
+          code: "PAYMENT_INVALID_TRANSITION",
+          errMessage: "PAYMENT_INVALID_TRANSITION",
+        };
+      }
+      if (payment.status === "completed" && paymentStatus === "pending") {
+        await t.rollback();
+        return {
+          errCode: 400,
+          statusCode: 400,
+          code: "PAYMENT_INVALID_TRANSITION",
+          errMessage: "PAYMENT_INVALID_TRANSITION",
+        };
+      }
+      if (paymentStatus === "refunded" && !["completed", "refund_pending"].includes(payment.status)) {
+        await t.rollback();
+        return {
+          errCode: 400,
+          statusCode: 400,
+          code: "PAYMENT_INVALID_TRANSITION",
+          errMessage: "PAYMENT_INVALID_TRANSITION",
+        };
+      }
+    }
+
+    let resolvedPaymentStatus = paymentStatus;
+    if (paymentStatus === "refunded" && (!payment || payment.status === "completed")) {
       const method = order.paymentMethod?.toLowerCase();
       const isOnlineMethod = ["momo", "paypal", "vnpay", "bank"].includes(
         method
@@ -150,11 +184,17 @@ const updatePayment = async (orderId, data) => {
       if (isOnlineMethod) {
         const refundResult = await executeRefund(order, payment, method);
         if (!refundResult.success) {
-          await t.rollback();
-          return {
-            errCode: 3,
-            errMessage: `Refund failed: ${refundResult.message}`,
-          };
+          if (refundResult.pendingManual) {
+            resolvedPaymentStatus = "refund_pending";
+          } else {
+            await t.rollback();
+            return {
+              errCode: 3,
+              statusCode: 502,
+              code: "PAYMENT_REFUND_FAILED",
+              errMessage: `Refund failed: ${refundResult.message}`,
+            };
+          }
         }
       }
     }
@@ -163,23 +203,27 @@ const updatePayment = async (orderId, data) => {
       payment = await db.Payment.create(
         {
           orderId,
-          userId: data.userId || order.userId,
-          amount: data.amount || order.totalPrice,
-          method: data.method || order.paymentMethod || "cod",
-          status: paymentStatus,
+          userId: order.userId,
+          amount: order.totalPrice,
+          method: order.paymentMethod || "cod",
+          status: resolvedPaymentStatus,
           transactionId: data.transactionId || `DH${Date.now()}${orderId}`,
           note: data.note || "",
         },
         { transaction: t }
       );
     } else {
+      // SECURITY: Never overwrite financial amount/method/transactionId once completed/refunded
+      const isImmutableLedger = ["completed", "refunded", "refund_pending"].includes(payment.status);
       await payment.update(
         {
-          amount: data.amount || payment.amount,
-          method: data.method || payment.method,
-          status: paymentStatus,
-          transactionId: data.transactionId || payment.transactionId,
-          note: data.note || payment.note,
+          status: resolvedPaymentStatus,
+          ...(isImmutableLedger
+            ? {}
+            : {
+                transactionId: data.transactionId || payment.transactionId,
+              }),
+          note: data.note !== undefined ? data.note : payment.note,
         },
         { transaction: t }
       );
@@ -188,11 +232,12 @@ const updatePayment = async (orderId, data) => {
     const orderStatusMap = {
       completed: "paid",
       refunded: "refunded",
+      refund_pending: "refund_pending",
       pending: "unpaid",
     };
     await order.update(
       {
-        paymentStatus: orderStatusMap[paymentStatus] || "unpaid",
+        paymentStatus: orderStatusMap[resolvedPaymentStatus] || "unpaid",
       },
       { transaction: t }
     );
@@ -224,7 +269,18 @@ const updatePayment = async (orderId, data) => {
 const deletePayment = async (id) => {
   try {
     const payment = await db.Payment.findByPk(id);
-    if (!payment) return { errCode: 1, errMessage: "Payment not found" };
+    if (!payment) {
+      return { errCode: 1, statusCode: 404, code: "PAYMENT_NOT_FOUND", errMessage: "PAYMENT_NOT_FOUND" };
+    }
+    // SECURITY: Financial ledger records (completed/refund_pending/refunded) are strictly immutable.
+    if (["completed", "refund_pending", "refunded"].includes(payment.status)) {
+      return {
+        errCode: 403,
+        statusCode: 403,
+        code: "FINANCIAL_RECORD_IMMUTABLE",
+        errMessage: "FINANCIAL_RECORD_IMMUTABLE",
+      };
+    }
     await payment.destroy();
     return { errCode: 0, errMessage: "Payment deleted successfully" };
   } catch (e) {

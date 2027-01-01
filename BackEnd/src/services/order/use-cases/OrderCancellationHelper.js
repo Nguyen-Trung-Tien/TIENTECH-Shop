@@ -108,6 +108,11 @@ const syncOrderCancellationSideEffects = async (
     });
 
     for (const item of sortedOrderItems) {
+      // INTEGRITY: Skip items that were already returned & restocked to prevent double-restock
+      if (["approved", "completed"].includes(item.returnStatus)) {
+        continue;
+      }
+
       const product = await db.Product.findByPk(item.productId, {
         transaction: t,
         lock: t.LOCK.UPDATE,
@@ -117,13 +122,11 @@ const syncOrderCancellationSideEffects = async (
       if (product) {
         product.totalStock = productAfter;
         product.sold = Math.max(0, (product.sold || 0) - item.quantity);
-        const orderCreatedAt = order.createdAt ? new Date(order.createdAt) : null;
-        const fsStart = product.flashSaleStart ? new Date(product.flashSaleStart) : null;
         const wasFlashSaleOrder =
-          Number(product.flashSaleSold || 0) > 0 &&
-          (Boolean(product.isFlashSale) ||
-            (fsStart && orderCreatedAt && orderCreatedAt >= fsStart));
-        if (wasFlashSaleOrder) {
+          item.isFlashSale !== undefined && item.isFlashSale !== null
+            ? Boolean(item.isFlashSale)
+            : Number(product.flashSaleSold || 0) > 0 && Boolean(product.isFlashSale);
+        if (wasFlashSaleOrder && Number(product.flashSaleSold || 0) > 0) {
           product.flashSaleSold = Math.max(
             0,
             Number(product.flashSaleSold || 0) - item.quantity,
@@ -264,7 +267,10 @@ const syncOrderCancellationSideEffects = async (
             refundRes.errMessage || "Hoàn tiền đơn hàng thất bại.",
           );
         }
-        order.paymentStatus = "refunded";
+        order.paymentStatus =
+          refundRes?.data?.status === "refund_pending"
+            ? "refund_pending"
+            : "refunded";
         await order.save({ transaction: t });
       }
     }

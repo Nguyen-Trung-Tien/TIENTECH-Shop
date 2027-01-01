@@ -127,7 +127,7 @@ const Categories = () => {
     data.append("name", formData.name);
     data.append("description", formData.description || "");
     data.append("slug", generateSlug(formData.name));
-    if (formData.parentId) data.append("parentId", formData.parentId);
+    data.append("parentId", formData.parentId ? String(formData.parentId) : "");
     if (formData.imageFile) data.append("image", formData.imageFile);
 
     await handleSave(data);

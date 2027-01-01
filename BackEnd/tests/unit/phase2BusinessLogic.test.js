@@ -525,7 +525,9 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
           include: expect.arrayContaining([
             expect.objectContaining({
               as: "order",
-              where: { status: { [Op.ne]: "cancelled" } },
+              where: expect.objectContaining({
+                status: { [Op.ne]: "cancelled" },
+              }),
             }),
           ]),
         })

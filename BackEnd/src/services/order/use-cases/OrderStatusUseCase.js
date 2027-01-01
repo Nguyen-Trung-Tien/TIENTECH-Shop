@@ -250,46 +250,64 @@ const updateOrderStatus = async (
       ? [...order.confirmationHistory]
       : [];
 
-    // When order is delivered or completed, ensure payment status is paid & award loyalty points once
+    // When order is delivered or completed:
+    // - Online prepaid orders MUST already be paid before delivery/completion.
+    // - COD orders collect cash on delivery, so mark paymentStatus = "paid" & complete Payment.
     if (["delivered", "completed"].includes(status)) {
-      order.paymentStatus = "paid";
+      const paymentMethod = String(order.paymentMethod || "cod").toLowerCase();
+      if (paymentMethod !== "cod" && order.paymentStatus !== "paid") {
+        await t.rollback();
+        return {
+          errCode: 400,
+          statusCode: 400,
+          code: "ORDER_PAYMENT_REQUIRED",
+          errMessage: "ORDER_PAYMENT_REQUIRED",
+        };
+      }
+
+      if (paymentMethod === "cod") {
+        order.paymentStatus = "paid";
+      }
       if (!order.deliveredAt) {
         order.deliveredAt = new Date();
       }
 
-      const existingPayment = await db.Payment.findOne({
-        where: { orderId: order.id },
-        transaction: t,
-      });
+      if (paymentMethod === "cod") {
+        const existingPayment = await db.Payment.findOne({
+          where: { orderId: order.id },
+          transaction: t,
+          lock: t.LOCK.UPDATE,
+        });
 
-      if (existingPayment) {
-        await existingPayment.update(
-          {
-            status: "completed",
-            transactionId:
-              existingPayment.transactionId ||
-              (order.orderCode
+        if (existingPayment) {
+          await existingPayment.update(
+            {
+              status: "completed",
+              transactionId:
+                existingPayment.transactionId ||
+                (order.orderCode
+                  ? `DH${order.orderCode.replace(/^#?ORD/i, "")}`
+                  : `DH${Date.now()}${order.id}`),
+              paymentDate: existingPayment.paymentDate || new Date(),
+            },
+            { transaction: t },
+          );
+        } else {
+          await db.Payment.create(
+            {
+              orderId: order.id,
+              userId: order.userId,
+              amount: order.totalPrice,
+              method: "cod",
+              status: "completed",
+              transactionId: order.orderCode
                 ? `DH${order.orderCode.replace(/^#?ORD/i, "")}`
-                : `DH${Date.now()}${order.id}`),
-            paymentDate: existingPayment.paymentDate || new Date(),
-          },
-          { transaction: t },
-        );
-      } else {
-        await db.Payment.create(
-          {
-            orderId: order.id,
-            userId: order.userId,
-            amount: order.totalPrice,
-            method: order.paymentMethod || "cod",
-            status: "completed",
-            transactionId: order.orderCode
-              ? `DH${order.orderCode.replace(/^#?ORD/i, "")}`
-              : `DH${Date.now()}${order.id}`,
-            paymentDate: new Date(),
-          },
-          { transaction: t },
-        );
+                : `DH${Date.now()}${order.id}`,
+              paymentDate: new Date(),
+            },
+            { transaction: t },
+          );
+        }
       }
 
       const alreadyAwardedLoyalty = history.some(
@@ -351,6 +369,23 @@ const updateOrderStatus = async (
     await order.save({ transaction: t });
     await t.commit();
 
+    if (currentUser?.id && isElevated && db.AuditLog?.create) {
+      db.AuditLog.create({
+        adminId: currentUser.id,
+        targetUserId: order.userId || null,
+        action: "ORDER_STATUS_UPDATED",
+        previousState: { status: currentStatus },
+        newState: {
+          orderId: order.id,
+          orderCode: order.orderCode,
+          status: order.status,
+          paymentStatus: order.paymentStatus,
+        },
+        reason: cancelReason || null,
+        status: "SUCCESS",
+      }).catch(() => {});
+    }
+
     await dispatchOrderStatusSideEffects(order, status, cancelReason);
 
     return {
@@ -369,13 +404,15 @@ const deleteOrder = async (id) => {
   try {
     const order = await db.Order.findByPk(id);
     if (!order) {
-      return { errCode: 1, errMessage: "Order not found" };
+      return { errCode: 1, statusCode: 404, code: "ORDER_NOT_FOUND", errMessage: "ORDER_NOT_FOUND" };
     }
-    if (order.status !== "cancelled" || order.paymentStatus === "paid") {
+    // SECURITY: Financial orders (paid, refund_pending, refunded) or active orders are strictly immutable.
+    if (order.status !== "cancelled" || order.paymentStatus !== "unpaid") {
       return {
-        errCode: 400,
-        code: "ORDER_INVALID_TRANSITION",
-        errMessage: "Only cancelled and unpaid/refunded orders can be deleted",
+        errCode: 403,
+        statusCode: 403,
+        code: "FINANCIAL_RECORD_IMMUTABLE",
+        errMessage: "FINANCIAL_RECORD_IMMUTABLE",
       };
     }
     await order.destroy();
@@ -395,14 +432,38 @@ const updatePaymentStatus = async (id, paymentStatus) => {
     });
     if (!order) {
       await t.rollback();
-      return { errCode: 1, errMessage: "Order not found" };
+      return { errCode: 1, statusCode: 404, code: "ORDER_NOT_FOUND", errMessage: "ORDER_NOT_FOUND" };
     }
     if (order.status === "cancelled" && paymentStatus === "paid") {
       await t.rollback();
       return {
         errCode: 400,
+        statusCode: 400,
         code: "ORDER_INVALID_TRANSITION",
-        errMessage: "Cannot mark a cancelled order as paid",
+        errMessage: "ORDER_INVALID_TRANSITION",
+      };
+    }
+    // SECURITY: Refunds must go through PaymentRefundService to trigger/record gateway reconciliation.
+    if (paymentStatus === "refunded" && order.paymentStatus !== "refund_pending") {
+      await t.rollback();
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "USE_REFUND_ENDPOINT",
+        errMessage: "USE_REFUND_ENDPOINT",
+      };
+    }
+    // Prevent reverting paid/refunded/refund_pending back to unpaid
+    if (
+      ["paid", "refunded", "refund_pending"].includes(order.paymentStatus) &&
+      paymentStatus === "unpaid"
+    ) {
+      await t.rollback();
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "PAYMENT_INVALID_TRANSITION",
+        errMessage: "PAYMENT_INVALID_TRANSITION",
       };
     }
 

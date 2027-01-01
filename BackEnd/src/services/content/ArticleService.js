@@ -212,11 +212,14 @@ const createArticle = async (payload, authorId) => {
   }
 
   const status = payload.status === "published" ? "published" : "draft";
+  const { sanitizeHtmlServer } = require("../../utils/htmlSanitizer");
+  const safeContent = typeof payload.content === "string" ? sanitizeHtmlServer(payload.content) : payload.content;
+
   const article = await db.Article.create({
     title,
     slug,
     summary: payload.summary || null,
-    content: payload.content,
+    content: safeContent,
     thumbnail: payload.thumbnail || null,
     category: payload.category || "news",
     tags: Array.isArray(payload.tags) ? payload.tags : null,
@@ -252,11 +255,17 @@ const updateArticle = async (id, payload) => {
   const nextPublishedAt =
     nextStatus === "published" && !article.publishedAt ? new Date() : article.publishedAt;
 
+  const { sanitizeHtmlServer } = require("../../utils/htmlSanitizer");
+  const safeUpdatedContent =
+    payload.content !== undefined
+      ? (typeof payload.content === "string" ? sanitizeHtmlServer(payload.content) : payload.content)
+      : article.content;
+
   await article.update({
     title: payload.title !== undefined ? String(payload.title).trim() : article.title,
     slug: nextSlug,
     summary: payload.summary !== undefined ? payload.summary : article.summary,
-    content: payload.content !== undefined ? payload.content : article.content,
+    content: safeUpdatedContent,
     thumbnail: payload.thumbnail !== undefined ? payload.thumbnail : article.thumbnail,
     category: payload.category !== undefined ? payload.category : article.category,
     tags: payload.tags !== undefined ? payload.tags : article.tags,

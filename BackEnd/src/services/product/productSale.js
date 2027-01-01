@@ -233,7 +233,7 @@ const disableExpiredFlashSales = async () => {
   try {
     const now = new Date();
     const [updated] = await db.Product.update(
-      { isFlashSale: false },
+      { isFlashSale: false, flashSaleSold: 0 },
       {
         where: {
           isFlashSale: true,

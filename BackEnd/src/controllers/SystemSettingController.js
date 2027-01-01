@@ -39,6 +39,16 @@ class SystemSettingController {
         category,
         isPublic
       );
+      if (result?.errCode === 0 && req.user?.id) {
+        const db = require("../models");
+        const isSecret = /(SECRET|TOKEN|PASSWORD|API_KEY|PRIVATE_KEY|WEBHOOK_KEY)/i.test(String(key));
+        db.AuditLog?.create({
+          adminId: req.user.id,
+          action: "SYSTEM_SETTING_UPDATED",
+          newState: { key, value: isSecret ? "********" : String(value) },
+          status: "SUCCESS",
+        }).catch(() => {});
+      }
       return handleResponse(res, result);
     } catch (e) {
       return handleError(res, e, "handleUpdateSetting");
@@ -90,6 +100,15 @@ class SystemSettingController {
       }
 
       const result = await SystemSettingService.bulkSetSettings(settings);
+      if (result?.errCode === 0 && req.user?.id) {
+        const db = require("../models");
+        db.AuditLog?.create({
+          adminId: req.user.id,
+          action: "SYSTEM_SETTINGS_BULK_UPDATED",
+          newState: { keys: settings.map((s) => s?.key).filter(Boolean) },
+          status: "SUCCESS",
+        }).catch(() => {});
+      }
       return handleResponse(res, result);
     } catch (e) {
       return handleError(res, e, "handleBulkUpdateSettings");
@@ -99,6 +118,15 @@ class SystemSettingController {
   async handleFlushRedisCache(req, res) {
     try {
       const result = await SystemSettingService.flushCache();
+      if (result?.errCode === 0 && req.user?.id) {
+        const db = require("../models");
+        db.AuditLog?.create({
+          adminId: req.user.id,
+          action: "SYSTEM_CACHE_FLUSHED",
+          newState: { clearedPatterns: result?.data?.clearedPatterns || [] },
+          status: "SUCCESS",
+        }).catch(() => {});
+      }
       return handleResponse(res, result);
     } catch (e) {
       return handleError(res, e, "handleFlushRedisCache");

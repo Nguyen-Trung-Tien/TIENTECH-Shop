@@ -177,7 +177,7 @@ const PaymentTable = ({
                       </button>
                     )}
 
-                    {p.status === "completed" && (
+                    {["completed", "refund_pending"].includes(p.status) && (
                       <button
                         type="button"
                         onClick={() => onRefundPayment(p.id)}
@@ -188,14 +188,16 @@ const PaymentTable = ({
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => onDeletePayment(p.id)}
-                      aria-label={t("payments.deleteAria")}
-                      className="size-8 rounded-md bg-[var(--adm-rose-soft)] text-[var(--adm-rose)] border border-[var(--adm-rose)]/20 flex items-center justify-center hover:bg-[var(--adm-rose)] hover:text-white transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
+                    {!["completed", "refund_pending", "refunded"].includes(p.status) && (
+                      <button
+                        type="button"
+                        onClick={() => onDeletePayment(p.id)}
+                        aria-label={t("payments.deleteAria")}
+                        className="size-8 rounded-md bg-[var(--adm-rose-soft)] text-[var(--adm-rose)] border border-[var(--adm-rose)]/20 flex items-center justify-center hover:bg-[var(--adm-rose)] hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

@@ -169,7 +169,7 @@ const listAdminInvoices = async ({ page = 1, limit = 20, status } = {}) => {
 const ALLOWED_INVOICE_TRANSITIONS = {
   requested: new Set(["issued", "rejected"]),
   rejected: new Set(["requested", "issued", "rejected"]),
-  issued: new Set(["issued"]),
+  issued: new Set([]),
 };
 
 const updateInvoiceStatus = async (id, { status, invoiceUrl, rejectReason }, io = null) => {

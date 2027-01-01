@@ -174,9 +174,38 @@ Trả về JSON thuần theo cấu trúc:
     if (!record) {
       return { errCode: 1, statusCode: 404, errMessage: "Không tìm thấy yêu cầu thu cũ." };
     }
+    const VALID_TRADEIN_TRANSITIONS = {
+      pending: new Set(["pending", "quoted", "inspected", "approved", "accepted", "rejected", "cancelled"]),
+      quoted: new Set(["quoted", "inspected", "approved", "accepted", "rejected", "cancelled"]),
+      inspected: new Set(["inspected", "approved", "accepted", "rejected", "completed", "cancelled"]),
+      approved: new Set(["approved", "accepted", "completed", "cancelled"]),
+      accepted: new Set(["accepted", "completed", "cancelled"]),
+      completed: new Set([]),
+      rejected: new Set([]),
+      cancelled: new Set([]),
+    };
+    const nextStatus = status || record.status;
+    const allowed = VALID_TRADEIN_TRANSITIONS[record.status] || new Set();
+    if (!allowed.has(nextStatus)) {
+      return {
+        errCode: 409,
+        statusCode: 409,
+        code: "TRADE_IN_INVALID_TRANSITION",
+        errMessage: "TRADE_IN_INVALID_TRANSITION",
+      };
+    }
+    const resolvedPrice = finalOfferPrice !== undefined ? finalOfferPrice : record.finalOfferPrice;
+    if (nextStatus === "completed" && (!Number.isFinite(Number(resolvedPrice)) || Number(resolvedPrice) <= 0)) {
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "TRADE_IN_FINAL_PRICE_REQUIRED",
+        errMessage: "TRADE_IN_FINAL_PRICE_REQUIRED",
+      };
+    }
     await record.update({
-      status: status || record.status,
-      finalOfferPrice: finalOfferPrice !== undefined ? finalOfferPrice : record.finalOfferPrice,
+      status: nextStatus,
+      finalOfferPrice: resolvedPrice,
     });
     if (record.userId) {
       NotificationService.createNotification(
@@ -208,6 +237,14 @@ Trả về JSON thuần theo cấu trúc:
     const record = await db.TradeInRequest.findByPk(id);
     if (!record) {
       return { errCode: 1, statusCode: 404, errMessage: "TRADE_IN_NOT_FOUND" };
+    }
+    if (["accepted", "completed"].includes(record.status)) {
+      return {
+        errCode: 409,
+        statusCode: 409,
+        code: "TRADE_IN_FINALIZED",
+        errMessage: "TRADE_IN_FINALIZED",
+      };
     }
     const snapshot = {
       id: record.id,

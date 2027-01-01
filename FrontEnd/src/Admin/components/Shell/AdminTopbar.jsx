@@ -13,7 +13,8 @@ import {
   Store,
   Keyboard,
 } from "lucide-react";
-import { LanguageSwitcher } from "../../../components/shared";
+import { LanguageSwitcher, RoleGate } from "../../../components/shared";
+import { PERMISSIONS } from "../../../utils/rbac";
 import NotificationBell from "../../../components/HeaderComponent/NotificationBell";
 import CommandPaletteModal from "../HeaderAdminComponent/CommandPaletteModal";
 
@@ -149,14 +150,16 @@ const AdminTopbar = ({
           <Search className="size-4" />
         </button>
 
-        <Link
-          to="/admin/products?action=create"
-          title={t("header.addProductTitle")}
-          className="hidden lg:inline-flex items-center gap-1.5 h-10 px-4 rounded-xl adm-btn-primary text-xs font-semibold transition-all shrink-0"
-        >
-          <Plus className="size-4" />
-          <span>{t("header.addProductShort")}</span>
-        </Link>
+        <RoleGate requiredPermission={PERMISSIONS.PRODUCTS_MANAGE}>
+          <Link
+            to="/admin/products?action=create"
+            title={t("header.addProductTitle")}
+            className="hidden lg:inline-flex items-center gap-1.5 h-10 px-4 rounded-xl adm-btn-primary text-xs font-semibold transition-all shrink-0"
+          >
+            <Plus className="size-4" />
+            <span>{t("header.addProductShort")}</span>
+          </Link>
+        </RoleGate>
 
         <Link
           to="/"

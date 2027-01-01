@@ -202,6 +202,14 @@ class LiveChatService {
     }
   }
 
+  _safeTokenEqual(expected, actual) {
+    if (!expected || !actual) return false;
+    const a = Buffer.from(String(expected), "utf8");
+    const b = Buffer.from(String(actual), "utf8");
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
+
   async getMessages(sessionId, { userId = null, guestToken = null, isAdmin = false } = {}) {
     const session = await db.ChatSession.findByPk(sessionId);
     if (!session) {
@@ -210,7 +218,7 @@ class LiveChatService {
 
     const isOwner =
       (userId && session.userId && String(session.userId) === String(userId)) ||
-      (guestToken && session.guestToken && session.guestToken === guestToken);
+      this._safeTokenEqual(session.guestToken, guestToken);
 
     if (!isAdmin && !isOwner) {
       return { errCode: 403, statusCode: 403, errMessage: "Không có quyền truy cập phiên chat này." };
@@ -222,7 +230,9 @@ class LiveChatService {
       limit: 200,
     });
 
-    return { errCode: 0, data: { session, messages } };
+    const safeSession = typeof session.toJSON === "function" ? session.toJSON() : { ...session };
+    delete safeSession.guestToken;
+    return { errCode: 0, data: { session: safeSession, messages } };
   }
 
   async uploadAttachment(file, authContext = {}) {
@@ -236,8 +246,7 @@ class LiveChatService {
       if (
         session &&
         session.status !== "closed" &&
-        session.guestToken &&
-        String(session.guestToken) === String(guestToken)
+        this._safeTokenEqual(session.guestToken, guestToken)
       ) {
         authorized = true;
       }

@@ -59,6 +59,14 @@ module.exports = (sequelize, DataTypes) => {
         { name: "idx_auditlogs_target_created", fields: ["targetUserId", "createdAt"] },
         { name: "idx_auditlogs_action_created", fields: ["action", "createdAt"] },
       ],
+      hooks: {
+        beforeUpdate: () => {
+          throw new Error("AUDIT_LOG_IMMUTABLE");
+        },
+        beforeDestroy: () => {
+          throw new Error("AUDIT_LOG_IMMUTABLE");
+        },
+      },
     }
   );
 

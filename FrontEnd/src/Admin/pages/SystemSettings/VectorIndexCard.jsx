@@ -24,8 +24,16 @@ const VectorIndexCard = () => {
   });
 
   const status = rawStatus?.data ?? rawStatus ?? {};
-  const indexed = Number(status?.indexedCount ?? status?.indexed ?? 0);
-  const total = Number(status?.totalProducts ?? status?.total ?? 0);
+  const indexed = Number(
+    status?.counts?.ready ??
+      status?.indexStats?.inMemoryCount ??
+      status?.indexedCount ??
+      status?.indexed ??
+      0,
+  );
+  const total = Number(
+    status?.totalActiveProducts ?? status?.totalProducts ?? status?.total ?? 0,
+  );
   const missing = Number(
     status?.missingEmbeddings ??
       status?.missing ??

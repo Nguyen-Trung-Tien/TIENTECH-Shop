@@ -206,18 +206,12 @@ const deleteNotification = async (id, userId, role) => {
   }
 };
 
-const clearAllNotifications = async (userId, role) => {
+const clearAllNotifications = async (userId) => {
   try {
-    const { isStaffRole } = require("../../config/rbac");
-    const isAdmin = isStaffRole(role);
-    const where = {};
-    if (isAdmin) {
-      where.userId = { [db.Sequelize.Op.or]: [userId, null] };
-    } else {
-      where.userId = userId;
-    }
-    await db.Notification.destroy({ where });
-    return { errCode: 0, message: "Đã xóa toàn bộ thông báo." };
+    // SECURITY: Only clear notifications belonging directly to the current user.
+    // Never delete shared system/admin alerts (userId: null) globally for all staff.
+    await db.Notification.destroy({ where: { userId } });
+    return { errCode: 0, message: "Đã xóa toàn bộ thông báo cá nhân." };
   } catch (error) {
     logger.error("Error clearAllNotifications:", error);
     return { errCode: -1, errMessage: "Lỗi server." };
@@ -253,23 +247,36 @@ const sendBroadcastNotification = async (
       return result;
     }
 
-    // Broadcast to all users
-    const users = await db.User.findAll({ attributes: ["id"] });
-    const notificationRecords = users.map((u) => ({
-      userId: u.id,
-      title,
-      message,
-      type: safeType,
-      link,
-      isRead: false,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    }));
-
-    await db.Notification.bulkCreate(notificationRecords);
+    // Broadcast only to active users in batches and emit to authenticated user rooms
+    const users = await db.User.findAll({
+      where: { isActive: true },
+      attributes: ["id"],
+    });
+    const now = new Date();
+    const BATCH_SIZE = 500;
+    for (let i = 0; i < users.length; i += BATCH_SIZE) {
+      const batch = users.slice(i, i + BATCH_SIZE).map((u) => ({
+        userId: u.id,
+        title,
+        message,
+        type: safeType,
+        link,
+        isRead: false,
+        createdAt: now,
+        updatedAt: now,
+      }));
+      await db.Notification.bulkCreate(batch);
+    }
 
     if (io) {
-      io.emit("notification", { title, message, type: safeType, link });
+      for (const u of users) {
+        io.to(`user_${u.id}`).emit("notification", {
+          title,
+          message,
+          type: safeType,
+          link,
+        });
+      }
     }
 
     return { errCode: 0, message: `Đã gửi thông báo đến ${users.length} người dùng!` };

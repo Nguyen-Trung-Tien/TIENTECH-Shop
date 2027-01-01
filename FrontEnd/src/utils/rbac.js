@@ -33,6 +33,7 @@ export const PERMISSIONS = {
   USERS_MANAGE: "users:manage",
   ORDERS_READ: "orders:read",
   ORDERS_UPDATE: "orders:update",
+  ORDERS_DELETE: "orders:delete",
   PRODUCTS_READ: "products:read",
   PRODUCTS_MANAGE: "products:manage",
   CATEGORIES_MANAGE: "categories:manage",

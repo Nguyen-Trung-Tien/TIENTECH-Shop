@@ -5,7 +5,7 @@ const TradeInController = require("../controllers/TradeInController");
 const { authenticateToken, optionalAuthenticateToken, authorizePermission } = require("../middleware/authMiddleware");
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
-const { aiApiLimiter } = require("../middleware/rateLimiter");
+const { aiApiLimiter, adminMutationLimiter } = require("../middleware/rateLimiter");
 const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 
 const estimateSchema = z.object({
@@ -47,7 +47,7 @@ const deleteTradeInSchema = z.object({
   }),
 });
 
-router.put("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_MANAGE), validate(updateQuoteSchema), TradeInController.handleUpdateTradeInQuote);
-router.delete("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_MANAGE), validate(deleteTradeInSchema), TradeInController.handleDeleteTradeInRequest);
+router.put("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_MANAGE), adminMutationLimiter, validate(updateQuoteSchema), TradeInController.handleUpdateTradeInQuote);
+router.delete("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.TRADE_IN_MANAGE), adminMutationLimiter, validate(deleteTradeInSchema), TradeInController.handleDeleteTradeInRequest);
 
 module.exports = router;

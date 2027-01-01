@@ -5,7 +5,7 @@ const WarrantyController = require("../controllers/WarrantyController");
 const { authenticateToken, authorizePermission } = require("../middleware/authMiddleware");
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
-const { generalLimiter } = require("../middleware/rateLimiter");
+const { generalLimiter, adminMutationLimiter } = require("../middleware/rateLimiter");
 
 const registerWarrantySchema = z.object({
   body: z.object({
@@ -38,16 +38,16 @@ const customerClaimSchema = z.object({
 
 router.get("/lookup/:serial", generalLimiter, WarrantyController.handleLookupWarranty);
 router.get("/my-warranties", authenticateToken, WarrantyController.handleGetMyWarranties);
-router.post("/:id/request-claim", authenticateToken, validate(customerClaimSchema), WarrantyController.handleRequestWarrantyClaim);
+router.post("/:id/request-claim", authenticateToken, generalLimiter, validate(customerClaimSchema), WarrantyController.handleRequestWarrantyClaim);
 router.get("/admin/all", authenticateToken, authorizePermission(PERMISSIONS.WARRANTY_READ), WarrantyController.handleGetAllWarranties);
-router.post("/register", authenticateToken, authorizePermission(PERMISSIONS.WARRANTY_MANAGE), validate(registerWarrantySchema), WarrantyController.handleRegisterWarranty);
+router.post("/register", authenticateToken, authorizePermission(PERMISSIONS.WARRANTY_MANAGE), adminMutationLimiter, validate(registerWarrantySchema), WarrantyController.handleRegisterWarranty);
 const deleteWarrantySchema = z.object({
   params: z.object({
     id: z.coerce.number().int().positive(),
   }),
 });
 
-router.put("/:id/claim", authenticateToken, authorizePermission(PERMISSIONS.WARRANTY_MANAGE), validate(updateWarrantySchema), WarrantyController.handleUpdateWarrantyClaim);
-router.delete("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.WARRANTY_MANAGE), validate(deleteWarrantySchema), WarrantyController.handleDeleteWarranty);
+router.put("/:id/claim", authenticateToken, authorizePermission(PERMISSIONS.WARRANTY_MANAGE), adminMutationLimiter, validate(updateWarrantySchema), WarrantyController.handleUpdateWarrantyClaim);
+router.delete("/admin/:id", authenticateToken, authorizePermission(PERMISSIONS.WARRANTY_MANAGE), adminMutationLimiter, validate(deleteWarrantySchema), WarrantyController.handleDeleteWarranty);
 
 module.exports = router;

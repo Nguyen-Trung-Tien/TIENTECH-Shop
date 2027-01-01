@@ -104,6 +104,14 @@ class UserMutationService {
       }
 
       const assignedRole = isCreatorAdmin && data.role ? data.role : "customer";
+      if (assignedRole === "admin" && data.creatorRole !== "root") {
+        return {
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          errMessage: "FORBIDDEN_ROLE",
+        };
+      }
 
       const userData = {
         email,
@@ -206,9 +214,14 @@ class UserMutationService {
   ) {
     try {
       const user = await db.User.findByPk(userId);
-      if (!user) return { errCode: 1, errMessage: "User not found" };
-      if (user.role === "root") {
-        return { errCode: 2, errMessage: "Cannot modify root user" };
+      if (!user) return { errCode: 1, statusCode: 404, code: "USER_NOT_FOUND", errMessage: "USER_NOT_FOUND" };
+      if (user.role === "root" && String(user.id) !== String(currentUserId)) {
+        return {
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          errMessage: "FORBIDDEN_ROLE",
+        };
       }
       if (
         user.role === "admin" &&
@@ -217,8 +230,9 @@ class UserMutationService {
       ) {
         return {
           errCode: 403,
+          statusCode: 403,
           code: "FORBIDDEN_ROLE",
-          errMessage: "Only root can modify another admin account",
+          errMessage: "FORBIDDEN_ROLE",
         };
       }
 
@@ -270,6 +284,14 @@ class UserMutationService {
 
       if (isElevated) {
         if (data.role && ["customer", "admin", "manager", "sales", "support", "warehouse", "content"].includes(data.role)) {
+          if (user.role === "root") {
+            return {
+              errCode: 403,
+              statusCode: 403,
+              code: "FORBIDDEN_ROLE",
+              errMessage: "FORBIDDEN_ROLE",
+            };
+          }
           if (
             (data.role === "admin" || user.role === "admin") &&
             data.role !== user.role &&
@@ -277,25 +299,25 @@ class UserMutationService {
           ) {
             return {
               errCode: 403,
+              statusCode: 403,
               code: "FORBIDDEN_ROLE",
-              errMessage: "Only root can assign or revoke admin role",
+              errMessage: "FORBIDDEN_ROLE",
             };
           }
           if (data.role !== user.role) {
             safeUpdateData.role = data.role;
             safeUpdateData.tokenVersion = Number(user.tokenVersion || 0) + 1;
             await evictUserCaches(userId, "UserMutationService.updateUser.roleChange");
+            if (db.UserSession) {
+              await db.UserSession.update(
+                { revokedAt: new Date() },
+                { where: { userId, revokedAt: null } },
+              ).catch(() => {});
+            }
           }
         }
-        if (data.points !== undefined && data.points !== "") {
-          const parsedPoints = Number(data.points);
-          if (Number.isFinite(parsedPoints) && parsedPoints >= 0) {
-            safeUpdateData.points = Math.floor(parsedPoints);
-          }
-        }
-        if (data.rank && ["Bronze", "Silver", "Gold", "Platinum"].includes(data.rank)) {
-          safeUpdateData.rank = data.rank;
-        }
+        // SECURITY/INTEGRITY: Loyalty points & rank must only be mutated via LoyaltyService.adjustUserPoints
+        // to preserve atomic LoyaltyTransaction ledger integrity.
         if (data.isActive !== undefined) {
           const nextActive =
             data.isActive === true ||
@@ -304,13 +326,14 @@ class UserMutationService {
             data.isActive === "1";
           if (
             !nextActive &&
-            currentUserId &&
-            String(userId) === String(currentUserId)
+            (user.role === "root" ||
+              (currentUserId && String(userId) === String(currentUserId)))
           ) {
             return {
               errCode: 1,
-              errMessage:
-                "Bạn không thể tự vô hiệu hóa tài khoản của chính mình.",
+              statusCode: 400,
+              code: "CANNOT_DEACTIVATE_SELF",
+              errMessage: "CANNOT_DEACTIVATE_SELF",
             };
           }
           safeUpdateData.isActive = nextActive;
@@ -319,6 +342,12 @@ class UserMutationService {
             safeUpdateData.refreshTokenExpiresAt = null;
             safeUpdateData.tokenVersion = Number(user.tokenVersion || 0) + 1;
             await evictUserCaches(userId, "UserMutationService.updateUser");
+            if (db.UserSession) {
+              await db.UserSession.update(
+                { revokedAt: new Date() },
+                { where: { userId, revokedAt: null } },
+              ).catch(() => {});
+            }
           }
         }
       }
@@ -369,17 +398,48 @@ class UserMutationService {
     }
   }
 
-  async deleteUser(userId, currentUserId = null) {
+  async deleteUser(userId, currentUserId = null, currentUserRole = null) {
     try {
       if (currentUserId && String(userId) === String(currentUserId)) {
-        return { errCode: 4, errMessage: "Bạn không thể tự xóa chính mình." };
+        return {
+          errCode: 4,
+          statusCode: 400,
+          code: "CANNOT_DELETE_SELF",
+          errMessage: "CANNOT_DELETE_SELF",
+        };
       }
 
       const user = await db.User.findByPk(userId);
-      if (!user) return { errCode: 1, errMessage: "User not found" };
-      if (user.role === "root") {
-        return { errCode: 2, errMessage: "Cannot delete root user" };
+      if (!user) {
+        return {
+          errCode: 1,
+          statusCode: 404,
+          code: "USER_NOT_FOUND",
+          errMessage: "USER_NOT_FOUND",
+        };
       }
+      if (user.role === "root") {
+        return {
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          errMessage: "FORBIDDEN_ROLE",
+        };
+      }
+      if (user.role === "admin" && currentUserRole !== "root") {
+        return {
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          errMessage: "FORBIDDEN_ROLE",
+        };
+      }
+
+      const previousState = {
+        role: user.role,
+        isActive: user.isActive,
+        email: user.email,
+      };
 
       const orderCount = await db.Order.count({ where: { userId } });
       if (orderCount > 0) {
@@ -388,19 +448,58 @@ class UserMutationService {
         user.refreshTokenExpiresAt = null;
         user.tokenVersion = Number(user.tokenVersion || 0) + 1;
         await user.save();
+        if (db.UserSession) {
+          await db.UserSession.update(
+            { revokedAt: new Date() },
+            { where: { userId, revokedAt: null } },
+          ).catch(() => {});
+        }
         await evictUserCaches(userId, "UserMutationService.deleteUser");
+        if (db.AuditLog && currentUserId) {
+          await db.AuditLog.create({
+            adminId: currentUserId,
+            targetUserId: user.id,
+            action: "USER_DEACTIVATED_WITH_ORDERS",
+            previousState,
+            newState: { ...previousState, isActive: false },
+            status: "success",
+          }).catch(() => {});
+        }
         return {
           errCode: 0,
+          code: "USER_DEACTIVATED_ORDERS_PRESERVED",
           errMessage:
             "Người dùng đã có lịch sử mua hàng. Hệ thống đã chuyển trạng thái thành Ngưng hoạt động để bảo toàn dữ liệu đơn hàng.",
         };
       }
 
+      user.isActive = false;
+      user.refreshTokenHash = null;
+      user.refreshTokenExpiresAt = null;
+      user.tokenVersion = Number(user.tokenVersion || 0) + 1;
+      await user.save();
+      if (db.UserSession) {
+        await db.UserSession.update(
+          { revokedAt: new Date() },
+          { where: { userId, revokedAt: null } },
+        ).catch(() => {});
+      }
       await user.destroy();
       await evictUserCaches(userId, "UserMutationService.deleteUser");
+      if (db.AuditLog && currentUserId) {
+        await db.AuditLog.create({
+          adminId: currentUserId,
+          targetUserId: user.id,
+          action: "USER_SOFT_DELETED",
+          previousState,
+          newState: { ...previousState, isActive: false, deleted: true },
+          status: "success",
+        }).catch(() => {});
+      }
       return {
         errCode: 0,
-        errMessage: "Người dùng đã được xóa hoàn toàn khỏi hệ thống.",
+        code: "USER_DELETED",
+        errMessage: "Người dùng đã được xóa khỏi hệ thống.",
       };
     } catch (e) {
       logger.error("UserMutationService.deleteUser error:", e);

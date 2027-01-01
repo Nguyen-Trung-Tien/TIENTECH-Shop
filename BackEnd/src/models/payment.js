@@ -43,7 +43,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: "cod",
       },
       status: {
-        type: DataTypes.ENUM("pending", "completed", "failed", "refunded"),
+        type: DataTypes.ENUM("pending", "completed", "failed", "refund_pending", "refunded"),
         defaultValue: "pending",
       },
       paymentDate: {

@@ -430,6 +430,7 @@ const createOrder = async (data, actor = null) => {
         quantity,
         price: unitPrice,
         subtotal,
+        isFlashSale: Boolean(isFlashSaleActive(product)),
         image: variantImage?.imageUrl || null,
       });
     }

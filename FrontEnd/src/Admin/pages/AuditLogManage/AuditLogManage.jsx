@@ -1,17 +1,36 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { RefreshCw, Search, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
 import AdminPageShell from "../../components/AdminPageShell";
+import { ErrorState } from "../../../components/shared";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { getAdminAuditLogsApi } from "../../../api/phase1AdminApi";
 
 const AuditLogManage = () => {
   const { t } = useTranslation(["features", "common"]);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [page, setPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("q") || "";
+  const statusFilter = searchParams.get("status") || "all";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const [expandedId, setExpandedId] = useState(null);
+
+  const updateParams = (updates) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(updates).forEach(([k, v]) => {
+      if (v === undefined || v === null || v === "" || v === "all" || (k === "page" && Number(v) <= 1)) {
+        next.delete(k);
+      } else {
+        next.set(k, String(v));
+      }
+    });
+    setSearchParams(next, { replace: true });
+  };
+
+  const setSearch = (val) => updateParams({ q: val, page: 1 });
+  const setStatusFilter = (val) => updateParams({ status: val, page: 1 });
+  const setPage = (val) => updateParams({ page: val });
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-audit-logs", statusFilter, search, page],
@@ -94,7 +113,9 @@ const AuditLogManage = () => {
             ))}
           </div>
         ) : isError ? (
-          <div className="p-10 text-center text-sm text-rose-500">{t("features:adminAuditLogs.loadError")}</div>
+          <div className="p-8">
+            <ErrorState message={t("features:adminAuditLogs.loadError")} onRetry={refetch} />
+          </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <ShieldAlert className="size-9 mx-auto text-[var(--adm-text-3)]" />

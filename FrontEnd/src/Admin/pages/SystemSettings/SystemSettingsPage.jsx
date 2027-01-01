@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
 import React, { useState, useMemo, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { ErrorState } from "../../../components/shared";
 import {
   SlidersHorizontal,
   Activity,
@@ -60,8 +63,21 @@ const SystemSettingsPage = () => {
   const [saving, setSaving] = useState(false);
   const [savingKey, setSavingKey] = useState(null);
   const [flushingCache, setFlushingCache] = useState(false);
-  const [activeTab, setActiveTab] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") || "all";
+  const searchQuery = searchParams.get("q") || "";
+  const currentUserRole = useSelector((state) => state?.user?.user?.role);
+  const isRoot = String(currentUserRole || "").toLowerCase() === "root";
+  const setActiveTab = useCallback((tab) => {
+    const next = new URLSearchParams(searchParams);
+    if (!tab || tab === "all") next.delete("tab"); else next.set("tab", tab);
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+  const setSearchQuery = useCallback((q) => {
+    const next = new URLSearchParams(searchParams);
+    if (!q) next.delete("q"); else next.set("q", q);
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [showFlushModal, setShowFlushModal] = useState(false);
   const [pendingMaintenanceItem, setPendingMaintenanceItem] = useState(null);
 
@@ -355,7 +371,16 @@ const SystemSettingsPage = () => {
         isMaintenanceMode={Boolean(formValues.MAINTENANCE_MODE)}
       />
 
-      {loading ? (
+      {!isRoot && (
+        <div className="mb-4 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs font-semibold text-amber-800 dark:text-amber-300">
+          {t("settings.readOnlyNotice", "Chế độ chỉ xem: Chỉ tài khoản Root mới có quyền thay đổi cấu hình hệ thống.")}
+        </div>
+      )}
+      {settingsQuery.isError ? (
+        <div className="bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border p-10">
+          <ErrorState message={t("settings.loadError")} onRetry={() => settingsQuery.refetch()} />
+        </div>
+      ) : loading ? (
         <div className="flex flex-col items-center justify-center py-28 gap-4 bg-white dark:bg-dark-surface rounded-2xl border border-slate-200/80 dark:border-dark-border">
           <UnifiedSpinner size="lg" variant="primary" />
           <p className="text-sm font-bold text-slate-500 dark:text-dark-text-secondary">

@@ -73,12 +73,13 @@ export const STATUS_FLOW = [
 ];
 
 export const ALLOWED_TRANSITIONS = {
-  pending: ["confirmed", "cancelled"],
-  confirmed: ["processing", "shipped", "cancelled"],
-  processing: ["shipped", "cancelled"],
-  shipped: ["delivered", "cancelled"],
+  pending: ["confirmed", "processing", "cancelled"],
+  confirmed: ["processing", "shipping", "shipped", "cancelled"],
+  processing: ["shipping", "shipped", "cancelled"],
+  shipping: ["delivered"],
+  shipped: ["delivered"],
   delivered: ["completed"],
   completed: [],
   cancelled: [],
-  cancel_requested: ["confirmed", "processing", "cancelled"],
+  cancel_requested: ["confirmed", "processing", "shipping", "shipped", "cancelled"],
 };

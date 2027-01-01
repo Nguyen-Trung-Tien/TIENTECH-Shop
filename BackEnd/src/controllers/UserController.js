@@ -183,6 +183,7 @@ const handleUpdateUserStatus = async (req, res) => {
     const { userId, status, reason } = req.body;
     const result = await UserService.updateUserStatus({
       adminId,
+      adminRole: req.user.role,
       targetUserId: userId,
       status,
       reason,
@@ -200,6 +201,7 @@ const handleBulkUpdateUserStatus = async (req, res) => {
     const { userIds, status, reason } = req.body;
     const result = await UserService.bulkUpdateUserStatus({
       adminId,
+      adminRole: req.user.role,
       userIds,
       status,
       reason,
@@ -262,7 +264,7 @@ const handleDeleteUser = async (req, res) => {
         code: "FORBIDDEN_RESOURCE_ACCESS",
       });
     }
-    const result = await UserService.deleteUser(id, req.user.id);
+    const result = await UserService.deleteUser(id, req.user.id, req.user.role);
     return handleResponse(res, result);
   } catch (e) {
     return handleError(res, e, "handleDeleteUser");

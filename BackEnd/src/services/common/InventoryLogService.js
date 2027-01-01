@@ -101,9 +101,19 @@ class InventoryLogService {
           return { errCode: 4, statusCode: 400, errMessage: "INSUFFICIENT_STOCK" };
         }
         await variant.update({ stock: stockAfter }, { transaction: t });
-        const nextTotal = Math.max(0, Number(product.totalStock || 0) + delta);
-        await product.update({ totalStock: nextTotal }, { transaction: t });
+        const recomputedTotal =
+          typeof db.ProductVariant.sum === "function"
+            ? await db.ProductVariant.sum("stock", {
+                where: { productId, isActive: true },
+                transaction: t,
+              })
+            : Math.max(0, Number(product.totalStock || 0) + delta);
+        await product.update({ totalStock: recomputedTotal || 0 }, { transaction: t });
       } else {
+        if (product.hasVariants) {
+          await t.rollback();
+          return { errCode: 4, statusCode: 400, errMessage: "VARIANT_REQUIRED_FOR_PRODUCT" };
+        }
         stockBefore = Number(product.totalStock || 0);
         stockAfter = stockBefore + delta;
         if (stockAfter < 0) {
@@ -129,6 +139,8 @@ class InventoryLogService {
       );
 
       await t.commit();
+      const { clearProductCache } = require("../product/productHelper");
+      clearProductCache(product.categoryId).catch(() => {});
       return { errCode: 0, errMessage: "STOCK_ADJUSTED", data: log };
     } catch (err) {
       await t.rollback();
@@ -159,6 +171,7 @@ class InventoryLogService {
           {
             model: db.ProductVariant,
             as: "variants",
+            where: { isActive: true },
             attributes: ["id", "price", "salePrice", "stock"],
             required: false,
           },
@@ -313,7 +326,14 @@ class InventoryLogService {
       const logs = [];
       let totalDelta = 0;
 
-      for (const entry of items) {
+      // Sort deterministically by (productId, variantId) to prevent deadlocks with concurrent checkout
+      const sortedItems = [...items].sort((a, b) => {
+        const pDiff = Number(a.productId || 0) - Number(b.productId || 0);
+        if (pDiff !== 0) return pDiff;
+        return Number(a.variantId || 0) - Number(b.variantId || 0);
+      });
+
+      for (const entry of sortedItems) {
         const productId = parseInt(entry.productId, 10);
         const variantId = entry.variantId ? parseInt(entry.variantId, 10) : null;
         const delta = parseInt(entry.changeAmount, 10);
@@ -352,9 +372,19 @@ class InventoryLogService {
             return { errCode: 4, statusCode: 400, errMessage: "INSUFFICIENT_STOCK" };
           }
           await variant.update({ stock: stockAfter }, { transaction: t });
-          const nextTotal = Math.max(0, Number(product.totalStock || 0) + delta);
-          await product.update({ totalStock: nextTotal }, { transaction: t });
+          const recomputedTotal =
+            typeof db.ProductVariant.sum === "function"
+              ? await db.ProductVariant.sum("stock", {
+                  where: { productId, isActive: true },
+                  transaction: t,
+                })
+              : Math.max(0, Number(product.totalStock || 0) + delta);
+          await product.update({ totalStock: recomputedTotal || 0 }, { transaction: t });
         } else {
+          if (product.hasVariants) {
+            await t.rollback();
+            return { errCode: 4, statusCode: 400, errMessage: "VARIANT_REQUIRED_FOR_PRODUCT" };
+          }
           stockBefore = Number(product.totalStock || 0);
           stockAfter = stockBefore + delta;
           if (stockAfter < 0) {

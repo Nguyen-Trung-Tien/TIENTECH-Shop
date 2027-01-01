@@ -102,8 +102,11 @@ class CategoryService extends BaseService {
 
   async createCategory(data) {
     if (data.name) {
-      const exist = await this.model.findOne({ where: { name: data.name } });
-      if (exist) return { errCode: 2, errMessage: "Tên danh mục đã tồn tại" };
+      const exist = await this.model.findOne({
+        where: { name: data.name },
+        paranoid: false,
+      });
+      if (exist) return { errCode: 2, statusCode: 409, code: "CATEGORY_NAME_EXISTS", errMessage: "Tên danh mục đã tồn tại" };
       if (!data.slug) data.slug = slugify(data.name);
     }
     const result = await this.create(data);
@@ -112,6 +115,42 @@ class CategoryService extends BaseService {
   }
 
   async updateCategory(id, data) {
+    const numericId = Number(id);
+    if (data.parentId !== undefined && data.parentId !== null && data.parentId !== "") {
+      const nextParentId = Number(data.parentId);
+      if (nextParentId === numericId) {
+        return {
+          errCode: 400,
+          statusCode: 400,
+          code: "CATEGORY_CYCLE_DETECTED",
+          errMessage: "CATEGORY_CYCLE_DETECTED",
+        };
+      }
+      // Walk up ancestors to prevent parent-child cycles (A -> B -> A)
+      const visited = new Set([numericId]);
+      let cursor = nextParentId;
+      while (cursor) {
+        if (visited.has(cursor)) {
+          return {
+            errCode: 400,
+            statusCode: 400,
+            code: "CATEGORY_CYCLE_DETECTED",
+            errMessage: "CATEGORY_CYCLE_DETECTED",
+          };
+        }
+        visited.add(cursor);
+        const parentNode = await this.model.findByPk(cursor, { attributes: ["id", "parentId"] });
+        if (!parentNode) {
+          return {
+            errCode: 404,
+            statusCode: 404,
+            code: "PARENT_CATEGORY_NOT_FOUND",
+            errMessage: "PARENT_CATEGORY_NOT_FOUND",
+          };
+        }
+        cursor = parentNode.parentId ? Number(parentNode.parentId) : null;
+      }
+    }
     if (data.name && !data.slug) {
       data.slug = slugify(data.name);
     }

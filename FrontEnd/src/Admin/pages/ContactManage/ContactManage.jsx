@@ -12,6 +12,8 @@ import {
   Select,
 } from "../../../components/ui";
 import AdminPageShell from "../../components/AdminPageShell";
+import RoleGate from "../../../components/shared/RoleGate";
+import { PERMISSIONS } from "../../../utils/rbac";
 import AppPagination from "../../../components/Pagination/Pagination";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import {
@@ -559,6 +561,7 @@ const STATUS_OPTIONS = [
             {selectedTicket?.isAccountSupport &&
               selectedTicket?.matchedUser &&
               !selectedTicket.matchedUser.isActive && (
+                <RoleGate requiredPermission={PERMISSIONS.USERS_MANAGE}>
                 <Button
                   variant="success"
                   onClick={handleResolveAccount}
@@ -570,6 +573,7 @@ const STATUS_OPTIONS = [
                     ? t("contacts.resolveActivateBtn")
                     : t("contacts.resolveUnlockBtn")}
                 </Button>
+                </RoleGate>
               )}
             <Button variant="outline" onClick={handleCloseModal} disabled={saving}>
               {t("contacts.closeBtn")}

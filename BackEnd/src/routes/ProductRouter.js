@@ -15,7 +15,7 @@ const {
   compareAiVerdictSchema,
   idParamSchema,
 } = require("../utils/zodSchemas");
-const { aiApiLimiter, uploadMutationLimiter } = require("../middleware/rateLimiter");
+const { aiApiLimiter, uploadMutationLimiter, adminMutationLimiter } = require("../middleware/rateLimiter");
 const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 
 router.post(
@@ -53,6 +53,7 @@ router.delete(
   "/delete-product/:id",
   authenticateToken,
   authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
+  adminMutationLimiter,
   validate(idParamSchema),
   ProductController.handleDeleteProduct,
 );

@@ -24,7 +24,7 @@ const { getTokenBlacklistKey } = require("./services/user/AuthHelper");
 const { getAllowedOrigins } = require("./config/corsConfig");
 const { resolveUserStatus, isTokenVersionStale } = require("./utils/authTokenValidator");
 const VectorIndexService = require("./services/ai/VectorIndexService");
-const { hasPermission, isStaffRole, PERMISSIONS } = require("./config/rbac");
+const { hasPermission, PERMISSIONS } = require("./config/rbac");
 
 const server = http.createServer(app);
 
@@ -170,14 +170,15 @@ io.on("connection", (socket) => {
         if (
           socket.user &&
           (String(socket.user.id) === targetUserId ||
-            isStaffRole(socket.user.role))
+            hasPermission(socket.user.role, PERMISSIONS.USERS_READ))
         ) {
           socket.join(room);
         }
       } else if (
         room === "admin_room" &&
         socket.user &&
-        isStaffRole(socket.user.role)
+        (hasPermission(socket.user.role, PERMISSIONS.ORDERS_READ) ||
+          hasPermission(socket.user.role, PERMISSIONS.LIVE_CHAT_MANAGE))
       ) {
         socket.join("admin_room");
       }
@@ -185,7 +186,11 @@ io.on("connection", (socket) => {
   });
 
   socket.on("join_admin", () => {
-    if (socket.user && isStaffRole(socket.user.role)) {
+    if (
+      socket.user &&
+      (hasPermission(socket.user.role, PERMISSIONS.ORDERS_READ) ||
+        hasPermission(socket.user.role, PERMISSIONS.LIVE_CHAT_MANAGE))
+    ) {
       socket.join("admin_room");
       logger.info(
         `Socket ${socket.id} (Role: ${socket.user.role}, ID: ${socket.user.id}) joined admin_room`

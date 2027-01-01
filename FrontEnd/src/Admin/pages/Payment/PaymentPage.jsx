@@ -10,6 +10,7 @@ import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import AppPagination from "../../../components/Pagination/Pagination";
 import AdminPageShell from "../../components/AdminPageShell";
 import { Button } from "../../../components/ui";
+import { ErrorState } from "../../../components/shared";
 import { exportPaymentsCsv } from "./components/paymentConstants";
 import PaymentSummaryCards from "./components/PaymentSummaryCards";
 import PaymentFiltersBar from "./components/PaymentFiltersBar";
@@ -63,7 +64,7 @@ const PaymentPage = () => {
     [filters, page, debouncedSearch],
   );
 
-  const { data: listRes, isLoading, isFetching } = usePaymentsListQuery(queryParams);
+  const { data: listRes, isLoading, isFetching, isError, refetch } = usePaymentsListQuery(queryParams);
   const { data: summary = null } = usePaymentSummaryQuery(
     filters.startDate,
     filters.endDate,
@@ -169,7 +170,9 @@ const PaymentPage = () => {
       />
 
       <div className="bg-white dark:bg-dark-surface rounded-[40px] border border-slate-100 dark:border-dark-border shadow-soft overflow-hidden print:shadow-none print:border-none">
-        <PaymentTable
+        {isError ? (
+          <div className="p-8"><ErrorState onRetry={refetch} /></div>
+        ) : (<PaymentTable
           payments={payments}
           loading={loading}
           onSelectPayment={(p) => modal.open("detail", p)}
@@ -182,7 +185,7 @@ const PaymentPage = () => {
           onDeletePayment={(id) =>
             handleActionClick("delete", id, t("payments.confirmDeleteMsg"))
           }
-        />
+        />)}
 
         <div className="p-8 border-t border-slate-50 dark:border-dark-border bg-slate-50/30 dark:bg-dark-bg/30 flex justify-between items-center print:hidden">
           <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 dark:text-dark-text-secondary">

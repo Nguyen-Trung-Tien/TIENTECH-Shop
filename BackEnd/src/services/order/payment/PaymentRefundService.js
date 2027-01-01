@@ -89,16 +89,35 @@ const executeRefund = async (order, payment, method, amountToRefund = null) => {
     }
   }
   
-  return { success: true, message: "Refund processed locally (Momo/Paypal fallback)" };
+  // Gateways without automated refund API integration (PayPal/MoMo/Bank) must NOT be falsely marked refunded.
+  // Transition to refund_pending so accounting completes manual refund with reconciliation reference.
+  return {
+    success: false,
+    pendingManual: true,
+    message: `MANUAL_REFUND_REQUIRED:${method || "unknown"}`,
+  };
 };
 
 const completePayment = async (id, transactionId) => {
   const t = await db.sequelize.transaction();
   try {
-    const payment = await db.Payment.findByPk(id, { transaction: t });
+    const payment = await db.Payment.findByPk(id, {
+      transaction: t,
+      ...(t?.LOCK?.UPDATE ? { lock: t.LOCK.UPDATE } : {}),
+    });
     if (!payment) {
       await t.rollback();
-      return { errCode: 1, errMessage: "Payment not found" };
+      return { errCode: 1, statusCode: 404, code: "PAYMENT_NOT_FOUND", errMessage: "PAYMENT_NOT_FOUND" };
+    }
+
+    if (payment.status !== "pending") {
+      await t.rollback();
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "PAYMENT_INVALID_TRANSITION",
+        errMessage: "PAYMENT_INVALID_TRANSITION",
+      };
     }
 
     payment.transactionId =
@@ -111,6 +130,7 @@ const completePayment = async (id, transactionId) => {
     const order = await db.Order.findByPk(payment.orderId, {
       include: [{ model: db.OrderItem, as: "orderItems" }],
       transaction: t,
+      ...(t?.LOCK?.UPDATE ? { lock: t.LOCK.UPDATE } : {}),
     });
 
     let shouldSendConfirmedEmail = false;
@@ -120,6 +140,7 @@ const completePayment = async (id, transactionId) => {
         await t.rollback();
         return {
           errCode: 400,
+          statusCode: 400,
           code: "ORDER_INVALID_TRANSITION",
           errMessage: "ORDER_INVALID_TRANSITION",
         };
@@ -170,31 +191,65 @@ const completePayment = async (id, transactionId) => {
 const refundPayment = async (id, note = "", t_external = null) => {
   const t = t_external || await db.sequelize.transaction();
   try {
-    const payment = await db.Payment.findByPk(id, { transaction: t });
+    const payment = await db.Payment.findByPk(id, {
+      transaction: t,
+      ...(t?.LOCK?.UPDATE ? { lock: t.LOCK.UPDATE } : {}),
+    });
     if (!payment) {
       if (!t_external) await t.rollback();
-      return { errCode: 1, errMessage: "Payment not found" };
+      return { errCode: 1, statusCode: 404, code: "PAYMENT_NOT_FOUND", errMessage: "PAYMENT_NOT_FOUND" };
     }
 
-    const order = await db.Order.findByPk(payment.orderId, { transaction: t });
-    
+    // SECURITY: Prevent double-refund or refunding unpaid/failed payments.
+    // Allow refunding "completed" payments, or confirming a manual refund from "refund_pending".
+    if (!["completed", "refund_pending"].includes(payment.status)) {
+      if (!t_external) await t.rollback();
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "PAYMENT_INVALID_TRANSITION",
+        errMessage: "PAYMENT_INVALID_TRANSITION",
+      };
+    }
+
+    const order = await db.Order.findByPk(payment.orderId, {
+      transaction: t,
+      ...(t?.LOCK?.UPDATE ? { lock: t.LOCK.UPDATE } : {}),
+    });
+
     const method = (payment.method || order?.paymentMethod || "").toLowerCase();
     const isOnlineMethod = ["momo", "paypal", "vnpay", "bank"].includes(method);
-    
-    if (isOnlineMethod && order) {
+
+    let nextPaymentStatus = "refunded";
+    let nextOrderPaymentStatus = "refunded";
+
+    // If already refund_pending and admin calls refundPayment directly (not from auto-cancel), confirm manual refund.
+    if (payment.status === "completed" && isOnlineMethod && order) {
       const refundResult = await executeRefund(order, payment, method);
       if (!refundResult.success) {
-        if (!t_external) await t.rollback();
-        return { errCode: 3, errMessage: `Refund failed: ${refundResult.message}` };
+        if (refundResult.pendingManual) {
+          nextPaymentStatus = "refund_pending";
+          nextOrderPaymentStatus = "refund_pending";
+        } else {
+          if (!t_external) await t.rollback();
+          return {
+            errCode: 3,
+            statusCode: 502,
+            code: "PAYMENT_REFUND_FAILED",
+            errMessage: `Refund failed: ${refundResult.message}`,
+          };
+        }
       }
     }
 
-    payment.status = "refunded";
-    payment.note = note || payment.note || "";
+    payment.status = nextPaymentStatus;
+    payment.note = note
+      ? `${payment.note ? `${payment.note}\n` : ""}${note}`
+      : payment.note || "";
     await payment.save({ transaction: t });
 
     if (order) {
-      order.paymentStatus = "refunded";
+      order.paymentStatus = nextOrderPaymentStatus;
       await order.save({ transaction: t });
     }
 
@@ -208,9 +263,16 @@ const refundPayment = async (id, note = "", t_external = null) => {
     }
     const paymentData = typeof payment.toJSON === "function" ? payment.toJSON() : { ...payment };
     paymentData.refundNote = payment.note || "";
-    return { errCode: 0, errMessage: "Payment refunded", data: paymentData };
+    return {
+      errCode: 0,
+      errMessage:
+        nextPaymentStatus === "refund_pending"
+          ? "Payment marked as refund_pending (manual refund required)"
+          : "Payment refunded",
+      data: paymentData,
+    };
   } catch (e) {
-    if (!t_external) await t.rollback();
+    if (!t_external && t && !t.finished) await t.rollback();
     logger.error("Error refundPayment:", e);
     return { errCode: 1, errMessage: e.message || "Error refunding payment" };
   }
