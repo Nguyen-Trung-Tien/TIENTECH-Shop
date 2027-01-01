@@ -3,12 +3,12 @@ const router = express.Router();
 const AdminController = require("../controllers/AdminController");
 const {
   authenticateToken,
-  authorizeRole,
   authorizePermission,
 } = require("../middleware/authMiddleware");
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
-const { adminMutationLimiter } = require("../middleware/rateLimiter");
+const { adminMutationLimiter, aiApiLimiter } = require("../middleware/rateLimiter");
+const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 const {
   generateDescriptionSchema,
   syncEmbeddingsSchema,
@@ -40,6 +40,8 @@ router.get(
   "/ai-insights",
   authenticateToken,
   authorizePermission(PERMISSIONS.DASHBOARD_VIEW),
+  aiApiLimiter,
+  aiQuotaGuard(),
   AdminController.handleAIInsights
 );
 
@@ -48,6 +50,8 @@ router.post(
   authenticateToken,
   authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   adminMutationLimiter,
+  aiApiLimiter,
+  aiQuotaGuard(),
   validate(generateDescriptionSchema),
   AdminController.handleGenerateDescription
 );
@@ -56,6 +60,8 @@ router.get(
   "/revenue-forecast",
   authenticateToken,
   authorizePermission(PERMISSIONS.REVENUE_VIEW),
+  aiApiLimiter,
+  aiQuotaGuard(),
   AdminController.handleRevenueForecast
 );
 
@@ -69,15 +75,17 @@ router.get(
 router.get(
   "/vector-status",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   AdminController.handleGetVectorStatus
 );
 
 router.post(
   "/sync-embeddings",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   adminMutationLimiter,
+  aiApiLimiter,
+  aiQuotaGuard(),
   validate(syncEmbeddingsSchema),
   AdminController.handleSyncEmbeddings
 );
@@ -85,7 +93,7 @@ router.post(
 router.post(
   "/vector-reload",
   authenticateToken,
-  authorizeRole(["admin"]),
+  authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
   adminMutationLimiter,
   validate(emptyActionSchema),
   AdminController.handleReloadVectorIndex

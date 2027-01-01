@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useContext, useMemo } from "react";
+import { QueryClient, QueryClientContext, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
@@ -43,10 +44,19 @@ export const useNotificationBell = () => {
   const authBlockedRef = useRef(false);
   const dropdownRef = useRef(null);
 
+  const parentQueryClient = useContext(QueryClientContext);
+  const [fallbackQueryClient] = useState(() =>
+    parentQueryClient
+      ? null
+      : new QueryClient({
+          defaultOptions: { queries: { retry: false } },
+        }),
+  );
+  const queryClient = parentQueryClient ?? fallbackQueryClient;
+
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [activeFilter, setActiveFilter] = useState("all");
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState(null);
@@ -66,31 +76,79 @@ export const useNotificationBell = () => {
     if (next) playNotificationChime();
   }, []);
 
+  const notificationsQueryKey = useMemo(
+    () => ["notifications", user?.id ?? null, activeFilter],
+    [user?.id, activeFilter],
+  );
+
+  const {
+    data: notificationsData,
+    isLoading: loading,
+    refetch: refetchNotificationsQuery,
+  } = useQuery(
+    {
+      queryKey: notificationsQueryKey,
+      enabled: Boolean(user?.id && isAuthenticated && !isInitializing),
+      staleTime: 15 * 1000,
+      retry: false,
+      queryFn: async () => {
+        if (authBlockedRef.current) {
+          return { items: [], unreadCount: 0 };
+        }
+        try {
+          const res = await getNotificationsApi(1, 15, activeFilter);
+          if (res?.errCode === 0 || res?.success === true) {
+            const items = Array.isArray(res?.data) ? res.data : [];
+            const rawUnread = res?.unreadCount ?? res?.meta?.unreadCount;
+            const nextUnread =
+              typeof rawUnread === "number"
+                ? rawUnread
+                : items.filter((item) => !item?.isRead).length;
+            setNotifications(items);
+            setUnreadCount(nextUnread);
+            return { items, unreadCount: nextUnread };
+          }
+          return { items: [], unreadCount: 0 };
+        } catch (error) {
+          if (error?.response?.status === 401 || error?.statusCode === 401) {
+            authBlockedRef.current = true;
+            return { items: [], unreadCount: 0 };
+          }
+          console.error(error);
+          return { items: [], unreadCount: 0 };
+        }
+      },
+    },
+    queryClient,
+  );
+
+  useEffect(() => {
+    if (notificationsData) {
+      setNotifications(notificationsData.items);
+      setUnreadCount(notificationsData.unreadCount);
+    }
+  }, [notificationsData]);
+
+  const updateNotificationsCache = useCallback(
+    (updater) => {
+      let computed = null;
+      queryClient.setQueryData(notificationsQueryKey, (prev) => {
+        const current = prev ?? { items: [], unreadCount: 0 };
+        computed = updater(current);
+        return computed;
+      });
+      if (computed) {
+        setNotifications(computed.items);
+        setUnreadCount(computed.unreadCount);
+      }
+    },
+    [queryClient, notificationsQueryKey],
+  );
+
   const fetchNotifications = useCallback(async () => {
     if (!user?.id || !isAuthenticated || isInitializing || authBlockedRef.current) return;
-    try {
-      setLoading(true);
-      const res = await getNotificationsApi(1, 15, activeFilter);
-      if (res?.errCode === 0 || res?.success === true) {
-        const items = Array.isArray(res?.data) ? res.data : [];
-        const rawUnread = res?.unreadCount ?? res?.meta?.unreadCount;
-        const nextUnread =
-          typeof rawUnread === "number"
-            ? rawUnread
-            : items.filter((item) => !item?.isRead).length;
-        setNotifications(items);
-        setUnreadCount(nextUnread);
-      }
-    } catch (error) {
-      if (error?.response?.status === 401 || error?.statusCode === 401) {
-        authBlockedRef.current = true;
-        return;
-      }
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id, isAuthenticated, isInitializing, activeFilter]);
+    await refetchNotificationsQuery();
+  }, [user?.id, isAuthenticated, isInitializing, refetchNotificationsQuery]);
 
   useEffect(() => {
     if (user?.id && isAuthenticated) {
@@ -120,8 +178,6 @@ export const useNotificationBell = () => {
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
-
     const handleSync = (event) => {
       if (event?.detail?.source !== "bell") {
         triggerDebouncedFetch();
@@ -215,32 +271,35 @@ export const useNotificationBell = () => {
           }
         }
 
-        setUnreadCount((prev) => prev + 1);
         const matchesFilter =
           activeFilter === "all" ||
           activeFilter === "unread" ||
           activeFilter === (data.type || "system");
-        if (matchesFilter) {
-          const incomingItem = {
-            id:
-              data.id ||
-              `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            userId: data.userId ?? user.id,
-            title: data.title,
-            message: data.message || "",
-            type: data.type || "system",
-            link: data.link || null,
-            metadata: data.metadata || null,
-            isRead: false,
-            createdAt: data.createdAt || new Date().toISOString(),
-          };
-          setNotifications((prev) => {
-            if (data.id && prev.some((item) => item.id === data.id)) {
-              return prev;
+        updateNotificationsCache((current) => {
+          let nextItems = current.items;
+          if (matchesFilter) {
+            const incomingItem = {
+              id:
+                data.id ||
+                `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              userId: data.userId ?? user.id,
+              title: data.title,
+              message: data.message || "",
+              type: data.type || "system",
+              link: data.link || null,
+              metadata: data.metadata || null,
+              isRead: false,
+              createdAt: data.createdAt || new Date().toISOString(),
+            };
+            if (!(data.id && current.items.some((item) => item.id === data.id))) {
+              nextItems = [incomingItem, ...current.items].slice(0, 15);
             }
-            return [incomingItem, ...prev].slice(0, 15);
-          });
-        }
+          }
+          return {
+            items: nextItems,
+            unreadCount: current.unreadCount + 1,
+          };
+        });
 
         playNotificationChime();
 
@@ -271,7 +330,7 @@ export const useNotificationBell = () => {
       if (batchTimerRef.current) clearTimeout(batchTimerRef.current);
       if (fetchDebounceRef.current) clearTimeout(fetchDebounceRef.current);
     };
-  }, [user, activeFilter, fetchNotifications, triggerDebouncedFetch, shouldSuppressDuplicate, t]);
+  }, [user, activeFilter, updateNotificationsCache, triggerDebouncedFetch, shouldSuppressDuplicate, t]);
 
   // Auto close dropdown on route change
   useEffect(() => {
@@ -310,27 +369,31 @@ export const useNotificationBell = () => {
   const handleMarkItemReadOptimistic = useCallback(
     (n) => {
       if (n.isRead) return;
-      setNotifications((prev) =>
-        prev.map((item) => (item.id === n.id ? { ...item, isRead: true } : item)),
-      );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+      updateNotificationsCache((current) => ({
+        items: current.items.map((item) =>
+          item.id === n.id ? { ...item, isRead: true } : item,
+        ),
+        unreadCount: Math.max(0, current.unreadCount - 1),
+      }));
       if (!String(n.id).startsWith("temp_")) {
         markAsReadApi(n.id)
           .then(() => notifySync())
           .catch(() => {});
       }
     },
-    [notifySync],
+    [notifySync, updateNotificationsCache],
   );
 
   const handleNotificationClick = useCallback(
     async (n) => {
       if (!n.isRead) {
         try {
-          setNotifications((prev) =>
-            prev.map((item) => (item.id === n.id ? { ...item, isRead: true } : item)),
-          );
-          setUnreadCount((prev) => Math.max(0, prev - 1));
+          updateNotificationsCache((current) => ({
+            items: current.items.map((item) =>
+              item.id === n.id ? { ...item, isRead: true } : item,
+            ),
+            unreadCount: Math.max(0, current.unreadCount - 1),
+          }));
           if (!String(n.id).startsWith("temp_")) {
             await markAsReadApi(n.id);
             notifySync();
@@ -343,7 +406,7 @@ export const useNotificationBell = () => {
       setShowDropdown(false);
       setSelectedNotification(n);
     },
-    [notifySync, fetchNotifications],
+    [notifySync, fetchNotifications, updateNotificationsCache],
   );
 
   const handleDeleteNotification = useCallback(
@@ -351,10 +414,13 @@ export const useNotificationBell = () => {
       e.stopPropagation();
       try {
         const target = notifications.find((item) => item.id === id);
-        setNotifications((prev) => prev.filter((item) => item.id !== id));
-        if (target && !target.isRead) {
-          setUnreadCount((prev) => Math.max(0, prev - 1));
-        }
+        updateNotificationsCache((current) => ({
+          items: current.items.filter((item) => item.id !== id),
+          unreadCount:
+            target && !target.isRead
+              ? Math.max(0, current.unreadCount - 1)
+              : current.unreadCount,
+        }));
         if (!String(id).startsWith("temp_")) {
           const res = await deleteNotificationApi(id);
           if (res?.errCode === 0 || res?.success === true) {
@@ -366,13 +432,15 @@ export const useNotificationBell = () => {
         console.error(err);
       }
     },
-    [notifications, notifySync, fetchNotifications],
+    [notifications, notifySync, fetchNotifications, updateNotificationsCache],
   );
 
   const handleMarkAllRead = useCallback(async () => {
     try {
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      setUnreadCount(0);
+      updateNotificationsCache((current) => ({
+        items: current.items.map((n) => ({ ...n, isRead: true })),
+        unreadCount: 0,
+      }));
       const res = await markAllReadApi();
       if (res?.errCode === 0 || res?.success === true) {
         showSuccessToast(t("notificationsWidget.toasts.markedAllRead"));
@@ -383,7 +451,7 @@ export const useNotificationBell = () => {
       console.error("Error marking all read:", err);
       showErrorToast(err, t("notificationsWidget.toasts.markAllReadError"));
     }
-  }, [notifySync, fetchNotifications, t]);
+  }, [notifySync, fetchNotifications, updateNotificationsCache, t]);
 
   useEffect(() => {
     const handleOpenNotificationModal = (event) => {

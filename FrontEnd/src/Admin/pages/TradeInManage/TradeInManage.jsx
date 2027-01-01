@@ -223,7 +223,7 @@ const TradeInManage = () => {
                         <div className="font-medium text-[var(--adm-text-1)]">{item.deviceModel}</div>
                         <div className="text-xs text-[var(--adm-text-3)]">
                           {item.deviceCategory}
-                          {item.storageCapacity ? ` • ${item.storageCapacity}` : ""}
+                          {item.storageCapacity ? ` | ${item.storageCapacity}` : ""}
                         </div>
                       </td>
                       <td className="py-3 px-4 text-xs text-[var(--adm-text-2)]">{item.conditionGrade}</td>

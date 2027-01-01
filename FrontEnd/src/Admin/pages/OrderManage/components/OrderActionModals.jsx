@@ -159,7 +159,7 @@ const OrderActionModals = ({
                   </p>
                   <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
                     SL: <span className="text-primary font-black">x{item.quantity}</span>{" "}
-                    • {formatOrderCurrency(item.price)}
+                    | {formatOrderCurrency(item.price)}
                   </p>
                   <p className="text-[10px] text-amber-700 dark:text-amber-300 font-medium italic mt-1.5 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-lg border border-amber-200/60 dark:border-amber-900/30 break-words [overflow-wrap:anywhere]">
                     {t("ordersUi.reasonWithText", { reason: item.returnReason || t("ordersUi.noReturnReason") })}

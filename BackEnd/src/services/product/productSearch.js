@@ -1,6 +1,7 @@
 const logger = require("../../utils/logger");
 const db = require("../../models");
 const { Op } = require("sequelize");
+const { escapeLikePattern } = require("../../utils/sqlHelper");
 const { getPagination, getPagingData } = require("../../utils/paginationHelper");
 const { applyFlashSaleToProduct } = require("./productHelper");
 const VectorIndexService = require("../ai/VectorIndexService");
@@ -11,9 +12,10 @@ const searchProducts = async (query, page = 1, limit = 10) => {
   const { offset, limit: l } = getPagination(page, limit);
   const whereCondition = { isActive: true };
   if (query) {
+    const safeQuery = escapeLikePattern(query);
     whereCondition[Op.or] = [
-      { name: { [Op.like]: `%${query}%` } },
-      { sku: { [Op.like]: `%${query}%` } },
+      { name: { [Op.like]: `%${safeQuery}%` } },
+      { sku: { [Op.like]: `%${safeQuery}%` } },
     ];
   }
 

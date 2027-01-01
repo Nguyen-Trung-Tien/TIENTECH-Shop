@@ -4,7 +4,9 @@ const SystemSettingController = require("../controllers/SystemSettingController"
 const {
   authenticateToken,
   authorizeRole,
+  authorizePermission,
 } = require("../middleware/authMiddleware");
+const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { validate } = require("../middleware/zodMiddleware");
 const {
@@ -17,18 +19,18 @@ const {
 // Public routes (cho frontend khách hàng đọc các setting public như requireOtp)
 router.get("/public", SystemSettingController.handleGetPublicSettings);
 
-// Admin routes (chỉ admin / root mới có quyền xem & cấu hình)
+// Admin routes: đọc theo quyền SETTINGS_MANAGE, thay đổi bảo mật hệ thống bắt buộc root
 router.get(
   "/admin/all",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.SETTINGS_MANAGE),
   SystemSettingController.handleGetAllSettings
 );
 
 router.post(
   "/admin/update",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizeRole(["root"]),
   adminMutationLimiter,
   validate(updateSystemSettingSchema),
   SystemSettingController.handleUpdateSetting
@@ -37,7 +39,7 @@ router.post(
 router.post(
   "/admin/toggle-otp",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizeRole(["root"]),
   adminMutationLimiter,
   validate(toggleOtpSchema),
   SystemSettingController.handleToggleOtpSetting
@@ -46,7 +48,7 @@ router.post(
 router.post(
   "/admin/bulk-update",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizeRole(["root"]),
   adminMutationLimiter,
   validate(bulkSystemSettingSchema),
   SystemSettingController.handleBulkUpdateSettings
@@ -55,7 +57,7 @@ router.post(
 router.post(
   "/admin/flush-cache",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizeRole(["root"]),
   adminMutationLimiter,
   validate(emptyActionSchema),
   SystemSettingController.handleFlushRedisCache
@@ -64,7 +66,7 @@ router.post(
 router.get(
   "/admin/health",
   authenticateToken,
-  authorizeRole(["admin", "root"]),
+  authorizePermission(PERMISSIONS.SETTINGS_MANAGE),
   SystemSettingController.handleGetSystemHealth
 );
 

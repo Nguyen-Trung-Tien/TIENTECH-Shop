@@ -68,6 +68,12 @@ jobs:
       - name: Install Monorepo Dependencies
         run: npm ci
 
+      - name: Secret Scan Gate
+        run: npm run secret:gate
+
+      - name: Production Dependency Audit (Moderate+)
+        run: npm run audit:prod
+
       - name: Check i18n Namespace Parity (vi / en)
         run: node FrontEnd/scripts/check-i18n.js
 

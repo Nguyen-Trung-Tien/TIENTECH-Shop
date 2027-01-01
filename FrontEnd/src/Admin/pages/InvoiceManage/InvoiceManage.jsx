@@ -321,7 +321,7 @@ const InvoiceManage = () => {
         isOpen={Boolean(actionTarget)}
         onClose={() => setActionTarget(null)}
         title={actionStatus === "issued" ? t("invoices.modalIssueTitle") : t("invoices.modalRejectTitle")}
-        subtitle={actionTarget ? `${actionTarget.companyName} • ${t("invoices.taxCodePrefix")} ${actionTarget.taxCode}` : ""}
+        subtitle={actionTarget ? `${actionTarget.companyName} | ${t("invoices.taxCodePrefix")} ${actionTarget.taxCode}` : ""}
         size="md"
         loading={updateMutation.isPending}
       >

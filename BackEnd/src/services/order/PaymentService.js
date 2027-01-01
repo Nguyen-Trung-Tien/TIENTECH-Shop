@@ -132,6 +132,15 @@ const updatePayment = async (orderId, data) => {
     };
     const paymentStatus = statusMap[data.paymentStatus] || "pending";
 
+    if (order.status === "cancelled" && paymentStatus === "completed") {
+      await t.rollback();
+      return {
+        errCode: 400,
+        code: "ORDER_INVALID_TRANSITION",
+        errMessage: "Cannot mark a cancelled order as paid",
+      };
+    }
+
     if (paymentStatus === "refunded") {
       const method = order.paymentMethod?.toLowerCase();
       const isOnlineMethod = ["momo", "paypal", "vnpay", "bank"].includes(

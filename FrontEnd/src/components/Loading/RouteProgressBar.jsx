@@ -27,11 +27,11 @@ const RouteProgressBar = () => {
       {loading && (
         <div className="fixed top-0 left-0 right-0 z-[99999] pointer-events-none">
           <Motion.div
-            initial={{ width: "0%" }}
-            animate={{ width: `${progress}%` }}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: progress / 100 }}
             exit={{ opacity: 0 }}
             transition={{ ease: "easeOut", duration: 0.2 }}
-            className="h-1 bg-gradient-to-r from-primary via-indigo-500 to-violet-500 shadow-[0_0_10px_#3b82f6]"
+            className="h-1 w-full origin-left bg-gradient-to-r from-primary via-indigo-500 to-violet-500 shadow-[0_0_10px_#3b82f6]"
           />
         </div>
       )}

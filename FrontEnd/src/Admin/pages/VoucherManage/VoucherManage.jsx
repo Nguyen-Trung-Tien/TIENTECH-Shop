@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 import { formatDate } from "../../../utils/format";
@@ -72,31 +73,30 @@ const VoucherManage = () => {
   const [assignIsPublic, setAssignIsPublic] = useState(true);
   const [selectedUserIds, setSelectedUserIds] = useState([]);
   const [userSearch, setUserSearch] = useState("");
-  const [userList, setUserList] = useState([]);
-  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [debouncedUserSearch, setDebouncedUserSearch] = useState("");
   const [savingAssign, setSavingAssign] = useState(false);
 
   useEffect(() => {
-    if (!assignModalVoucher) return;
-    let active = true;
-    const timer = setTimeout(async () => {
-      setLoadingUsers(true);
-      try {
-        const res = await getAllUsersApi(1, 30, userSearch.trim(), { role: "customer" });
-        if (active && res?.errCode === 0) {
-          setUserList(Array.isArray(res.data) ? res.data : []);
-        }
-      } catch {
-        // Non-blocking search
-      } finally {
-        if (active) setLoadingUsers(false);
-      }
+    const timer = setTimeout(() => {
+      setDebouncedUserSearch(userSearch.trim());
     }, 250);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [assignModalVoucher, userSearch]);
+    return () => clearTimeout(timer);
+  }, [userSearch]);
+
+  const { data: userList = [], isLoading: loadingUsers } = useQuery({
+    queryKey: ["admin", "users", "assign-voucher", debouncedUserSearch],
+    queryFn: async () => {
+      try {
+        const res = await getAllUsersApi(1, 30, debouncedUserSearch, { role: "customer" });
+        return res?.errCode === 0 && Array.isArray(res.data) ? res.data : [];
+      } catch {
+        return [];
+      }
+    },
+    enabled: Boolean(assignModalVoucher),
+    staleTime: 30 * 1000,
+    retry: false,
+  });
 
   const handleToggleVisibility = async (item) => {
     if (togglingId === item.id) return;

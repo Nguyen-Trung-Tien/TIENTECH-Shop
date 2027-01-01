@@ -1,8 +1,9 @@
 import { Zap as FiZap, Clock as FiClock, ShoppingCart as FiShoppingCart, CreditCard as FiCreditCard, Heart as FiHeart, TrendingUp as FiTrendingUp, Check as FiCheck, Shield as FiShield, Truck as FiTruck, RefreshCw as FiRefreshCw, Compass as FiCompass, Award as FiAward, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp, Search as FiSearch, MessageSquare as FiMessageSquare, Heart as FaHeart } from "lucide-react";
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { ArrowLeftRight, Sparkles, Palette, Lightbulb, Compass, User, Minus, Plus, Hash } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "../../../utils/format";
 import {
   toggleCompareItem,
@@ -15,6 +16,7 @@ import { m as Motion, AnimatePresence } from "framer-motion";
 import { getFengShuiDetailApi, fengShuiChatApi } from "../../../api/chatApi";
 
 const ProductFlashSaleTimer = ({ flashSaleEndDate, fallbackSeconds = 0 }) => {
+  const { t } = useTranslation("catalog");
   const computeRemaining = () => {
     if (flashSaleEndDate) {
       const diff = Math.floor(
@@ -47,7 +49,7 @@ const ProductFlashSaleTimer = ({ flashSaleEndDate, fallbackSeconds = 0 }) => {
     <div className="bg-[var(--surface-1)] border border-rose-500/30 p-3.5 sm:p-4 rounded-xl flex items-center justify-between gap-3">
       <div className="flex items-center gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider text-rose-600 dark:text-rose-400">
         <FiClock className="size-4 shrink-0" aria-hidden="true" />
-        <span>FLASH SALE KẾT THÚC SAU:</span>
+        <span>{t("productDetail.flashSaleEndsIn")}</span>
       </div>
       <div className="flex items-center gap-1.5 font-mono font-bold tabular-nums text-xs sm:text-sm">
         <span className="min-w-[32px] text-center bg-[var(--text-primary)] text-[var(--surface-0)] px-2 py-1 rounded-md">
@@ -110,7 +112,7 @@ const ProductInfo = ({
     if (!product?.id) return;
     if (!isInCompare && compareItems.length >= MAX_COMPARE_ITEMS) {
       return showInfoToast(
-        `Chỉ so sánh tối đa ${MAX_COMPARE_ITEMS} sản phẩm cùng lúc.`,
+        t("productDetail.maxCompareToast", { max: MAX_COMPARE_ITEMS }),
       );
     }
     dispatch(
@@ -125,39 +127,29 @@ const ProductInfo = ({
       }),
     );
     showSuccessToast(
-      isInCompare ? "Đã bỏ khỏi danh sách so sánh" : "Đã thêm vào khay so sánh",
+      isInCompare
+        ? t("productDetail.removedFromCompare")
+        : t("productDetail.addedToCompare"),
     );
   };
 
   const [isFengShuiOpen, setIsFengShuiOpen] = useState(false);
   const [birthYear, setBirthYear] = useState("1998");
   const [gender, setGender] = useState("male");
-  const [fsData, setFsData] = useState(null);
-  const [loadingFs, setLoadingFs] = useState(false);
 
   // AI Master Chat Consultation
   const [aiAdvice, setAiAdvice] = useState(null);
   const [askingAi, setAskingAi] = useState(false);
 
-  // Fetch Feng Shui Data from Backend API
-  const fetchFengShuiData = useCallback(async (yr, gd) => {
-    setLoadingFs(true);
-    try {
-      const res = await getFengShuiDetailApi(yr, gd);
-      if (res?.errCode === 0 && res.data) {
-        setFsData(res.data);
-      }
-    } catch (err) {
-      console.error("Lỗi tải phong thủy từ máy chủ:", err);
-    } finally {
-      setLoadingFs(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isFengShuiOpen) return;
-    fetchFengShuiData(birthYear, gender);
-  }, [isFengShuiOpen, birthYear, gender, fetchFengShuiData]);
+  const { data: fsData = null, isLoading: loadingFs } = useQuery({
+    queryKey: ["fengShui", "detail", birthYear, gender],
+    enabled: isFengShuiOpen,
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const res = await getFengShuiDetailApi(birthYear, gender);
+      return res?.errCode === 0 && res.data ? res.data : null;
+    },
+  });
 
   const handleYearChange = (e) => {
     const yr = e.target.value;
@@ -175,7 +167,11 @@ const ProductInfo = ({
   const handleAskFengShuiMaster = async () => {
     setAskingAi(true);
     try {
-      const prompt = `Tôi sinh năm ${birthYear} (${gender === "male" ? "Nam" : "Nữ"}), đang tìm hiểu đặt mua sản phẩm "${product?.name}". Xin AI Tech Color & Setup Advisor tư vấn ngắn gọn về màu sắc thiết bị hợp mệnh/cá tính và gợi ý setup góc làm việc!`;
+      const prompt = t("productDetail.fengShuiAiPrompt", {
+        birthYear,
+        gender: gender === "male" ? t("productDetail.male") : t("productDetail.female"),
+        productName: product?.name,
+      });
       const res = await fengShuiChatApi({
         birthYear: Number(birthYear),
         gender,
@@ -184,14 +180,10 @@ const ProductInfo = ({
       if (res?.errCode === 0 && res.data?.reply) {
         setAiAdvice(res.data.reply);
       } else {
-        setAiAdvice(
-          "AI Tech Color & Setup Advisor đang bận xử lý, vui lòng thử lại sau ít phút.",
-        );
+        setAiAdvice(t("productDetail.fengShuiAiBusy"));
       }
     } catch {
-      setAiAdvice(
-        "Không thể kết nối với AI Tech Color & Setup Advisor lúc này.",
-      );
+      setAiAdvice(t("productDetail.fengShuiAiError"));
     } finally {
       setAskingAi(false);
     }
@@ -240,7 +232,7 @@ const ProductInfo = ({
             </span>
           )}
           <span className="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 text-[10px] font-bold px-2.5 py-1 rounded-xl border border-amber-200 dark:border-amber-800/60 flex items-center gap-1">
-            <FiAward className="size-3" /> Bảo Chứng Chính Hãng TIENTECH
+            <FiAward className="size-3" /> {t("productDetail.authenticGuaranteeBadge")}
           </span>
           {isFlashSale && (
             <span className="bg-gradient-to-r from-red-600 to-orange-500 text-white text-[10px] font-black px-2.5 py-1 rounded-xl uppercase tracking-wider flex items-center gap-1 shadow-sm animate-pulse">
@@ -276,7 +268,7 @@ const ProductInfo = ({
               {averageRating}
             </span>
             <span className="text-slate-400 dark:text-dark-text-secondary text-[11px]">
-              ({reviewsTotal > 0 ? t("productDetail.reviewCountLabel", { count: reviewsTotal, defaultValue: `${reviewsTotal} đánh giá` }) : t("productDetail.trustedReviews", { defaultValue: "Đánh giá tin cậy" })})
+              ({reviewsTotal > 0 ? t("productDetail.reviewCountLabel", { count: reviewsTotal }) : t("productDetail.trustedReviews")})
             </span>
           </button>
           {activeSku && (
@@ -284,14 +276,14 @@ const ProductInfo = ({
               <span className="text-slate-200 dark:text-dark-border">|</span>
               <span className="inline-flex items-center gap-1 text-slate-500 dark:text-dark-text-secondary font-mono text-[11px]" data-testid="product-sku">
                 <Hash className="size-3 shrink-0" aria-hidden="true" />
-                <span>{t("productDetail.skuLabel", { defaultValue: "SKU" })}:</span>
+                <span>{t("productDetail.skuLabel")}:</span>
                 <strong className="text-slate-800 dark:text-slate-200">{activeSku}</strong>
               </span>
             </>
           )}
           <span className="text-slate-200 dark:text-dark-border">|</span>
           <span className="text-slate-500 dark:text-dark-text-secondary">
-            {t("productDetail.soldLabel", { defaultValue: "Đã bán" })}:{" "}
+            {t("productDetail.soldLabel")}:{" "}
             <span className="text-slate-900 dark:text-white font-bold">
               {product.sold || 0}
             </span>
@@ -325,7 +317,6 @@ const ProductInfo = ({
                 {t("productDetail.savings", {
                   amount: formatCurrency(savingsAmount),
                   percent: discountPercent,
-                  defaultValue: `Tiết kiệm ${formatCurrency(savingsAmount)} (${discountPercent}%)`,
                 })}
               </span>
             </span>
@@ -354,21 +345,15 @@ const ProductInfo = ({
               />
               <span>
                 {isOutOfStock
-                  ? t("productDetail.stockOut", { defaultValue: "Hết hàng" })
+                  ? t("productDetail.stockOut")
                   : isLowStock
-                    ? t("productDetail.stockLow", {
-                        count: activeStock,
-                        defaultValue: `Sắp hết (Còn ${activeStock} sản phẩm)`,
-                      })
-                    : t("productDetail.stockIn", {
-                        count: activeStock,
-                        defaultValue: `Còn hàng (Còn ${activeStock} sản phẩm)`,
-                      })}
+                    ? t("productDetail.stockLow", { count: activeStock })
+                    : t("productDetail.stockIn", { count: activeStock })}
               </span>
             </span>
           </div>
           <span className="text-[11px] text-primary dark:text-primary-light font-bold">
-            {t("productDetail.transparentPrice", { defaultValue: "Cam kết giá minh bạch" })}
+            {t("productDetail.transparentPrice")}
           </span>
         </div>
 
@@ -376,8 +361,8 @@ const ProductInfo = ({
         {isOutOfStock && suggestedInStockVariant && (
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[var(--radius-sm)] border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-xs">
             <span className="text-amber-800 dark:text-amber-300 font-medium">
-              Phiên bản này tạm hết hàng. Gợi ý còn hàng:{" "}
-              <strong className="font-mono">{suggestedInStockVariant.sku || suggestedInStockVariant.name || "Phiên bản khác"}</strong>
+              {t("productDetail.variantOutOfStockHint")}{" "}
+              <strong className="font-mono">{suggestedInStockVariant.sku || suggestedInStockVariant.name || t("productDetail.otherVariant")}</strong>
             </span>
             {suggestedInStockVariant.attributes && onSelectAttribute && (
               <button
@@ -389,7 +374,7 @@ const ProductInfo = ({
                 }}
                 className="px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-white text-[11px] font-bold hover:opacity-90 cursor-pointer shrink-0"
               >
-                Chọn ngay
+                {t("productDetail.selectNow")}
               </button>
             )}
           </div>
@@ -413,10 +398,15 @@ const ProductInfo = ({
               </div>
               <p className="text-[11px] text-slate-500 dark:text-dark-text-secondary truncate">
                 {loadingFs
-                  ? "Đang tải hồ sơ màu sắc & setup..."
+                  ? t("productDetail.loadingFengShui")
                   : fsData
-                    ? `Năm ${fsData.year} (${fsData.gender}) • Hệ ${fsData.element} • ${fsData.menhNien}`
-                    : "AI Tech Color & Setup Advisor: chọn màu thiết bị hợp cá tính & góc bàn làm việc"}
+                    ? t("productDetail.fengShuiSummary", {
+                        year: fsData.year,
+                        gender: fsData.gender,
+                        element: fsData.element,
+                        menhNien: fsData.menhNien,
+                      })
+                    : t("productDetail.fengShuiIntro")}
               </p>
             </div>
           </div>
@@ -426,7 +416,7 @@ const ProductInfo = ({
             onClick={() => setIsFengShuiOpen(!isFengShuiOpen)}
             className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border text-xs font-bold text-primary dark:text-primary-light hover:shadow-xs transition shrink-0 cursor-pointer"
           >
-            <span>{isFengShuiOpen ? "Thu gọn" : "Xem chi tiết"}</span>
+            <span>{isFengShuiOpen ? t("productDetail.collapse") : t("productDetail.viewDetails")}</span>
             {isFengShuiOpen ? (
               <FiChevronUp size={14} />
             ) : (
@@ -440,7 +430,7 @@ const ProductInfo = ({
           <div className="px-4 pb-3 pt-0 flex items-center justify-between flex-wrap gap-2 text-xs border-t border-slate-100/80 dark:border-dark-border/40 mt-1">
             <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
               <span className="font-bold text-amber-700 dark:text-amber-400">
-                Màu hợp mệnh:
+                {t("productDetail.luckyColorsLabel")}
               </span>
               <span className="font-medium">
                 {fsData.luckyColors?.slice(0, 3).join(", ")}...
@@ -457,12 +447,12 @@ const ProductInfo = ({
                 {variantColorMatch ? (
                   <>
                     <Sparkles className="size-3 shrink-0" aria-hidden="true" />
-                    <span>Màu đang chọn cực hợp mệnh!</span>
+                    <span>{t("productDetail.colorMatchGreat")}</span>
                   </>
                 ) : (
                   <>
                     <Compass className="size-3 shrink-0" aria-hidden="true" />
-                    <span>Có thể phối thêm ốp lưng tương sinh</span>
+                    <span>{t("productDetail.colorMatchTip")}</span>
                   </>
                 )}
               </span>
@@ -474,17 +464,17 @@ const ProductInfo = ({
         <AnimatePresence>
           {isFengShuiOpen && (
             <Motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25 }}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="border-t border-amber-200/60 dark:border-dark-border p-4 sm:p-5 space-y-4 bg-white/70 dark:bg-dark-surface/70"
             >
               {/* Year & Gender Selector Grid */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
                   <label className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <FiSearch className="size-3.5 text-primary shrink-0" /> Năm sinh:
+                    <FiSearch className="size-3.5 text-primary shrink-0" /> {t("productDetail.birthYearLabel")}
                   </label>
                   <select
                     value={birthYear}
@@ -494,7 +484,7 @@ const ProductInfo = ({
                     {Array.from({ length: 45 }, (_, i) => 2012 - i).map(
                       (yr) => (
                         <option key={yr} value={yr}>
-                          Năm {yr}
+                          {t("productDetail.yearOption", { year: yr })}
                         </option>
                       ),
                     )}
@@ -503,7 +493,7 @@ const ProductInfo = ({
 
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-slate-700 dark:text-slate-300">
-                    Giới tính:
+                    {t("productDetail.genderLabel")}
                   </span>
                   <button
                     type="button"
@@ -512,7 +502,11 @@ const ProductInfo = ({
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <User className="size-3.5 text-primary" aria-hidden="true" />
-                      <span>{gender === "male" ? "Nam" : "Nữ"} (Đổi)</span>
+                      <span>
+                        {t("productDetail.genderToggle", {
+                          gender: gender === "male" ? t("productDetail.male") : t("productDetail.female"),
+                        })}
+                      </span>
                     </span>
                   </button>
                 </div>
@@ -524,11 +518,14 @@ const ProductInfo = ({
                   <div className="flex items-center justify-between flex-wrap gap-2 border-b border-black/10 dark:border-white/10 pb-2">
                     <div className="font-extrabold flex items-center gap-2 text-sm">
                       <span>
-                        Cung Phi {fsData.cungPhi} (Hành {fsData.element})
+                        {t("productDetail.cungPhiTitle", {
+                          cungPhi: fsData.cungPhi,
+                          element: fsData.element,
+                        })}
                       </span>
                     </div>
                     <span className="px-2.5 py-0.5 rounded-full font-bold bg-black/10 dark:bg-white/10 text-[10px]">
-                      Mệnh Niên: {fsData.menhNien}
+                      {t("productDetail.menhNienLabel", { value: fsData.menhNien })}
                     </span>
                   </div>
 
@@ -536,7 +533,7 @@ const ProductInfo = ({
                     <div>
                       <strong className="flex items-center gap-1 mb-0.5">
                         <Sparkles className="size-3.5 text-amber-500 shrink-0" aria-hidden="true" />
-                        <span>Màu Đại Cát (Tương sinh):</span>
+                        <span>{t("productDetail.supportColorsTitle")}</span>
                       </strong>
                       <p className="opacity-90">
                         {fsData.supportColors?.join(", ")}
@@ -545,7 +542,7 @@ const ProductInfo = ({
                     <div>
                       <strong className="flex items-center gap-1 mb-0.5">
                         <Palette className="size-3.5 text-primary shrink-0" aria-hidden="true" />
-                        <span>Màu Bình An (Bản mệnh):</span>
+                        <span>{t("productDetail.luckyColorsTitle")}</span>
                       </strong>
                       <p className="opacity-90">
                         {fsData.luckyColors?.join(", ")}
@@ -557,13 +554,13 @@ const ProductInfo = ({
                     <p className="flex items-start gap-1.5">
                       <Lightbulb className="size-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
-                        <strong>Lời khuyên thiết bị:</strong> {fsData.advice}
+                        <strong>{t("productDetail.deviceAdviceLabel")}</strong> {fsData.advice}
                       </span>
                     </p>
                     <p className="flex items-start gap-1.5">
                       <Compass className="size-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
-                        <strong>Bố trí bàn làm việc:</strong>{" "}
+                        <strong>{t("productDetail.workspaceTipLabel")}</strong>{" "}
                         {fsData.workspaceTip}
                       </span>
                     </p>
@@ -575,7 +572,7 @@ const ProductInfo = ({
               <div className="pt-2 border-t border-slate-100 dark:border-dark-border">
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-xs text-slate-600 dark:text-slate-300">
-                    Bạn muốn nghe lời khuyên riêng cho sản phẩm này?
+                    {t("productDetail.askAiPromptText")}
                   </div>
                   <button
                     type="button"
@@ -586,8 +583,8 @@ const ProductInfo = ({
                     <FiMessageSquare className="size-3.5" />
                     <span>
                       {askingAi
-                        ? "AI đang phân tích..."
-                        : "Hỏi AI Tech Color & Setup"}
+                        ? t("productDetail.aiAnalyzing")
+                        : t("productDetail.askAiBtn")}
                     </span>
                   </button>
                 </div>
@@ -603,9 +600,7 @@ const ProductInfo = ({
                     >
                       <div className="font-extrabold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
                         <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
-                        <span>
-                          Tư vấn từ AI Tech Color &amp; Setup Advisor:
-                        </span>
+                        <span>{t("productDetail.aiAdviceTitle")}</span>
                       </div>
                       <p className="text-[11px] whitespace-pre-line leading-relaxed">
                         {aiAdvice}
@@ -627,21 +622,21 @@ const ProductInfo = ({
           </div>
           <div className="min-w-0">
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 truncate">
-              Phân tích giá AI:{" "}
+              {t("productDetail.aiPriceTitle")}{" "}
               <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                 {isFlashSale
-                  ? "Flash Sale đang diễn ra"
+                  ? t("productDetail.aiPriceFlashSale")
                   : discountPercent > 0
-                    ? `Đang giảm ${discountPercent}%`
-                    : "Giá niêm yết hiện tại"}
+                    ? t("productDetail.aiPriceDiscount", { percent: discountPercent })
+                    : t("productDetail.aiPriceListed")}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-dark-text-secondary truncate">
               {isFlashSale
-                ? "Ưu đãi giới hạn thời gian — xem phân tích xu hướng giá trước khi đặt mua"
+                ? t("productDetail.aiPriceDescFlashSale")
                 : discountPercent > 0
-                  ? "Mở công cụ phân tích AI để tham khảo xu hướng giá 30–90 ngày"
-                  : "Mở công cụ phân tích AI để tham khảo mức giá hợp lý và chu kỳ giảm giá"}
+                  ? t("productDetail.aiPriceDescDiscount")
+                  : t("productDetail.aiPriceDescDefault")}
             </p>
           </div>
         </div>
@@ -650,7 +645,7 @@ const ProductInfo = ({
           onClick={() => setShowPrediction(true)}
           className="px-3.5 py-1.5 text-xs font-semibold text-primary dark:text-primary-light bg-white dark:bg-dark-surface border border-blue-200 dark:border-dark-border rounded-xl hover:shadow-xs transition shrink-0 cursor-pointer"
         >
-          Dự báo giá AI
+          {t("productDetail.aiPriceForecastBtn")}
         </button>
       </div>
 
@@ -661,7 +656,7 @@ const ProductInfo = ({
             <div key={attrName} className="space-y-2">
               <div className="flex justify-between items-center text-xs">
                 <span className="font-bold text-slate-700 dark:text-slate-300">
-                  Chọn {attrName}:
+                  {t("productDetail.selectAttribute", { name: attrName })}
                 </span>
                 {selectedAttributes[attrName] && (
                   <span className="font-semibold text-primary dark:text-primary-light bg-primary/10 px-2.5 py-0.5 rounded-full">
@@ -703,25 +698,25 @@ const ProductInfo = ({
           <div className="size-7 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
             <FiShield size={14} />
           </div>
-          <span className="truncate">Chính hãng 100%</span>
+          <span className="truncate">{t("productDetail.guaranteeAuthentic")}</span>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 min-w-0">
           <div className="size-7 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <FiRefreshCw size={14} />
           </div>
-          <span className="truncate">1 Đổi 1 30 Ngày</span>
+          <span className="truncate">{t("productDetail.guaranteeReturn")}</span>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 min-w-0">
           <div className="size-7 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
             <FiAward size={14} />
           </div>
-          <span className="truncate">Bảo hành 24T</span>
+          <span className="truncate">{t("productDetail.guaranteeWarranty")}</span>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 min-w-0">
           <div className="size-7 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
             <FiTruck size={14} />
           </div>
-          <span className="truncate">Giao siêu tốc 2H</span>
+          <span className="truncate">{t("productDetail.guaranteeExpress")}</span>
         </div>
       </div>
 
@@ -730,13 +725,13 @@ const ProductInfo = ({
         {/* Quantity Selector */}
         <div className="flex items-center justify-between gap-4 p-3 rounded-2xl bg-slate-50/80 dark:bg-dark-card/60 border border-slate-200/70 dark:border-dark-border">
           <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-            {t("productDetail.quantityLabel", { defaultValue: "Số lượng" })}:
+            {t("productDetail.quantityLabel")}:
           </span>
           <div className="flex items-center gap-3">
             <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-dark-border bg-white dark:bg-dark-surface overflow-hidden">
               <button
                 type="button"
-                aria-label={t("productDetail.decreaseQuantity", { defaultValue: "Giảm số lượng" })}
+                aria-label={t("productDetail.decreaseQuantity")}
                 disabled={isOutOfStock || quantity <= 1}
                 onClick={() => onQuantityChange?.((prev) => Math.max(1, prev - 1))}
                 className="size-9 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-dark-card disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
@@ -748,7 +743,7 @@ const ProductInfo = ({
                 min={1}
                 max={Math.max(1, activeStock)}
                 disabled={isOutOfStock}
-                aria-label={t("productDetail.quantityInput", { defaultValue: "Số lượng mua" })}
+                aria-label={t("productDetail.quantityInput")}
                 value={isOutOfStock ? 0 : quantity}
                 onChange={(e) => {
                   const val = parseInt(e.target.value, 10);
@@ -760,7 +755,7 @@ const ProductInfo = ({
               />
               <button
                 type="button"
-                aria-label={t("productDetail.increaseQuantity", { defaultValue: "Tăng số lượng" })}
+                aria-label={t("productDetail.increaseQuantity")}
                 disabled={isOutOfStock || quantity >= activeStock}
                 onClick={() => onQuantityChange?.((prev) => Math.min(activeStock, prev + 1))}
                 className="size-9 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-dark-card disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
@@ -770,10 +765,7 @@ const ProductInfo = ({
             </div>
             {!isOutOfStock && (
               <span className="text-[11px] font-medium text-slate-500 dark:text-dark-text-secondary">
-                {t("productDetail.maxAvailable", {
-                  count: activeStock,
-                  defaultValue: `Tối đa ${activeStock}`,
-                })}
+                {t("productDetail.maxAvailable", { count: activeStock })}
               </span>
             )}
           </div>
@@ -794,10 +786,10 @@ const ProductInfo = ({
               <FiShoppingCart className="size-4 text-primary shrink-0" />
               <span>
                 {addingCart
-                  ? t("products.adding", { defaultValue: "Đang xử lý..." })
+                  ? t("products.adding")
                   : isOutOfStock
-                    ? t("products.outOfStock", { defaultValue: "Hết hàng" })
-                    : t("products.addToCart", { defaultValue: "Thêm vào giỏ" })}
+                    ? t("products.outOfStock")
+                    : t("products.addToCart")}
               </span>
             </button>
 
@@ -813,7 +805,7 @@ const ProductInfo = ({
             >
               <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 pointer-events-none" />
               <FiCreditCard className="size-4 shrink-0" />
-              <span>{t("products.buyNow", { defaultValue: "Mua ngay" })}</span>
+              <span>{t("products.buyNow")}</span>
             </button>
           </div>
 
@@ -823,8 +815,8 @@ const ProductInfo = ({
             disabled={loadingWishlist}
             aria-label={
               isWishlisted
-                ? "Xóa khỏi danh sách yêu thích"
-                : "Thêm vào danh sách yêu thích"
+                ? t("products.removeFromWishlist")
+                : t("products.addToWishlist")
             }
             className={`w-full sm:size-13 h-13 rounded-2xl border flex items-center justify-center transition-all shadow-xs cursor-pointer shrink-0 ${
               isWishlisted
@@ -842,8 +834,8 @@ const ProductInfo = ({
           <button
             type="button"
             onClick={handleToggleCompare}
-            aria-label={isInCompare ? "Bỏ khỏi so sánh" : "Thêm vào so sánh"}
-            title={isInCompare ? "Đang trong khay so sánh" : "So sánh"}
+            aria-label={isInCompare ? t("products.removeFromCompare") : t("products.addToCompare")}
+            title={isInCompare ? t("products.inCompareTray") : t("productDetail.compareShort")}
             className={`w-full sm:w-auto sm:px-4 h-13 rounded-2xl border flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap transition-all shadow-xs cursor-pointer shrink-0 ${
               isInCompare
                 ? "border-primary bg-primary/10 text-primary"
@@ -851,14 +843,13 @@ const ProductInfo = ({
             }`}
           >
             <ArrowLeftRight className="w-4 h-4 shrink-0" />
-            <span>{isInCompare ? "Đã chọn so sánh" : "So sánh"}</span>
+            <span>{isInCompare ? t("productDetail.inCompareShort") : t("productDetail.compareShort")}</span>
           </button>
         </div>
 
         {!selectedVariant && product.variants?.length > 0 && (
           <p className="text-center text-rose-600 dark:text-rose-400 text-xs font-semibold bg-rose-50 dark:bg-rose-950/30 py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/40">
-            Vui lòng chọn phân loại sản phẩm (màu sắc/cấu hình) trước khi đặt
-            mua
+            {t("productDetail.selectVariantNotice")}
           </p>
         )}
       </div>

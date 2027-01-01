@@ -9,6 +9,7 @@ const {
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
+const { uploadMutationLimiter } = require("../middleware/rateLimiter");
 const { brandCreateSchema, brandUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get("/get-all", setPublicCache(300, 60), BrandController.handleGetAllBrands);
@@ -19,6 +20,7 @@ router.post(
   "/create",
   authenticateToken,
   authorizePermission(PERMISSIONS.BRANDS_MANAGE),
+  uploadMutationLimiter,
   upload.single("image"),
   validate(brandCreateSchema),
   BrandController.handleCreateBrand
@@ -28,6 +30,7 @@ router.put(
   "/update/:id",
   authenticateToken,
   authorizePermission(PERMISSIONS.BRANDS_MANAGE),
+  uploadMutationLimiter,
   upload.single("image"),
   validate(brandUpdateSchema),
   BrandController.handleUpdateBrand

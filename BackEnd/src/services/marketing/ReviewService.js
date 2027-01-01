@@ -160,12 +160,13 @@ const getReviewsByProduct = async (
   }
 };
 
-const checkReviewEligibility = async (userId, rawProductId) => {
+const checkReviewEligibility = async (userId, rawProductId, transaction = null) => {
   const productId = Number(rawProductId);
   if (!productId || isNaN(productId)) {
     return { errCode: 1, errMessage: "productId không hợp lệ" };
   }
 
+  const txOpts = transaction ? { transaction } : {};
   const deliveredOrders = await db.Order.findAll({
     where: {
       userId,
@@ -178,12 +179,16 @@ const checkReviewEligibility = async (userId, rawProductId) => {
         where: { productId },
       },
     ],
+    ...txOpts,
   });
 
   let purchaseCount = 0;
   deliveredOrders.forEach((order) => {
     order.orderItems.forEach((item) => {
-      if (Number(item.productId) === productId) {
+      if (
+        Number(item.productId) === productId &&
+        item.returnStatus !== "approved"
+      ) {
         purchaseCount += 1;
       }
     });
@@ -198,6 +203,7 @@ const checkReviewEligibility = async (userId, rawProductId) => {
 
   const reviewCount = await db.Review.count({
     where: { userId, productId },
+    ...txOpts,
   });
 
   if (reviewCount >= purchaseCount) {
@@ -212,28 +218,57 @@ const checkReviewEligibility = async (userId, rawProductId) => {
 };
 
 const createReview = async (data) => {
-  try {
-    const productId = Number(data.productId);
-    const eligibility = await checkReviewEligibility(data.userId, productId);
+  const productId = Number(data.productId);
+  const runInTx = async (t) => {
+    if (t && db.User?.findByPk) {
+      await db.User.findByPk(data.userId, { transaction: t, lock: t.LOCK.UPDATE });
+    }
+    const eligibility = await checkReviewEligibility(data.userId, productId, t);
     if (eligibility.errCode !== 0) {
-      return eligibility;
+      return { earlyReturn: eligibility };
     }
 
-    const newReview = await db.Review.create({
-      userId: data.userId,
-      productId,
-      rating: data.rating,
-      comment: data.comment,
-      isApproved: true,
-    });
+    const newReview = await db.Review.create(
+      {
+        userId: data.userId,
+        productId,
+        rating: data.rating,
+        comment: data.comment,
+        isApproved: true,
+      },
+      t ? { transaction: t } : undefined,
+    );
 
     if (data.images && data.images.length > 0) {
       const imageData = data.images.map((img) => ({
         reviewId: newReview.id,
         imageUrl: img,
       }));
-      await db.ReviewImage.bulkCreate(imageData);
+      await db.ReviewImage.bulkCreate(imageData, t ? { transaction: t } : undefined);
     }
+    return { newReview };
+  };
+
+  try {
+    let result;
+    if (db.sequelize?.transaction) {
+      const t = await db.sequelize.transaction();
+      try {
+        result = await runInTx(t);
+        if (result.earlyReturn) {
+          await t.rollback();
+          return result.earlyReturn;
+        }
+        await t.commit();
+      } catch (txErr) {
+        await t.rollback();
+        throw txErr;
+      }
+    } else {
+      result = await runInTx(null);
+      if (result.earlyReturn) return result.earlyReturn;
+    }
+    const { newReview } = result;
 
     return { errCode: 0, data: newReview };
   } catch (error) {

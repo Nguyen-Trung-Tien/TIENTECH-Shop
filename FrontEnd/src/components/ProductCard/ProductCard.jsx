@@ -84,21 +84,21 @@ const ProductCard = ({ product, variant = "default" }) => {
 
   const handleWishlist = async (e) => {
     e.stopPropagation();
-    if (!userId) return showWarningToast("Vui lòng đăng nhập để lưu sản phẩm!");
+    if (!userId) return showWarningToast(t("products.loginToWishlist"));
 
     const prevWishlisted = isWishlisted;
     setIsWishlisted(!prevWishlisted);
     try {
       if (prevWishlisted) {
         await removeFromWishlistApi(id);
-        showInfoToast("Đã xóa khỏi danh sách yêu thích");
+        showInfoToast(t("products.removedFromWishlist"));
       } else {
         await addToWishlistApi(id);
-        showSuccessToast("Đã thêm vào danh sách yêu thích");
+        showSuccessToast(t("products.addedToWishlist"));
       }
     } catch (error) {
       setIsWishlisted(prevWishlisted);
-      showErrorToast(error, "Không thể cập nhật danh sách yêu thích");
+      showErrorToast(error, t("products.wishlistUpdateError"));
     }
   };
 
@@ -106,7 +106,7 @@ const ProductCard = ({ product, variant = "default" }) => {
     e.stopPropagation();
     if (!id) return;
     if (!isInCompare && compareItems.length >= MAX_COMPARE_ITEMS) {
-      return showWarningToast(`Chỉ có thể so sánh tối đa ${MAX_COMPARE_ITEMS} sản phẩm!`);
+      return showWarningToast(t("products.maxCompareWarning", { max: MAX_COMPARE_ITEMS }));
     }
     dispatch(
       toggleCompareItem({
@@ -121,8 +121,8 @@ const ProductCard = ({ product, variant = "default" }) => {
     );
     showInfoToast(
       isInCompare
-        ? `Đã bỏ "${name}" khỏi danh sách so sánh`
-        : `Đã thêm "${name}" vào khay so sánh`,
+        ? t("products.removedFromCompareToast", { name })
+        : t("products.addedToCompareToast", { name }),
     );
   };
 
@@ -158,7 +158,7 @@ const ProductCard = ({ product, variant = "default" }) => {
 
   const handleAddToCartClick = async (e) => {
     e.stopPropagation();
-    if (!isActive) return showErrorToast("Sản phẩm đã ngưng kinh doanh!");
+    if (!isActive) return showErrorToast(t("products.discontinuedError"));
 
     setLoadingCart(true);
     try {
@@ -196,7 +196,7 @@ const ProductCard = ({ product, variant = "default" }) => {
             return;
           }
           if (hasVariants) {
-            showErrorToast("Vui lòng chọn phiên bản sản phẩm ở trang chi tiết!");
+            showErrorToast(t("products.selectVariantOnDetail"));
             navigate(`/product-detail/${slug || id}`);
             return;
           }
@@ -210,7 +210,7 @@ const ProductCard = ({ product, variant = "default" }) => {
       }
 
       if (!fullP && hasVariants) {
-        showErrorToast("Vui lòng chọn phiên bản sản phẩm ở trang chi tiết!");
+        showErrorToast(t("products.selectVariantOnDetail"));
         navigate(`/product-detail/${slug || id}`);
         return;
       }
@@ -220,7 +220,7 @@ const ProductCard = ({ product, variant = "default" }) => {
         : effectiveStock;
 
       if (currentStock < 1) {
-        return showErrorToast("Sản phẩm tạm hết hàng!");
+        return showErrorToast(t("products.temporarilyOutOfStock"));
       }
 
       await executeAddToCart(id, false);
@@ -248,7 +248,7 @@ const ProductCard = ({ product, variant = "default" }) => {
         }),
       );
       if (showToast) {
-        showSuccessToast("Đã thêm vào giỏ hàng!");
+        showSuccessToast(t("products.addedToCartToast"));
       }
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1400);
@@ -287,7 +287,7 @@ const ProductCard = ({ product, variant = "default" }) => {
       dispatch(addCartItem(cartItem));
 
       if (showToast) {
-        showSuccessToast("Đã thêm vào giỏ hàng!");
+        showSuccessToast(t("products.addedToCartToast"));
       }
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1400);
@@ -295,7 +295,7 @@ const ProductCard = ({ product, variant = "default" }) => {
       return cartItem; // Trả về để dùng cho Mua ngay
     } catch (err) {
       console.error(err);
-      showErrorToast(err, "Không thể thêm sản phẩm vào giỏ hàng");
+      showErrorToast(err, t("products.addToCartError"));
       return null;
     } finally {
       setLoadingCart(false);
@@ -321,7 +321,7 @@ const ProductCard = ({ product, variant = "default" }) => {
     dispatch(setBuyNowCheckout([buyNowItem]));
     setShowQuickModal(false);
     if (!userId) {
-      showInfoToast("Vui lòng đăng nhập để hoàn tất đơn hàng!");
+      showInfoToast(t("products.loginToCheckout"));
       navigate("/login?redirect=/checkout");
       return;
     }
@@ -471,7 +471,7 @@ const ProductCard = ({ product, variant = "default" }) => {
                 <FiShoppingCart className="size-4" strokeWidth={1.75} aria-hidden="true" />
               )}
               {justAdded
-                ? t("products.addedToCart", "Đã thêm!")
+                ? t("products.addedToCart")
                 : effectiveStock <= 0
                 ? t("products.outOfStock")
                 : loadingCart
@@ -520,7 +520,7 @@ const ProductCard = ({ product, variant = "default" }) => {
             <div className="flex items-center gap-1 shrink-0">
               <div
                 className="flex text-amber-400 text-[9px] gap-0.5"
-                aria-label={`Đánh giá ${Number(avgRating || 5).toFixed(1)} sao`}
+                aria-label={t("products.ratingAria", { rating: Number(avgRating || 5).toFixed(1) })}
               >
                 {Array.from({ length: 5 }).map((_, i) => (
                   <FaStar
@@ -543,7 +543,7 @@ const ProductCard = ({ product, variant = "default" }) => {
             </span>
             {sold > 0 && (
               <span className="tabular-nums text-slate-600 dark:text-slate-300 ml-auto truncate">
-                Đã bán {sold}
+                {t("products.soldCount", { count: sold })}
               </span>
             )}
           </div>

@@ -4,7 +4,7 @@ const { getCache } = require("../config/redis");
 const { getTokenBlacklistKey } = require("../services/user/AuthHelper");
 const { resolveUserStatus, isTokenVersionStale } = require("../utils/authTokenValidator");
 const { sendError } = require("../utils/controllerHelper");
-const { hasPermission, hasAnyPermission, isStaffRole } = require("../config/rbac");
+const { hasPermission, hasAnyPermission, isStaffRole, PERMISSIONS } = require("../config/rbac");
 
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -204,14 +204,14 @@ const checkMaintenanceMode = async (req, res, next) => {
           const result = verifyAccessTokenDetailed(token);
           if (
             result.valid &&
-            (result.decoded.role === "admin" || result.decoded.role === "root")
+            hasPermission(result.decoded.role, PERMISSIONS.SETTINGS_MANAGE)
           ) {
             const { notFound, userStatus } = await resolveUserStatus(result.decoded.id);
             if (
               !notFound &&
               userStatus?.isActive &&
               !isTokenVersionStale(result.decoded, userStatus) &&
-              (userStatus.role === "admin" || userStatus.role === "root")
+              hasPermission(userStatus.role, PERMISSIONS.SETTINGS_MANAGE)
             ) {
               return next();
             }

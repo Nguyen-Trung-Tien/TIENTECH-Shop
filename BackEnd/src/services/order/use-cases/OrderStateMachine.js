@@ -5,7 +5,7 @@ const VALID_ORDER_TRANSITIONS = {
   shipping: ["delivered", "completed", "cancel_requested"],
   shipped: ["delivered", "completed", "cancel_requested"],
   delivered: ["completed"],
-  cancel_requested: ["cancelled", "confirmed", "processing"],
+  cancel_requested: ["cancelled", "confirmed", "processing", "shipping", "shipped"],
   completed: [],
   cancelled: [],
 };

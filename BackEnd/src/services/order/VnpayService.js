@@ -43,10 +43,17 @@ const isValidSignature = (secureHash, generatedHash) => {
 const signHmacSha512 = (data, secretKey) =>
   crypto.createHmac("sha512", secretKey).update(data, "utf-8").digest("hex");
 
+const isVnpaySecretConfigured = () => Boolean(process.env.VNP_HASH_SECRET);
+const isStrictEnv = () =>
+  process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
+
 class VnpayService {
   async createPaymentUrl({ orderCode, user, clientIp }) {
     if (!orderCode) {
       return { statusCode: 400, errCode: 1, code: "VALIDATION_ERROR" };
+    }
+    if (!isVnpaySecretConfigured() && isStrictEnv()) {
+      return { statusCode: 503, errCode: 503, code: "SERVICE_UNAVAILABLE" };
     }
 
     const orderResult = await OrderService.getOrderByCode(orderCode);
@@ -100,6 +107,8 @@ class VnpayService {
       };
     }
 
+    const now = new Date();
+    const expireDate = new Date(now.getTime() + 25 * 60 * 1000);
     const vnp_Params = {
       vnp_Version: "2.1.0",
       vnp_Command: "pay",
@@ -112,7 +121,8 @@ class VnpayService {
       vnp_Amount: Math.round(secureAmount * 100),
       vnp_ReturnUrl: process.env.VNP_RETURN_URL,
       vnp_IpAddr: clientIp,
-      vnp_CreateDate: formatDateYYYYMMDDHHmmss(),
+      vnp_CreateDate: formatDateYYYYMMDDHHmmss(now),
+      vnp_ExpireDate: formatDateYYYYMMDDHHmmss(expireDate),
     };
 
     const signData = buildSignData(sortObject(vnp_Params));
@@ -131,6 +141,9 @@ class VnpayService {
   }
 
   async processReturn(rawQuery) {
+    if (!isVnpaySecretConfigured()) {
+      return { statusCode: 503, errCode: 503, code: "SERVICE_UNAVAILABLE" };
+    }
     const vnp_Params = { ...rawQuery };
     const secureHash = vnp_Params.vnp_SecureHash;
     if (!secureHash) {
@@ -168,6 +181,7 @@ class VnpayService {
       const confirmRes = await PaymentService.confirmPaymentFromWebhook({
         orderId: order.id,
         transactionId: vnp_Params.vnp_TransactionNo,
+        txnRef: vnp_Params.vnp_TxnRef,
         method: "vnpay",
         note: "VNPay Return Auto Confirm",
         amount: vnpAmount,
@@ -201,6 +215,9 @@ class VnpayService {
   }
 
   async processIPN(rawQuery) {
+    if (!isVnpaySecretConfigured()) {
+      return { RspCode: "99", Message: "Payment gateway misconfigured" };
+    }
     const vnp_Params = { ...rawQuery };
     const secureHash = vnp_Params.vnp_SecureHash;
     delete vnp_Params.vnp_SecureHash;
@@ -236,6 +253,7 @@ class VnpayService {
       const confirmRes = await PaymentService.confirmPaymentFromWebhook({
         orderId: order.id,
         transactionId: vnp_Params.vnp_TransactionNo,
+        txnRef: vnp_Params.vnp_TxnRef,
         method: "vnpay",
         note: "VNPay IPN Auto Confirm",
         amount: vnp_Amount,

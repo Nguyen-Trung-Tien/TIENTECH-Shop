@@ -1,15 +1,13 @@
 const crypto = require("crypto");
 const { Op } = require("sequelize");
 const db = require("../../models");
-const { calculateRankFromPoints } = require("../../utils/loyaltyHelper");
+const { LOYALTY_TIERS, calculateRankFromPoints } = require("../../utils/loyaltyHelper");
 const NotificationService = require("../notification/NotificationService");
 
-const RANK_THRESHOLDS = [
-  { rank: "Bronze", minPoints: 0 },
-  { rank: "Silver", minPoints: 500 },
-  { rank: "Gold", minPoints: 2000 },
-  { rank: "Diamond", minPoints: 5000 },
-];
+const RANK_THRESHOLDS = LOYALTY_TIERS.map((tier) => ({
+  rank: tier.name,
+  minPoints: tier.minPoints,
+}));
 
 const getLoyaltySummary = async (userId) => {
   const user = await db.User.findByPk(userId, { attributes: ["id", "points", "rank"] });

@@ -46,6 +46,18 @@ export default defineConfig({
             if (id.includes("socket.io-client")) {
               return "vendor-socket";
             }
+            if (id.includes("i18next")) {
+              return "vendor-i18n";
+            }
+            if (id.includes("radix-ui") || id.includes("cmdk")) {
+              return "vendor-radix";
+            }
+            if (id.includes("react-hook-form") || id.includes("@hookform") || id.includes("/zod/") || id.includes("\\zod\\")) {
+              return "vendor-forms";
+            }
+            if (id.includes("axios")) {
+              return "vendor-axios";
+            }
           }
         },
       },

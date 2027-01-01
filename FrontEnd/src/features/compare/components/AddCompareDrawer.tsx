@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog as RadixDialog } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Plus, Search, X } from "lucide-react";
@@ -24,8 +25,7 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
 }) => {
   const { t } = useTranslation("catalog");
   const [searchTerm, setSearchTerm] = useState("");
-  const [results, setResults] = useState<CompareTrayItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
@@ -42,25 +42,25 @@ const AddCompareDrawer: React.FC<AddCompareDrawerProps> = ({
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (!isOpen) return;
-    let active = true;
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const list = await searchCompareProductsApi(searchTerm);
-        if (active) setResults(list);
-      } catch {
-        if (active) setResults([]);
-      } finally {
-        if (active) setLoading(false);
-      }
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
     }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [isOpen, searchTerm]);
+  const { data: results = [], isLoading: loading } = useQuery<CompareTrayItem[]>({
+    queryKey: ["compare", "search", debouncedSearchTerm],
+    queryFn: async () => {
+      try {
+        return await searchCompareProductsApi(debouncedSearchTerm);
+      } catch {
+        return [];
+      }
+    },
+    enabled: isOpen,
+    staleTime: 30 * 1000,
+    retry: false,
+  });
 
   const existingSet = new Set(existingIds.map((id) => Number(id)));
 

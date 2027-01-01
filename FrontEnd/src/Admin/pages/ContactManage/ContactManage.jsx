@@ -250,7 +250,7 @@ const STATUS_OPTIONS = [
           loading={loading}
           icon={FiRefreshCw}
         >
-          Làm mới
+          {t("contacts.refreshBtn")}
         </Button>
       }
     >
@@ -342,7 +342,7 @@ const STATUS_OPTIONS = [
               size="sm"
               onClick={() => setSelectedIds([])}
             >
-              Bỏ chọn
+              {t("contacts.deselectBtn")}
             </Button>
             <Button
               variant="destructive"
@@ -383,7 +383,7 @@ const STATUS_OPTIONS = [
               : t("contacts.emptyDefaultDesc")
           }
           actionText={
-            debouncedSearch || statusFilter !== "all" ? "Xóa bộ lọc" : undefined
+            debouncedSearch || statusFilter !== "all" ? t("contacts.clearFilters") : undefined
           }
           onAction={
             debouncedSearch || statusFilter !== "all"
@@ -408,10 +408,10 @@ const STATUS_OPTIONS = [
                 onChange={handleToggleSelectAll}
                 className="size-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"
               />
-              <span>Chọn tất cả trên trang này</span>
+              <span>{t("contacts.selectAllPage")}</span>
             </label>
             <span className="text-[11px] font-medium">
-              Hiển thị <strong>{tickets.length}</strong> / <strong>{totalItems}</strong> yêu cầu
+              {t("contacts.showingPrefix")} <strong>{tickets.length}</strong> / <strong>{totalItems}</strong> {t("contacts.showingRequests")}
             </span>
           </div>
 
@@ -434,7 +434,7 @@ const STATUS_OPTIONS = [
                       checked={isSelected}
                       onChange={() => handleToggleSelect(ticket.id)}
                       className="size-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer mt-1 shrink-0"
-                      aria-label={`Chọn yêu cầu #${ticket.ticketCode}`}
+                      aria-label={t("contacts.selectTicketAria", { code: ticket.ticketCode })}
                     />
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -495,7 +495,7 @@ const STATUS_OPTIONS = [
                         <div className="flex items-start gap-2 text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/40 rounded-2xl p-3 min-w-0">
                           <FiCheckCircle className="size-4 shrink-0 mt-0.5" />
                           <div className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
-                            <span className="font-bold">Đã phản hồi: </span>
+                            <span className="font-bold">{t("contacts.repliedPrefix")} </span>
                             <span>{ticket.adminReply}</span>
                           </div>
                         </div>
@@ -510,16 +510,16 @@ const STATUS_OPTIONS = [
                       icon={<FiMessageSquare />}
                       onClick={() => openDetailModal(ticket)}
                     >
-                      Xử lý &amp; Phản hồi
+                      {t("contacts.handleAndReply")}
                     </Button>
                     <Button
                       variant="destructive"
                       size="sm"
                       icon={<FiTrash2 />}
                       onClick={() => handleOpenDeleteSingle(ticket)}
-                      title="Xóa yêu cầu"
+                      title={t("contacts.deleteTicketTitle")}
                     >
-                      Xóa
+                      {t("commonActions.delete")}
                     </Button>
                   </div>
                 </div>
@@ -531,7 +531,7 @@ const STATUS_OPTIONS = [
 
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-dark-text-secondary px-2">
         <span>
-          Hiển thị <strong>{tickets.length}</strong> / <strong>{totalItems}</strong> yêu cầu liên hệ (Trang {page} / {totalPages})
+          {t("contacts.showingPrefix")} <strong>{tickets.length}</strong> / <strong>{totalItems}</strong> {t("contacts.showingContactRequests")} ({t("contacts.pageOf", { page, totalPages })})
         </span>
         <AppPagination
           page={page}
@@ -547,13 +547,13 @@ const STATUS_OPTIONS = [
         onClose={handleCloseModal}
         title={
           selectedTicket
-            ? `Chi tiết yêu cầu #${selectedTicket.ticketCode}`
-            : "Chi tiết yêu cầu"
+            ? t("contacts.detailTitleWithCode", { code: selectedTicket.ticketCode })
+            : t("contacts.detailTitle")
         }
         subtitle={selectedTicket?.subject || ""}
         size="lg"
         loading={saving}
-        loadingMessage="Đang lưu phản hồi..."
+        loadingMessage={t("contacts.savingReply")}
         footer={
           <div className="flex flex-wrap items-center justify-end gap-2.5 w-full">
             {selectedTicket?.isAccountSupport &&
@@ -572,7 +572,7 @@ const STATUS_OPTIONS = [
                 </Button>
               )}
             <Button variant="outline" onClick={handleCloseModal} disabled={saving}>
-              Đóng
+              {t("contacts.closeBtn")}
             </Button>
             <Button
               variant="primary"
@@ -581,7 +581,7 @@ const STATUS_OPTIONS = [
               disabled={saving || savedAction}
               icon={<FiSend />}
             >
-              Lưu &amp; Cập nhật
+              {t("contacts.saveAndUpdate")}
             </Button>
           </div>
         }
@@ -590,25 +590,25 @@ const STATUS_OPTIONS = [
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-200/70 dark:border-dark-border text-xs">
               <div className="min-w-0">
-                <span className="text-slate-400 block">Khách hàng</span>
+                <span className="text-slate-400 block">{t("contacts.fieldCustomer")}</span>
                 <span className="font-bold text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">
                   {selectedTicket.name}
                 </span>
               </div>
               <div className="min-w-0">
-                <span className="text-slate-400 block">Email</span>
+                <span className="text-slate-400 block">{t("contacts.fieldEmail")}</span>
                 <span className="font-bold text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">
                   {selectedTicket.email}
                 </span>
               </div>
               <div className="min-w-0">
-                <span className="text-slate-400 block">Số điện thoại</span>
+                <span className="text-slate-400 block">{t("contacts.fieldPhone")}</span>
                 <span className="font-bold text-slate-900 dark:text-white break-words [overflow-wrap:anywhere]">
-                  {selectedTicket.phone || "Không cung cấp"}
+                  {selectedTicket.phone || t("contacts.notProvided")}
                 </span>
               </div>
               <div className="min-w-0">
-                <span className="text-slate-400 block">Thời gian gửi</span>
+                <span className="text-slate-400 block">{t("contacts.fieldSubmittedAt")}</span>
                 <span className="font-bold text-slate-900 dark:text-white">
                   {formatDateTime(selectedTicket.createdAt)}
                 </span>
@@ -617,7 +617,7 @@ const STATUS_OPTIONS = [
 
             <div className="space-y-1.5">
               <p className="text-xs font-bold text-slate-700 dark:text-dark-text-secondary">
-                Nội dung khách hàng gửi
+                {t("contacts.customerMessageLabel")}
               </p>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-bg border border-slate-200/70 dark:border-dark-border text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                 {selectedTicket.message}
@@ -626,25 +626,25 @@ const STATUS_OPTIONS = [
 
             {selectedTicket.replier && (
               <p className="text-xs text-slate-500 dark:text-slate-400 break-words [overflow-wrap:anywhere]">
-                Phản hồi gần nhất bởi{" "}
+                {t("contacts.lastRepliedBy")}{" "}
                 <strong>{selectedTicket.replier.username || selectedTicket.replier.email}</strong>{" "}
-                lúc {formatDateTime(selectedTicket.repliedAt)}
+                {t("contacts.lastRepliedAt")} {formatDateTime(selectedTicket.repliedAt)}
               </p>
             )}
 
             <Select
-              label="Trạng thái xử lý"
+              label={t("contacts.statusLabel")}
               value={replyStatus}
               onChange={(e) => setReplyStatus(e.target.value)}
               options={STATUS_OPTIONS}
             />
 
             <Textarea
-              label="Nội dung phản hồi / Ghi chú nội bộ"
+              label={t("contacts.replyLabel")}
               rows={4}
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
-              placeholder="Nhập câu trả lời gửi đến khách hàng hoặc ghi chú xử lý..."
+              placeholder={t("contacts.replyPlaceholder")}
             />
 
             <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
@@ -654,7 +654,7 @@ const STATUS_OPTIONS = [
                 onChange={(e) => setSendEmailReply(e.target.checked)}
                 className="size-4 rounded border-slate-300 text-primary focus:ring-primary"
               />
-              <span>Gửi email phản hồi đến khách hàng ({selectedTicket.email})</span>
+              <span>{t("contacts.sendEmailReply", { email: selectedTicket.email })}</span>
             </label>
           </div>
         )}
@@ -667,19 +667,19 @@ const STATUS_OPTIONS = [
         onConfirm={handleConfirmDelete}
         title={
           deleteModalState.type === "single"
-            ? `Xóa yêu cầu #${deleteModalState.targetCode}?`
-            : `Xóa ${selectedIds.length} yêu cầu liên hệ?`
+            ? t("contacts.deleteSingleTitle", { code: deleteModalState.targetCode })
+            : t("contacts.deleteBulkTitle", { count: selectedIds.length })
         }
         message={
           deleteModalState.type === "single"
             ? t("contacts.deleteSingleConfirmMsg")
             : t("contacts.deleteBulkConfirmMsg", { count: selectedIds.length })
         }
-        confirmText="Xóa vĩnh viễn"
-        cancelText="Hủy bỏ"
+        confirmText={t("contacts.deleteForeverBtn")}
+        cancelText={t("contacts.cancelBtn")}
         variant="danger"
         loading={deleting}
-        loadingMessage="Đang xóa..."
+        loadingMessage={t("contacts.deletingMsg")}
       />
     </AdminPageShell>
   );

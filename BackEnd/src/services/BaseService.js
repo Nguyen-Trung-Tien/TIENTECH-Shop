@@ -2,6 +2,7 @@ const logger = require("../utils/logger");
 const { getPagination, getPagingData } = require("../utils/paginationHelper");
 const ServiceResult = require("../utils/serviceResult");
 const { Op } = require("sequelize");
+const { escapeLikePattern } = require("../utils/sqlHelper");
 
 class BaseService {
   constructor(model, modelName) {
@@ -16,8 +17,9 @@ class BaseService {
 
       let where = {};
       if (searchTerm && searchFields.length > 0) {
+        const safeSearch = escapeLikePattern(searchTerm);
         where[Op.or] = searchFields.map(field => ({
-          [field]: { [Op.like]: `%${searchTerm}%` }
+          [field]: { [Op.like]: `%${safeSearch}%` }
         }));
       }
 

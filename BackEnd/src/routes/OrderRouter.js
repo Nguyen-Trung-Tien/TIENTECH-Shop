@@ -85,6 +85,7 @@ router.put(
   "/update-payment-status/:id",
   authenticateToken,
   authorizePermission(PERMISSIONS.ORDERS_UPDATE),
+  idempotencyGuard({ required: false }),
   validate(updateOrderPaymentStatusSchema),
   OrderController.handleUpdatePaymentStatus
 );
@@ -110,6 +111,7 @@ router.post(
   "/return-action",
   authenticateToken,
   authorizePermission(PERMISSIONS.ORDERS_UPDATE),
+  idempotencyGuard({ required: false }),
   validate(returnActionSchema),
   OrderController.handleReturnAction
 );

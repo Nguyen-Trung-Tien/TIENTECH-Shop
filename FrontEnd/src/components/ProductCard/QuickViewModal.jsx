@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ShoppingCart, ArrowRight, Package } from "lucide-react";
 import Modal from "../ui/Modal";
 import SafeImage from "../ui/SafeImage";
@@ -7,6 +8,7 @@ import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice, calculateOriginalPrice, calculateDiscountPercent } from "../../utils/priceHelper";
 
 export const QuickViewModal = ({ open, onClose, product, onAddToCart }) => {
+  const { t } = useTranslation("common");
   if (!product) return null;
 
   const finalPrice = calculateFinalPrice(product);
@@ -21,7 +23,7 @@ export const QuickViewModal = ({ open, onClose, product, onAddToCart }) => {
   const detailHref = `/product-detail/${product.slug || product.id}`;
 
   return (
-    <Modal isOpen={open} onClose={onClose} title="Xem nhanh sản phẩm" size="2xl">
+    <Modal isOpen={open} onClose={onClose} title={t("quickView.title")} size="2xl">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="relative aspect-square rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)] p-4 flex items-center justify-center overflow-hidden">
           {thumb ? (
@@ -63,9 +65,9 @@ export const QuickViewModal = ({ open, onClose, product, onAddToCart }) => {
             </div>
             <p className="text-xs font-medium">
               {inStock ? (
-                <span className="text-emerald-600 dark:text-emerald-400">Còn hàng</span>
+                <span className="text-emerald-600 dark:text-emerald-400">{t("quickView.inStock")}</span>
               ) : (
-                <span className="text-rose-600 dark:text-rose-400">Tạm hết hàng</span>
+                <span className="text-rose-600 dark:text-rose-400">{t("quickView.outOfStock")}</span>
               )}
             </p>
             {product.shortDescription && (
@@ -87,7 +89,7 @@ export const QuickViewModal = ({ open, onClose, product, onAddToCart }) => {
                 className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-sm font-semibold transition-colors cursor-pointer"
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
-                <span>{inStock ? "Thêm vào giỏ hàng" : "Tạm hết hàng"}</span>
+                <span>{inStock ? t("quickView.addToCart") : t("quickView.outOfStock")}</span>
               </button>
             )}
             <Link
@@ -95,7 +97,7 @@ export const QuickViewModal = ({ open, onClose, product, onAddToCart }) => {
               onClick={onClose}
               className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-0)] hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
             >
-              <span>Xem chi tiết đầy đủ</span>
+              <span>{t("quickView.viewFullDetail")}</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>

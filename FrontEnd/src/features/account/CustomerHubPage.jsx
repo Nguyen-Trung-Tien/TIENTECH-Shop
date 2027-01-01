@@ -474,7 +474,7 @@ const CustomerHubPage = () => {
                       <div>
                         <p className="font-semibold text-slate-900 dark:text-white">{item.deviceModel}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {item.deviceCategory} • {t("customerHub.conditionPrefix")} {item.conditionGrade}
+                          {item.deviceCategory} | {t("customerHub.conditionPrefix")} {item.conditionGrade}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">

@@ -100,7 +100,14 @@ const syncOrderCancellationSideEffects = async (
       transaction: t,
     });
 
-    for (const item of orderItems) {
+    // Sort deterministically by (productId, variantId) to match OrderCreationUseCase and prevent deadlocks
+    const sortedOrderItems = [...orderItems].sort((a, b) => {
+      const pDiff = Number(a.productId || 0) - Number(b.productId || 0);
+      if (pDiff !== 0) return pDiff;
+      return Number(a.variantId || 0) - Number(b.variantId || 0);
+    });
+
+    for (const item of sortedOrderItems) {
       const product = await db.Product.findByPk(item.productId, {
         transaction: t,
         lock: t.LOCK.UPDATE,
@@ -110,6 +117,18 @@ const syncOrderCancellationSideEffects = async (
       if (product) {
         product.totalStock = productAfter;
         product.sold = Math.max(0, (product.sold || 0) - item.quantity);
+        const orderCreatedAt = order.createdAt ? new Date(order.createdAt) : null;
+        const fsStart = product.flashSaleStart ? new Date(product.flashSaleStart) : null;
+        const wasFlashSaleOrder =
+          Number(product.flashSaleSold || 0) > 0 &&
+          (Boolean(product.isFlashSale) ||
+            (fsStart && orderCreatedAt && orderCreatedAt >= fsStart));
+        if (wasFlashSaleOrder) {
+          product.flashSaleSold = Math.max(
+            0,
+            Number(product.flashSaleSold || 0) - item.quantity,
+          );
+        }
         await product.save({ transaction: t });
       }
 
@@ -194,6 +213,19 @@ const syncOrderCancellationSideEffects = async (
           { points: nextPts, rank: nextRank },
           { transaction: t },
         );
+        if (db.LoyaltyTransaction?.create) {
+          await db.LoyaltyTransaction.create(
+            {
+              userId: order.userId,
+              orderId: order.id,
+              type: "adjust",
+              points: refundedPts,
+              balanceAfter: nextPts,
+              description: `Hoan diem do huy don hang ${order.orderCode || order.id}`,
+            },
+            { transaction: t },
+          );
+        }
         history.push({
           action: "loyalty_points_refunded",
           pointsRefunded: refundedPts,
@@ -233,6 +265,7 @@ const syncOrderCancellationSideEffects = async (
           );
         }
         order.paymentStatus = "refunded";
+        await order.save({ transaction: t });
       }
     }
 

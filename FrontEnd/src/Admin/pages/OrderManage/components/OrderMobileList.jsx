@@ -160,7 +160,7 @@ const OrderMobileList = ({
                       </p>
                       <p className="text-[10px] text-slate-400 font-semibold">
                         SL: <span className="text-primary font-black">x{item.quantity}</span>{" "}
-                        • {formatOrderCurrency(item.price)}
+                        | {formatOrderCurrency(item.price)}
                       </p>
                     </div>
                   </div>

@@ -203,6 +203,7 @@ const NotificationBroadcastModal = ({
                   onClick={handleClearSelectedUser}
                   className="p-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-dark-card text-slate-400 hover:text-rose-500 transition-colors"
                   title={t("notificationsWidget.chooseAnotherUser")}
+                  aria-label={t("notificationsWidget.chooseAnotherUser")}
                 >
                   <X className="size-4" />
                 </button>

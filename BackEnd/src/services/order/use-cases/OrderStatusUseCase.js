@@ -203,8 +203,8 @@ const updateOrderStatus = async (
             currentUser,
             t,
           );
-        } else if (["confirmed", "processing"].includes(status)) {
-          // Admin rejects cancellation -> revert back to confirmed or processing
+        } else if (["confirmed", "processing", "shipping", "shipped"].includes(status)) {
+          // Admin rejects cancellation -> revert back to previous fulfillment status
           order.status = status;
           order.cancelReason = null;
           const history = Array.isArray(order.confirmationHistory)
@@ -222,7 +222,7 @@ const updateOrderStatus = async (
           return {
             errCode: 2,
             errMessage:
-              "Từ trạng thái cancel_requested, Admin chỉ có thể duyệt (cancelled) hoặc từ chối (confirmed/processing).",
+              "Từ trạng thái cancel_requested, Admin chỉ có thể duyệt (cancelled) hoặc từ chối (confirmed/processing/shipping/shipped).",
           };
         }
       } else {
@@ -314,6 +314,19 @@ const updateOrderStatus = async (
             { points: nextPoints, rank: nextRank },
             { transaction: t },
           );
+          if (earnedPoints > 0 && db.LoyaltyTransaction?.create) {
+            await db.LoyaltyTransaction.create(
+              {
+                userId: order.userId,
+                orderId: order.id,
+                type: "earn",
+                points: earnedPoints,
+                balanceAfter: nextPoints,
+                description: `Tich diem tu don hang ${order.orderCode || order.id}`,
+              },
+              { transaction: t },
+            );
+          }
           history.push({
             action: "loyalty_points_awarded",
             pointsAwarded: earnedPoints,
@@ -358,6 +371,13 @@ const deleteOrder = async (id) => {
     if (!order) {
       return { errCode: 1, errMessage: "Order not found" };
     }
+    if (order.status !== "cancelled" || order.paymentStatus === "paid") {
+      return {
+        errCode: 400,
+        code: "ORDER_INVALID_TRANSITION",
+        errMessage: "Only cancelled and unpaid/refunded orders can be deleted",
+      };
+    }
     await order.destroy();
     return { errCode: 0, errMessage: "Delete order successfully" };
   } catch (e) {
@@ -376,6 +396,14 @@ const updatePaymentStatus = async (id, paymentStatus) => {
     if (!order) {
       await t.rollback();
       return { errCode: 1, errMessage: "Order not found" };
+    }
+    if (order.status === "cancelled" && paymentStatus === "paid") {
+      await t.rollback();
+      return {
+        errCode: 400,
+        code: "ORDER_INVALID_TRANSITION",
+        errMessage: "Cannot mark a cancelled order as paid",
+      };
     }
 
     order.paymentStatus = paymentStatus;
@@ -474,8 +502,11 @@ const changePaymentMethod = async (
       };
     }
 
-    // Bảo mật: Người dùng chỉ được sửa đơn của chính mình, trừ Admin/Root
-    const isElevated = currentUser && ["admin", "root"].includes(currentUser.role);
+    // Bảo mật: Người dùng chỉ được sửa đơn của chính mình, trừ nhân viên có quyền ORDERS_UPDATE
+    const { hasPermission, PERMISSIONS } = require("../../../config/rbac");
+    const isElevated = Boolean(
+      currentUser && hasPermission(currentUser.role, PERMISSIONS.ORDERS_UPDATE),
+    );
     if (
       currentUser &&
       !isElevated &&

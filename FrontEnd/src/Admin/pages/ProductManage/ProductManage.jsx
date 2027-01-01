@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { showErrorToast, showSuccessToast } from "../../../utils/toastHelper";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteProductApi, getOneProductApi } from "../../../api/productApi";
 import { usePaginatedFilters } from "../../../features/shared/hooks/usePaginatedFilters";
 import { useModalState } from "../../../features/shared/hooks/useModalState";
@@ -79,7 +79,6 @@ const ProductManage = () => {
   );
 
   const [isSyncingAI, setIsSyncingAI] = useState(false);
-  const [vectorStatus, setVectorStatus] = useState(null);
   const [syncProgress, setSyncProgress] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -240,37 +239,43 @@ const ProductManage = () => {
     }
   };
 
-  const fetchVectorStatus = useCallback(async () => {
-    try {
-      const res = await getVectorStatusApi();
-      if (res?.errCode === 0 && res.data) {
-        setVectorStatus(res.data);
-        if (res.data.job?.running) {
-          setSyncProgress(res.data.job);
-          setIsSyncingAI(true);
-        }
+  const { data: vectorStatus = null, refetch: refetchVectorStatus } = useQuery({
+    queryKey: ["admin", "vector-status"],
+    queryFn: async () => {
+      try {
+        const res = await getVectorStatusApi();
+        return res?.errCode === 0 && res.data ? res.data : null;
+      } catch {
+        // Non-blocking vector status poll
+        return null;
       }
-    } catch {
-      // Non-blocking vector status poll
-    }
-  }, []);
+    },
+    staleTime: 30 * 1000,
+    retry: false,
+  });
 
   useEffect(() => {
-    fetchVectorStatus();
+    if (vectorStatus?.job?.running) {
+      setSyncProgress(vectorStatus.job);
+      setIsSyncingAI(true);
+    }
+  }, [vectorStatus]);
+
+  useEffect(() => {
     const sock = getSocket();
     const handleProgress = (payload) => {
       if (!payload) return;
       setSyncProgress(payload);
       setIsSyncingAI(Boolean(payload.running));
       if (!payload.running && payload.finishedAt) {
-        fetchVectorStatus();
+        refetchVectorStatus();
       }
     };
     sock.on("vector_sync_progress", handleProgress);
     return () => {
       sock.off("vector_sync_progress", handleProgress);
     };
-  }, [fetchVectorStatus]);
+  }, [refetchVectorStatus]);
 
   // Sync AI Vector Embeddings
   const handleSyncAI = async (mode = "missing") => {
@@ -283,7 +288,7 @@ const ProductManage = () => {
           t("admin:products.syncSuccess"),
         );
         fetchProducts(page);
-        fetchVectorStatus();
+        refetchVectorStatus();
       } else {
         showErrorToast(res?.errMessage, t("admin:products.syncError"));
       }
@@ -300,7 +305,7 @@ const ProductManage = () => {
       const res = await reloadVectorIndexApi();
       if (res?.errCode === 0) {
         showSuccessToast(res.errMessage || t("admin:products.reloadSuccess"));
-        fetchVectorStatus();
+        refetchVectorStatus();
       } else {
         showErrorToast(res?.errMessage || t("admin:products.reloadError"));
       }

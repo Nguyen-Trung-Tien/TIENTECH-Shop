@@ -1119,14 +1119,14 @@ const AdminSearch = () => {
 
           {/* Extra Matched Entities */}
           {[
-            { show: showWarranties, count: warrantyCount, list: results?.warranties, title: t("search.tabs.warranties"), icon: ShieldCheck, path: (x) => `/admin/warranties?search=${encodeURIComponent(x.serialOrImei || "")}`, primary: (x) => x.serialOrImei, secondary: (x) => `${x.status} • #${x.orderId}` },
+            { show: showWarranties, count: warrantyCount, list: results?.warranties, title: t("search.tabs.warranties"), icon: ShieldCheck, path: (x) => `/admin/warranties?search=${encodeURIComponent(x.serialOrImei || "")}`, primary: (x) => x.serialOrImei, secondary: (x) => `${x.status} | #${x.orderId}` },
             { show: showVouchers, count: voucherCount, list: results?.vouchers, title: t("search.tabs.vouchers"), icon: TicketPercent, path: (x) => `/admin/vouchers?search=${encodeURIComponent(x.code || "")}`, primary: (x) => x.code, secondary: (x) => x.name || x.type },
-            { show: showArticles, count: articleCount, list: results?.articles, title: t("search.tabs.articles"), icon: Newspaper, path: (x) => `/admin/articles?search=${encodeURIComponent(x.title || "")}`, primary: (x) => x.title, secondary: (x) => `${x.category} • ${x.status}` },
+            { show: showArticles, count: articleCount, list: results?.articles, title: t("search.tabs.articles"), icon: Newspaper, path: (x) => `/admin/articles?search=${encodeURIComponent(x.title || "")}`, primary: (x) => x.title, secondary: (x) => `${x.category} | ${x.status}` },
             { show: showBrands, count: brandCount, list: results?.brands, title: t("search.tabs.brands"), icon: Tag, path: (x) => `/admin/brands?search=${encodeURIComponent(x.name || "")}`, primary: (x) => x.name, secondary: (x) => x.slug },
             { show: showCategories, count: categoryCount, list: results?.categories, title: t("search.tabs.categories"), icon: FolderTree, path: (x) => `/admin/categories?search=${encodeURIComponent(x.name || "")}`, primary: (x) => x.name, secondary: (x) => x.slug },
-            { show: showInvoices, count: invoiceCount, list: results?.invoices, title: t("search.tabs.invoices"), icon: Receipt, path: (x) => `/admin/invoices?search=${encodeURIComponent(x.taxCode || "")}`, primary: (x) => x.companyName, secondary: (x) => `${x.taxCode} • ${x.status}` },
-            { show: showTickets, count: ticketCount, list: results?.tickets, title: t("search.tabs.tickets"), icon: MessageSquareText, path: (x) => `/admin/contacts?search=${encodeURIComponent(x.ticketCode || "")}`, primary: (x) => x.subject, secondary: (x) => `${x.ticketCode} • ${x.name}` },
-            { show: showTradeIns, count: tradeInCount, list: results?.tradeIns, title: t("search.tabs.tradeIns"), icon: ArrowLeftRight, path: (x) => `/admin/trade-in?search=${encodeURIComponent(x.requestCode || "")}`, primary: (x) => x.deviceModel, secondary: (x) => `${x.requestCode} • ${x.customerName}` },
+            { show: showInvoices, count: invoiceCount, list: results?.invoices, title: t("search.tabs.invoices"), icon: Receipt, path: (x) => `/admin/invoices?search=${encodeURIComponent(x.taxCode || "")}`, primary: (x) => x.companyName, secondary: (x) => `${x.taxCode} | ${x.status}` },
+            { show: showTickets, count: ticketCount, list: results?.tickets, title: t("search.tabs.tickets"), icon: MessageSquareText, path: (x) => `/admin/contacts?search=${encodeURIComponent(x.ticketCode || "")}`, primary: (x) => x.subject, secondary: (x) => `${x.ticketCode} | ${x.name}` },
+            { show: showTradeIns, count: tradeInCount, list: results?.tradeIns, title: t("search.tabs.tradeIns"), icon: ArrowLeftRight, path: (x) => `/admin/trade-in?search=${encodeURIComponent(x.requestCode || "")}`, primary: (x) => x.deviceModel, secondary: (x) => `${x.requestCode} | ${x.customerName}` },
           ]
             .filter((g) => g.show && g.count > 0)
             .map((g) => {

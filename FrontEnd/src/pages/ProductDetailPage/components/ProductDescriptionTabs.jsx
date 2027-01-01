@@ -1,6 +1,7 @@
 import { BookOpen as FiBookOpen, Cpu as FiCpu, Compass as FiCompass, Shield as FiShield, CheckCircle2 as FiCheckCircle, Star as FiStar, Award as FiAward, Layers as FiLayers, HelpCircle as FiHelpCircle, ChevronDown as FiChevronDown, ChevronUp as FiChevronUp, MessageSquare } from "lucide-react";
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
 import { Palette, Sparkles, Lightbulb, Monitor, Leaf } from "lucide-react";
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -68,49 +69,37 @@ const ProductDescriptionTabs = ({
 
   // Tab 3 Feng Shui Year Lookup (Tải động từ máy chủ Backend - Không hardcode)
   const [fengShuiYear, setFengShuiYear] = useState("1998");
-  const [fsData, setFsData] = useState(null);
-  const [loadingFs, setLoadingFs] = useState(false);
-
-  const fetchTabFengShui = useCallback(async (yr) => {
-    setLoadingFs(true);
-    try {
-      const res = await getFengShuiDetailApi(yr);
-      if (res?.errCode === 0 && res.data) {
-        setFsData(res.data);
-      }
-    } catch (err) {
-      console.error("Lỗi tải phong thủy tab từ máy chủ:", err);
-    } finally {
-      setLoadingFs(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (activeTab !== "fengshui") return;
-    fetchTabFengShui(fengShuiYear);
-  }, [activeTab, fengShuiYear, fetchTabFengShui]);
+  const { data: fsData = null, isLoading: loadingFs } = useQuery({
+    queryKey: ["fengShui", "detail", fengShuiYear, "tab"],
+    enabled: activeTab === "fengshui",
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const res = await getFengShuiDetailApi(fengShuiYear);
+      return res?.errCode === 0 && res.data ? res.data : null;
+    },
+  });
 
   const totalReviews = reviewsSummary?.totalReviews ?? 0;
 
   const tabs = [
     {
       id: "description",
-      label: "Mô Tả",
-      fullLabel: "Đặc Điểm & Mô Tả",
+      label: t("productDetail.tabs.descriptionShort"),
+      fullLabel: t("productDetail.tabs.descriptionFull"),
       icon: <FiBookOpen className="size-4 shrink-0" />,
-      badge: "Chi tiết",
+      badge: t("productDetail.tabs.descriptionBadge"),
     },
     {
       id: "specs",
-      label: "Thông Số",
-      fullLabel: "Thông Số Kỹ Thuật",
+      label: t("productDetail.tabs.specsShort"),
+      fullLabel: t("productDetail.tabs.specsFull"),
       icon: <FiCpu className="size-4 shrink-0" />,
-      badge: `${mergedSpecs.length} mục`,
+      badge: t("productDetail.tabs.specsBadge", { count: mergedSpecs.length }),
     },
     {
       id: "reviews",
-      label: `Đánh Giá (${totalReviews})`,
-      fullLabel: "Đánh Giá (Reviews)",
+      label: t("productDetail.tabs.reviewsShort", { count: totalReviews }),
+      fullLabel: t("productDetail.tabs.reviewsFull"),
       icon: <MessageSquare className="size-4 shrink-0" />,
       badge: `${totalReviews}`,
     },
@@ -123,8 +112,8 @@ const ProductDescriptionTabs = ({
     },
     {
       id: "warranty",
-      label: "Chính Sách",
-      fullLabel: "Chính Sách & Bảo Hành",
+      label: t("productDetail.tabs.warrantyShort"),
+      fullLabel: t("productDetail.tabs.warrantyFull"),
       icon: <FiShield className="size-4 shrink-0" />,
       badge: "VIP 24T",
     },
@@ -205,15 +194,16 @@ const ProductDescriptionTabs = ({
                 <div className="space-y-1">
                   <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
                     <FiLayers className="size-4 text-primary shrink-0" />
-                    Đặc Điểm & Đánh Giá Chi Tiết Sản Phẩm
+                    {t("productDetail.tabs.descHeading")}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary">
-                    Trải nghiệm đẳng cấp công nghệ tinh xảo từ{" "}
-                    {product?.brand?.name || "TIENTECH"}
+                    {t("productDetail.tabs.descSubheading", {
+                      brand: product?.brand?.name || "TIENTECH",
+                    })}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
-                  <FiCheckCircle className="size-3.5 shrink-0" /> Kiểm định chính hãng 100%
+                  <FiCheckCircle className="size-3.5 shrink-0" /> {t("productDetail.tabs.verifiedAuthentic")}
                 </div>
               </div>
 
@@ -276,31 +266,24 @@ const ProductDescriptionTabs = ({
                         <strong className="text-slate-900 dark:text-white">
                           {product?.name}
                         </strong>{" "}
-                        là kiệt tác công nghệ kết hợp giữa cơ khí chính xác và
-                        sức mạnh xử lý vượt trội. Được tối ưu hóa cho cả công
-                        việc sáng tạo, đa nhiệm lẫn giải trí đỉnh cao.
+                        {t("productDetail.tabs.fallbackDescIntro")}
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border">
                           <div className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm mb-1 flex items-center gap-2">
                             <FiStar className="size-3.5 text-amber-500 fill-amber-500 shrink-0" />{" "}
-                            Hoàn thiện kim loại cao cấp
+                            {t("productDetail.tabs.fallbackCard1Title")}
                           </div>
                           <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
-                            Vật liệu chế tác cao cấp mang tính Kim vững chãi,
-                            chống xước, tản nhiệt tối ưu và sang trọng trong mọi
-                            góc nhìn.
+                            {t("productDetail.tabs.fallbackCard1Desc")}
                           </p>
                         </div>
                         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border">
                           <div className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm mb-1 flex items-center gap-2">
-                            <FiAward className="size-4 text-primary shrink-0" /> Hiệu năng dẫn
-                            đầu phân khúc
+                            <FiAward className="size-4 text-primary shrink-0" /> {t("productDetail.tabs.fallbackCard2Title")}
                           </div>
                           <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
-                            Tốc độ phản hồi tức thì, khả năng đa nhiệm mượt mà
-                            giúp luồng công việc thông suốt và đạt năng suất cực
-                            đại.
+                            {t("productDetail.tabs.fallbackCard2Desc")}
                           </p>
                         </div>
                       </div>
@@ -359,11 +342,13 @@ const ProductDescriptionTabs = ({
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-dark-border pb-4 flex-wrap gap-2">
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
                   <FiCpu className="size-4 text-primary shrink-0" />
-                  Bảng Thông Số Kỹ Thuật Toàn Diện ({mergedSpecs.length} mục)
+                  {t("productDetail.tabs.specsHeading", { count: mergedSpecs.length })}
                 </h3>
                 {displayVariant && (
                   <span className="text-xs font-semibold text-primary dark:text-primary-light bg-primary/10 px-3 py-1 rounded-full">
-                    Phiên bản: {displayVariant.name || displayVariant.sku}
+                    {t("productDetail.tabs.variantLabel", {
+                      variant: displayVariant.name || displayVariant.sku,
+                    })}
                   </span>
                 )}
               </div>
@@ -415,8 +400,8 @@ const ProductDescriptionTabs = ({
                       >
                         <span>
                           {isSpecsExpanded
-                            ? "Thu gọn bớt thông số"
-                            : `Xem tất cả ${mergedSpecs.length} thông số chi tiết`}
+                            ? t("productDetail.tabs.collapseSpecs")
+                            : t("productDetail.tabs.expandSpecs", { count: mergedSpecs.length })}
                         </span>
                         {isSpecsExpanded ? (
                           <FiChevronUp size={15} />
@@ -429,7 +414,7 @@ const ProductDescriptionTabs = ({
                 </div>
               ) : (
                 <div className="p-10 text-center text-slate-400 text-sm">
-                  Thông số chi tiết đang được cập nhật cho sản phẩm này.
+                  {t("productDetail.tabs.specsUpdating")}
                 </div>
               )}
             </Motion.div>
@@ -477,11 +462,10 @@ const ProductDescriptionTabs = ({
                   <span>AI Tech Color &amp; Setup Advisor</span>
                 </div>
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                  Gợi Ý Phối Màu Thiết Bị &amp; Bố Trí Góc Setup Công Nghệ
+                  {t("productDetail.tabs.fengShuiHeading")}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-dark-text-secondary mt-1">
-                  Dữ liệu được tính toán từ AI Tech Color &amp; Setup Engine
-                  giúp tối ưu thẩm mỹ màu sắc, công thái học và cảm hứng làm việc.
+                  {t("productDetail.tabs.fengShuiSubheading")}
                 </p>
               </div>
 
@@ -489,8 +473,7 @@ const ProductDescriptionTabs = ({
               <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/70 via-white to-blue-50/50 dark:from-dark-card dark:to-dark-surface border border-amber-200/80 dark:border-dark-border space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                    <FiCompass className="size-4 text-amber-500 shrink-0" /> Tra cứu bảng màu
-                    hợp cá tính từ AI Advisor:
+                    <FiCompass className="size-4 text-amber-500 shrink-0" /> {t("productDetail.tabs.fengShuiLookupLabel")}
                   </div>
                   <select
                     value={fengShuiYear}
@@ -500,7 +483,7 @@ const ProductDescriptionTabs = ({
                     {Array.from({ length: 45 }, (_, i) => 2012 - i).map(
                       (yr) => (
                         <option key={yr} value={yr}>
-                          Năm sinh: {yr}
+                          {t("productDetail.tabs.birthYearOption", { year: yr })}
                         </option>
                       ),
                     )}
@@ -509,7 +492,7 @@ const ProductDescriptionTabs = ({
 
                 {loadingFs && (
                   <div className="p-4 text-center text-xs text-slate-400">
-                    Đang tải gợi ý phối màu &amp; setup từ TienTech AI...
+                    {t("productDetail.tabs.fengShuiLoading")}
                   </div>
                 )}
 
@@ -517,25 +500,28 @@ const ProductDescriptionTabs = ({
                   <div className="p-4 rounded-xl border border-amber-300 bg-amber-50/80 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs space-y-2">
                     <div className="flex items-center justify-between font-extrabold text-sm border-b border-black/10 dark:border-white/10 pb-1.5">
                       <span>
-                        Cung Phi {fsData.cungPhi} (Hành {fsData.element}) • Năm{" "}
-                        {fsData.year}
+                        {t("productDetail.tabs.fengShuiCardTitle", {
+                          cungPhi: fsData.cungPhi,
+                          element: fsData.element,
+                          year: fsData.year,
+                        })}
                       </span>
                       <span className="text-[11px] font-bold">
-                        Mệnh Niên: {fsData.menhNien}
+                        {t("productDetail.menhNienLabel", { value: fsData.menhNien })}
                       </span>
                     </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <p className="flex items-start gap-1.5">
                         <Sparkles className="size-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
                         <span>
-                          <strong>Bảng màu tương hợp:</strong>{" "}
+                          <strong>{t("productDetail.tabs.fengShuiSupportColors")}</strong>{" "}
                           {fsData.supportColors?.join(", ")}
                         </span>
                       </p>
                       <p className="flex items-start gap-1.5">
                         <Palette className="size-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                         <span>
-                          <strong>Màu chủ đạo gợi ý:</strong>{" "}
+                          <strong>{t("productDetail.tabs.fengShuiLuckyColors")}</strong>{" "}
                           {fsData.luckyColors?.join(", ")}
                         </span>
                       </p>
@@ -543,7 +529,7 @@ const ProductDescriptionTabs = ({
                     <p className="pt-1 text-[11px] border-t border-black/5 dark:border-white/5 flex items-start gap-1.5">
                       <Lightbulb className="size-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
-                        <strong>Gợi ý góc setup:</strong> {fsData.advice}
+                        <strong>{t("productDetail.tabs.fengShuiSetupTip")}</strong> {fsData.advice}
                       </span>
                     </p>
                   </div>
@@ -555,43 +541,39 @@ const ProductDescriptionTabs = ({
                 <div className="p-4.5 rounded-2xl bg-gradient-to-b from-amber-50/60 to-white dark:from-dark-card dark:to-dark-surface border border-amber-200/60 dark:border-amber-900/40 space-y-2">
                   <div className="text-xs font-black text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                     <Monitor className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Ánh Sáng &amp; Góc Nhìn Chính</span>
+                    <span>{t("productDetail.tabs.pillar1Tag")}</span>
                   </div>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                    Vị Trí Đặt Màn Hình &amp; Máy Chính
+                    {t("productDetail.tabs.pillar1Title")}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-dark-text-secondary leading-relaxed">
-                    Đặt màn hình ngang tầm mắt, vuông góc nguồn sáng cửa sổ để
-                    giảm chói, duy trì sự tập trung và hiệu suất làm việc tối ưu.
+                    {t("productDetail.tabs.pillar1Desc")}
                   </p>
                 </div>
 
                 <div className="p-4.5 rounded-2xl bg-gradient-to-b from-blue-50/60 to-white dark:from-dark-card dark:to-dark-surface border border-blue-200/60 dark:border-blue-900/40 space-y-2">
                   <div className="text-xs font-black text-primary dark:text-primary-light uppercase tracking-wider flex items-center gap-1.5">
                     <Palette className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Đồng Bộ Tone Màu Phụ Kiện</span>
+                    <span>{t("productDetail.tabs.pillar2Tag")}</span>
                   </div>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                    Cân Bằng Thẩm Mỹ &amp; Công Thái Học
+                    {t("productDetail.tabs.pillar2Title")}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-dark-text-secondary leading-relaxed">
-                    Phối bàn phím, chuột và deskmat theo bảng màu tương hợp tạo
-                    không gian gọn mắt, truyền cảm hứng cho những giờ làm việc dài.
+                    {t("productDetail.tabs.pillar2Desc")}
                   </p>
                 </div>
 
                 <div className="p-4.5 rounded-2xl bg-gradient-to-b from-emerald-50/60 to-white dark:from-dark-card dark:to-dark-surface border border-emerald-200/60 dark:border-emerald-900/40 space-y-2">
                   <div className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                     <Leaf className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Tối Ưu Không Gian &amp; Góc Setup</span>
+                    <span>{t("productDetail.tabs.pillar3Tag")}</span>
                   </div>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                    Vệ Sinh &amp; Trật Tự Dây Cáp
+                    {t("productDetail.tabs.pillar3Title")}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-dark-text-secondary leading-relaxed">
-                    Sắp xếp gọn gàng dây sạc và dock hub giúp góc làm việc tối giản,
-                    giảm nhiễu thị giác. Vệ sinh màn hình và tối ưu lưu trữ định kỳ
-                    để thiết bị vận hành mượt mà, bền bỉ.
+                    {t("productDetail.tabs.pillar3Desc")}
                   </p>
                 </div>
               </div>
@@ -601,8 +583,7 @@ const ProductDescriptionTabs = ({
                 <div className="rounded-2xl border border-slate-200/80 dark:border-dark-border overflow-hidden">
                   <div className="p-4 bg-slate-50 dark:bg-dark-card flex items-center justify-between">
                     <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <FiCompass className="size-4 text-primary shrink-0" /> Bảng Màu Đại Diện
-                      Theo Phong Cách (AI Tech Color Advisor)
+                      <FiCompass className="size-4 text-primary shrink-0" /> {t("productDetail.tabs.elementsTableTitle")}
                     </div>
                     <button
                       type="button"
@@ -613,8 +594,8 @@ const ProductDescriptionTabs = ({
                     >
                       <span>
                         {isFengShuiTableExpanded
-                          ? "Thu gọn bảng"
-                          : "Xem toàn bộ"}
+                          ? t("productDetail.tabs.collapseTable")
+                          : t("productDetail.tabs.expandTable")}
                       </span>
                       {isFengShuiTableExpanded ? (
                         <FiChevronUp size={14} />
@@ -663,56 +644,47 @@ const ProductDescriptionTabs = ({
               <div className="border-b border-slate-100 dark:border-dark-border pb-4">
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
                   <FiShield className="size-4 text-primary shrink-0" />
-                  Đặc Quyền Khách Hàng TIENTECH Diamond
+                  {t("productDetail.tabs.warrantyHeading")}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-dark-text-secondary mt-1">
-                  An tâm tuyệt đối với tiêu chuẩn bảo hành và dịch vụ hậu mãi
-                  chu đáo hàng đầu.
+                  {t("productDetail.tabs.warrantySubheading")}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> 1 Đổi 1 Trong
-                    30 Ngày Đầu
+                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> {t("productDetail.tabs.warrantyCard1Title")}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
-                    Nếu phát sinh lỗi từ nhà sản xuất, khách hàng được đổi ngay
-                    máy mới nguyên hộp mà không mất thêm bất kỳ chi phí nào.
+                    {t("productDetail.tabs.warrantyCard1Desc")}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> Bảo Hành
-                    Chính Hãng 12-24 Tháng
+                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> {t("productDetail.tabs.warrantyCard2Title")}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
-                    Bảo hành điện tử toàn diện theo số Serial/IMEI, tiếp nhận và
-                    hỗ trợ tại các trung tâm ủy quyền chính hãng trên toàn quốc.
+                    {t("productDetail.tabs.warrantyCard2Desc")}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> Hỗ Trợ Kỹ
-                    Thuật Trọn Đời
+                    <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> {t("productDetail.tabs.warrantyCard3Title")}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
-                    Miễn phí cài đặt phần mềm, vệ sinh máy định kỳ và tư vấn
-                    nâng cấp máy trong suốt vòng đời sử dụng sản phẩm.
+                    {t("productDetail.tabs.warrantyCard3Desc")}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-dark-card border border-slate-100 dark:border-dark-border space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <FiHelpCircle className="size-4 text-primary shrink-0" /> Hotline Tiếp Nhận
-                    Nhanh
+                    <FiHelpCircle className="size-4 text-primary shrink-0" /> {t("productDetail.tabs.warrantyCard4Title")}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
-                    Hỗ trợ qua tổng đài 1800 6868 (miễn phí cước) hoặc hệ thống
-                    Live Chat thông minh trên ứng dụng web TIENTECH.
+                    {t("productDetail.tabs.warrantyCard4Desc")}
                   </p>
                 </div>
               </div>
@@ -720,14 +692,12 @@ const ProductDescriptionTabs = ({
               <div className="p-4 rounded-2xl bg-primary/5 border border-primary/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
                 <div className="text-slate-700 dark:text-slate-300">
                   <strong className="text-primary font-bold">
-                    Cam kết vàng:
+                    {t("productDetail.tabs.warrantyGoldenLabel")}
                   </strong>{" "}
-                  Mọi sản phẩm đều được kích hoạt bảo hành điện tử chính hãng kể
-                  từ ngày nhận hàng.
+                  {t("productDetail.tabs.warrantyGoldenDesc")}
                 </div>
                 <div className="text-primary font-bold flex items-center gap-1 shrink-0">
-                  <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> Bảo vệ quyền
-                  lợi 100%
+                  <FiCheckCircle className="size-4 text-emerald-500 shrink-0" /> {t("productDetail.tabs.warrantyProtect100")}
                 </div>
               </div>
             </Motion.div>

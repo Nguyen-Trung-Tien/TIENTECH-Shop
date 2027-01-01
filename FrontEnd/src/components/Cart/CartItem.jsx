@@ -8,7 +8,7 @@ import {
 import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LazyMotion, domAnimation, m as Motion } from "framer-motion";
+import { m as Motion } from "framer-motion";
 import { formatCurrency } from "../../utils/format";
 import {
   calculateDiscountPercent,
@@ -108,7 +108,6 @@ const CartItem = ({
     );
 
   return (
-    <LazyMotion features={domAnimation}>
       <Motion.div
         ref={lastItemRef}
         layout
@@ -267,7 +266,6 @@ const CartItem = ({
           </div>
         </div>
       </Motion.div>
-    </LazyMotion>
   );
 };
 

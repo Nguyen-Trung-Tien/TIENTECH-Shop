@@ -103,11 +103,11 @@ const AddressManager = () => {
       } else {
         await createMutation.mutateAsync(values);
       }
-      showSuccessToast("Lưu địa chỉ thành công!");
+      showSuccessToast(t("common:addressBook.saveSuccess"));
       setModalOpen(false);
       setEditingAddress(null);
     } catch (err) {
-      showErrorToast(err, "Không thể lưu địa chỉ");
+      showErrorToast(err, t("common:addressBook.saveError"));
     }
   };
 
@@ -115,19 +115,19 @@ const AddressManager = () => {
     if (!deleteTargetId) return;
     try {
       await deleteMutation.mutateAsync(deleteTargetId);
-      showSuccessToast("Xóa địa chỉ thành công!");
+      showSuccessToast(t("common:addressBook.deleteSuccess"));
       setDeleteTargetId(null);
     } catch (err) {
-      showErrorToast(err, "Không thể xóa địa chỉ");
+      showErrorToast(err, t("common:addressBook.deleteError"));
     }
   };
 
   const handleSetDefault = async (id) => {
     try {
       await setDefaultMutation.mutateAsync(id);
-      showSuccessToast("Thiết lập địa chỉ mặc định thành công!");
+      showSuccessToast(t("common:addressBook.setDefaultSuccess"));
     } catch (err) {
-      showErrorToast(err, "Không thể thiết lập địa chỉ mặc định");
+      showErrorToast(err, t("common:addressBook.setDefaultError"));
     }
   };
 
@@ -139,7 +139,7 @@ const AddressManager = () => {
             {t("common:account.address")}
           </h2>
           <p className="text-xs text-surface-500 dark:text-dark-text-secondary mt-0.5">
-            Quản lý địa chỉ nhận hàng và chọn địa chỉ giao hàng mặc định.
+            {t("common:addressBook.subtitle")}
           </p>
         </div>
         <Button
@@ -148,7 +148,7 @@ const AddressManager = () => {
           icon={Plus}
           onClick={() => handleOpenModal()}
         >
-          Thêm địa chỉ mới
+          {t("common:addressBook.addNew")}
         </Button>
       </div>
 
@@ -168,9 +168,9 @@ const AddressManager = () => {
       ) : addresses.length === 0 ? (
         <EmptyState
           icon={MapPin}
-          title="Chưa có địa chỉ nào"
-          description="Thêm địa chỉ giao hàng để thanh toán nhanh chóng hơn."
-          actionLabel="Thêm địa chỉ mới"
+          title={t("common:addressBook.emptyTitle")}
+          description={t("common:addressBook.emptyDesc")}
+          actionLabel={t("common:addressBook.addNew")}
           onAction={() => handleOpenModal()}
         />
       ) : (
@@ -192,7 +192,7 @@ const AddressManager = () => {
                     </span>
                     {addr.isDefault && (
                       <Badge variant="primary" className="text-[10px] shrink-0">
-                        Mặc định
+                        {t("common:addressBook.defaultBadge")}
                       </Badge>
                     )}
                   </div>
@@ -233,8 +233,8 @@ const AddressManager = () => {
                         type="button"
                         onClick={() => handleSetDefault(addr.id)}
                         disabled={setDefaultMutation.isPending}
-                        aria-label="Đặt làm địa chỉ mặc định"
-                        title="Đặt làm địa chỉ mặc định"
+                        aria-label={t("common:addressBook.setDefault")}
+                        title={t("common:addressBook.setDefault")}
                         className="p-2 text-surface-500 dark:text-dark-text-secondary hover:text-emerald-600 transition-colors bg-surface-100 dark:bg-dark-bg rounded-xl cursor-pointer disabled:opacity-50"
                       >
                         <CheckCircle2 size={16} />
@@ -260,7 +260,7 @@ const AddressManager = () => {
       <FormModal
         isOpen={modalOpen}
         onClose={handleCloseModal}
-        title={editingAddress ? "Chỉnh sửa địa chỉ" : "Thêm địa chỉ mới"}
+        title={editingAddress ? t("common:addressBook.editTitle") : t("common:addressBook.addNew")}
         formId="address-book-form"
         onSubmit={handleSubmit(onSubmit)}
         isSubmitting={isMutating}
@@ -270,32 +270,32 @@ const AddressManager = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             id="addr-fullName"
-            label="Họ và tên người nhận"
-            placeholder="Nguyễn Văn A"
+            label={t("common:addressBook.fullNameLabel")}
+            placeholder={t("common:addressBook.fullNamePlaceholder")}
             error={errors.fullName?.message}
             required
             {...register("fullName")}
           />
           <Input
             id="addr-phone"
-            label="Số điện thoại"
-            placeholder="0901234567"
+            label={t("common:addressBook.phoneLabel")}
+            placeholder={t("common:addressBook.phonePlaceholder")}
             error={errors.phone?.message}
             required
             {...register("phone")}
           />
           <Input
             id="addr-province"
-            label="Tỉnh / Thành phố"
-            placeholder="TP. Hồ Chí Minh"
+            label={t("common:addressBook.provinceLabel")}
+            placeholder={t("common:addressBook.provincePlaceholder")}
             error={errors.province?.message}
             required
             {...register("province")}
           />
           <Input
             id="addr-ward"
-            label="Quận / Huyện / Phường / Xã"
-            placeholder="Quận 1, Phường Bến Nghé"
+            label={t("common:addressBook.wardLabel")}
+            placeholder={t("common:addressBook.wardPlaceholder")}
             error={errors.ward?.message}
             required
             {...register("ward")}
@@ -304,8 +304,8 @@ const AddressManager = () => {
 
         <Input
           id="addr-detailAddress"
-          label="Địa chỉ chi tiết"
-          placeholder="Số nhà, tên đường, tòa nhà..."
+          label={t("common:addressBook.detailLabel")}
+          placeholder={t("common:addressBook.detailPlaceholder")}
           error={errors.detailAddress?.message}
           required
           {...register("detailAddress")}
@@ -318,7 +318,7 @@ const AddressManager = () => {
             {...register("isDefault")}
           />
           <span className="text-sm font-medium text-surface-700 dark:text-slate-300">
-            Đặt làm địa chỉ mặc định
+            {t("common:addressBook.setDefault")}
           </span>
         </label>
       </FormModal>
@@ -328,7 +328,7 @@ const AddressManager = () => {
         onClose={() => !deleteMutation.isPending && setDeleteTargetId(null)}
         onConfirm={handleConfirmDelete}
         title={t("common:confirm.deleteTitle")}
-        message="Bạn có chắc chắn muốn xóa địa chỉ này khỏi sổ địa chỉ?"
+        message={t("common:addressBook.deleteConfirmMessage")}
         confirmText={t("common:actions.delete")}
         cancelText={t("common:actions.cancel")}
         variant="danger"

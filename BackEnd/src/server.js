@@ -139,7 +139,10 @@ io.use(async (socket, next) => {
         return next(new Error("UNAUTHORIZED: Token revoked"));
       }
       if (decoded.id) {
-        const { notFound, userStatus } = await resolveUserStatus(decoded.id);
+        const { dbError, notFound, userStatus } = await resolveUserStatus(decoded.id);
+        if (dbError) {
+          return next(new Error("SERVICE_UNAVAILABLE: Unable to verify session"));
+        }
         if (notFound || !userStatus?.isActive || isTokenVersionStale(decoded, userStatus)) {
           return next(new Error("UNAUTHORIZED: Account inactive or session expired"));
         }
@@ -210,9 +213,16 @@ io.on("connection", (socket) => {
         attributes: ["id", "userId", "guestToken"],
       });
       if (!session) return;
+      const safeTokenEqual = (a, b) => {
+        if (typeof a !== "string" || typeof b !== "string") return false;
+        const bufA = Buffer.from(a, "utf8");
+        const bufB = Buffer.from(b, "utf8");
+        if (bufA.length !== bufB.length) return false;
+        return require("crypto").timingSafeEqual(bufA, bufB);
+      };
       const isOwner =
         (socket.user?.id && session.userId && String(session.userId) === String(socket.user.id)) ||
-        (guestToken && session.guestToken && session.guestToken === guestToken);
+        (guestToken && session.guestToken && safeTokenEqual(session.guestToken, String(guestToken)));
       if (isOwner) {
         socket.join(`chat_session_${sessionId}`);
       }
@@ -223,10 +233,14 @@ io.on("connection", (socket) => {
 
   socket.on("chat:typing", ({ sessionId, isTyping } = {}) => {
     if (!sessionId || typeof sessionId !== "string") return;
+    const roomName = `chat_session_${sessionId}`;
     const isAgent = Boolean(
       socket.user && hasPermission(socket.user.role, PERMISSIONS.LIVE_CHAT_MANAGE)
     );
-    socket.to(`chat_session_${sessionId}`).emit("chat:typing", {
+    if (!isAgent && !socket.rooms.has(roomName)) {
+      return;
+    }
+    socket.to(roomName).emit("chat:typing", {
       sessionId,
       isTyping: Boolean(isTyping),
       senderRole: isAgent ? "agent" : "user",

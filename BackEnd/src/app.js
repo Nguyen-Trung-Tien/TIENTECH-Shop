@@ -118,7 +118,16 @@ app.use(
 /*
 BODY PARSER & COOKIE PARSER
 */
-app.use(express.json({ limit: "100kb" }));
+app.use(
+  express.json({
+    limit: "100kb",
+    verify: (req, _res, buf) => {
+      if (buf && buf.length) {
+        req.rawBody = buf.toString("utf8");
+      }
+    },
+  }),
+);
 app.use(express.urlencoded({ limit: "100kb", extended: true }));
 app.use(cookieParser());
 

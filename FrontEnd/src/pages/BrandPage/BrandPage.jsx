@@ -248,7 +248,7 @@ const BrandPage = () => {
                       className="group relative rounded-xl p-5 bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors duration-200 flex flex-col justify-between min-w-0"
                     >
                       <div className="flex items-start justify-between gap-3 mb-4">
-                        <div className="h-11 px-3 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center shrink-0 max-w-[130px]">
+                        <div className="h-11 px-3 rounded-xl bg-white border border-slate-200/70 dark:border-slate-700 flex items-center justify-center shrink-0 max-w-[130px]">
                           {brand.image ? (
                             <img
                               src={brand.image}
@@ -411,7 +411,7 @@ const BrandPage = () => {
                       className="group rounded-xl p-4 bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors duration-200 flex flex-col justify-between min-w-0"
                     >
                       <div className="flex items-center justify-between gap-3 mb-3">
-                        <div className="h-10 px-2.5 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center shrink-0 max-w-[120px]">
+                        <div className="h-10 px-2.5 rounded-xl bg-white border border-slate-200/70 dark:border-slate-700 flex items-center justify-center shrink-0 max-w-[120px]">
                           {brand.image ? (
                             <img
                               src={brand.image}

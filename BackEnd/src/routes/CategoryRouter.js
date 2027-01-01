@@ -9,6 +9,7 @@ const {
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
+const { uploadMutationLimiter } = require("../middleware/rateLimiter");
 const { categoryCreateSchema, categoryUpdateSchema, idParamSchema } = require("../utils/zodSchemas");
 
 router.get("/get-all", setPublicCache(300, 60), CategoryController.handleGetAllCategories);
@@ -19,6 +20,7 @@ router.post(
   "/create",
   authenticateToken,
   authorizePermission(PERMISSIONS.CATEGORIES_MANAGE),
+  uploadMutationLimiter,
   upload.single("image"),
   validate(categoryCreateSchema),
   CategoryController.handleCreateCategory
@@ -27,6 +29,7 @@ router.put(
   "/update/:id",
   authenticateToken,
   authorizePermission(PERMISSIONS.CATEGORIES_MANAGE),
+  uploadMutationLimiter,
   upload.single("image"),
   validate(categoryUpdateSchema),
   CategoryController.handleUpdateCategory

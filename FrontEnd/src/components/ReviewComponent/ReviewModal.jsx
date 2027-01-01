@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { CheckCircle2 as FiCheckCircle, Star, Package } from "lucide-react";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Modal, Button } from "../ui";
 import ReviewForm from "./ReviewForm";
 import { createReviewApi, getPendingReviewsApi } from "../../api/reviewApi";
@@ -18,30 +19,36 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
   });
   const [submitting, setSubmitting] = useState(false);
   const [reviewedProductIds, setReviewedProductIds] = useState([]);
-  const [pendingProductIds, setPendingProductIds] = useState(null);
-  const [loading, setLoading] = useState(false);
 
-  const fetchPendingProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getPendingReviewsApi();
-      if (res.errCode === 0) {
-        setPendingProductIds(res.data.map((p) => String(p.id)));
+  const {
+    data: pendingProductIds = null,
+    isLoading: loading,
+    refetch: refetchPendingProducts,
+  } = useQuery({
+    queryKey: ["reviews", "pending"],
+    queryFn: async () => {
+      try {
+        const res = await getPendingReviewsApi();
+        if (res?.errCode === 0 && Array.isArray(res.data)) {
+          return res.data.map((p) => String(p.id));
+        }
+        return [];
+      } catch (error) {
+        console.error("Error fetching pending products:", error);
+        return null;
       }
-    } catch (error) {
-      console.error("Error fetching pending products:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    enabled: Boolean(isOpen),
+    staleTime: 0,
+    retry: false,
+  });
 
   useEffect(() => {
     if (isOpen) {
       setReviewingProductId(null);
       setNewReview({ rating: 0, comment: "", images: [] });
-      fetchPendingProducts();
     }
-  }, [isOpen, fetchPendingProducts]);
+  }, [isOpen]);
 
   const handleOpenForm = (productId) => {
     setReviewingProductId(productId);
@@ -60,7 +67,7 @@ const ReviewModal = ({ isOpen, onClose, order, onReviewSuccess }) => {
         showSuccessToast(t("reviews.submitSuccess"));
         setReviewedProductIds((prev) => [...prev, String(reviewingProductId)]);
         setReviewingProductId(null);
-        fetchPendingProducts();
+        refetchPendingProducts();
         if (onReviewSuccess) onReviewSuccess();
       } else {
         showErrorToast(res.errMessage, t("reviews.submitError"));

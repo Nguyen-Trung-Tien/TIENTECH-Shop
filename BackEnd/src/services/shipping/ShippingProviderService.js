@@ -145,7 +145,12 @@ const calculateFee = ({
     ? String(provider).toLowerCase()
     : "ghn";
   const key = normalize(province);
-  const base = PROVINCE_BASE_FEES[key] || 35000;
+  let base = PROVINCE_BASE_FEES[key];
+  if (base === undefined && key) {
+    const matchedProvince = Object.keys(PROVINCE_BASE_FEES).find((p) => key.includes(p));
+    base = matchedProvince ? PROVINCE_BASE_FEES[matchedProvince] : 35000;
+  }
+  if (base === undefined) base = 35000;
   const extraKg = Math.max(0, Math.ceil((Number(weightGrams) - 1000) / 1000));
   const rawFee = base + extraKg * (safeProvider === "ghtk" ? 5000 : 6000);
   const threshold = Number.isFinite(Number(freeshipThreshold)) && Number(freeshipThreshold) >= 0
@@ -232,13 +237,13 @@ const createShipment = async (orderId, { provider = "ghn" } = {}, io = null) => 
   };
 };
 
-const handleWebhook = async (provider, payload = {}, headers = {}, io = null) => {
+const handleWebhook = async (provider, payload = {}, headers = {}, io = null, rawBody = null) => {
   const safeProvider = String(provider || "").toLowerCase();
   if (!["ghn", "ghtk"].includes(safeProvider)) {
     return { errCode: 1, statusCode: 400, errMessage: "INVALID_SHIPPING_PROVIDER" };
   }
 
-  const authCheck = verifyWebhookSignature(safeProvider, headers, payload);
+  const authCheck = verifyWebhookSignature(safeProvider, headers, rawBody || payload);
   if (!authCheck.ok) {
     return {
       errCode: 1,

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -69,10 +70,22 @@ const ComparePage: React.FC = () => {
   } = useCompareProductsQuery(activeIds);
 
   const compareData = activeIds.length > 0 ? (queryCompareData ?? null) : null;
-  const [starterCandidates, setStarterCandidates] = useState<CompareTrayItem[]>(
-    [],
-  );
-  const [loadingStarter, setLoadingStarter] = useState(false);
+
+  const { data: starterCandidates = [], isLoading: loadingStarter } = useQuery<
+    CompareTrayItem[]
+  >({
+    queryKey: ["compare", "starter-candidates"],
+    queryFn: async () => {
+      try {
+        return await searchCompareProductsApi("");
+      } catch {
+        return [];
+      }
+    },
+    enabled: activeIds.length === 0,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
 
   const [viewMode, setViewMode] = useState<"all" | "diff-only" | "key-specs">(
     "all",
@@ -135,27 +148,6 @@ const ComparePage: React.FC = () => {
       );
     }
   }, [compareError, t]);
-
-  // Starter products when empty
-  useEffect(() => {
-    if (activeIds.length > 0) return;
-    let active = true;
-    const loadStarter = async () => {
-      setLoadingStarter(true);
-      try {
-        const list = await searchCompareProductsApi("");
-        if (active) setStarterCandidates(list);
-      } catch {
-        if (active) setStarterCandidates([]);
-      } finally {
-        if (active) setLoadingStarter(false);
-      }
-    };
-    loadStarter();
-    return () => {
-      active = false;
-    };
-  }, [activeIds.length]);
 
   const handleAddProduct = (item: CompareTrayItem) => {
     if (activeIds.includes(item.id)) return;

@@ -138,10 +138,10 @@ const ReviewComponent = ({
                   </span>
                   <div className="flex-1 h-2.5 bg-slate-100 dark:bg-dark-bg rounded-full overflow-hidden shadow-inner">
                     <Motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${item.percentage}%` }}
-                      transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full shadow-sm"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: Math.max(0, Math.min(1, Number(item.percentage || 0) / 100)) }}
+                      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full w-full origin-left bg-gradient-to-r from-amber-400 to-amber-500 rounded-full shadow-sm"
                     />
                   </div>
                   <span className="w-12 text-[10px] font-extrabold text-slate-400 dark:text-dark-text-secondary text-right shrink-0">

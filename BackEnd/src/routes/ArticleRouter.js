@@ -4,7 +4,7 @@ const router = express.Router();
 const ArticleController = require("../controllers/ArticleController");
 const { authenticateToken, authorizePermission } = require("../middleware/authMiddleware");
 const { PERMISSIONS } = require("../config/rbac");
-const { adminMutationLimiter } = require("../middleware/rateLimiter");
+const { adminMutationLimiter, aiApiLimiter, uploadMutationLimiter } = require("../middleware/rateLimiter");
 const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
 const { setPublicCache } = require("../middleware/cacheControlMiddleware");
@@ -60,7 +60,7 @@ router.post(
   "/admin/upload-image",
   authenticateToken,
   authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
-  adminMutationLimiter,
+  uploadMutationLimiter,
   upload.single("file"),
   ArticleController.handleUploadArticleImage,
 );
@@ -68,7 +68,7 @@ router.post(
   "/admin/ai-assist",
   authenticateToken,
   authorizePermission(PERMISSIONS.ARTICLES_MANAGE),
-  adminMutationLimiter,
+  aiApiLimiter,
   aiQuotaGuard(),
   validate(aiAssistSchema),
   ArticleController.handleAiArticleAssist,

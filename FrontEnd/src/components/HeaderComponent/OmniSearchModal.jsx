@@ -1,6 +1,7 @@
 import { Search as FiSearch, X as FiX, Camera as FiCamera, Mic as FiMic, MicOff as FiMicOff, TrendingUp as FiTrendingUp, Clock as FiClock, ArrowRight as FiArrowRight, Tag as FiTag, Zap as FiZap, CornerDownLeft as FiCornerDownLeft, Smartphone as FiSmartphone, Monitor as FiMonitor, Headphones as FiHeadphones, Cpu as FiCpu } from "lucide-react";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { Dialog as RadixDialog, VisuallyHidden } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { searchSuggestionsApi } from "../../api/productApi";
@@ -199,26 +200,43 @@ export default function OmniSearchModal({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[1000] flex items-start justify-center pt-2 sm:pt-16 px-2 sm:px-6">
-          {/* Backdrop */}
-          <Motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-slate-950/65 transition-opacity"
-          />
+    <RadixDialog.Root open={Boolean(isOpen)} onOpenChange={(nextOpen) => !nextOpen && onClose?.()}>
+      <AnimatePresence>
+        {isOpen && (
+          <RadixDialog.Portal forceMount>
+            <div className="fixed inset-0 z-[1000] flex items-start justify-center pt-2 sm:pt-16 px-2 sm:px-6">
+              {/* Backdrop */}
+              <RadixDialog.Overlay asChild forceMount>
+                <Motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 bg-slate-950/65 transition-opacity"
+                />
+              </RadixDialog.Overlay>
 
-          {/* Modal Window */}
-          <Motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="relative w-full max-w-3xl bg-[var(--surface-1)] rounded-xl shadow-2xl overflow-hidden z-10 border border-[var(--border-subtle)]"
-          >
+              {/* Modal Window */}
+              <RadixDialog.Content
+                asChild
+                forceMount
+                aria-describedby={undefined}
+                onOpenAutoFocus={(e) => {
+                  if (inputRef.current) {
+                    e.preventDefault();
+                    inputRef.current.focus();
+                  }
+                }}
+              >
+                <Motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: -20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: -20 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="relative w-full max-w-3xl max-h-[90dvh] flex flex-col bg-[var(--surface-1)] rounded-xl shadow-2xl overflow-hidden z-10 border border-[var(--border-subtle)] outline-none"
+                >
+                  <VisuallyHidden.Root>
+                    <RadixDialog.Title>{t("omniSearch.placeholder")}</RadixDialog.Title>
+                  </VisuallyHidden.Root>
             {/* Top Search Bar Input Area */}
             <div className="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
               <form
@@ -519,9 +537,12 @@ export default function OmniSearchModal({
                 <span>TienTech Search</span>
               </div>
             </div>
-          </Motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+                </Motion.div>
+              </RadixDialog.Content>
+            </div>
+          </RadixDialog.Portal>
+        )}
+      </AnimatePresence>
+    </RadixDialog.Root>
   );
 }

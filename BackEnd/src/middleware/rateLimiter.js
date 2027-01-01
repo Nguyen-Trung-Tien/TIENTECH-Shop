@@ -123,17 +123,10 @@ class ResilientRedisStore {
   }
 }
 
+const { sendError } = require("../utils/controllerHelper");
+
 const rateLimitHandler = (req, res) => {
-  return res.status(429).json({
-    success: false,
-    error: {
-      code: "RATE_LIMIT_EXCEEDED",
-      details: [],
-    },
-    meta: {
-      requestId: req.requestId || null,
-    },
-  });
+  return sendError(res, "RATE_LIMIT_EXCEEDED", 429, []);
 };
 
 // 1. General API Rate Limiter
@@ -266,6 +259,16 @@ const liveChatUploadLimiter = rateLimit({
   handler: rateLimitHandler,
 });
 
+// 13b. General Media Upload Limiter (<= 20 req / 15m in production)
+const uploadMutationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 20 : 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: new ResilientRedisStore("rl:media-upload:"),
+  handler: rateLimitHandler,
+});
+
 const extractNormalizedEmail = (req) => {
   const raw = req?.body?.email;
   if (typeof raw !== "string") return "";
@@ -314,6 +317,7 @@ module.exports = {
   adminMutationLimiter,
   cartMutationLimiter,
   liveChatUploadLimiter,
+  uploadMutationLimiter,
   createEmailTargetLimiter,
   emailTargetLimiter,
 };

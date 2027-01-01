@@ -158,7 +158,8 @@ describe("New Real-Time Notifications Across 6 Modules", () => {
       id: 1,
       orderId: 9,
       productId: 2,
-      order: { userId: 7 },
+      returnStatus: null,
+      order: { userId: 7, status: "delivered" },
     });
     jest.spyOn(db.WarrantyRecord, "findOne").mockResolvedValue(null);
     jest.spyOn(db.WarrantyRecord, "create").mockResolvedValue({

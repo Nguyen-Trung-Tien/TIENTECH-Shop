@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import {
   Shield,
@@ -39,28 +40,20 @@ const ProfileSecurityTab = ({
   const [disableCode, setDisableCode] = useState("");
   const [showDisableForm, setShowDisableForm] = useState(false);
   const [twoFactorLoading, setTwoFactorLoading] = useState(false);
-
-  const [sessions, setSessions] = useState([]);
-  const [sessionsLoading, setSessionsLoading] = useState(false);
   const [revokingId, setRevokingId] = useState(null);
 
-  const fetchSessions = useCallback(async () => {
-    setSessionsLoading(true);
-    try {
+  const {
+    data: sessions = [],
+    isFetching: sessionsLoading,
+    refetch: fetchSessions,
+  } = useQuery({
+    queryKey: ["user", "sessions"],
+    queryFn: async () => {
       const res = await getSessionsApi();
-      if (res?.errCode === 0 && Array.isArray(res.data)) {
-        setSessions(res.data);
-      }
-    } catch {
-      // Non-blocking
-    } finally {
-      setSessionsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchSessions();
-  }, [fetchSessions]);
+      return res?.errCode === 0 && Array.isArray(res.data) ? res.data : [];
+    },
+    staleTime: 30 * 1000,
+  });
 
   const handleStart2FASetup = async () => {
     setTwoFactorLoading(true);
@@ -442,7 +435,7 @@ const ProfileSecurityTab = ({
 
         {sessions.length === 0 ? (
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-dark-bg text-xs text-slate-500 text-center">
-            Chưa có dữ liệu phiên thiết bị được ghi nhận.
+            {t("common:widgets.noSessions")}
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -454,17 +447,21 @@ const ProfileSecurityTab = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white break-words">
-                      {s.deviceName || "Thiết bị không xác định"}
+                      {s.deviceName || t("common:widgets.unknownDevice")}
                     </span>
                     {s.isCurrent && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                        Phiên hiện tại
+                        {t("common:widgets.currentSession")}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary mt-0.5 break-words">
-                    IP: {s.ipAddress || "Ẩn"} • Hoạt động:{" "}
-                    {s.lastActiveAt ? new Date(s.lastActiveAt).toLocaleString("vi-VN") : "Vừa xong"}
+                  <p className="text-[11px] text-slate-400 dark:text-dark-text-secondary mt-0.5 break-words flex flex-wrap items-center gap-x-2">
+                    <span>IP: {s.ipAddress || t("common:widgets.hiddenIp")}</span>
+                    <span className="opacity-40" aria-hidden="true">|</span>
+                    <span>
+                      {t("common:widgets.lastActive")}:{" "}
+                      {s.lastActiveAt ? new Date(s.lastActiveAt).toLocaleString() : t("common:widgets.justNow")}
+                    </span>
                   </p>
                 </div>
                 {!s.isCurrent && (

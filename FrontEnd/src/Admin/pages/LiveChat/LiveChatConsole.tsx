@@ -741,7 +741,7 @@ export const LiveChatConsole: React.FC = () => {
                                 ? "TienTech AI"
                                 : selectedSession?.customerName || t("liveChatUi.customerFallback")}
                           </span>
-                          {m.createdAt && <span>• {formatShortTime(m.createdAt)}</span>}
+                          {m.createdAt && <span>| {formatShortTime(m.createdAt)}</span>}
                         </div>
                         <div
                           className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-xs break-words [overflow-wrap:anywhere] ${

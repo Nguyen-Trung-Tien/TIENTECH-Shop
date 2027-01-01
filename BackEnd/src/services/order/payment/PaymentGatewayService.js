@@ -4,7 +4,14 @@ const { sendOrderConfirmedEmail } = require("../../common/EmailService");
 const { acquireLock, releaseLock } = require("../../../config/redis");
 const PaypalService = require("../PaypalService");
 
-const confirmPaymentFromWebhook = async ({ orderId, transactionId, method, note, amount = null }) => {
+const confirmPaymentFromWebhook = async ({
+  orderId,
+  transactionId,
+  txnRef = null,
+  method,
+  note,
+  amount = null,
+}) => {
   const lockKey = `payment_confirm_${orderId}`;
   const lockToken = await acquireLock(lockKey, 15);
   if (!lockToken) {
@@ -23,8 +30,52 @@ const confirmPaymentFromWebhook = async ({ orderId, transactionId, method, note,
     }
 
     if (order.status === "cancelled") {
-      await t.rollback();
-      return { errCode: 5, errMessage: "Order has been cancelled" };
+      // Late payment on an already-cancelled order: persist audit trail & notify admins for manual refund/reconciliation
+      const lateNote = `[LATE_PAYMENT_PENDING_REFUND]${txnRef ? ` [vnp_TxnRef:${txnRef}]` : ""} txn=${transactionId || "N/A"} amount=${amount ?? order.totalPrice}`;
+      let latePayment = await db.Payment.findOne({ where: { orderId }, transaction: t });
+      if (latePayment) {
+        latePayment.transactionId = transactionId || latePayment.transactionId;
+        latePayment.note = latePayment.note ? `${latePayment.note} | ${lateNote}` : lateNote;
+        await latePayment.save({ transaction: t });
+      } else {
+        await db.Payment.create(
+          {
+            orderId,
+            userId: order.userId,
+            amount: order.totalPrice,
+            method: method || order.paymentMethod || "vnpay",
+            note: lateNote,
+            transactionId: transactionId || `LATE-${Date.now()}-${orderId}`,
+            status: "failed",
+            paymentDate: new Date(),
+          },
+          { transaction: t },
+        );
+      }
+      if (db.AuditLog?.create) {
+        await db.AuditLog.create(
+          {
+            userId: order.userId || null,
+            action: "LATE_PAYMENT_ON_CANCELLED_ORDER",
+            entity: "Order",
+            entityId: String(order.id),
+            newState: {
+              orderCode: order.orderCode,
+              transactionId,
+              txnRef,
+              amount: amount ?? order.totalPrice,
+              method,
+            },
+          },
+          { transaction: t },
+        );
+      }
+      await t.commit();
+      logger.error(
+        { orderId: order.id, orderCode: order.orderCode, transactionId, txnRef },
+        "CRITICAL: Late payment received for cancelled order — requires refund/reconciliation",
+      );
+      return { errCode: 5, errMessage: "Order has been cancelled", latePaymentRecorded: true };
     }
 
     // Idempotency check: if order is already paid, return success without duplicate processing
@@ -50,12 +101,17 @@ const confirmPaymentFromWebhook = async ({ orderId, transactionId, method, note,
       }
     }
 
+    const txnRefTag = txnRef ? `[vnp_TxnRef:${txnRef}]` : "";
+    const composedNote = [note, txnRefTag].filter(Boolean).join(" ").trim();
+
     let payment = await db.Payment.findOne({ where: { orderId }, transaction: t });
     if (payment) {
       payment.status = "completed";
       payment.transactionId = transactionId || payment.transactionId;
       payment.paymentDate = new Date();
-      payment.note = note ? `${payment.note ? payment.note + " | " : ""}${note}` : payment.note;
+      payment.note = composedNote
+        ? `${payment.note ? payment.note + " | " : ""}${composedNote}`
+        : payment.note;
       await payment.save({ transaction: t });
     } else {
       payment = await db.Payment.create(
@@ -64,7 +120,7 @@ const confirmPaymentFromWebhook = async ({ orderId, transactionId, method, note,
           userId: order.userId,
           amount: order.totalPrice,
           method: method || order.paymentMethod || "vnpay",
-          note: note || "Verified Webhook Confirmation",
+          note: composedNote || "Verified Webhook Confirmation",
           transactionId: transactionId || `TXN${Date.now()}${orderId}`,
           status: "completed",
           paymentDate: new Date(),

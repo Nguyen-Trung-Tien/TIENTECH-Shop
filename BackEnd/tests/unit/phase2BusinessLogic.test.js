@@ -272,6 +272,9 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
       const userUpdateSpy = jest.fn().mockResolvedValue(true);
       const mockUser = { id: 7, points: 950, rank: "Bronze", update: userUpdateSpy };
       jest.spyOn(db.User, "findByPk").mockResolvedValue(mockUser);
+      const loyaltyTxSpy = jest
+        .spyOn(db.LoyaltyTransaction, "create")
+        .mockResolvedValue({ id: 1 });
       jest.spyOn(EmailService, "sendOrderDeliveredEmail").mockResolvedValue(true);
 
       // Order totalPrice = 1,000,000 -> +100 points => 1050 points => Silver
@@ -296,6 +299,16 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
       expect(res1.errCode).toBe(0);
       expect(userUpdateSpy).toHaveBeenCalledWith(
         { points: 1050, rank: "Silver" },
+        expect.any(Object)
+      );
+      expect(loyaltyTxSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 7,
+          orderId: 50,
+          type: "earn",
+          points: 100,
+          balanceAfter: 1050,
+        }),
         expect.any(Object)
       );
       expect(
@@ -337,6 +350,9 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
         rank: "Bronze",
         update: userUpdateSpy,
       });
+      const loyaltyRefundTxSpy = jest
+        .spyOn(db.LoyaltyTransaction, "create")
+        .mockResolvedValue({ id: 2 });
       jest.spyOn(EmailService, "sendOrderCancelledEmail").mockResolvedValue(true);
       jest.spyOn(EmailService, "sendAdminOrderCancelledEmail").mockResolvedValue(true);
 
@@ -367,6 +383,16 @@ describe("Phase 2 Business Logic, Loyalty, Multi-Variant Flash Sale & AI Fixes",
       );
       expect(userUpdateSpy).toHaveBeenCalledWith(
         { points: 500, rank: "Bronze" },
+        expect.any(Object)
+      );
+      expect(loyaltyRefundTxSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 7,
+          orderId: 51,
+          type: "adjust",
+          points: 300,
+          balanceAfter: 500,
+        }),
         expect.any(Object)
       );
     });

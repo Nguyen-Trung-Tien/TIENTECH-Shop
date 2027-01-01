@@ -142,7 +142,7 @@ const CartPage = () => {
     [selectedItems, calculateSubtotal],
   );
 
-  const freeShipThreshold = Number(freeshipMinOrder) || 500000;
+  const freeShipThreshold = Number(freeshipMinOrder) || 1000000;
   const shippingFee =
     subtotal >= freeShipThreshold || subtotal === 0
       ? 0

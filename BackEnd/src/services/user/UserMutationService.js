@@ -86,8 +86,8 @@ class UserMutationService {
         rawRequireOtp === 1 ||
         rawRequireOtp === "1";
 
-      const isCreatorAdmin =
-        data.creatorRole === "admin" || data.creatorRole === "root";
+      const { hasPermission, PERMISSIONS } = require("../../config/rbac");
+      const isCreatorAdmin = hasPermission(data.creatorRole, PERMISSIONS.USERS_MANAGE);
       const isExplicitActive =
         isCreatorAdmin &&
         (data.isActive === true ||
@@ -210,9 +210,20 @@ class UserMutationService {
       if (user.role === "root") {
         return { errCode: 2, errMessage: "Cannot modify root user" };
       }
+      if (
+        user.role === "admin" &&
+        currentUserRole !== "root" &&
+        String(user.id) !== String(currentUserId)
+      ) {
+        return {
+          errCode: 403,
+          code: "FORBIDDEN_ROLE",
+          errMessage: "Only root can modify another admin account",
+        };
+      }
 
-      const isElevated =
-        currentUserRole === "admin" || currentUserRole === "root";
+      const { hasPermission, PERMISSIONS } = require("../../config/rbac");
+      const isElevated = hasPermission(currentUserRole, PERMISSIONS.USERS_MANAGE);
       const safeUpdateData = {};
 
       if (data.username !== undefined && data.username !== user.username) {
@@ -259,7 +270,22 @@ class UserMutationService {
 
       if (isElevated) {
         if (data.role && ["customer", "admin", "manager", "sales", "support", "warehouse", "content"].includes(data.role)) {
-          safeUpdateData.role = data.role;
+          if (
+            (data.role === "admin" || user.role === "admin") &&
+            data.role !== user.role &&
+            currentUserRole !== "root"
+          ) {
+            return {
+              errCode: 403,
+              code: "FORBIDDEN_ROLE",
+              errMessage: "Only root can assign or revoke admin role",
+            };
+          }
+          if (data.role !== user.role) {
+            safeUpdateData.role = data.role;
+            safeUpdateData.tokenVersion = Number(user.tokenVersion || 0) + 1;
+            await evictUserCaches(userId, "UserMutationService.updateUser.roleChange");
+          }
         }
         if (data.points !== undefined && data.points !== "") {
           const parsedPoints = Number(data.points);
@@ -291,6 +317,7 @@ class UserMutationService {
           if (!nextActive) {
             safeUpdateData.refreshTokenHash = null;
             safeUpdateData.refreshTokenExpiresAt = null;
+            safeUpdateData.tokenVersion = Number(user.tokenVersion || 0) + 1;
             await evictUserCaches(userId, "UserMutationService.updateUser");
           }
         }
@@ -359,6 +386,7 @@ class UserMutationService {
         user.isActive = false;
         user.refreshTokenHash = null;
         user.refreshTokenExpiresAt = null;
+        user.tokenVersion = Number(user.tokenVersion || 0) + 1;
         await user.save();
         await evictUserCaches(userId, "UserMutationService.deleteUser");
         return {

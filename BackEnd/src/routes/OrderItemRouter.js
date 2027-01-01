@@ -8,6 +8,7 @@ const {
 } = require("../middleware/authMiddleware");
 const { PERMISSIONS } = require("../config/rbac");
 const { validate } = require("../middleware/zodMiddleware");
+const { idempotencyGuard } = require("../middleware/idempotencyMiddleware");
 const {
   createOrderItemSchema,
   updateOrderItemSchema,
@@ -68,6 +69,7 @@ router.put(
   "/process/:id/process-return",
   authenticateToken,
   authorizePermission(PERMISSIONS.ORDERS_UPDATE),
+  idempotencyGuard({ required: false }),
   validate(orderItemProcessReturnSchema),
   OrderItemController.handleProcessReturn
 );

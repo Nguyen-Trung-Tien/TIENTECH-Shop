@@ -76,7 +76,8 @@ const getNotifications = async (userId, role, page = 1, limit = 10, type = null)
     const safeLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
     const offset = (safePage - 1) * safeLimit;
     const where = {};
-    const isAdmin = role === "admin" || role === "root";
+    const { isStaffRole } = require("../../config/rbac");
+    const isAdmin = isStaffRole(role);
 
     if (isAdmin) {
       where.userId = { [db.Sequelize.Op.or]: [userId, null] };
@@ -153,7 +154,8 @@ const getNotifications = async (userId, role, page = 1, limit = 10, type = null)
 
 const markAsRead = async (id, userId, role) => {
   try {
-    const isAdmin = role === "admin" || role === "root";
+    const { isStaffRole } = require("../../config/rbac");
+    const isAdmin = isStaffRole(role);
     const notification = await db.Notification.findByPk(id);
     if (notification) {
       if (!isAdmin && notification.userId !== userId) {
@@ -169,7 +171,8 @@ const markAsRead = async (id, userId, role) => {
 
 const markAllAsRead = async (userId, role = "user") => {
   try {
-    const isAdmin = role === "admin" || role === "root";
+    const { isStaffRole } = require("../../config/rbac");
+    const isAdmin = isStaffRole(role);
     const where = {};
     if (isAdmin) {
       where.userId = { [db.Sequelize.Op.or]: [userId, null] };
@@ -186,7 +189,8 @@ const markAllAsRead = async (userId, role = "user") => {
 
 const deleteNotification = async (id, userId, role) => {
   try {
-    const isAdmin = role === "admin" || role === "root";
+    const { isStaffRole } = require("../../config/rbac");
+    const isAdmin = isStaffRole(role);
     const notification = await db.Notification.findByPk(id);
     if (!notification) return { errCode: 1, errMessage: "Không tìm thấy thông báo." };
 
@@ -204,7 +208,8 @@ const deleteNotification = async (id, userId, role) => {
 
 const clearAllNotifications = async (userId, role) => {
   try {
-    const isAdmin = role === "admin" || role === "root";
+    const { isStaffRole } = require("../../config/rbac");
+    const isAdmin = isStaffRole(role);
     const where = {};
     if (isAdmin) {
       where.userId = { [db.Sequelize.Op.or]: [userId, null] };

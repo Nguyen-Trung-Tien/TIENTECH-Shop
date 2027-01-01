@@ -255,6 +255,15 @@ const inferErrorCode = (result, status) => {
     return "RESOURCE_CONFLICT";
   }
   if (status === 422 || status === 400) {
+    if (rawMsg.includes("chuyển trạng thái") || rawMsg.includes("transition")) {
+      return "ORDER_INVALID_TRANSITION";
+    }
+    if (rawMsg.includes("tối thiểu") && (rawMsg.includes("voucher") || rawMsg.includes("mã giảm giá"))) {
+      return "VOUCHER_MIN_ORDER_NOT_MET";
+    }
+    if (rawMsg.includes("hết lượt") && (rawMsg.includes("voucher") || rawMsg.includes("mã giảm giá"))) {
+      return "VOUCHER_USAGE_EXCEEDED";
+    }
     if (rawMsg.includes("voucher") || rawMsg.includes("mã giảm giá")) return "VOUCHER_INVALID_OR_EXPIRED";
     if (rawMsg.includes("tồn kho") || rawMsg.includes("hết hàng") || rawMsg.includes("số lượng")) {
       return "INVENTORY_OUT_OF_STOCK";
@@ -264,24 +273,13 @@ const inferErrorCode = (result, status) => {
     if (rawMsg.includes("phương thức thanh toán") || rawMsg.includes("payment method")) {
       return "PAYMENT_METHOD_DISABLED";
     }
+    if (rawMsg.includes("chữ ký") || rawMsg.includes("signature")) return "PAYMENT_SIGNATURE_INVALID";
+    if (rawMsg.includes("số tiền") || rawMsg.includes("amount")) return "PAYMENT_AMOUNT_MISMATCH";
     return "VALIDATION_ERROR";
   }
   if (status === 429) return "RATE_LIMIT_EXCEEDED";
   if (status === 503) return "SERVICE_UNAVAILABLE";
   if (status >= 500) return "INTERNAL_SERVER_ERROR";
-  if (status === 400) {
-    if (rawMsg.includes("chuyển trạng thái") || rawMsg.includes("transition")) return "ORDER_INVALID_TRANSITION";
-    if (rawMsg.includes("tối thiểu") && (rawMsg.includes("voucher") || rawMsg.includes("mã giảm giá"))) {
-      return "VOUCHER_MIN_ORDER_NOT_MET";
-    }
-    if (rawMsg.includes("hết lượt") && (rawMsg.includes("voucher") || rawMsg.includes("mã giảm giá"))) {
-      return "VOUCHER_USAGE_EXCEEDED";
-    }
-    if (rawMsg.includes("voucher") || rawMsg.includes("mã giảm giá")) return "VOUCHER_INVALID_OR_EXPIRED";
-    if (rawMsg.includes("tồn kho") || rawMsg.includes("hết hàng")) return "INVENTORY_OUT_OF_STOCK";
-    if (rawMsg.includes("chữ ký") || rawMsg.includes("signature")) return "PAYMENT_SIGNATURE_INVALID";
-    if (rawMsg.includes("số tiền") || rawMsg.includes("amount")) return "PAYMENT_AMOUNT_MISMATCH";
-  }
   return "VALIDATION_ERROR";
 };
 

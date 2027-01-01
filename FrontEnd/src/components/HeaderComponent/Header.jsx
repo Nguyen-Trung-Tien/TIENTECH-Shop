@@ -446,9 +446,10 @@ function Header() {
         <AnimatePresence>
           {isMobileMenuOpen && (
             <Motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
               className="lg:hidden absolute top-full inset-x-0 z-[110] max-h-[calc(100dvh-3.5rem)] overflow-y-auto bg-white/98 dark:bg-slate-950/98 backdrop-blur-2xl border-t border-slate-100 dark:border-slate-900 shadow-2xl"
             >
               <div className="container-custom py-4 space-y-4 px-4">

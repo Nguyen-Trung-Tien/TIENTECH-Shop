@@ -11,6 +11,7 @@ const { PERMISSIONS } = require("../config/rbac");
 const { adminMutationLimiter } = require("../middleware/rateLimiter");
 const { idempotencyGuard } = require("../middleware/idempotencyMiddleware");
 const { validate } = require("../middleware/zodMiddleware");
+const { idParamSchema } = require("../utils/zodSchemas");
 
 const redeemSchema = z.object({
   body: z.object({ rewardId: z.coerce.number().int().positive() }),
@@ -98,6 +99,7 @@ router.delete(
   authenticateToken,
   authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
   adminMutationLimiter,
+  validate(idParamSchema),
   LoyaltyController.handleDeleteReward,
 );
 router.post(
@@ -105,6 +107,7 @@ router.post(
   authenticateToken,
   authorizePermission(PERMISSIONS.LOYALTY_MANAGE),
   adminMutationLimiter,
+  idempotencyGuard({ required: false }),
   validate(adjustPointsSchema),
   LoyaltyController.handleAdjustPoints,
 );

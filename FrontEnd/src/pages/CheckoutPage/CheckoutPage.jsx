@@ -16,7 +16,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../utils/toastHelper";
 import {
@@ -82,8 +82,6 @@ const CheckoutPage = () => {
 
   const [checkoutBannerError, setCheckoutBannerError] = useState(null);
   const [shippingProvider, setShippingProvider] = useState("ghn");
-  const [shippingQuote, setShippingQuote] = useState(null);
-  const [shippingLoading, setShippingLoading] = useState(false);
   const [needVatInvoice, setNeedVatInvoice] = useState(false);
   const [vatForm, setVatForm] = useState({
     companyName: "",
@@ -472,6 +470,8 @@ const CheckoutPage = () => {
       receiverName: values.fullName.trim(),
       receiverPhone: values.phone.trim(),
       paymentMethod: "PAYPAL",
+      shippingProvider: ctx.shippingProvider,
+      shippingProvince: ctx.shippingProvince || values.address.trim(),
       note: values.note || "",
       voucherCode: ctx.appliedVoucher?.code || null,
       pointsUsed: ctx.effectivePointsUsed,
@@ -536,38 +536,36 @@ const CheckoutPage = () => {
   };
 
   const watchedAddress = watch("address");
+  const normalizedProvince = String(watchedAddress || "").trim() || "Ho Chi Minh";
+  const [debouncedProvince, setDebouncedProvince] = useState(normalizedProvince);
 
   useEffect(() => {
-    if (subtotal <= 0) {
-      setShippingQuote(null);
-      return;
-    }
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      setShippingLoading(true);
+    const timer = setTimeout(() => {
+      setDebouncedProvince(normalizedProvince);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [normalizedProvince]);
+
+  const { data: shippingQuoteData = null, isFetching: shippingLoading } = useQuery({
+    queryKey: ["shipping", "quote", shippingProvider, debouncedProvince, subtotal],
+    queryFn: async () => {
       try {
         const res = await calculateShippingFeeApi({
           provider: shippingProvider,
-          province: String(watchedAddress || "").trim() || "Ho Chi Minh",
+          province: debouncedProvince,
           orderTotal: subtotal,
         });
-        if (!cancelled) {
-          setShippingQuote(res?.data ?? res ?? null);
-        }
+        return res?.data ?? res ?? null;
       } catch {
-        if (!cancelled) {
-          setShippingQuote(null);
-        }
-      } finally {
-        if (!cancelled) setShippingLoading(false);
+        return null;
       }
-    }, 350);
+    },
+    enabled: subtotal > 0,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
 
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [shippingProvider, watchedAddress, subtotal]);
+  const shippingQuote = subtotal > 0 ? shippingQuoteData : null;
 
   const effectiveShippingFee = shippingQuote
     ? shippingQuote.isFreeShip

@@ -65,6 +65,8 @@ router.put(
   "/payment-complete/:id/complete",
   authenticateToken,
   authorizePermission(PERMISSIONS.PAYMENTS_MANAGE),
+  paymentActionLimiter,
+  idempotencyGuard({ required: false }),
   validate(completePaymentSchema),
   PaymentController.handleCompletePayment
 );
@@ -72,6 +74,8 @@ router.put(
   "/payment-refund/:id/refund",
   authenticateToken,
   authorizePermission(PERMISSIONS.PAYMENTS_MANAGE),
+  paymentActionLimiter,
+  idempotencyGuard({ required: false }),
   validate(refundPaymentSchema),
   PaymentController.handleRefundPayment
 );

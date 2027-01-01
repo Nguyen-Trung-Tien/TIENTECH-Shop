@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Camera, Upload, Sparkles, ShoppingBag, ArrowRight, Loader2 } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area, Tooltip as RechartsTooltip } from "recharts";
 import { PriceDisplay } from "../ui/DataDisplay";
@@ -15,6 +16,7 @@ export const VisualSearchDropzone = ({
   previewUrl = "",
   className = "",
 }) => {
+  const { t } = useTranslation("common");
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
 
@@ -57,7 +59,7 @@ export const VisualSearchDropzone = ({
           {isScanning && (
             <div className="absolute inset-0 bg-slate-950/60 flex flex-col items-center justify-center gap-2 text-white">
               <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-              <span className="text-xs font-semibold">Đang phân tích ảnh...</span>
+              <span className="text-xs font-semibold">{t("widgets.visualAnalyzing")}</span>
             </div>
           )}
         </div>
@@ -67,10 +69,10 @@ export const VisualSearchDropzone = ({
             <Camera className="size-5" aria-hidden="true" />
           </div>
           <p className="text-xs font-semibold text-[var(--text-primary)]">
-            Kéo thả ảnh thiết bị vào đây hoặc chọn tệp
+            {t("widgets.visualDropHint")}
           </p>
           <p className="text-[11px] text-[var(--text-muted)]">
-            Hỗ trợ PNG, JPG, WEBP — AI nhận diện tức thì
+            {t("widgets.visualFormats")}
           </p>
         </div>
       )}
@@ -84,7 +86,7 @@ export const VisualSearchDropzone = ({
           disabled={isScanning}
           onClick={() => inputRef.current?.click()}
         >
-          Chọn ảnh từ máy
+          {t("widgets.visualChooseFile")}
         </Button>
       </div>
     </div>
@@ -95,6 +97,7 @@ export const VisualSearchDropzone = ({
  * InlineProductCard for AI Assistant recommendations inside chat stream.
  */
 export const InlineProductCard = ({ product, onView, onAddToCart, className = "" }) => {
+  const { t } = useTranslation("common");
   if (!product) return null;
   return (
     <div
@@ -118,7 +121,7 @@ export const InlineProductCard = ({ product, onView, onAddToCart, className = ""
             size="xs"
             variant="primary"
             icon={ShoppingBag}
-            aria-label={`Thêm ${product.name} vào giỏ`}
+            aria-label={t("widgets.addToCartAria", { name: product.name })}
             onClick={() => onAddToCart(product)}
           />
         )}
@@ -127,7 +130,7 @@ export const InlineProductCard = ({ product, onView, onAddToCart, className = ""
             size="xs"
             variant="outline"
             icon={ArrowRight}
-            aria-label={`Xem ${product.name}`}
+            aria-label={t("widgets.viewProductAria", { name: product.name })}
             onClick={() => onView(product)}
           />
         )}

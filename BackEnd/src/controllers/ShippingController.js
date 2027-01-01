@@ -28,6 +28,7 @@ const handleWebhook = async (req, res) => {
       req.body,
       req.headers,
       io,
+      req.rawBody || null,
     );
     return handleResponse(res, result, result.statusCode || 200);
   } catch (e) {

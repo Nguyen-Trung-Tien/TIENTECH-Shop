@@ -1,6 +1,7 @@
 import { Tag as FiTag, X as FiX, ChevronRight as FiChevronRight, AlertCircle } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { m as Motion } from "framer-motion";
 import { getActiveVouchersApi, checkVoucherApi } from "../../api/voucherApi";
 import { showErrorToast, showSuccessToast } from "../../utils/toastHelper";
@@ -15,32 +16,22 @@ const LEGACY_VOUCHER_ERRCODE_MAP = {
 
 const VoucherSelector = ({ subtotal, onApply, appliedVoucher, onRemove }) => {
   const { t, i18n } = useTranslation(["checkout", "errors", "common"]);
-  const [vouchers, setVouchers] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [codeInput, setCodeInput] = useState("");
   const [inlineError, setInlineError] = useState("");
 
-  useEffect(() => {
-    if (showModal) {
-      fetchVouchers();
-    }
-  }, [showModal]);
-
-  const fetchVouchers = async () => {
-    setLoading(true);
-    try {
+  const { data: vouchers = [], isFetching: loading } = useQuery({
+    queryKey: ["vouchers", "active"],
+    queryFn: async () => {
       const res = await getActiveVouchersApi();
-      if (res?.errCode === 0 || res?.success) {
-        setVouchers(Array.isArray(res.data) ? res.data : []);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+      return (res?.errCode === 0 || res?.success) && Array.isArray(res.data)
+        ? res.data
+        : [];
+    },
+    enabled: showModal,
+    staleTime: 60 * 1000,
+  });
 
   const resolveVoucherError = (errOrRes) => {
     const code =

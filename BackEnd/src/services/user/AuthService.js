@@ -240,7 +240,15 @@ class AuthService {
         if (cachedSession.expiresAt && new Date(cachedSession.expiresAt) < new Date()) {
           return { errCode: 4, errMessage: "Refresh token đã hết hạn", statusCode: 401 };
         }
-        const { notFound, userStatus } = await resolveUserStatus(decoded.id);
+        const { dbError, notFound, userStatus } = await resolveUserStatus(decoded.id);
+        if (dbError) {
+          return {
+            errCode: 503,
+            code: "SERVICE_UNAVAILABLE",
+            errMessage: "SERVICE_UNAVAILABLE",
+            statusCode: 503,
+          };
+        }
         if (notFound || !userStatus?.isActive) {
           await revokeAllUserSessions(decoded.id);
           return { errCode: 2, errMessage: "Refresh token đã bị thu hồi hoặc tài khoản chưa kích hoạt", statusCode: 401 };
@@ -574,7 +582,8 @@ class AuthService {
         return { errCode: 2, errorType: "account_locked", errMessage: "Tài khoản của bạn đã bị khóa!" };
       }
 
-      if (isAdmin && !["admin", "root"].includes(user.role)) {
+      const { isStaffRole } = require("../../config/rbac");
+      if (isAdmin && !isStaffRole(user.role)) {
         return { errCode: 3, errorType: "not_admin", errMessage: "Tài khoản không có quyền quản trị viên!" };
       }
 

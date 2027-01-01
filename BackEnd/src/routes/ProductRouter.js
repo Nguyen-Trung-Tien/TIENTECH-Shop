@@ -15,13 +15,14 @@ const {
   compareAiVerdictSchema,
   idParamSchema,
 } = require("../utils/zodSchemas");
-const { aiApiLimiter } = require("../middleware/rateLimiter");
+const { aiApiLimiter, uploadMutationLimiter } = require("../middleware/rateLimiter");
 const { aiQuotaGuard } = require("../middleware/aiQuotaMiddleware");
 
 router.post(
   "/create-new-product",
   authenticateToken,
   authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
+  uploadMutationLimiter,
   upload.fields([
     { name: "image", maxCount: 1 },
     { name: "images", maxCount: 20 },
@@ -40,6 +41,7 @@ router.put(
   "/update-product/:id",
   authenticateToken,
   authorizePermission(PERMISSIONS.PRODUCTS_MANAGE),
+  uploadMutationLimiter,
   upload.fields([
     { name: "image", maxCount: 1 },
     { name: "images", maxCount: 20 },

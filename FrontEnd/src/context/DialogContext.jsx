@@ -160,7 +160,7 @@ export const DialogProvider = ({ children }) => {
       {children}
 
       <MotionConfig reducedMotion="user">
-        <LazyMotion features={domAnimation}>
+        <LazyMotion features={domAnimation} strict>
           {currentDialog?.type === "alert" && (
             <AlertPopup
               isOpen={true}

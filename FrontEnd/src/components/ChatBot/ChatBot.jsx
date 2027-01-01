@@ -471,10 +471,10 @@ const ChatBot = () => {
             <AnimatePresence>
               {liveSession && (
                 <Motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
                   className="overflow-hidden shrink-0 border-b border-emerald-200/70 dark:border-emerald-900/40 bg-emerald-50/90 dark:bg-emerald-950/30"
                 >
                   <div className="px-4 py-2 flex items-center justify-between gap-2">

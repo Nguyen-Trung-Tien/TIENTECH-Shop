@@ -345,6 +345,18 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
       if (product) {
         product.totalStock = (product.totalStock || 0) + item.quantity;
         product.sold = Math.max(0, (product.sold || 0) - item.quantity);
+        const orderCreatedAt = order.createdAt ? new Date(order.createdAt) : null;
+        const fsStart = product.flashSaleStart ? new Date(product.flashSaleStart) : null;
+        const wasFlashSaleOrder =
+          Number(product.flashSaleSold || 0) > 0 &&
+          (Boolean(product.isFlashSale) ||
+            (fsStart && orderCreatedAt && orderCreatedAt >= fsStart));
+        if (wasFlashSaleOrder) {
+          product.flashSaleSold = Math.max(
+            0,
+            Number(product.flashSaleSold || 0) - item.quantity,
+          );
+        }
         await product.save({ transaction: t });
       }
 
@@ -359,18 +371,34 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
         }
       }
 
-      // 2. Khấu trừ điểm thưởng nếu có
-      const userToUpdate = await db.User.findByPk(order.userId, { transaction: t });
+      // 2. Khấu trừ điểm thưởng nếu đơn đã từng cộng điểm (có LOCK.UPDATE + ghi LoyaltyTransaction)
+      const userToUpdate = await db.User.findByPk(order.userId, {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
       if (userToUpdate) {
+        const { calculateRankFromPoints } = require("../../utils/loyaltyHelper");
         const pointsToDeduct = Math.floor(Number(item.subtotal) / 10000);
         if (pointsToDeduct > 0) {
-          const newPoints = Math.max(0, (userToUpdate.points || 0) - pointsToDeduct);
-          let newRank = "Bronze";
-          if (newPoints >= 10000) newRank = "Platinum";
-          else if (newPoints >= 5000) newRank = "Gold";
-          else if (newPoints >= 1000) newRank = "Silver";
+          const prevPoints = Number(userToUpdate.points || 0);
+          const actualDeduct = Math.min(prevPoints, pointsToDeduct);
+          const newPoints = Math.max(0, prevPoints - actualDeduct);
+          const newRank = calculateRankFromPoints(newPoints);
 
           await userToUpdate.update({ points: newPoints, rank: newRank }, { transaction: t });
+          if (actualDeduct > 0 && db.LoyaltyTransaction?.create) {
+            await db.LoyaltyTransaction.create(
+              {
+                userId: order.userId,
+                orderId: order.id,
+                type: "adjust",
+                points: -actualDeduct,
+                balanceAfter: newPoints,
+                description: `Thu hoi diem do tra san pham ${item.productName} (#${order.orderCode})`,
+              },
+              { transaction: t },
+            );
+          }
         }
       }
 
@@ -441,24 +469,26 @@ const processReturn = async (id, statusOrAction, noteOrAdmin = null, maybeAdmin 
         await order.save({ transaction: t });
       }
 
-      // Gửi thông báo cho khách hàng
-      await NotificationService.createNotification({
-        userId: order.userId,
-        title: "Yêu cầu trả hàng đã được chấp nhận",
-        message: `Yêu cầu trả hàng cho sản phẩm ${item.productName} của đơn hàng #${order.orderCode} đã được duyệt thành công.`,
-        type: "order",
-      }, t);
-    } else {
-      // Từ chối trả hàng
-      await NotificationService.createNotification({
-        userId: order.userId,
-        title: "Yêu cầu trả hàng bị từ chối",
-        message: `Yêu cầu trả hàng cho sản phẩm ${item.productName} của đơn hàng #${order.orderCode} đã bị từ chối.`,
-        type: "order",
-      }, t);
     }
 
     await t.commit();
+
+    // Non-blocking post-commit notification
+    NotificationService.createNotification(
+      {
+        userId: order.userId,
+        title: isApprove
+          ? "Yêu cầu trả hàng đã được chấp nhận"
+          : "Yêu cầu trả hàng bị từ chối",
+        message: isApprove
+          ? `Yêu cầu trả hàng cho sản phẩm ${item.productName} của đơn hàng #${order.orderCode} đã được duyệt thành công.`
+          : `Yêu cầu trả hàng cho sản phẩm ${item.productName} của đơn hàng #${order.orderCode} đã bị từ chối.`,
+        type: "order",
+      },
+      null,
+      null,
+    ).catch(() => {});
+
     return {
       errCode: 0,
       errMessage: isApprove ? "Duyệt yêu cầu trả hàng thành công" : "Từ chối yêu cầu trả hàng thành công",

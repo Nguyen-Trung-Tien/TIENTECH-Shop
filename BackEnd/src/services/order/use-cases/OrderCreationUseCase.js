@@ -114,6 +114,7 @@ const createOrder = async (data, actor = null) => {
     const orderCode = `ORD${Date.now()}${crypto.randomInt(100, 999)}`;
     const formattedItems = [];
     const inventoryLogs = [];
+    const flashSaleOrderQtyByProduct = new Map();
     let calculatedTotal = 0;
 
     // Sort deterministically to avoid InnoDB row-lock deadlocks across concurrent checkouts
@@ -360,8 +361,10 @@ const createOrder = async (data, actor = null) => {
               transaction: t,
             })) || 0,
           );
+          const currentOrderAccumulated =
+            (flashSaleOrderQtyByProduct.get(product.id) || 0) + quantity;
 
-          if (alreadyBought + quantity > fsMaxPerUser) {
+          if (alreadyBought + currentOrderAccumulated > fsMaxPerUser) {
             await t.rollback();
             return {
               errCode: 409,
@@ -378,6 +381,7 @@ const createOrder = async (data, actor = null) => {
               errMessage: "FLASH_SALE_USER_LIMIT_EXCEEDED",
             };
           }
+          flashSaleOrderQtyByProduct.set(product.id, currentOrderAccumulated);
         }
 
         if (fsStock !== null) {

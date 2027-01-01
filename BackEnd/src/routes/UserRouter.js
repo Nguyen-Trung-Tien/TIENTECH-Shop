@@ -37,7 +37,7 @@ const {
   twoFactorVerifyLoginSchema,
 } = require("../validators/common.validator");
 const { getFrontendUrl } = require("../config/corsConfig");
-const { loginAuthLimiter, sensitiveActionLimiter, emailTargetLimiter, otpVerificationLimiter, refreshTokenLimiter } = require("../middleware/rateLimiter");
+const { loginAuthLimiter, sensitiveActionLimiter, emailTargetLimiter, otpVerificationLimiter, refreshTokenLimiter, uploadMutationLimiter } = require("../middleware/rateLimiter");
 
 const parseOAuthState = (rawState) => {
   if (!rawState || typeof rawState !== "string") return { nonce: null, from: "" };
@@ -140,12 +140,14 @@ router.get(
   "/get-by-id/:id",
   authenticateToken,
   authorizeRole(["admin", "customer"]),
+  validate(idParamSchema),
   UserController.handleGetUserById
 );
 router.put(
   "/update",
   authenticateToken,
   authorizeRole(["admin", "customer"]),
+  uploadMutationLimiter,
   upload.single("avatar"),
   validate(updateUserSchema),
   UserController.handleUpdateUser
@@ -155,6 +157,7 @@ router.put(
   "/admin/update",
   authenticateToken,
   authorizePermission(PERMISSIONS.USERS_MANAGE),
+  uploadMutationLimiter,
   upload.single("avatar"),
   validate(adminUpdateUserSchema),
   UserController.handleUpdateUser
@@ -168,7 +171,7 @@ router.delete(
   UserController.handleDeleteUser
 );
 
-router.post("/logout", validate(emptyActionSchema), UserController.handleLogout);
+router.post("/logout", optionalAuthenticateToken, validate(emptyActionSchema), UserController.handleLogout);
 router.put(
   "/change-password",
   authenticateToken,

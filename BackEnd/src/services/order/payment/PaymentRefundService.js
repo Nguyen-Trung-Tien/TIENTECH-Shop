@@ -25,7 +25,8 @@ const executeRefund = async (order, payment, method, amountToRefund = null) => {
       const vnp_TransactionType = isPartial ? "03" : "02"; // 02: Full Refund, 03: Partial Refund
       
       const vnp_Amount = Math.round(Number(amountToRefund || payment.amount) * 100);
-      const vnp_TxnRef = order.orderCode;
+      const txnRefMatch = String(payment.note || "").match(/\[vnp_TxnRef:([^\]]+)\]/);
+      const vnp_TxnRef = payment.vnpTxnRef || (txnRefMatch ? txnRefMatch[1] : order.orderCode);
       const vnp_OrderInfo = `Hoan tien GD ${vnp_TxnRef}`;
       const vnp_TransactionNo = payment.transactionId || "";
       
@@ -115,6 +116,14 @@ const completePayment = async (id, transactionId) => {
     let shouldSendConfirmedEmail = false;
 
     if (order) {
+      if (order.status === "cancelled") {
+        await t.rollback();
+        return {
+          errCode: 400,
+          code: "ORDER_INVALID_TRANSITION",
+          errMessage: "ORDER_INVALID_TRANSITION",
+        };
+      }
       const prevStatus = order.status;
       order.paymentStatus = "paid";
       if (order.status === "pending") order.status = "confirmed";

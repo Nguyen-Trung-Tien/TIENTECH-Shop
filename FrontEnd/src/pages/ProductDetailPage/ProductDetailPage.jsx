@@ -47,21 +47,23 @@ const specIconMap = {
   connectivity: <FiMoreHorizontal className="size-4" />,
 };
 
-const specLabelMap = {
-  screen: "Màn hình",
-  cpu: "Vi xử lý (CPU)",
-  ram: "Bộ nhớ RAM",
-  rom: "Bộ nhớ trong",
-  battery: "Dung lượng Pin",
-  os: "Hệ điều hành",
-  refresh_rate: "Tần số quét",
-  connectivity: "Kết nối",
-};
-
 const VALID_TABS = new Set(["description", "specs", "reviews", "fengshui", "warranty"]);
 
 const ProductDetailPage = () => {
   const { t } = useTranslation("catalog");
+  const specLabelMap = useMemo(
+    () => ({
+      screen: t("productDetail.specs.screen"),
+      cpu: t("productDetail.specs.cpu"),
+      ram: t("productDetail.specs.ram"),
+      rom: t("productDetail.specs.rom"),
+      battery: t("productDetail.specs.battery"),
+      os: t("productDetail.specs.os"),
+      refresh_rate: t("productDetail.specs.refresh_rate"),
+      connectivity: t("productDetail.specs.connectivity"),
+    }),
+    [t],
+  );
   const { slug } = useParams();
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -115,9 +117,9 @@ const ProductDetailPage = () => {
   }, [handleTabChange]);
 
   useDocumentMeta({
-    title: product?.name ? product.name : "Chi tiết sản phẩm",
+    title: product?.name ? product.name : t("productDetail.metaTitleDefault"),
     description: product?.name
-      ? `Mua ${product.name} chính hãng tại TIENTECH Shop — xem thông số kỹ thuật, so sánh hiệu năng và dự báo giá AI.`
+      ? t("productDetail.metaDescription", { name: product.name })
       : undefined,
     canonicalPath: slug ? `/product-detail/${slug}` : undefined,
   });
@@ -141,7 +143,7 @@ const ProductDetailPage = () => {
   const ratingStars = useMemo(() => {
     const fullStars = Math.floor(Number(averageRating));
     return (
-      <span className="inline-flex items-center gap-0.5" aria-label={`${averageRating} trên 5 sao`}>
+      <span className="inline-flex items-center gap-0.5" aria-label={t("productDetail.ratingOutOf5", { rating: averageRating })}>
         {Array.from({ length: 5 }).map((_, i) => (
           <Star
             key={i}
@@ -154,7 +156,7 @@ const ProductDetailPage = () => {
         ))}
       </span>
     );
-  }, [averageRating]);
+  }, [averageRating, t]);
 
   const {
     allAttributes,
@@ -229,13 +231,13 @@ const ProductDetailPage = () => {
       );
       queryClient.invalidateQueries({ queryKey: ["wishlist"] });
       if (currentlyWishlisted) {
-        showInfoToast("Đã xóa khỏi danh sách yêu thích");
+        showInfoToast(t("products.removedFromWishlist"));
       } else {
-        showSuccessToast("Đã thêm vào danh sách yêu thích");
+        showSuccessToast(t("products.addedToWishlist"));
       }
     },
     onError: (err) => {
-      showErrorToast(err, "Không thể cập nhật danh sách yêu thích");
+      showErrorToast(err, t("products.wishlistUpdateError"));
     },
   });
   const loadingWishlist = toggleWishlistMutation.isPending;
@@ -339,7 +341,7 @@ const ProductDetailPage = () => {
     }
 
     return Array.from(specsMap.values());
-  }, [product, displayVariant]);
+  }, [product, displayVariant, specLabelMap]);
 
   useEffect(() => {
     if (product?.images?.length > 0) {
@@ -396,11 +398,9 @@ const ProductDetailPage = () => {
     return (
       <div className="container-custom py-12 md:py-20 max-w-xl mx-auto">
         <ErrorState
-          title={t("productDetail.errorTitle", { defaultValue: "Không thể tải thông tin sản phẩm" })}
-          description={t("productDetail.errorDescription", {
-            defaultValue: "Đã xảy ra sự cố kết nối máy chủ. Vui lòng thử lại sau.",
-          })}
-          retryText={t("products.retry", { defaultValue: "Thử lại" })}
+          title={t("productDetail.errorTitle")}
+          description={t("productDetail.errorDescription")}
+          retryText={t("products.retry")}
           onRetry={() => refetchProduct()}
         />
       </div>
@@ -412,13 +412,11 @@ const ProductDetailPage = () => {
       <div className="container-custom py-12 md:py-20 max-w-xl mx-auto">
         <EmptyState
           icon={FiInfo}
-          title={t("productDetail.notFoundTitle", { defaultValue: "Sản phẩm không tồn tại" })}
-          description={t("productDetail.notFoundDescription", {
-            defaultValue: "Sản phẩm này có thể đã bị gỡ, hết kinh doanh hoặc đường dẫn không chính xác.",
-          })}
-          actionText={t("productDetail.backHome", { defaultValue: "Quay lại trang chủ" })}
+          title={t("productDetail.notFoundTitle")}
+          description={t("productDetail.notFoundDescription")}
+          actionText={t("productDetail.backHome")}
           onAction={() => navigate("/")}
-          secondaryActionText={t("productDetail.browseCatalog", { defaultValue: "Xem tất cả sản phẩm" })}
+          secondaryActionText={t("productDetail.browseCatalog")}
           onSecondaryAction={() => navigate("/products")}
         />
       </div>
@@ -426,17 +424,17 @@ const ProductDetailPage = () => {
   }
 
   const handleWishlist = async () => {
-    if (!user) return showWarningToast("Vui lòng đăng nhập để lưu sản phẩm!");
+    if (!user) return showWarningToast(t("products.loginToWishlist"));
     await toggleWishlistMutation.mutateAsync(isWishlisted);
   };
 
   const handleBuyNow = async () => {
     if (product?.variants?.length > 0 && !selectedVariant) {
-      showErrorToast("Vui lòng chọn loại sản phẩm (Màu sắc, kích thước...)");
+      showErrorToast(t("productDetail.selectVariantToast"));
       return;
     }
     if (activeStock <= 0) {
-      showWarningToast("Sản phẩm hiện đã hết hàng!");
+      showWarningToast(t("productDetail.outOfStockToast"));
       return;
     }
 
@@ -454,7 +452,7 @@ const ProductDetailPage = () => {
 
     dispatch(setBuyNowCheckout([buyNowItem]));
     if (!user) {
-      showInfoToast("Vui lòng đăng nhập để hoàn tất đơn hàng!");
+      showInfoToast(t("products.loginToCheckout"));
       navigate("/login?redirect=/checkout");
       return;
     }
@@ -467,11 +465,11 @@ const ProductDetailPage = () => {
   const onAddToCart = (e) => {
     e?.preventDefault?.();
     if (product?.variants?.length > 0 && !selectedVariant) {
-      showErrorToast("Vui lòng chọn loại sản phẩm (Màu sắc, kích thước...)");
+      showErrorToast(t("productDetail.selectVariantToast"));
       return;
     }
     if (activeStock <= 0) {
-      showWarningToast("Sản phẩm hiện đã hết hàng!");
+      showWarningToast(t("productDetail.outOfStockToast"));
       return;
     }
     const safeQty = Math.max(1, Math.min(activeStock, quantity));
@@ -550,14 +548,14 @@ const ProductDetailPage = () => {
             to="/"
             className="hover:text-primary transition-colors shrink-0"
           >
-            Trang chủ
+            {t("productDetail.breadcrumbHome")}
           </Link>
           <FiChevronRight className="size-3 shrink-0" />
           <Link
             to="/products"
             className="hover:text-primary transition-colors shrink-0"
           >
-            Sản phẩm
+            {t("productDetail.breadcrumbProducts")}
           </Link>
           <FiChevronRight className="size-3 shrink-0" />
           <span className="text-slate-800 dark:text-white font-semibold truncate max-w-[200px] sm:max-w-md">
@@ -566,7 +564,7 @@ const ProductDetailPage = () => {
         </div>
 
         <div className="hidden sm:flex items-center gap-2 shrink-0 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-3 py-1 rounded-full border border-amber-200 dark:border-amber-900/50 font-bold">
-          <FiZap className="size-3 fill-current" /> Chính Hãng 100%
+          <FiZap className="size-3 fill-current" /> {t("productDetail.authenticBadge")}
         </div>
       </nav>
 
@@ -640,21 +638,21 @@ const ProductDetailPage = () => {
           {/* Privilege & Auspicious Gift Box */}
           <div className="p-5 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-primary/5 dark:from-dark-card dark:to-dark-surface border border-amber-200/80 dark:border-dark-border shadow-xs space-y-3.5">
             <div className="flex items-center gap-2 text-xs font-black text-amber-800 dark:text-amber-400 uppercase tracking-wider">
-              <FiGift className="size-4" /> Đặc Quyền Setup &amp; Bảo Hành
+              <FiGift className="size-4" /> {t("productDetail.privilegeTitle")}
             </div>
 
             <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-2">
                 <FiCheckCircle className="size-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Tặng gói vệ sinh &amp; bảo dưỡng phần cứng định kỳ miễn phí 1 năm</span>
+                <span>{t("productDetail.privilegeItem1")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <FiCheckCircle className="size-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Giảm ngay 20% khi mua kèm phụ kiện đồng bộ góc setup</span>
+                <span>{t("productDetail.privilegeItem2")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <FiCheckCircle className="size-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Giao hàng niêm phong nguyên seal, đóng thùng chống sốc 3 lớp</span>
+                <span>{t("productDetail.privilegeItem3")}</span>
               </li>
             </ul>
           </div>
@@ -662,14 +660,14 @@ const ProductDetailPage = () => {
           {/* Diamond Warranty Assurance */}
           <div className="p-5 rounded-3xl bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-dark-border shadow-xs space-y-3">
             <div className="flex items-center gap-2 text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
-              <FiShield className="text-primary size-4" /> Bảo Chứng Kim Cương
+              <FiShield className="text-primary size-4" /> {t("productDetail.diamondWarrantyTitle")}
             </div>
             <p className="text-xs text-slate-500 dark:text-dark-text-secondary leading-relaxed">
-              Mọi sản phẩm bán ra tại TIENTECH đều được cấp mã bảo hành điện tử chính hãng, bảo vệ quyền lợi trọn vẹn cho khách hàng.
+              {t("productDetail.diamondWarrantyDesc")}
             </p>
             <div className="pt-2 border-t border-slate-100 dark:border-dark-border flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-              <span>Đổi trả 30 ngày</span>
-              <span className="text-emerald-600 dark:text-emerald-400">Không lý do</span>
+              <span>{t("productDetail.return30Days")}</span>
+              <span className="text-emerald-600 dark:text-emerald-400">{t("productDetail.noQuestionsAsked")}</span>
             </div>
           </div>
 
@@ -681,10 +679,10 @@ const ProductDetailPage = () => {
               </div>
               <div>
                 <div className="text-[11px] font-bold text-slate-500 dark:text-dark-text-secondary uppercase">
-                  Chuyên viên hỗ trợ 24/7
+                  {t("productDetail.support247")}
                 </div>
                 <div className="text-sm font-extrabold text-slate-900 dark:text-white">
-                  1800 6868 (Miễn cước)
+                  {t("productDetail.hotlineFree")}
                 </div>
               </div>
             </div>
@@ -692,7 +690,7 @@ const ProductDetailPage = () => {
               href="tel:18006868"
               className="px-3 py-1.5 text-xs font-bold text-primary dark:text-primary-light bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border rounded-xl hover:shadow-xs transition"
             >
-              Gọi ngay
+              {t("productDetail.callNow")}
             </a>
           </div>
         </div>
@@ -756,18 +754,18 @@ const ProductDetailPage = () => {
                   disabled={addingCart || activeStock <= 0 || (!selectedVariant && product?.variants?.length > 0)}
                   aria-label={
                     activeStock <= 0
-                      ? t("products.outOfStock", { defaultValue: "Hết hàng" })
-                      : t("products.addToCart", { defaultValue: "Thêm vào giỏ" })
+                      ? t("products.outOfStock")
+                      : t("products.addToCart")
                   }
                   className="flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-3 sm:px-4 py-2 text-xs font-bold text-primary dark:text-primary-light bg-primary/10 hover:bg-primary hover:text-white rounded-xl transition border border-primary/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <FiShoppingCart className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span className="hidden sm:inline">
                     {addingCart
-                      ? t("products.adding", { defaultValue: "Đang xử lý..." })
+                      ? t("products.adding")
                       : activeStock <= 0
-                        ? t("products.outOfStock", { defaultValue: "Hết hàng" })
-                        : t("products.addToCart", { defaultValue: "Thêm vào giỏ" })}
+                        ? t("products.outOfStock")
+                        : t("products.addToCart")}
                   </span>
                 </button>
 
@@ -777,7 +775,7 @@ const ProductDetailPage = () => {
                   disabled={addingCart || activeStock <= 0 || (!selectedVariant && product?.variants?.length > 0)}
                   className="min-h-[40px] px-4 sm:px-6 py-2 text-xs font-extrabold text-white bg-gradient-to-r from-primary via-indigo-600 to-primary hover:opacity-95 rounded-xl shadow-md shadow-primary/25 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {t("products.buyNow", { defaultValue: "Mua ngay" })}
+                  {t("products.buyNow")}
                 </button>
               </div>
             </div>

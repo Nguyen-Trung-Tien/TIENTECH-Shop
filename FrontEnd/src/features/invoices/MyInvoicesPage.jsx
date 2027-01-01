@@ -240,7 +240,7 @@ const MyInvoicesPage = () => {
                           </Link>
                           {inv.order?.totalPrice !== undefined && (
                             <span className="text-xs font-mono font-semibold text-[var(--text-secondary)]">
-                              • {formatCurrency(inv.order.totalPrice)}
+                              | {formatCurrency(inv.order.totalPrice)}
                             </span>
                           )}
                         </div>

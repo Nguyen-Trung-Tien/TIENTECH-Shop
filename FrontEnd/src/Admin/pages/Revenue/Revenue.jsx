@@ -54,7 +54,11 @@ const Revenue = () => {
     }
   }, [error, t]);
 
+  const [isExporting, setIsExporting] = React.useState(false);
+
   const handleExport = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
     try {
       const blob = await exportRevenue();
       const url = window.URL.createObjectURL(new Blob([blob]));
@@ -68,6 +72,8 @@ const Revenue = () => {
       showSuccessToast(t("revenue.exportSuccess"));
     } catch (e) {
       showErrorToast(e, t("revenue.exportError"));
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -162,6 +168,8 @@ const Revenue = () => {
             type="button"
             variant="secondary"
             onClick={handleExport}
+            disabled={isExporting}
+            loading={isExporting}
             icon={<FiDownload className="size-3.5" aria-hidden="true" />}
             className="h-8 px-3 rounded-md text-xs font-medium border-[var(--adm-border)] bg-[var(--adm-surface-2)] hover:bg-[var(--adm-surface-3)] text-[var(--adm-text-1)]"
           >

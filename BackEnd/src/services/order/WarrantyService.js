@@ -55,6 +55,25 @@ class WarrantyService {
       };
     }
 
+    if (
+      !["delivered", "completed"].includes(orderItem.order.status) ||
+      orderItem.returnStatus === "approved"
+    ) {
+      return {
+        errCode: 400,
+        statusCode: 400,
+        code: "WARRANTY_ORDER_NOT_ELIGIBLE",
+        details: [
+          {
+            field: "orderItemId",
+            orderStatus: orderItem.order.status,
+            returnStatus: orderItem.returnStatus,
+          },
+        ],
+        errMessage: "WARRANTY_ORDER_NOT_ELIGIBLE",
+      };
+    }
+
     const existingSerial = await db.WarrantyRecord.findOne({ where: { serialOrImei: cleanSerial } });
     if (existingSerial) {
       return {

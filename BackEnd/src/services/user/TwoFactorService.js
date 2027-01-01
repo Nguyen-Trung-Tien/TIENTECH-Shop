@@ -11,6 +11,19 @@ const TOTP_STEP_SECONDS = 30;
 const TOTP_DIGITS = 6;
 const TOTP_WINDOW = 1;
 const ISSUER_NAME = "TIENTECH-Shop";
+const JWT_ISSUER = process.env.JWT_ISSUER || "tientech-shop-api";
+const JWT_AUDIENCE = process.env.JWT_AUDIENCE || "tientech-shop-client";
+
+const isStrictSecretEnv = () =>
+  process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
+
+const safeHexEqual = (a, b) => {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
 
 const getEncryptionKey = () => {
   const raw =
@@ -18,9 +31,9 @@ const getEncryptionKey = () => {
     process.env.JWT_ACCESS_SECRET ||
     process.env.JWT_SECRET;
   if (!raw) {
-    if (process.env.NODE_ENV === "production") {
+    if (isStrictSecretEnv()) {
       throw new Error(
-        "FATAL CONFIG ERROR: TWO_FACTOR_ENCRYPTION_KEY or JWT_ACCESS_SECRET is required in production environment!"
+        "FATAL CONFIG ERROR: TWO_FACTOR_ENCRYPTION_KEY or JWT_ACCESS_SECRET is required in production/staging environment!"
       );
     }
     return crypto
@@ -34,9 +47,9 @@ const getEncryptionKey = () => {
 const getTempTokenSecret = () => {
   const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
+    if (isStrictSecretEnv()) {
       throw new Error(
-        "FATAL CONFIG ERROR: JWT_ACCESS_SECRET is required in production environment!"
+        "FATAL CONFIG ERROR: JWT_ACCESS_SECRET is required in production/staging environment!"
       );
     }
     return "dev_local_access_secret_do_not_use_in_prod";
@@ -157,13 +170,23 @@ class TwoFactorService {
     return jwt.sign(
       { id: user.id, email: user.email, role: user.role, scope: "2fa_pending" },
       getTempTokenSecret(),
-      { expiresIn: "5m", jwtid: crypto.randomUUID() },
+      {
+        algorithm: "HS256",
+        issuer: JWT_ISSUER,
+        audience: JWT_AUDIENCE,
+        expiresIn: "5m",
+        jwtid: crypto.randomUUID(),
+      },
     );
   }
 
   verifyTempLoginToken(tempToken) {
     try {
-      const decoded = jwt.verify(tempToken, getTempTokenSecret());
+      const decoded = jwt.verify(tempToken, getTempTokenSecret(), {
+        algorithms: ["HS256"],
+        issuer: JWT_ISSUER,
+        audience: JWT_AUDIENCE,
+      });
       if (decoded?.scope !== "2fa_pending" || !decoded?.id) return null;
       return decoded;
     } catch {
@@ -272,10 +295,35 @@ class TwoFactorService {
       return true;
     }
 
-    // Fallback: Backup code check
+    // Fallback: Backup code check (constant-time + row-locked transaction to prevent concurrent replay)
     const hashedInput = hashBackupCode(clean);
+    if (db.sequelize?.transaction && db.User?.findByPk && user.id) {
+      const t = await db.sequelize.transaction();
+      try {
+        const lockedUser = await db.User.findByPk(user.id, {
+          transaction: t,
+          lock: t.LOCK.UPDATE,
+        });
+        const storedCodes = Array.isArray(lockedUser?.twoFactorBackupCodes)
+          ? lockedUser.twoFactorBackupCodes
+          : [];
+        const idx = storedCodes.findIndex((h) => safeHexEqual(h, hashedInput));
+        if (idx === -1) {
+          await t.rollback();
+          return false;
+        }
+        const nextCodes = storedCodes.filter((_, i) => i !== idx);
+        await lockedUser.update({ twoFactorBackupCodes: nextCodes }, { transaction: t });
+        await t.commit();
+        return true;
+      } catch (err) {
+        await t.rollback();
+        throw err;
+      }
+    }
+
     const storedCodes = Array.isArray(user.twoFactorBackupCodes) ? user.twoFactorBackupCodes : [];
-    const idx = storedCodes.findIndex((h) => h === hashedInput);
+    const idx = storedCodes.findIndex((h) => safeHexEqual(h, hashedInput));
     if (idx !== -1) {
       const nextCodes = storedCodes.filter((_, i) => i !== idx);
       await user.update({ twoFactorBackupCodes: nextCodes });

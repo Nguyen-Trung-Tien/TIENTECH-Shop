@@ -11,6 +11,7 @@ import { showSuccessToast } from "../../../utils/toastHelper";
 import { getAdminDomains, filterAdminDomainsByRole, isAdminNavItemActive } from "../../config/adminNavigation";
 import UnifiedSpinner from "../../../components/Loading/UnifiedSpinner";
 import MediaThumb from "../MediaThumb";
+import { useFocusTrap } from "../../../hooks/useFocusTrap";
 
 const badgeToneClass = (tone, active) => {
   if (active) {
@@ -38,6 +39,20 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, counters = {} }) => {
 
   const [loggingOut, setLoggingOut] = useState(false);
   const prevPathRef = useRef(`${location.pathname}${location.search}`);
+  const asideRef = useRef(null);
+
+  useFocusTrap(asideRef, Boolean(mobileOpen));
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        onCloseMobile?.();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen, onCloseMobile]);
 
   useEffect(() => {
     const current = `${location.pathname}${location.search}`;
@@ -85,6 +100,11 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, counters = {} }) => {
       </AnimatePresence>
 
       <aside
+        ref={asideRef}
+        tabIndex={mobileOpen ? -1 : undefined}
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen ? "true" : undefined}
+        aria-label={mobileOpen ? t("sidebar.navigation", "Admin Navigation") : undefined}
         className={`fixed md:sticky top-0 left-0 h-dvh bg-[var(--adm-surface-1)] border-r border-[var(--adm-border)] shadow-sm md:shadow-none flex flex-col z-50 transition-all duration-200 ease-out shrink-0 ${
           mobileOpen
             ? "translate-x-0 w-[280px] max-w-[85vw] shadow-2xl"
