@@ -9,6 +9,8 @@ import {
   Clapperboard,
   Headphones,
 } from "lucide-react";
+import Tilt3DCard from "../ui/Tilt3DCard";
+import { SNAPPY_TRANSITION } from "../../styles/motion";
 
 const NEEDS = [
   {
@@ -85,13 +87,14 @@ const ShopByNeedSection = () => {
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: idx * 0.04 }}
+                transition={{ ...SNAPPY_TRANSITION, delay: idx * 0.04 }}
                 className="min-w-0"
               >
-                <Link
-                  to={item.to}
-                  className="group h-full rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors duration-200"
-                >
+                <Tilt3DCard maxTilt={4.5} glareOpacity={0.11} className="rounded-xl">
+                  <Link
+                    to={item.to}
+                    className="group h-full rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors duration-200"
+                  >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`size-9 rounded-lg border flex items-center justify-center shrink-0 ${item.accentClass}`}
@@ -123,6 +126,7 @@ const ShopByNeedSection = () => {
                     />
                   </div>
                 </Link>
+                </Tilt3DCard>
               </Motion.div>
             );
           })}

@@ -1101,7 +1101,8 @@
       "noSpecificReply": "I received your message but couldn't generate a specific reply.",
       "genericError": "Sorry, I cannot process your request right now.",
       "clearedToast": "Chat history cleared."
-    }
+    },
+    "attachedImageFallback": "[Attached image]"
   },
   "fengShuiChat": {
     "welcome1": "Hello! I am TienTech's AI Tech Color & Setup Advisor.",

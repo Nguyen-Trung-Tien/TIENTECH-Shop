@@ -305,13 +305,15 @@ const Dashboard = () => {
                 <div className="adm-panel overflow-hidden divide-y divide-[var(--adm-border)]">
                   <div className="px-3.5 py-2.5 bg-[var(--adm-surface-2)]/60 flex items-center justify-between">
                     <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--adm-text-2)]">
-                      Action Queue
+                      {t("admin:dashboard.queue.title")}
                     </h3>
                     <span className="text-[10px] adm-mono text-[var(--adm-text-3)]">
-                      {(canReadOrders
-                        ? actionQueue.cancelRequestedCount + actionQueue.returnRequestedCount
-                        : 0) + (canReadProducts ? lowStock.count : 0)}{" "}
-                      items
+                      {t("admin:dashboard.queue.itemsCount", {
+                        count:
+                          (canReadOrders
+                            ? actionQueue.cancelRequestedCount + actionQueue.returnRequestedCount
+                            : 0) + (canReadProducts ? lowStock.count : 0),
+                      })}
                     </span>
                   </div>
 

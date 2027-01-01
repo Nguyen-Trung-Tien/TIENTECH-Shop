@@ -16,7 +16,6 @@ import {
   loadGuestCart,
   runGuestCartSync,
 } from "./utils/guestCart";
-import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import RouteProgressBar from "./components/Loading/RouteProgressBar";
 import ScrollToTop from "./components/LayoutComponent/ScrollToTop";
 import ErrorBoundary from "./components/shared/ErrorBoundary";
@@ -154,34 +153,30 @@ const App = () => {
       <NetworkStatusBanner />
       <RouteProgressBar />
       <ScrollToTop />
-      <MotionConfig reducedMotion="user">
-        <LazyMotion features={domAnimation} strict>
-          <AccountLockedModal />
-          <KeyboardShortcutsModal />
-          <ErrorBoundary>
-            <Suspense fallback={<RouteSkeletonFallback />}>
-              <Routes>
-                <Route
-                  path="/admin/*"
-                  element={
-                    <ErrorBoundary>
-                      <AdminRoutes />
-                    </ErrorBoundary>
-                  }
-                />
-                <Route
-                  path="/*"
-                  element={
-                    <ErrorBoundary>
-                      <UserRoutes />
-                    </ErrorBoundary>
-                  }
-                />
-              </Routes>
-            </Suspense>
-          </ErrorBoundary>
-        </LazyMotion>
-      </MotionConfig>
+      <AccountLockedModal />
+      <KeyboardShortcutsModal />
+      <ErrorBoundary>
+        <Suspense fallback={<RouteSkeletonFallback />}>
+          <Routes>
+            <Route
+              path="/admin/*"
+              element={
+                <ErrorBoundary>
+                  <AdminRoutes />
+                </ErrorBoundary>
+              }
+            />
+            <Route
+              path="/*"
+              element={
+                <ErrorBoundary>
+                  <UserRoutes />
+                </ErrorBoundary>
+              }
+            />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
 
       <ToastContainer
         position="top-right"

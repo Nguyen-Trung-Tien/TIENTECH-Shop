@@ -142,6 +142,23 @@ const CartPage = () => {
     [selectedItems, calculateSubtotal],
   );
 
+  // Auto-remove applied voucher if cart subtotal drops below minOrderValue
+  useEffect(() => {
+    if (!appliedVoucher) return;
+    const minOrder = Number(appliedVoucher.minOrderValue || 0);
+    if (subtotal === 0 || (minOrder > 0 && subtotal < minOrder)) {
+      dispatch(removeVoucher());
+      if (subtotal > 0) {
+        showInfoToast(
+          t("checkout:cart.voucherRemovedMinOrder", {
+            code: appliedVoucher.code,
+            min: formatCurrency(minOrder),
+          }),
+        );
+      }
+    }
+  }, [subtotal, appliedVoucher, dispatch, t]);
+
   const freeShipThreshold = Number(freeshipMinOrder) || 1000000;
   const shippingFee =
     subtotal >= freeShipThreshold || subtotal === 0
@@ -397,7 +414,7 @@ const CartPage = () => {
     >
       {/* 3-Step Funnel Stepper */}
       <nav
-        aria-label="Cart progress"
+        aria-label={t("checkout:cart.progressAria")}
         className="mb-6 p-3.5 sm:p-4 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-between gap-2 overflow-x-auto"
       >
         <div className="inline-flex items-center gap-2 text-xs font-bold text-[var(--accent-primary)] shrink-0">
@@ -480,8 +497,8 @@ const CartPage = () => {
               </div>
               <div className="w-full h-2 bg-[var(--surface-2)] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[var(--accent-primary)] rounded-full transition-all duration-500"
-                  style={{ width: `${freeShipPercent}%` }}
+                  className="h-full w-full origin-left bg-[var(--accent-primary)] rounded-full transition-transform duration-500"
+                  style={{ transform: `scaleX(${freeShipPercent / 100})` }}
                 />
               </div>
             </div>

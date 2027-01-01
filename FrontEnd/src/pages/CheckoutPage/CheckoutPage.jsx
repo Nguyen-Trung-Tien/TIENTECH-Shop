@@ -44,6 +44,7 @@ import VoucherSelector from "../../components/Cart/VoucherSelector";
 import { AlertBanner, PageShell } from "../../components/ui";
 import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 import { useDocumentMeta } from "../../features/shared/hooks/useDocumentMeta";
+import { useSystemSettings } from "../../context/useSystemSettings";
 import { createCheckoutSchema } from "../../features/checkout/schemas";
 
 const generateUuid = () =>
@@ -67,6 +68,7 @@ const CheckoutPage = () => {
   const appliedVoucher = useSelector((state) => state.cart.appliedVoucher);
   const cartItems = useSelector((state) => state.cart.cartItems);
   const checkoutState = useSelector((state) => state.checkout);
+  const { freeshipMinOrder, defaultShippingFee } = useSystemSettings();
 
   const selectedItems = useMemo(() => {
     if (
@@ -135,7 +137,7 @@ const CheckoutPage = () => {
           invRes?.error?.code ||
           t("orders:vatInvoices.modal.errorGeneric");
         showWarningToast(
-          `Đơn hàng đã tạo thành công, nhưng chưa thể gửi yêu cầu hóa đơn VAT (${detail}). Bạn có thể gửi lại tại mục Hóa đơn VAT.`,
+          t("checkout:vatFallbackWarning", { detail }),
         );
       }
     } catch (invErr) {
@@ -149,7 +151,7 @@ const CheckoutPage = () => {
         errData?.error?.code ||
         t("orders:vatInvoices.modal.errorGeneric");
       showWarningToast(
-        `Đơn hàng đã tạo thành công, nhưng chưa thể gửi yêu cầu hóa đơn VAT (${detail}). Bạn có thể gửi lại tại mục Hóa đơn VAT.`,
+        t("checkout:vatFallbackWarning", { detail }),
       );
     }
   };
@@ -394,10 +396,12 @@ const CheckoutPage = () => {
         showSuccessToast(t("checkout:success.title"));
         navigate("/checkout-success", { state: { order: res.data } });
       } else {
+        idempotencyKeyRef.current = generateUuid();
         const mappedMsg = resolveCheckoutError(res);
         showErrorToast(mappedMsg || res?.errMessage || t("errors:DEFAULT"));
       }
     } catch (error) {
+      idempotencyKeyRef.current = generateUuid();
       const mappedMsg = resolveCheckoutError(error);
       if (mappedMsg) {
         showErrorToast(mappedMsg);
@@ -419,6 +423,22 @@ const CheckoutPage = () => {
     })();
   };
 
+  const watchedAddress = watch("address");
+  const normalizedProvince = String(watchedAddress || "").trim() || "Ho Chi Minh";
+  const [debouncedProvince, setDebouncedProvince] = useState(normalizedProvince);
+
+  // Rotate X-Idempotency-Key whenever core order payload parameters change
+  useEffect(() => {
+    idempotencyKeyRef.current = generateUuid();
+  }, [
+    paymentMethod,
+    shippingProvider,
+    debouncedProvince,
+    appliedVoucher?.code,
+    effectivePointsUsed,
+    selectedItems.length,
+  ]);
+
   const latestCheckoutContextRef = useRef(null);
   useLayoutEffect(() => {
     latestCheckoutContextRef.current = {
@@ -426,6 +446,8 @@ const CheckoutPage = () => {
       appliedVoucher,
       effectivePointsUsed,
       checkoutMode,
+      shippingProvider,
+      shippingProvince: debouncedProvince,
       buildOrderItemsPayload,
     };
   });
@@ -535,10 +557,6 @@ const CheckoutPage = () => {
     }
   };
 
-  const watchedAddress = watch("address");
-  const normalizedProvince = String(watchedAddress || "").trim() || "Ho Chi Minh";
-  const [debouncedProvince, setDebouncedProvince] = useState(normalizedProvince);
-
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedProvince(normalizedProvince);
@@ -567,11 +585,17 @@ const CheckoutPage = () => {
 
   const shippingQuote = subtotal > 0 ? shippingQuoteData : null;
 
+  const fallbackFreeShipThreshold = Number(freeshipMinOrder) || 1000000;
+  const fallbackShippingFee =
+    subtotal >= fallbackFreeShipThreshold || subtotal === 0
+      ? 0
+      : Number(defaultShippingFee || 0);
+
   const effectiveShippingFee = shippingQuote
     ? shippingQuote.isFreeShip
       ? 0
       : Math.max(0, Number(shippingQuote.fee || 0))
-    : 0;
+    : fallbackShippingFee;
   const mobileVoucherDiscount = appliedVoucher
     ? Number(appliedVoucher.discountAmount || 0)
     : 0;
@@ -591,7 +615,7 @@ const CheckoutPage = () => {
     >
       {/* 3-Step Checkout Funnel Stepper */}
       <nav
-        aria-label="Checkout progress"
+        aria-label={t("checkout:progressAria")}
         className="mb-6 p-3.5 sm:p-4 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-between gap-2 overflow-x-auto"
       >
         <Link

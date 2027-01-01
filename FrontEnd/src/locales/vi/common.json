@@ -1101,7 +1101,8 @@
       "noSpecificReply": "Tôi đã nhận được thông tin nhưng không có phản hồi cụ thể.",
       "genericError": "Xin lỗi, tôi không thể xử lý yêu cầu của bạn lúc này.",
       "clearedToast": "Đã xóa lịch sử trò chuyện."
-    }
+    },
+    "attachedImageFallback": "[Hình ảnh đính kèm]"
   },
   "fengShuiChat": {
     "welcome1": "Xin chào bạn! Tôi là AI Tech Color & Setup Advisor của TienTech.",

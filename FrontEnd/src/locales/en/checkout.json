@@ -97,7 +97,9 @@
     "freeshipUnlocked": "You've unlocked free shipping!",
     "freeshipRemainingPrefix": "Add",
     "freeshipRemainingSuffix": "more for free shipping",
-    "addSuccess": "Added to cart"
+    "addSuccess": "Added to cart",
+    "progressAria": "Cart progress",
+    "voucherRemovedMinOrder": "Removed voucher {{code}} because subtotal is below the {{min}} minimum."
   },
   "voucher": {
     "inputPlaceholder": "Enter voucher code (e.g. TIENTECH50)",
@@ -191,5 +193,7 @@
     "ghnDesc": "Fast nationwide express shipping with live tracking.",
     "ghtkDesc": "Cost-effective shipping for metro and inter-province orders.",
     "etaDays": "Est. {{days}} days"
-  }
+  },
+  "vatFallbackWarning": "Order created successfully, but the VAT invoice request failed ({{detail}}). You can resubmit it from My Invoices.",
+  "progressAria": "Checkout progress"
 }

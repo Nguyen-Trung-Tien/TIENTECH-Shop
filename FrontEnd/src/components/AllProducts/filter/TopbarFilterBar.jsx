@@ -47,7 +47,7 @@ const TopbarFilterBar = ({
   const { t } = useTranslation("catalog");
   return (
     <div className="mb-6 space-y-3 relative z-30" ref={dropdownRef}>
-      <div className="relative z-30 p-2 sm:p-2.5 rounded-2xl bg-white/95 dark:bg-[#0c101a]/95 backdrop-blur-2xl border border-slate-200/90 dark:border-cyan-900/30 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] flex flex-wrap items-center justify-between gap-2.5">
+      <div className="relative z-30 p-2 sm:p-2.5 rounded-2xl bg-white/98 md:bg-white/95 dark:bg-[#0c101a]/98 md:dark:bg-[#0c101a]/95 md:backdrop-blur-2xl border border-slate-200/90 dark:border-cyan-900/30 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"

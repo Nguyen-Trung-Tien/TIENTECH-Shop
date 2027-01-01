@@ -14,6 +14,7 @@ import {
 import { showInfoToast, showSuccessToast } from "../../../utils/toastHelper";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { getFengShuiDetailApi, fengShuiChatApi } from "../../../api/chatApi";
+import { extractVariantAttributes } from "../../../hooks/useProductVariants";
 
 const ProductFlashSaleTimer = ({ flashSaleEndDate, fallbackSeconds = 0 }) => {
   const { t } = useTranslation("catalog");
@@ -299,8 +300,8 @@ const ProductInfo = ({
         />
       )}
 
-      {/* Wealth Accumulation Price Box (Hộp Giá Tụ Tài) */}
-      <div className="bg-gradient-to-br from-slate-50 via-blue-50/20 to-slate-50 dark:from-dark-card dark:via-dark-surface dark:to-dark-card p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-dark-border flex flex-col space-y-2 shadow-xs">
+      {/* Wealth Accumulation Price Box */}
+      <div className="bg-gradient-to-br from-slate-50 via-blue-50/20 to-slate-50 dark:from-dark-card dark:via-dark-surface dark:to-dark-card p-4 sm:p-5 rounded-xl border border-slate-200/80 dark:border-dark-border flex flex-col space-y-2 shadow-xs">
         <div className="flex items-baseline flex-wrap gap-3">
           <span className="text-2xl sm:text-3xl md:text-4xl font-black text-rose-600 dark:text-rose-500 tracking-tight" data-testid="product-current-price">
             {formatCurrency(currentPrice)}
@@ -364,13 +365,24 @@ const ProductInfo = ({
               {t("productDetail.variantOutOfStockHint")}{" "}
               <strong className="font-mono">{suggestedInStockVariant.sku || suggestedInStockVariant.name || t("productDetail.otherVariant")}</strong>
             </span>
-            {suggestedInStockVariant.attributes && onSelectAttribute && (
+            {suggestedInStockVariant && onSelectAttribute && (
               <button
                 type="button"
                 onClick={() => {
-                  Object.entries(suggestedInStockVariant.attributes).forEach(([k, v]) => {
-                    onSelectAttribute(k, v);
-                  });
+                  const attrs = extractVariantAttributes(suggestedInStockVariant);
+                  if (attrs.length > 0) {
+                    attrs.forEach(({ name, value }) => {
+                      onSelectAttribute(name, value);
+                    });
+                  } else if (
+                    suggestedInStockVariant.attributes &&
+                    !Array.isArray(suggestedInStockVariant.attributes) &&
+                    typeof suggestedInStockVariant.attributes === "object"
+                  ) {
+                    Object.entries(suggestedInStockVariant.attributes).forEach(([k, v]) => {
+                      onSelectAttribute(k, v);
+                    });
+                  }
                 }}
                 className="px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-white text-[11px] font-bold hover:opacity-90 cursor-pointer shrink-0"
               >

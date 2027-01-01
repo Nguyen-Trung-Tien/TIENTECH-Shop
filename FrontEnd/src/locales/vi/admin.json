@@ -73,7 +73,12 @@
     "name": "Tên thương hiệu",
     "description": "Mô tả",
     "logo": "Logo thương hiệu",
-    "searchPlaceholder": "Tìm tên thương hiệu..."
+    "searchPlaceholder": "Tìm tên thương hiệu...",
+    "itemsCount": "{{count}} SẢN PHẨM",
+    "namePlaceholder": "VD: Apple, ASUS, Logitech...",
+    "nameHelper": "2–100 ký tự. Slug URL sẽ tự động tạo từ tên thương hiệu.",
+    "descPlaceholder": "Giới thiệu ngắn về thương hiệu...",
+    "logoPlaceholder": "Logo nền trong suốt (PNG, WEBP, JPG — khuyến nghị vuông, tối đa 5MB)."
   },
   "categories": {
     "title": "Danh mục sản phẩm",
@@ -115,7 +120,9 @@
       "lowStockAlert": "Cảnh báo tồn kho",
       "reviewNow": "Duyệt ngay",
       "checkNow": "Kiểm tra",
-      "restockNow": "Nhập kho"
+      "restockNow": "Nhập kho",
+      "title": "Hàng đợi xử lý",
+      "itemsCount": "{{count}} mục"
     },
     "chart": {
       "title": "Dòng tiền & Hiệu suất",
@@ -1199,7 +1206,10 @@
     "sessionClosedNotice": "Phiên hỗ trợ này đã đóng.",
     "replyPlaceholder": "Nhập tin nhắn trả lời khách hàng...",
     "sendBtn": "Gửi",
-    "selectPrompt": "Chọn một phiên hỗ trợ bên trái để bắt đầu trò chuyện."
+    "selectPrompt": "Chọn một phiên hỗ trợ bên trái để bắt đầu trò chuyện.",
+    "loadingMessagesAria": "Đang tải tin nhắn",
+    "removeAttachmentAria": "Xóa ảnh đính kèm",
+    "attachImageAria": "Đính kèm ảnh"
   },
   "productsUi": {
     "noOptions": "Không có tùy chọn",

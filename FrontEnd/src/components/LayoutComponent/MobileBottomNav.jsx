@@ -51,7 +51,7 @@ const MobileBottomNav = () => {
   return (
     <nav
       aria-label={t("header.mobileNavAria")}
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-[var(--surface-1)]/95 backdrop-blur-lg border-t border-[var(--border-subtle)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-[var(--surface-1)] border-t border-[var(--border-subtle)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
     >
       <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
         {navItems.map((item) => {

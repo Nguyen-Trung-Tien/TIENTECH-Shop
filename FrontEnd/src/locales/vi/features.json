@@ -522,7 +522,10 @@
     "pickerNoCategoryItems": "Chưa có dữ liệu linh kiện nhóm {{keyword}} trong kho",
     "pickerNoResults": "Không tìm thấy sản phẩm phù hợp.",
     "pickerShowAllBtn": "Hiển thị tất cả sản phẩm để ghép combo",
-    "inStockCount": "Còn hàng: {{count}}"
+    "inStockCount": "Còn hàng: {{count}}",
+    "resetView3d": "Đặt lại góc nhìn 3D",
+    "autoOrbit3d": "Tự xoay 360°",
+    "dragHint3d": "Kéo để xoay Case PC 360°"
   },
   "techHub": {
     "title": "Góc Công Nghệ, Cẩm Nang & Đánh Giá",

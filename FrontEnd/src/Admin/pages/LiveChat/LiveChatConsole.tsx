@@ -663,7 +663,7 @@ export const LiveChatConsole: React.FC = () => {
                     loading={deletingId === selectedId}
                     onClick={() => handleDelete(selectedId)}
                   >
-                    Xóa
+                    {t("liveChatUi.deleteBtn")}
                   </Button>
                 </div>
               </div>
@@ -689,7 +689,7 @@ export const LiveChatConsole: React.FC = () => {
                 {messagesInitialLoading || (messagesFetching && messages.length === 0) ? (
                   <div
                     aria-busy="true"
-                    aria-label="Loading messages"
+                    aria-label={t("liveChatUi.loadingMessagesAria")}
                     className="space-y-4 py-2"
                   >
                     {[
@@ -794,7 +794,7 @@ export const LiveChatConsole: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setPendingAttachments((prev) => prev.filter((_, i) => i !== idx))}
-                            aria-label="Xóa ảnh đính kèm"
+                            aria-label={t("liveChatUi.removeAttachmentAria")}
                             className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-slate-900/75 text-white hover:bg-rose-600 cursor-pointer"
                           >
                             <X className="size-3" />
@@ -815,7 +815,7 @@ export const LiveChatConsole: React.FC = () => {
                       type="button"
                       disabled={uploadingAttachment || pendingAttachments.length >= 3}
                       onClick={() => fileInputRef.current?.click()}
-                      aria-label="Đính kèm ảnh"
+                      aria-label={t("liveChatUi.attachImageAria")}
                       className="p-2 rounded-xl border border-slate-200 dark:border-dark-border text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-surface disabled:opacity-40 cursor-pointer shrink-0"
                     >
                       {uploadingAttachment ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
@@ -828,7 +828,7 @@ export const LiveChatConsole: React.FC = () => {
                       />
                     </div>
                     <Button type="submit" variant="primary" icon={Send} loading={sending}>
-                      Gửi
+                      {t("liveChatUi.sendBtn")}
                     </Button>
                   </form>
                 </div>

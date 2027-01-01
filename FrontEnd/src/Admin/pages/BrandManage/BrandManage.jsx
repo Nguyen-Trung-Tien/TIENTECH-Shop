@@ -76,8 +76,8 @@ const BrandManage = () => {
     {
       header: t("common:nav.products"),
       render: (item) => (
-        <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/5 dark:bg-primary/10 text-primary dark:text-primary-light text-[11px] font-black">
-          {item.productCount || 0} ITEMS
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/5 dark:bg-primary/10 text-primary dark:text-primary-light text-[11px] font-black tabular-nums">
+          {t("admin:brands.itemsCount", { count: item.productCount || 0 })}
         </span>
       ),
     },
@@ -87,10 +87,10 @@ const BrandManage = () => {
     {
       name: "name",
       label: t("admin:brands.name"),
-      placeholder: "VD: Apple, ASUS, Logitech...",
+      placeholder: t("admin:brands.namePlaceholder"),
       minLength: 2,
       maxLength: 100,
-      helperText: "2–100 ký tự. Slug URL sẽ tự động tạo từ tên thương hiệu.",
+      helperText: t("admin:brands.nameHelper"),
       required: true,
     },
     {
@@ -98,14 +98,14 @@ const BrandManage = () => {
       label: t("admin:brands.description"),
       type: "textarea",
       maxLength: 500,
-      placeholder: "Giới thiệu ngắn về thương hiệu...",
+      placeholder: t("admin:brands.descPlaceholder"),
       fullWidth: true,
     },
     {
       name: "image",
       label: t("admin:brands.logo"),
       type: "image",
-      placeholder: "Logo nền trong suốt (PNG, WEBP, JPG — khuyến nghị vuông, tối đa 5MB).",
+      placeholder: t("admin:brands.logoPlaceholder"),
       fullWidth: true,
     },
   ];

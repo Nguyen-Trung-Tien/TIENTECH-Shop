@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { Suspense, lazy, useEffect, useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
-import { useQuery } from "@tanstack/react-query";
+import { useDispatch, useSelector } from "react-redux";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { m as Motion } from "framer-motion";
 import {
   Cpu,
   HardDrive,
@@ -25,11 +26,19 @@ import {
 import { Modal } from "../../components/ui";
 import { getAllProductApi, getProductByIdApi } from "../../api/productApi";
 import { addCart } from "../../api/cartApi";
+import { addCartItem, addGuestCartItem } from "../../redux/cartSlice";
 import SafeImage from "../../components/ui/SafeImage";
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 import { useDocumentMeta } from "../shared/hooks/useDocumentMeta";
+import { useAdaptive3D } from "../../hooks/useAdaptive3D";
+import { useOptionalTheme } from "../../context/useTheme";
+import { TACTILE_PRESS } from "../../styles/motion";
+
+const PCChassis3DCanvas = lazy(() =>
+  import("../../components/three/PCChassis3DCanvas"),
+);
 
 const DRAFT_STORAGE_KEY = "tientech_pc_builder_draft_v1";
 
@@ -65,6 +74,10 @@ const readDraft = () => {
 const PCBuilderPage = () => {
   const { t } = useTranslation("features");
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const queryClient = useQueryClient();
+  const { theme } = useOptionalTheme();
+  const { allowWebGL } = useAdaptive3D();
   const user = useSelector((state) => state.user.user);
   const [selected, setSelected] = useState(() => readDraft());
   const [pickerSlot, setPickerSlot] = useState(null);
@@ -116,23 +129,54 @@ const PCBuilderPage = () => {
   const handleAddAllToCart = async () => {
     const pickedItems = Object.values(selected).filter(Boolean);
     if (pickedItems.length === 0) return;
-    if (!user?.id) {
-      showErrorToast(t("pcBuilder.loginRequiredCart"));
-      navigate("/login");
-      return;
-    }
     setAddingAll(true);
     try {
+      if (!user?.id) {
+        pickedItems.forEach((product) => {
+          const defaultVariant =
+            product?.hasVariants && Array.isArray(product.variants)
+              ? product.variants.find(
+                  (v) => v?.isActive !== false && Number(v?.stock ?? 0) > 0,
+                ) || product.variants[0] || null
+              : null;
+          dispatch(
+            addGuestCartItem({
+              product,
+              variant: defaultVariant,
+              quantity: 1,
+            }),
+          );
+        });
+        showSuccessToast(t("pcBuilder.addedAllSuccess", { count: pickedItems.length }));
+        navigate("/cart");
+        return;
+      }
+
       const results = await Promise.allSettled(
         pickedItems.map(async (product) => {
           const variantId = await resolveVariantId(product);
-          return addCart({
+          const res = await addCart({
             productId: product.id,
             variantId: variantId ?? null,
             quantity: 1,
           });
+          if (res?.data) {
+            dispatch(
+              addCartItem({
+                id: res.data.id,
+                productId: res.data.productId,
+                variantId: res.data.variantId,
+                product: res.data.product || product,
+                variant: res.data.variant || null,
+                quantity: res.data.quantity || 1,
+                finalPrice: res.data.finalPrice,
+              }),
+            );
+          }
+          return res;
         }),
       );
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
       const succeeded = results.filter((r) => r.status === "fulfilled").length;
       const failedNames = pickedItems
         .filter((_, idx) => results[idx].status === "rejected")
@@ -330,7 +374,7 @@ const PCBuilderPage = () => {
                   <div className="flex items-center gap-3.5 min-w-0 flex-1">
                     <div className="size-12 rounded-lg bg-[var(--surface-0)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 overflow-hidden">
                       {thumb ? (
-                        <img
+                        <SafeImage
                           src={thumb}
                           alt={picked.name}
                           className="w-full h-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal"
@@ -417,7 +461,25 @@ const PCBuilderPage = () => {
               </span>
             </div>
 
-            {/* Completion Bar */}
+            {/* Interactive 3D PC Chassis Preview (Lazy-loaded WebGL) */}
+            {allowWebGL && (
+              <Suspense
+                fallback={
+                  <div className="w-full h-[230px] sm:h-[260px] rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)] animate-pulse" />
+                }
+              >
+                <PCChassis3DCanvas
+                  selected={selected}
+                  estimatedWattage={estimatedWattage}
+                  theme={theme}
+                  resetLabel={t("pcBuilder.resetView3d", "Đặt lại góc nhìn 3D")}
+                  autoOrbitLabel={t("pcBuilder.autoOrbit3d", "Tự xoay 360°")}
+                  dragHint={t("pcBuilder.dragHint3d", "Kéo để xoay Case PC 360°")}
+                />
+              </Suspense>
+            )}
+
+            {/* Completion Bar (GPU-composited scaleX) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[var(--text-secondary)]">
@@ -429,8 +491,8 @@ const PCBuilderPage = () => {
               </div>
               <div className="h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden">
                 <div
-                  className="h-full bg-[var(--accent-primary)] rounded-full transition-all duration-300"
-                  style={{ width: `${completionPct}%` }}
+                  className="h-full w-full origin-left bg-[var(--accent-primary)] rounded-full transition-transform duration-300"
+                  style={{ transform: `scaleX(${completionPct / 100})` }}
                 />
               </div>
             </div>
@@ -447,8 +509,8 @@ const PCBuilderPage = () => {
                 <>
                   <div className="h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden">
                     <div
-                      className="h-full bg-amber-500 rounded-full transition-all duration-300"
-                      style={{ width: `${psuLoadPct}%` }}
+                      className="h-full w-full origin-left bg-amber-500 rounded-full transition-transform duration-300"
+                      style={{ transform: `scaleX(${psuLoadPct / 100})` }}
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
@@ -497,15 +559,16 @@ const PCBuilderPage = () => {
             </div>
 
             <div className="flex flex-col gap-2">
-              <button
+              <Motion.button
                 type="button"
+                {...TACTILE_PRESS}
                 disabled={chosenCount === 0 || addingAll}
                 onClick={handleAddAllToCart}
                 className="w-full inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 cursor-pointer transition-colors"
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
                 <span>{addingAll ? t("pcBuilder.addingAll") : t("pcBuilder.addAllToCart")}</span>
-              </button>
+              </Motion.button>
               <Link
                 to="/compare"
                 className="w-full text-center h-9 inline-flex items-center justify-center px-4 rounded-lg text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"

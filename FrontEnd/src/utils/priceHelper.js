@@ -51,7 +51,11 @@ export const calculateFinalPrice = (product, variant = null) => {
   }
 
   if (variant) {
-    const originalPrice = Number(variant.price || 0);
+    const originalPrice = Number(variant.price || product.basePrice || 0);
+    const salePrice = Number(variant.salePrice || 0);
+    if (salePrice > 0 && salePrice < originalPrice) {
+      return Math.round(salePrice);
+    }
     const discount =
       Number(variant.discount || 0) || Number(product.discount || 0);
     return Math.round(

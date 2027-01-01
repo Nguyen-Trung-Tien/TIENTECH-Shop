@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from "react";
-import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import { DialogContext } from "./dialogContextObject";
 import { AlertPopup } from "../components/ui/AlertPopup";
 import { ConfirmModal } from "../components/ui/Modal";
@@ -159,54 +158,50 @@ export const DialogProvider = ({ children }) => {
     <DialogContext.Provider value={contextValue}>
       {children}
 
-      <MotionConfig reducedMotion="user">
-        <LazyMotion features={domAnimation} strict>
-          {currentDialog?.type === "alert" && (
-            <AlertPopup
-              isOpen={true}
-              onClose={handleCloseAction}
-              onConfirm={handleConfirmAction}
-              title={currentDialog.title}
-              message={currentDialog.message}
-              confirmText={currentDialog.confirmText}
-              variant={currentDialog.variant}
-              autoClose={currentDialog.autoClose}
-              icon={currentDialog.icon}
-            />
-          )}
+      {currentDialog?.type === "alert" && (
+        <AlertPopup
+          isOpen={true}
+          onClose={handleCloseAction}
+          onConfirm={handleConfirmAction}
+          title={currentDialog.title}
+          message={currentDialog.message}
+          confirmText={currentDialog.confirmText}
+          variant={currentDialog.variant}
+          autoClose={currentDialog.autoClose}
+          icon={currentDialog.icon}
+        />
+      )}
 
-          {currentDialog?.type === "confirm" && (
-            <ConfirmModal
-              isOpen={true}
-              onClose={handleCloseAction}
-              onConfirm={handleConfirmAction}
-              title={currentDialog.title}
-              message={currentDialog.message}
-              confirmText={currentDialog.confirmText}
-              cancelText={currentDialog.cancelText}
-              variant={currentDialog.variant}
-              icon={currentDialog.icon}
-              loading={loading}
-            >
-              {currentDialog.requireInput && (
-                <div className="w-full text-left mt-1">
-                  <Textarea
-                    label={currentDialog.inputLabel}
-                    placeholder={currentDialog.inputPlaceholder}
-                    value={inputValue}
-                    onChange={(e) => {
-                      setInputValue(e.target.value);
-                      if (inputError) setInputError("");
-                    }}
-                    error={inputError}
-                    rows={3}
-                  />
-                </div>
-              )}
-            </ConfirmModal>
+      {currentDialog?.type === "confirm" && (
+        <ConfirmModal
+          isOpen={true}
+          onClose={handleCloseAction}
+          onConfirm={handleConfirmAction}
+          title={currentDialog.title}
+          message={currentDialog.message}
+          confirmText={currentDialog.confirmText}
+          cancelText={currentDialog.cancelText}
+          variant={currentDialog.variant}
+          icon={currentDialog.icon}
+          loading={loading}
+        >
+          {currentDialog.requireInput && (
+            <div className="w-full text-left mt-1">
+              <Textarea
+                label={currentDialog.inputLabel}
+                placeholder={currentDialog.inputPlaceholder}
+                value={inputValue}
+                onChange={(e) => {
+                  setInputValue(e.target.value);
+                  if (inputError) setInputError("");
+                }}
+                error={inputError}
+                rows={3}
+              />
+            </div>
           )}
-        </LazyMotion>
-      </MotionConfig>
+        </ConfirmModal>
+      )}
     </DialogContext.Provider>
   );
 };

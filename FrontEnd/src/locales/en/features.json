@@ -522,7 +522,10 @@
     "pickerNoCategoryItems": "No {{keyword}} components currently in stock",
     "pickerNoResults": "No matching products found.",
     "pickerShowAllBtn": "Show all products to build combo",
-    "inStockCount": "In stock: {{count}}"
+    "inStockCount": "In stock: {{count}}",
+    "resetView3d": "Reset 3D view",
+    "autoOrbit3d": "Auto-orbit 360°",
+    "dragHint3d": "Drag to rotate 3D PC Case"
   },
   "techHub": {
     "title": "Tech Hub — News & Guides",

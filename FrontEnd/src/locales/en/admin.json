@@ -73,7 +73,12 @@
     "name": "Brand name",
     "description": "Description",
     "logo": "Brand logo",
-    "searchPlaceholder": "Search brand name..."
+    "searchPlaceholder": "Search brand name...",
+    "itemsCount": "{{count}} ITEMS",
+    "namePlaceholder": "e.g. Apple, ASUS, Logitech...",
+    "nameHelper": "2–100 characters. URL slug is auto-generated from brand name.",
+    "descPlaceholder": "Short brand overview...",
+    "logoPlaceholder": "Transparent logo (PNG, WEBP, JPG — square recommended, max 5MB)."
   },
   "categories": {
     "title": "Product Categories",
@@ -115,7 +120,9 @@
       "lowStockAlert": "Low Stock Alert",
       "reviewNow": "Review now",
       "checkNow": "Inspect",
-      "restockNow": "Restock"
+      "restockNow": "Restock",
+      "title": "Action Queue",
+      "itemsCount": "{{count}} items"
     },
     "chart": {
       "title": "Cash Flow & Performance",
@@ -1199,7 +1206,10 @@
     "sessionClosedNotice": "This support session is closed.",
     "replyPlaceholder": "Enter reply message for customer...",
     "sendBtn": "Send",
-    "selectPrompt": "Select a support session on the left to start chatting."
+    "selectPrompt": "Select a support session on the left to start chatting.",
+    "loadingMessagesAria": "Loading messages",
+    "removeAttachmentAria": "Remove attachment",
+    "attachImageAria": "Attach image"
   },
   "productsUi": {
     "noOptions": "No options",

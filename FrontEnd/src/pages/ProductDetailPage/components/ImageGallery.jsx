@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { Maximize2 as FiMaximize2, X as FiX, ChevronLeft as FiChevronLeft, ChevronRight as FiChevronRight, Shield as FiShield, Package as FiPackage, CheckCircle2 as FiCheckCircle, Zap as FiZap } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import { Maximize2 as FiMaximize2, X as FiX, ChevronLeft as FiChevronLeft, ChevronRight as FiChevronRight, Shield as FiShield, Package as FiPackage, CheckCircle2 as FiCheckCircle, Zap as FiZap, ZoomIn, Box } from "lucide-react";
+import React, { useState, useCallback } from "react";
 import { Dialog as RadixDialog } from "radix-ui";
 import { m as Motion, AnimatePresence } from "framer-motion";
 import { DEFAULT_PRODUCT_IMAGE, handleImageError } from "../../../utils/imageHelper";
+import Tilt3DCard from "../../../components/ui/Tilt3DCard";
+import { IMAGE_CROSSFADE_VARIANTS, MODAL_VARIANTS } from "../../../styles/motion";
 
 const ImageGallery = ({
   mainImage,
@@ -14,23 +16,24 @@ const ImageGallery = ({
 }) => {
   const { t } = useTranslation("catalog");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [magnifierOn, setMagnifierOn] = useState(false);
+  const [lensPos, setLensPos] = useState({ x: 50, y: 50, active: false });
 
-  // Handle ESC key press and lock background scroll
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && isLightboxOpen) {
-        setIsLightboxOpen(false);
-      }
-    };
-    if (isLightboxOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isLightboxOpen]);
+  const handleStagePointerMove = useCallback(
+    (e) => {
+      if (!magnifierOn) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+      setLensPos({ x, y, active: true });
+    },
+    [magnifierOn],
+  );
+
+  const handleStagePointerLeave = useCallback(() => {
+    setLensPos((prev) => (prev.active ? { ...prev, active: false } : prev));
+  }, []);
 
   const currentIndex =
     displayImages?.findIndex((img) => img.imageUrl === mainImage) ?? 0;
@@ -52,62 +55,121 @@ const ImageGallery = ({
 
   return (
     <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
-      {/* Main Preview Container - Precision Tech Hybrid */}
-      <div className="relative h-[260px] sm:h-[320px] lg:h-[360px] rounded-[var(--radius-md)] overflow-hidden bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-center group p-4 transition-colors duration-150">
-        {/* Subtle Decorative Aura */}
-        <div className="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent opacity-70 pointer-events-none" />
-
-        <img
-          src={mainImage || DEFAULT_PRODUCT_IMAGE}
-          alt={productName}
-          fetchPriority="high"
-          decoding="async"
-          onError={handleImageError}
-          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 p-3 mix-blend-multiply dark:mix-blend-normal cursor-pointer z-10"
-          onClick={() => setIsLightboxOpen(true)}
-        />
-
-        {/* Discount Badge */}
-        {discountPercent > 0 && (
-          <div className="absolute top-4 left-4 z-20 bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl shadow-md uppercase tracking-wider pointer-events-none flex items-center gap-1">
-            <FiZap className="size-3 fill-current" aria-hidden="true" />
-            <span>{t("imageGallery.saveBadge", { percent: discountPercent })}</span>
-          </div>
-        )}
-
-        {/* Lightbox Trigger Button */}
-        <button
-          type="button"
-          onClick={() => setIsLightboxOpen(true)}
-          aria-label={t("imageGallery.zoomAria")}
-          className="absolute bottom-4 right-4 z-20 size-10 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-md rounded-2xl flex items-center justify-center text-slate-700 dark:text-slate-200 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-md border border-slate-200/60 dark:border-dark-border cursor-pointer"
-          title={t("imageGallery.zoomAria")}
+      {/* Main Preview Container - 3D Depth Stage + Crossfade + Optional Magnifier */}
+      <Tilt3DCard
+        maxTilt={5.5}
+        glareOpacity={0.12}
+        disabled={magnifierOn}
+        className="rounded-[var(--radius-md)]"
+      >
+        <div
+          onPointerMove={handleStagePointerMove}
+          onPointerLeave={handleStagePointerLeave}
+          className="relative h-[260px] sm:h-[320px] lg:h-[360px] rounded-[var(--radius-md)] overflow-hidden bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-center justify-center group p-4 transition-colors duration-150"
         >
-          <FiMaximize2 size={16} />
-        </button>
+          {/* Subtle Decorative Aura */}
+          <div className="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent opacity-70 pointer-events-none" />
 
-        {/* Quick Prev / Next overlay arrows on hover */}
-        {displayImages && displayImages.length > 1 && (
-          <>
+          <AnimatePresence mode="wait">
+            <Motion.img
+              key={mainImage || DEFAULT_PRODUCT_IMAGE}
+              src={mainImage || DEFAULT_PRODUCT_IMAGE}
+              alt={productName}
+              fetchPriority="high"
+              decoding="async"
+              onError={handleImageError}
+              variants={IMAGE_CROSSFADE_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              style={
+                magnifierOn && lensPos.active
+                  ? {
+                      transformOrigin: `${lensPos.x}% ${lensPos.y}%`,
+                      transform: "scale(1.85)",
+                    }
+                  : undefined
+              }
+              className={`w-full h-full object-contain p-3 mix-blend-multiply dark:mix-blend-normal z-10 transition-transform duration-200 ${
+                magnifierOn
+                  ? "cursor-zoom-in"
+                  : "cursor-pointer group-hover:scale-105"
+              }`}
+              onClick={() => setIsLightboxOpen(true)}
+            />
+          </AnimatePresence>
+
+          {/* Discount Badge */}
+          {discountPercent > 0 && (
+            <div className="absolute top-4 left-4 z-20 bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 text-white text-[10px] font-black px-3 py-1.5 rounded-lg shadow-md uppercase tracking-wider pointer-events-none flex items-center gap-1">
+              <FiZap className="size-3 fill-current" aria-hidden="true" />
+              <span>{t("imageGallery.saveBadge", { percent: discountPercent })}</span>
+            </div>
+          )}
+
+          {/* Stage Controls: 3D Depth / Magnifier Toggle + Lightbox */}
+          <div className="absolute bottom-3.5 right-3.5 z-20 flex items-center gap-1.5">
             <button
               type="button"
-              onClick={handlePrevImage}
-              aria-label={t("imageGallery.prevAria")}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xs text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMagnifierOn((prev) => !prev);
+              }}
+              aria-label={magnifierOn ? t("imageGallery.mode3dAria") : t("imageGallery.modeMagnifierAria")}
+              title={magnifierOn ? t("imageGallery.mode3dAria") : t("imageGallery.modeMagnifierAria")}
+              className={`hidden sm:inline-flex h-9 px-2.5 rounded-lg border text-[11px] font-semibold items-center gap-1.5 transition-all cursor-pointer shadow-sm ${
+                magnifierOn
+                  ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]"
+                  : "bg-white/90 dark:bg-dark-surface/90 text-slate-700 dark:text-slate-200 border-slate-200/70 dark:border-dark-border hover:border-[var(--accent-primary)]"
+              }`}
             >
-              <FiChevronLeft size={20} />
+              {magnifierOn ? (
+                <>
+                  <ZoomIn className="size-3.5" aria-hidden="true" />
+                  <span>2x</span>
+                </>
+              ) : (
+                <>
+                  <Box className="size-3.5" aria-hidden="true" />
+                  <span>3D</span>
+                </>
+              )}
             </button>
+
             <button
               type="button"
-              onClick={handleNextImage}
-              aria-label={t("imageGallery.nextAria")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xs text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
+              onClick={() => setIsLightboxOpen(true)}
+              aria-label={t("imageGallery.zoomAria")}
+              className="size-9 bg-white/90 dark:bg-dark-surface/90 rounded-lg flex items-center justify-center text-slate-700 dark:text-slate-200 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200 hover:scale-105 shadow-sm border border-slate-200/70 dark:border-dark-border cursor-pointer"
+              title={t("imageGallery.zoomAria")}
             >
-              <FiChevronRight size={20} />
+              <FiMaximize2 size={15} />
             </button>
-          </>
-        )}
-      </div>
+          </div>
+
+          {/* Quick Prev / Next overlay arrows on hover */}
+          {displayImages && displayImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={handlePrevImage}
+                aria-label={t("imageGallery.prevAria")}
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/85 dark:bg-dark-surface/85 text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
+              >
+                <FiChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                onClick={handleNextImage}
+                aria-label={t("imageGallery.nextAria")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 size-9 rounded-full bg-white/85 dark:bg-dark-surface/85 text-slate-700 dark:text-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-sm border border-slate-200/60 dark:border-dark-border cursor-pointer"
+              >
+                <FiChevronRight size={20} />
+              </button>
+            </>
+          )}
+        </div>
+      </Tilt3DCard>
 
       {/* Thumbnail Navigation */}
       {displayImages && displayImages.length > 0 && (
@@ -127,11 +189,11 @@ const ImageGallery = ({
               >
                 <img
                   src={img.imageUrl || DEFAULT_PRODUCT_IMAGE}
-                  alt={`Thumbnail ${idx + 1}`}
+                  alt={t("imageGallery.thumbnailAlt", { index: idx + 1, name: productName })}
                   loading="lazy"
                   decoding="async"
                   onError={handleImageError}
-                  className="w-full h-full object-contain rounded-xl mix-blend-multiply dark:mix-blend-normal"
+                  className="w-full h-full object-contain rounded-md mix-blend-multiply dark:mix-blend-normal"
                 />
               </button>
             );
@@ -182,6 +244,9 @@ const ImageGallery = ({
                   className="pointer-events-auto relative w-full h-full flex items-center justify-center focus:outline-none"
                   onClick={() => setIsLightboxOpen(false)}
                 >
+                  <RadixDialog.Title className="sr-only">
+                    {t("imageGallery.viewImageAria", { name: productName })}
+                  </RadixDialog.Title>
             {/* Close Button */}
             <button
               type="button"
@@ -222,10 +287,10 @@ const ImageGallery = ({
 
             {/* Main Image Container */}
             <Motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              variants={MODAL_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="relative max-w-5xl max-h-[85dvh] flex items-center justify-center p-2"
               onClick={(e) => e.stopPropagation()}
             >

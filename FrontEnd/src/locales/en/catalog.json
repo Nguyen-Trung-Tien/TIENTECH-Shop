@@ -202,7 +202,8 @@
     "addToCartError": "Unable to add product to cart",
     "loginToCheckout": "Please sign in to complete your order!",
     "ratingAria": "Rated {{rating}} stars",
-    "soldCount": "Sold {{count}}"
+    "soldCount": "Sold {{count}}",
+    "noReviewsYet": "No reviews yet"
   },
   "compare": {
     "title": "Compare Products",
@@ -764,7 +765,10 @@
     "trustShockproof": "Shockproof factory packaging",
     "viewImageAria": "View image {{name}}",
     "closeLightboxAria": "Close image viewer",
-    "closeLightboxTitle": "Close (Esc)"
+    "closeLightboxTitle": "Close (Esc)",
+    "mode3dAria": "Switch to 3D depth view",
+    "modeMagnifierAria": "Switch to 2x magnifier zoom",
+    "thumbnailAlt": "Thumbnail {{index}} of {{name}}"
   },
   "fortune": {
     "metaTitle": "Tech Color & Setup Advisor",

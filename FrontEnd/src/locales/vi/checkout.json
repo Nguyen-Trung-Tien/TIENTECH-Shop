@@ -97,7 +97,9 @@
     "freeshipUnlocked": "Bạn đã mở khóa miễn phí vận chuyển!",
     "freeshipRemainingPrefix": "Mua thêm",
     "freeshipRemainingSuffix": "để được miễn phí vận chuyển",
-    "addSuccess": "Đã thêm sản phẩm vào giỏ hàng"
+    "addSuccess": "Đã thêm sản phẩm vào giỏ hàng",
+    "progressAria": "Tiến trình giỏ hàng",
+    "voucherRemovedMinOrder": "Đã gỡ mã {{code}} vì tạm tính chưa đạt tối thiểu {{min}}."
   },
   "voucher": {
     "inputPlaceholder": "Nhập mã giảm giá (VD: TIENTECH50)",
@@ -191,5 +193,7 @@
     "ghnDesc": "Giao nhanh tiêu chuẩn toàn quốc, hỗ trợ theo dõi hành trình realtime.",
     "ghtkDesc": "Cước phí tiết kiệm, phù hợp đơn nội thành & liên tỉnh.",
     "etaDays": "Dự kiến {{days}} ngày"
-  }
+  },
+  "vatFallbackWarning": "Đơn hàng đã tạo thành công, nhưng chưa thể gửi yêu cầu hóa đơn VAT ({{detail}}). Bạn có thể gửi lại tại mục Hóa đơn VAT.",
+  "progressAria": "Tiến trình thanh toán"
 }

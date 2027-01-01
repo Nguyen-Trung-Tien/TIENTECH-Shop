@@ -171,7 +171,7 @@ function Header() {
       <header
         className={`sticky top-0 z-[100] w-full max-w-full h-14 flex items-center transition-colors duration-200 ${
           isScrolled
-            ? "bg-[#fbfbfa]/95 dark:bg-[#090d16]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#1e2638] shadow-xs"
+            ? "bg-[#fbfbfa]/98 md:bg-[#fbfbfa]/95 dark:bg-[#090d16]/98 md:dark:bg-[#090d16]/95 md:backdrop-blur-md border-b border-slate-200 dark:border-[#1e2638] shadow-xs"
             : "bg-[#fbfbfa] dark:bg-[#090d16] border-b border-slate-200/70 dark:border-[#1e2638]/70"
         }`}
       >
@@ -186,20 +186,19 @@ function Header() {
 
           {/* Search Trigger Bar (Desktop) */}
           <div className="hidden lg:block flex-1 max-w-xl mx-auto relative">
-            <div
-              onClick={() => setIsOmniSearchOpen(true)}
-              className="relative group cursor-pointer"
-            >
-              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                <FiSearch className="size-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
-              </div>
-
-              <input
-                type="text"
-                readOnly
-                placeholder={t("header.searchPlaceholder")}
-                className="w-full h-9 bg-slate-100/70 dark:bg-[#0f1523] border border-slate-200/80 dark:border-[#1e2638] rounded-lg pl-9 pr-24 text-xs font-medium cursor-pointer group-hover:border-blue-500/50 group-hover:bg-white dark:group-hover:bg-[#131926] outline-none transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
-              />
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={() => setIsOmniSearchOpen(true)}
+                aria-label={t("header.searchPlaceholder")}
+                className="w-full h-9 bg-slate-100/70 dark:bg-[#0f1523] border border-slate-200/80 dark:border-[#1e2638] rounded-lg pl-9 pr-24 text-left text-xs font-medium cursor-pointer group-hover:border-blue-500/50 group-hover:bg-white dark:group-hover:bg-[#131926] transition-all duration-200 text-slate-400 dark:text-slate-500 truncate"
+              >
+                <FiSearch
+                  className="size-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors absolute left-3.5 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
+                <span>{t("header.searchPlaceholder")}</span>
+              </button>
 
               <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                 <Tooltip content={t("commandPalette.title")} side="bottom">

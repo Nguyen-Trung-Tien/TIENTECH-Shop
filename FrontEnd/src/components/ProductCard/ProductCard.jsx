@@ -1,5 +1,5 @@
 import { ShoppingCart as FiShoppingCart, Heart as FiHeart, Zap as FiZap, Star as FaStar, Heart as FaHeart, Check, ArrowLeftRight } from "lucide-react";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,6 +11,8 @@ import { addCartItem, addGuestCartItem } from "../../redux/cartSlice";
 import { setBuyNowCheckout } from "../../redux/checkoutSlice";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import Tooltip from "../ui/Tooltip";
+import Tilt3DCard from "../ui/Tilt3DCard";
+import { SNAPPY_TRANSITION, TACTILE_PRESS } from "../../styles/motion";
 import {
   toggleCompareItem,
   selectCompareItems,
@@ -39,6 +41,15 @@ const ProductCard = ({ product, variant = "default" }) => {
   const [showQuickModal, setShowQuickModal] = useState(false);
   const [fullProduct, setFullProduct] = useState(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const justAddedTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (justAddedTimerRef.current) {
+        window.clearTimeout(justAddedTimerRef.current);
+      }
+    };
+  }, []);
 
   // Initialize wishlist status if user is logged in
   React.useEffect(() => {
@@ -126,22 +137,28 @@ const ProductCard = ({ product, variant = "default" }) => {
     );
   };
 
-  const avgRating = useMemo(() => {
-    if (product.avgRating != null && !isNaN(product.avgRating)) return Number(product.avgRating);
-    if (product.averageRating != null && !isNaN(product.averageRating)) return Number(product.averageRating);
-    if (product.rating != null && !isNaN(product.rating)) return Number(product.rating);
-    const list = Array.isArray(reviews) ? reviews : [];
-    if (!list.length) return 5.0;
-    return (
-      list.reduce((sum, r) => sum + (r.rating || 0), 0) / list.length
-    );
-  }, [reviews, product.avgRating, product.averageRating, product.rating]);
-
   const reviewCount =
     product.reviewCount ??
     product.reviewsCount ??
     product.totalReviews ??
     (Array.isArray(reviews) ? reviews.length : 0);
+
+  const avgRating = useMemo(() => {
+    if (product.avgRating != null && !isNaN(product.avgRating) && Number(product.avgRating) > 0) {
+      return Number(product.avgRating);
+    }
+    if (product.averageRating != null && !isNaN(product.averageRating) && Number(product.averageRating) > 0) {
+      return Number(product.averageRating);
+    }
+    if (product.rating != null && !isNaN(product.rating) && Number(product.rating) > 0) {
+      return Number(product.rating);
+    }
+    const list = Array.isArray(reviews) ? reviews : [];
+    if (!list.length) return null;
+    return (
+      list.reduce((sum, r) => sum + (r.rating || 0), 0) / list.length
+    );
+  }, [reviews, product.avgRating, product.averageRating, product.rating]);
 
   // Tổng hợp % giảm giá: ưu tiên flash sale > discount % thông thường
   // Backend đã tính sẵn discountPercent trong applyFlashSaleToProduct
@@ -152,9 +169,8 @@ const ProductCard = ({ product, variant = "default" }) => {
   // Giá gốc (trước giảm giá)
   const productOriginalPrice = Number(product.basePrice || price || 0);
 
-  // Giá hiển thị cuối (đã trừ giảm giá)
-  // displayPrice từ backend đã được tính đúng sau fix
-  const finalPrice = Number(displayPrice || basePrice || price);
+  // Giá hiển thị cuối (luôn đi qua calculateFinalPrice nếu thiếu displayPrice)
+  const finalPrice = Number(displayPrice || calculateFinalPrice(product));
 
   const handleAddToCartClick = async (e) => {
     e.stopPropagation();
@@ -251,7 +267,8 @@ const ProductCard = ({ product, variant = "default" }) => {
         showSuccessToast(t("products.addedToCartToast"));
       }
       setJustAdded(true);
-      setTimeout(() => setJustAdded(false), 1400);
+      if (justAddedTimerRef.current) window.clearTimeout(justAddedTimerRef.current);
+      justAddedTimerRef.current = window.setTimeout(() => setJustAdded(false), 1400);
       setShowQuickModal(false);
       return {
         id: `guest_${id}_${resolvedVariantId || "base"}`,
@@ -290,7 +307,8 @@ const ProductCard = ({ product, variant = "default" }) => {
         showSuccessToast(t("products.addedToCartToast"));
       }
       setJustAdded(true);
-      setTimeout(() => setJustAdded(false), 1400);
+      if (justAddedTimerRef.current) window.clearTimeout(justAddedTimerRef.current);
+      justAddedTimerRef.current = window.setTimeout(() => setJustAdded(false), 1400);
       setShowQuickModal(false);
       return cartItem; // Trả về để dùng cho Mua ngay
     } catch (err) {
@@ -335,15 +353,21 @@ const ProductCard = ({ product, variant = "default" }) => {
 
   return (
     <>
+      <Tilt3DCard
+        maxTilt={4.5}
+        glareOpacity={0.11}
+        disabled={variant === "swiss" || isActive === false}
+        className="rounded-[var(--radius-md)]"
+      >
       <Motion.article
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
+        transition={SNAPPY_TRANSITION}
         viewport={{ once: true }}
         className={`group relative flex flex-col h-full bg-[var(--surface-1)] overflow-hidden transition-colors duration-150 cursor-pointer min-w-0 ${
           variant === "swiss"
             ? "rounded-none border-0 hover:bg-[var(--surface-2)]/40"
-            : "rounded-[var(--radius-md)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)]"
+            : "rounded-[var(--radius-md)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:shadow-md hover:shadow-slate-900/5 dark:hover:shadow-black/30"
         } ${isActive === false ? "opacity-60 grayscale pointer-events-none" : ""}`}
         onMouseEnter={() => {
           const targetSlug = slug || id;
@@ -398,7 +422,7 @@ const ProductCard = ({ product, variant = "default" }) => {
                 type="button"
                 onClick={handleWishlist}
                 aria-label={isWishlisted ? t("products.removeFromWishlist") : t("products.addToWishlist")}
-                className={`size-7 flex items-center justify-center bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-[var(--radius-sm)] transition-all active:scale-95 group/heart cursor-pointer ${
+                className={`size-9 sm:size-7 flex items-center justify-center bg-[var(--surface-1)] border border-[var(--border-subtle)] rounded-[var(--radius-sm)] transition-all active:scale-95 group/heart cursor-pointer ${
                   isWishlisted ? "opacity-100" : "sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                 }`}
               >
@@ -419,7 +443,7 @@ const ProductCard = ({ product, variant = "default" }) => {
                 type="button"
                 onClick={handleToggleCompare}
                 aria-label={isInCompare ? t("products.removeFromCompare") : t("products.addToCompare")}
-                className={`size-7 flex items-center justify-center border rounded-[var(--radius-sm)] transition-all active:scale-95 cursor-pointer ${
+                className={`size-9 sm:size-7 flex items-center justify-center border rounded-[var(--radius-sm)] transition-all active:scale-95 cursor-pointer ${
                   isInCompare
                     ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] opacity-100"
                     : "bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--accent-primary)] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
@@ -454,10 +478,11 @@ const ProductCard = ({ product, variant = "default" }) => {
           </div>
 
           {/* Desktop hover action */}
-          <div className="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-all duration-200 z-20 bg-white/95 dark:bg-dark-surface/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 hidden lg:block">
-            <button
+          <div className="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-all duration-200 z-20 bg-white/95 dark:bg-dark-surface/95 md:backdrop-blur-md border-t border-slate-100 dark:border-slate-800 hidden lg:block">
+            <Motion.button
               type="button"
-              className={`w-full py-2 text-white text-xs font-bold rounded-xl transition-all shadow-sm active:scale-98 cursor-pointer flex items-center justify-center gap-1.5 disabled:bg-surface-400 disabled:shadow-none disabled:cursor-not-allowed ${
+              {...TACTILE_PRESS}
+              className={`w-full py-2 text-white text-xs font-bold rounded-lg transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-1.5 disabled:bg-surface-400 disabled:shadow-none disabled:cursor-not-allowed ${
                 justAdded
                   ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20"
                   : "bg-primary hover:bg-primary-hover shadow-blue-500/20"
@@ -477,7 +502,7 @@ const ProductCard = ({ product, variant = "default" }) => {
                 : loadingCart
                 ? t("products.adding")
                 : t("products.addToCart")}
-            </button>
+            </Motion.button>
           </div>
         </div>
 
@@ -516,31 +541,39 @@ const ProductCard = ({ product, variant = "default" }) => {
                 ))}
           </div>
 
-          <div className="flex items-center gap-1.5 mb-2.5 text-[10px] min-w-0">
-            <div className="flex items-center gap-1 shrink-0">
-              <div
-                className="flex text-amber-400 text-[9px] gap-0.5"
-                aria-label={t("products.ratingAria", { rating: Number(avgRating || 5).toFixed(1) })}
-              >
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <FaStar
-                    key={i}
-                    className={`size-2.5 ${
-                      Number(avgRating || 5) >= i + 1
-                        ? "fill-current"
-                        : "text-slate-200 dark:text-slate-700"
-                    }`}
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-              <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums text-[10px] leading-none">
-                {Number(avgRating || 5).toFixed(1)}
+          <div className="flex items-center gap-1.5 mb-2.5 text-[10px] min-w-0 min-h-[16px]">
+            {reviewCount > 0 && avgRating != null ? (
+              <>
+                <div className="flex items-center gap-1 shrink-0">
+                  <div
+                    className="flex text-amber-400 text-[9px] gap-0.5"
+                    aria-label={t("products.ratingAria", { rating: Number(avgRating).toFixed(1) })}
+                  >
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <FaStar
+                        key={i}
+                        className={`size-2.5 ${
+                          Number(avgRating) >= i + 1
+                            ? "fill-current"
+                            : "text-slate-200 dark:text-slate-700"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                  <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums text-[10px] leading-none">
+                    {Number(avgRating).toFixed(1)}
+                  </span>
+                </div>
+                <span className="tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
+                  ({reviewCount})
+                </span>
+              </>
+            ) : (
+              <span className="text-[10px] font-medium text-[var(--text-muted)] truncate">
+                {t("products.noReviewsYet")}
               </span>
-            </div>
-            <span className="tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
-              ({reviewCount})
-            </span>
+            )}
             {sold > 0 && (
               <span className="tabular-nums text-slate-600 dark:text-slate-300 ml-auto truncate">
                 {t("products.soldCount", { count: sold })}
@@ -566,6 +599,7 @@ const ProductCard = ({ product, variant = "default" }) => {
           </div>
         </div>
       </Motion.article>
+      </Tilt3DCard>
 
       {/* Quick Variant Selection Modal */}
       {fullProduct && (

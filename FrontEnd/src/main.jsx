@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import { ThemeProvider } from "./context/ThemeContext";
 import { DialogProvider } from "./context/DialogContext";
 import { SystemSettingsProvider } from "./context/SystemSettingsContext";
@@ -37,13 +38,17 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <ThemeProvider>
-            <DialogProvider>
-              <SystemSettingsProvider>
-                <PayPalScriptProvider options={initialOptions} deferLoading={true}>
-                  <App />
-                </PayPalScriptProvider>
-              </SystemSettingsProvider>
-            </DialogProvider>
+            <MotionConfig reducedMotion="user">
+              <LazyMotion features={domAnimation} strict>
+                <DialogProvider>
+                  <SystemSettingsProvider>
+                    <PayPalScriptProvider options={initialOptions} deferLoading={true}>
+                      <App />
+                    </PayPalScriptProvider>
+                  </SystemSettingsProvider>
+                </DialogProvider>
+              </LazyMotion>
+            </MotionConfig>
           </ThemeProvider>
         </BrowserRouter>
       </QueryClientProvider>

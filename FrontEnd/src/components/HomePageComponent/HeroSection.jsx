@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { m as Motion, AnimatePresence } from "framer-motion";
@@ -15,11 +15,23 @@ import {
 import { formatCurrency } from "../../utils/format";
 import { calculateFinalPrice } from "../../utils/priceHelper";
 import { Skeleton } from "../Loading";
+import Tilt3DCard from "../ui/Tilt3DCard";
+import { useAdaptive3D } from "../../hooks/useAdaptive3D";
+import { useOptionalTheme } from "../../context/useTheme";
+import {
+  IMAGE_CROSSFADE_VARIANTS,
+  SNAPPY_TRANSITION,
+  TACTILE_PRESS,
+} from "../../styles/motion";
+
+const HeroHardwareCanvas = lazy(() => import("../three/HeroHardwareCanvas"));
 
 const AUTO_ADVANCE_MS = 6000;
 
 const HeroSection = ({ homeData, loading = false }) => {
   const { t } = useTranslation("catalog");
+  const { theme } = useOptionalTheme();
+  const { allowWebGL } = useAdaptive3D();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -143,6 +155,17 @@ const HeroSection = ({ homeData, loading = false }) => {
               }}
             />
 
+            {/* Lazy-loaded 3D Ambient Hardware Stage (Desktop / Capable GPU only) */}
+            {allowWebGL && (
+              <Suspense fallback={null}>
+                <HeroHardwareCanvas
+                  theme={theme}
+                  isFlashSale={Boolean(activeProduct?.flashSaleActive)}
+                  className="opacity-70 dark:opacity-90"
+                />
+              </Suspense>
+            )}
+
             {/* Stage Content */}
             <div className="relative z-10 p-5 sm:p-7 lg:p-9">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -176,7 +199,7 @@ const HeroSection = ({ homeData, loading = false }) => {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      transition={SNAPPY_TRANSITION}
                       className="space-y-3"
                     >
                       <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight leading-[1.15] line-clamp-2 break-words [overflow-wrap:anywhere]">
@@ -212,20 +235,24 @@ const HeroSection = ({ homeData, loading = false }) => {
 
                   {/* Primary & Secondary CTAs */}
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
-                    <Link
-                      to={activeLink}
-                      className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-xs sm:text-sm font-semibold transition-colors"
-                    >
-                      <span>{t("home.bento.buyFlagship")}</span>
-                      <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      to="/products"
-                      className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-primary)] text-xs sm:text-sm font-semibold border border-[var(--border-subtle)] transition-colors"
-                    >
-                      <LayoutGrid className="size-4 shrink-0" aria-hidden="true" />
-                      <span>{t("home.bento.exploreProduct")}</span>
-                    </Link>
+                    <Motion.div {...TACTILE_PRESS}>
+                      <Link
+                        to={activeLink}
+                        className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-blue-600/20 transition-colors"
+                      >
+                        <span>{t("home.bento.buyFlagship")}</span>
+                        <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </Motion.div>
+                    <Motion.div {...TACTILE_PRESS}>
+                      <Link
+                        to="/products"
+                        className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-primary)] text-xs sm:text-sm font-semibold border border-[var(--border-subtle)] transition-colors"
+                      >
+                        <LayoutGrid className="size-4 shrink-0" aria-hidden="true" />
+                        <span>{t("home.bento.exploreProduct")}</span>
+                      </Link>
+                    </Motion.div>
 
                     {showcaseItems.length > 1 && (
                       <div className="inline-flex items-center gap-1 ml-auto sm:ml-2">
@@ -250,21 +277,38 @@ const HeroSection = ({ homeData, loading = false }) => {
                   </div>
                 </div>
 
-                {/* Right Column: Hero Product Visual Stage */}
+                {/* Right Column: 3D Flagship Product Visual Stage */}
                 <div className="lg:col-span-5 flex items-center justify-center min-w-0">
-                  <Link
-                    to={activeLink}
-                    className="relative w-full max-w-[340px] aspect-[4/3] sm:aspect-square sm:max-w-[300px] rounded-xl bg-[var(--surface-0)] border border-[var(--border-subtle)] p-5 flex items-center justify-center group overflow-hidden"
+                  <Tilt3DCard
+                    maxTilt={7}
+                    glareOpacity={0.18}
+                    className="w-full max-w-[340px] sm:max-w-[310px] rounded-xl"
                   >
-                    <img
-                      src={activeProduct?.image || "/images/no-image.png"}
-                      alt={activeProduct?.name || t("home.bento.fallbackName")}
-                      loading="eager"
-                      decoding="async"
-                      fetchPriority="high"
-                      className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                  </Link>
+                    <Link
+                      to={activeLink}
+                      className="relative w-full aspect-[4/3] sm:aspect-square rounded-xl bg-[var(--surface-0)]/90 dark:bg-[var(--surface-0)]/80 border border-[var(--border-subtle)] shadow-lg shadow-slate-900/5 dark:shadow-black/40 p-5 flex items-center justify-center group overflow-hidden"
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-4 rounded-full bg-radial from-blue-500/15 via-transparent to-transparent blur-xl"
+                      />
+                      <AnimatePresence mode="wait">
+                        <Motion.img
+                          key={activeProduct?.id || activeProduct?.image || "fallback-img"}
+                          src={activeProduct?.image || "/images/no-image.png"}
+                          alt={activeProduct?.name || t("home.bento.fallbackName")}
+                          loading="eager"
+                          decoding="async"
+                          fetchPriority="high"
+                          variants={IMAGE_CROSSFADE_VARIANTS}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                          className="relative z-10 w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 ease-out group-hover:scale-105 drop-shadow-[0_14px_24px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_16px_28px_rgba(0,0,0,0.55)]"
+                        />
+                      </AnimatePresence>
+                    </Link>
+                  </Tilt3DCard>
                 </div>
               </div>
             </div>

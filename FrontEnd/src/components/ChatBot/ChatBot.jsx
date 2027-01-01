@@ -191,7 +191,13 @@ const ChatBot = () => {
           },
         ]);
       } else if (msg.senderRole === "system") {
-        if (String(msg.content || "").toLowerCase().includes("tham gia")) {
+        const lowerContent = String(msg.content || "").toLowerCase();
+        if (
+          msg.event === "agent_joined" ||
+          msg.metadata?.event === "agent_joined" ||
+          lowerContent.includes("tham gia") ||
+          lowerContent.includes("joined")
+        ) {
           setAgentJoined(true);
         }
         addMessage("assistant", `_${msg.content}_`);
@@ -219,6 +225,15 @@ const ChatBot = () => {
       socket.off("chat:closed", onChatClosed);
     };
   }, [liveSession, addMessage, setMessages, t]);
+
+  React.useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isOpen, setIsOpen]);
 
   if (!isAiEnabled) {
     return null;
@@ -288,7 +303,7 @@ const ChatBot = () => {
           ...prev,
           {
             role: "user",
-            content: text || "[Hình ảnh đính kèm]",
+            content: text || t("chatbot.attachedImageFallback"),
             time: new Date(),
             attachments: uploadedAttachments,
             recommendedProducts: [],

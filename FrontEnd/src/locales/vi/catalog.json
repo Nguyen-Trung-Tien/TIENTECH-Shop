@@ -202,7 +202,8 @@
     "addToCartError": "Không thể thêm sản phẩm vào giỏ hàng",
     "loginToCheckout": "Vui lòng đăng nhập để hoàn tất đơn hàng!",
     "ratingAria": "Đánh giá {{rating}} sao",
-    "soldCount": "Đã bán {{count}}"
+    "soldCount": "Đã bán {{count}}",
+    "noReviewsYet": "Chưa có đánh giá"
   },
   "compare": {
     "title": "So sánh sản phẩm",
@@ -764,7 +765,10 @@
     "trustShockproof": "Đóng gói chống sốc chuẩn hãng",
     "viewImageAria": "Xem ảnh {{name}}",
     "closeLightboxAria": "Đóng xem ảnh",
-    "closeLightboxTitle": "Đóng (Esc)"
+    "closeLightboxTitle": "Đóng (Esc)",
+    "mode3dAria": "Chuyển sang chế độ xem 3D chiều sâu",
+    "modeMagnifierAria": "Chuyển sang chế độ kính lúp phóng to 2x",
+    "thumbnailAlt": "Ảnh thu nhỏ {{index}} của {{name}}"
   },
   "fortune": {
     "metaTitle": "Tư vấn Phong Thủy Công Nghệ",
