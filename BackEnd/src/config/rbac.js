@@ -1,6 +1,7 @@
 /**
  * Single Source of Truth for Role-Based Access Control (RBAC).
- * `root` and `admin` always retain full wildcard ("*") access to the entire system.
+ * `root` always retains full wildcard ("*") access to the entire system.
+ * `admin` retains wildcard ("*") access except `ROOT_ONLY_PERMISSIONS`.
  */
 
 const ROLES = {
@@ -163,6 +164,7 @@ const isStaffRole = (role) => {
 module.exports = {
   ROLES,
   PERMISSIONS,
+  ROOT_ONLY_PERMISSIONS,
   ROLE_PERMISSIONS,
   getPermissionsForRole,
   hasPermission,
