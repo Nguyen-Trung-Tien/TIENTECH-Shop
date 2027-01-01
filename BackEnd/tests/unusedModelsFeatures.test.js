@@ -41,6 +41,7 @@ describe("Unused model features integration", () => {
 
   describe("WarrantyService.addWarrantyClaim void/replaced", () => {
     it("rejects void status without reason note", async () => {
+      jest.spyOn(db.WarrantyRecord, "findOne").mockResolvedValue(null);
       jest.spyOn(db.WarrantyRecord, "findByPk").mockResolvedValue({
         id: 1,
         status: "active",
@@ -55,6 +56,7 @@ describe("Unused model features integration", () => {
 
     it("records replacementSerial when status transitions to replaced", async () => {
       const updateMock = jest.fn().mockResolvedValue(true);
+      jest.spyOn(db.WarrantyRecord, "findOne").mockResolvedValue(null);
       jest.spyOn(db.WarrantyRecord, "findByPk").mockResolvedValue({
         id: 2,
         serialOrImei: "OLD-IMEI",
