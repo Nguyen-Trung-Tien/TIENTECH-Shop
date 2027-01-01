@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ErrorState } from "../../../components/shared";
+import { hasPermission, PERMISSIONS } from "../../../utils/rbac";
 import {
   SlidersHorizontal,
   Activity,
@@ -67,7 +68,9 @@ const SystemSettingsPage = () => {
   const activeTab = searchParams.get("tab") || "all";
   const searchQuery = searchParams.get("q") || "";
   const currentUserRole = useSelector((state) => state?.user?.user?.role);
-  const isRoot = String(currentUserRole || "").toLowerCase() === "root";
+  const isRoot = hasPermission(currentUserRole, PERMISSIONS.SETTINGS_SECURITY_MANAGE);
+  const ROOT_ONLY_KEYS = useMemo(() => new Set(["REQUIRE_OTP_VERIFICATION", "MAX_LOGIN_ATTEMPTS", "OTP_EXPIRES_MINUTES", "MAINTENANCE_MODE", "MAINTENANCE_MESSAGE"]), []);
+  const isRootOnlyKey = useCallback((k) => ROOT_ONLY_KEYS.has(String(k || "").toUpperCase()) || /(SECRET|TOKEN|PASSWORD|API_KEY|PRIVATE_KEY|WEBHOOK_KEY)/i.test(String(k || "")), [ROOT_ONLY_KEYS]);
   const setActiveTab = useCallback((tab) => {
     const next = new URLSearchParams(searchParams);
     if (!tab || tab === "all") next.delete("tab"); else next.set("tab", tab);
@@ -373,7 +376,7 @@ const SystemSettingsPage = () => {
 
       {!isRoot && (
         <div className="mb-4 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs font-semibold text-amber-800 dark:text-amber-300">
-          {t("settings.readOnlyNotice", "Chế độ chỉ xem: Chỉ tài khoản Root mới có quyền thay đổi cấu hình hệ thống.")}
+          {t("settings.partialAdminNotice", "Tài khoản Admin có thể chỉnh sửa cấu hình vận hành cửa hàng; riêng mục bảo mật hệ thống (OTP, Bảo trì, Xóa Cache) chỉ dành cho Root.")}
         </div>
       )}
       {settingsQuery.isError ? (
@@ -467,6 +470,7 @@ const SystemSettingsPage = () => {
                     currentValue={formValues[item.key] ?? ""}
                     initialValue={initialValues[item.key]}
                     savingKey={savingKey}
+                    readOnly={!isRoot && isRootOnlyKey(item.key)}
                     onFieldChange={handleFieldChange}
                     onToggleSetting={handleToggleSetting}
                     onSaveSingle={handleSaveSingle}

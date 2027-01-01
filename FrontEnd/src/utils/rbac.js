@@ -60,7 +60,12 @@ export const PERMISSIONS = {
   ABANDONED_CARTS_MANAGE: "abandoned_carts:manage",
   AUDIT_LOGS_VIEW: "audit_logs:view",
   SETTINGS_MANAGE: "settings:manage",
+  SETTINGS_SECURITY_MANAGE: "settings:security_manage",
 };
+
+const ROOT_ONLY_PERMISSIONS = new Set([
+  PERMISSIONS.SETTINGS_SECURITY_MANAGE,
+]);
 
 const ROLE_PERMISSIONS = {
   [ROLES.ROOT]: [PERMISSIONS.ALL],
@@ -137,7 +142,11 @@ const ROLE_PERMISSIONS = {
 };
 
 export const hasPermission = (role, permission) => {
-  const perms = ROLE_PERMISSIONS[String(role || "").toLowerCase()] || [];
+  const key = String(role || "").toLowerCase();
+  if (ROOT_ONLY_PERMISSIONS.has(permission)) {
+    return key === ROLES.ROOT;
+  }
+  const perms = ROLE_PERMISSIONS[key] || [];
   if (perms.includes(PERMISSIONS.ALL)) return true;
   return perms.includes(permission);
 };

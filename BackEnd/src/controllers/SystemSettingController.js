@@ -1,5 +1,22 @@
 const SystemSettingService = require("../services/system/SystemSettingService");
+const { hasPermission, PERMISSIONS } = require("../config/rbac");
 const { handleError, handleResponse } = require("../utils/controllerHelper");
+
+const ROOT_ONLY_SETTING_KEYS = new Set([
+  "REQUIRE_OTP_VERIFICATION",
+  "MAX_LOGIN_ATTEMPTS",
+  "OTP_EXPIRES_MINUTES",
+  "MAINTENANCE_MODE",
+  "MAINTENANCE_MESSAGE",
+]);
+
+const isRootOnlySettingKey = (key) => {
+  const k = String(key || "").trim().toUpperCase();
+  return (
+    ROOT_ONLY_SETTING_KEYS.has(k) ||
+    /(SECRET|TOKEN|PASSWORD|API_KEY|PRIVATE_KEY|WEBHOOK_KEY)/i.test(k)
+  );
+};
 
 class SystemSettingController {
   async handleGetPublicSettings(req, res) {
@@ -29,6 +46,18 @@ class SystemSettingController {
           statusCode: 400,
           code: "VALIDATION_ERROR",
           details: [{ field: !key ? "key" : "value", issue: "REQUIRED" }],
+        });
+      }
+
+      if (
+        isRootOnlySettingKey(key) &&
+        !hasPermission(req.user?.role, PERMISSIONS.SETTINGS_SECURITY_MANAGE)
+      ) {
+        return handleResponse(res, {
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          details: [{ field: "key", issue: "ROOT_REQUIRED", key }],
         });
       }
 
@@ -96,6 +125,18 @@ class SystemSettingController {
           statusCode: 400,
           code: "VALIDATION_ERROR",
           details: [{ field: "settings", issue: "MUST_BE_ARRAY" }],
+        });
+      }
+
+      if (
+        !hasPermission(req.user?.role, PERMISSIONS.SETTINGS_SECURITY_MANAGE) &&
+        settings.some((item) => isRootOnlySettingKey(item?.key))
+      ) {
+        return handleResponse(res, {
+          errCode: 403,
+          statusCode: 403,
+          code: "FORBIDDEN_ROLE",
+          details: [{ field: "settings", issue: "ROOT_REQUIRED" }],
         });
       }
 

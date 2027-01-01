@@ -13,6 +13,7 @@ const SettingFieldCard = ({
   currentValue,
   initialValue,
   savingKey,
+  readOnly = false,
   onFieldChange,
   onToggleSetting,
   onSaveSingle,
@@ -49,7 +50,12 @@ const SettingFieldCard = ({
                 Public API
               </span>
             )}
-            {isDirty && !isBoolean && (
+            {readOnly && (
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300">
+                Root only
+              </span>
+            )}
+            {isDirty && !isBoolean && !readOnly && (
               <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-[var(--adm-amber-soft)] text-[var(--adm-amber)]">
                 {t("settings.modifiedUnsaved")}
               </span>
@@ -75,11 +81,13 @@ const SettingFieldCard = ({
             </span>
             <button
               type="button"
-              onClick={() => onToggleSetting(item)}
-              disabled={isRowSaving}
+              onClick={() => !readOnly && onToggleSetting(item)}
+              disabled={isRowSaving || readOnly}
               title={t("settings.toggleTitle")}
               aria-label={t("settings.toggleAria", { key: item.key })}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+              className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${
+                readOnly ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+              } ${
                 currentValue
                   ? isMaintenanceKey
                     ? "bg-[var(--adm-rose)]"
@@ -105,8 +113,9 @@ const SettingFieldCard = ({
             {item.key === "AI_MODEL_NAME" ? (
               <select
                 value={currentValue}
+                disabled={readOnly}
                 onChange={(e) => onFieldChange(item.key, e.target.value)}
-                className="w-full h-9 px-3 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs font-semibold text-[var(--adm-text-1)] focus:outline-none focus:border-[var(--adm-accent)] cursor-pointer"
+                className="w-full h-9 px-3 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs font-semibold text-[var(--adm-text-1)] focus:outline-none focus:border-[var(--adm-accent)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
                 <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast / Low-Cost)</option>
@@ -118,19 +127,21 @@ const SettingFieldCard = ({
               <textarea
                 rows={3}
                 value={currentValue}
+                disabled={readOnly}
                 onChange={(e) => onFieldChange(item.key, e.target.value)}
-                className="w-full px-3 py-2 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs font-medium text-[var(--adm-text-1)] focus:outline-none focus:border-[var(--adm-accent)] leading-relaxed"
+                className="w-full px-3 py-2 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs font-medium text-[var(--adm-text-1)] focus:outline-none focus:border-[var(--adm-accent)] leading-relaxed disabled:opacity-60 disabled:cursor-not-allowed"
               />
             ) : (
               <input
                 type={isNumericSettingKey(item.key) ? "number" : "text"}
                 value={currentValue}
+                disabled={readOnly}
                 onChange={(e) => onFieldChange(item.key, e.target.value)}
-                className="w-full h-9 px-3 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs font-medium text-[var(--adm-text-1)] focus:outline-none focus:border-[var(--adm-accent)]"
+                className="w-full h-9 px-3 rounded-md bg-[var(--adm-surface-2)] border border-[var(--adm-border)] text-xs font-medium text-[var(--adm-text-1)] focus:outline-none focus:border-[var(--adm-accent)] disabled:opacity-60 disabled:cursor-not-allowed"
               />
             )}
 
-            {isDirty && (
+            {isDirty && !readOnly && (
               <div className="flex items-center justify-end gap-1.5 shrink-0">
                 <button
                   type="button"

@@ -3,7 +3,6 @@ const router = express.Router();
 const SystemSettingController = require("../controllers/SystemSettingController");
 const {
   authenticateToken,
-  authorizeRole,
   authorizePermission,
 } = require("../middleware/authMiddleware");
 const { PERMISSIONS } = require("../config/rbac");
@@ -30,7 +29,7 @@ router.get(
 router.post(
   "/admin/update",
   authenticateToken,
-  authorizeRole(["root"]),
+  authorizePermission(PERMISSIONS.SETTINGS_MANAGE),
   adminMutationLimiter,
   validate(updateSystemSettingSchema),
   SystemSettingController.handleUpdateSetting
@@ -39,7 +38,7 @@ router.post(
 router.post(
   "/admin/toggle-otp",
   authenticateToken,
-  authorizeRole(["root"]),
+  authorizePermission(PERMISSIONS.SETTINGS_SECURITY_MANAGE),
   adminMutationLimiter,
   validate(toggleOtpSchema),
   SystemSettingController.handleToggleOtpSetting
@@ -48,7 +47,7 @@ router.post(
 router.post(
   "/admin/bulk-update",
   authenticateToken,
-  authorizeRole(["root"]),
+  authorizePermission(PERMISSIONS.SETTINGS_MANAGE),
   adminMutationLimiter,
   validate(bulkSystemSettingSchema),
   SystemSettingController.handleBulkUpdateSettings
@@ -57,7 +56,7 @@ router.post(
 router.post(
   "/admin/flush-cache",
   authenticateToken,
-  authorizeRole(["root"]),
+  authorizePermission(PERMISSIONS.SETTINGS_SECURITY_MANAGE),
   adminMutationLimiter,
   validate(emptyActionSchema),
   SystemSettingController.handleFlushRedisCache
